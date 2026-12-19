@@ -13,19 +13,19 @@ VO: Dialoq only, ahsiap key, Charon both speakers, consistent.
 10. Only climb remains: stairs longer than house height, one wet slip from disaster.
 11. Inclined lift, cable pulled on rails, reaches door. View yours. Slope loses.
 
-VO lyric safe limit (Damar 2026-12-19 22:33 WIB): tiap cue maks 2,0 kata/detik terencana (plafon 2,2), ideal 10-14 kata, maks mutlak 16; window = kata/2,0 + 0,4 detik jeda, dibulatkan ke atas ke 0,2 detik terdekat; atempo target 1,00x maks 1,05x; angka dihitung kata ucapannya. Total durasi baru 71.8 detik.
+VO lyric safe limit (Damar 2026-12-19 22:33 WIB): tiap cue maks 2,0 kata/detik terencana (plafon 2,2), ideal 10-14 kata, maks mutlak 16; window = kata/2,0 + 0,4 detik jeda, dibulatkan ke atas ke 0,2 detik terdekat; atempo target 1,00x maks 1,05x; angka dihitung kata ucapannya. Total durasi 140.6 detik mengikuti VO asli Damar ~1,05 kata/detik (cue2 13 kata = 12,4s VO, window 13,6s), window = kata/1,0 + 0,6s jeda. VO manual Damar ElevenLabs/Gemini, cek menu 3.1 nol pill amber setelah VO masuk.
 
 | Cue | Kata | Window (s) | Start-End (s) |
 |---|---|---|---|
-| 1 | 13 | 7.0 | 0.0-7.0 |
-| 2 | 13 | 7.0 | 7.0-14.0 |
-| 3 | 12 | 6.4 | 14.0-20.4 |
-| 4 | 12 | 6.4 | 20.4-26.8 |
-| 5 | 12 | 6.4 | 26.8-33.2 |
-| 6 | 12 | 6.4 | 33.2-39.6 |
-| 7 | 12 | 6.4 | 39.6-46.0 |
-| 8 | 11 | 6.0 | 46.0-52.0 |
-| 9 | 12 | 6.4 | 52.0-58.4 |
-| 10 | 13 | 7.0 | 58.4-65.4 |
-| 11 | 12 | 6.4 | 65.4-71.8 |
-| **Total** | **134** | **71.8** | **0.0-71.8** |
+| 1 | 13 | 13.6 | 0.0-13.6 |
+| 2 | 13 | 13.6 | 13.6-27.2 |
+| 3 | 12 | 12.6 | 27.2-39.8 |
+| 4 | 12 | 12.6 | 39.8-52.4 |
+| 5 | 12 | 12.6 | 52.4-65.0 |
+| 6 | 12 | 12.6 | 65.0-77.6 |
+| 7 | 12 | 12.6 | 77.6-90.2 |
+| 8 | 11 | 11.6 | 90.2-101.8 |
+| 9 | 12 | 12.6 | 101.8-114.4 |
+| 10 | 13 | 13.6 | 114.4-128.0 |
+| 11 | 12 | 12.6 | 128.0-140.6 |
+| **Total** | **134** | **140.6** | **0.0-140.6** |

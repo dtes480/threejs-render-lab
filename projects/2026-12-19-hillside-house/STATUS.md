@@ -1,10 +1,6 @@
-# #4 hillside-house — A Hillside House Fights the Whole Slope
-
-- Durasi: 71.8 detik, 11 cue.
-- Lirik: lolos batas aman 2,0 kata/detik (plafon 2,2), cue maks 14 kata; window = kata/2,0 + 0,4 detik. Lirik final di `script.md`; caption di `scene.html` terverifikasi persis kata per kata dengan script.md (11/11 cue).
-- Scene: `gemini-result.html` diserahkan sebagai `scene.html`; preset lower-third = judul konten ini.
-- QC studio 11 frame (studio-shots/): rich — rumah kayu, stilts, drainase berundak, lapisan tanah, shotcrete + soil nail terbaca. Lower-third preset diperbaiki ke judul ini.
-- Kelemahan jujur: pohon cone dan gunung flat.
-- VO: digenerate MANUAL oleh Damar via ElevenLabs/Gemini dari lirik final `script.md`. Agen tidak generate VO.
-- Setelah VO masuk: cek menu 3.1 Lirik VO Timeline di studio sandbox — wajib nol pill amber (percepatan >1,15x), idealnya rate 1,00x tanpa fitted. Pill amber = gagal QC.
-- Render: oleh Damar sendiri. JANGAN dispatch GitHub Actions, jangan upload YT/FB/Gofile tanpa perintah Damar.
+# #4 A Hillside House Fights the Whole Slope
+- Scene v2 regenerate Gemini ahsiap480 Plus, 140.6 detik, 11 cue.
+- Window mengikuti VO asli Damar ~1.05 kata/detik: cue2 13 kata VO 12.4s, window 13.6s. Window = kata/1.0 + 0.6s jeda. Lirik final di script.md, caption scene persis kata per kata 11/11 terverifikasi.
+- Grafis diperbaiki dari v1: pohon pinus berlapis bukan cone polos, gunung bergerigi berstrata bukan poligon flat. QC studio 11 frame, readout 02:20. Lemah jujur: foreground rumput blur di bawah frame, tekstur tanah blok-blok.
+- Bukti menu 3.1: input start 0.0-128.0 end 140.6, pill hanya VO. VO Damar belum masuk VM, verifikasi akhir nol pill amber setelah VO masuk.
+- VO manual Damar via ElevenLabs/Gemini. Render oleh Damar. Jangan dispatch GitHub Actions.
