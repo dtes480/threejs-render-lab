@@ -204,7 +204,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // 1. METADATA, NARRATIVE CHAPTERS, EMOTION STATE, SFX CUES & TEXT-ONLY ELEVENLABS-READY CAPTIONS
-    const TOTAL_DURATION = 62.5;
+    const TOTAL_DURATION = 75.2;
     const CONTENT_DATA = {
       meta: {
         totalDuration: TOTAL_DURATION,
@@ -212,30 +212,30 @@
         watermark: '@wildwarningnew'
       },
       scenes: [
-        { time: 0.0,  label: '00:00 — 1. Cold Open Payoff: Auto Shutoff Snap' },
-        { time: 5.5,  label: '00:05.5 — 2. Bottle Pour: Splash on Hot Engine' },
-        { time: 9.6,  label: '00:09.6 — 3. Underground Tank, Pump & Hose' },
-        { time: 13.8, label: '00:13.8 — 4. Plain Hose Overflow' },
-        { time: 18.8, label: '00:18.8 — 5. Lever & Poppet Valve Cutaway' },
-        { time: 26.0, label: '00:26.0 — 6. Latch Hands-Free Flood' },
-        { time: 32.4, label: '00:32.4 — 7. Sensing Hole, Air Tube & Diaphragm' },
-        { time: 39.1, label: '00:39.1 — 8. Venturi Throat & Air Suction' },
-        { time: 44.9, label: '00:44.9 — 9. Hole Submerges: Vacuum Trips Latch' },
-        { time: 51.6, label: '00:51.6 — 10. Early Click: Splashback at Half Tank' },
-        { time: 57.0, label: '00:57.0 — 11. Loop: Only Felt That Tiny Hole Drown' }
+        { time: 0.0,  label: '00:00.0 — 1. Cold Open Payoff: Auto Shutoff Snap' },
+        { time: 7.4,  label: '00:07.4 — 2. Bottle Pour: Splash on Hot Engine' },
+        { time: 13.8,  label: '00:13.8 — 3. Underground Tank, Pump & Hose' },
+        { time: 20.2,  label: '00:20.2 — 4. Plain Hose Overflow' },
+        { time: 26.2,  label: '00:26.2 — 5. Lever & Poppet Valve Cutaway' },
+        { time: 33.6,  label: '00:33.6 — 6. Latch Hands-Free Flood' },
+        { time: 41.0,  label: '00:41.0 — 7. Sensing Hole, Air Tube & Diaphragm' },
+        { time: 48.4,  label: '00:48.4 — 8. Venturi Throat & Air Suction' },
+        { time: 54.8,  label: '00:54.8 — 9. Hole Submerges: Vacuum Trips Latch' },
+        { time: 62.2,  label: '01:02.2 — 10. Early Click: Splashback at Half Tank' },
+        { time: 69.2,  label: '01:09.2 — 11. Loop: Only Felt That Tiny Hole Drown' }
       ],
       sfxCues: [
-        { time: 0.0,  sfx: '[5.5-second continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end, prominent, fills full cue]' },
-        { time: 5.5,  sfx: '[4.1-second continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss, prominent, fills full cue]' },
-        { time: 9.6,  sfx: '[4.2-second continuous deep pump motor hum rising, liquid surging through pipe, bubbles, prominent, fills full cue]' },
-        { time: 13.8, sfx: '[5-second continuous unchecked pouring, overflow splashing on concrete, pooling liquid, prominent, fills full cue]' },
-        { time: 18.8, sfx: '[7.2-second continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap, prominent, fills full cue]' },
-        { time: 26.0, sfx: '[6.4-second continuous latch click, steady fuel flow, overflow splashing growing, distant station bell, prominent, fills full cue]' },
-        { time: 32.4, sfx: '[6.7-second continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex, prominent, fills full cue]' },
-        { time: 39.1, sfx: '[5.8-second continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming, prominent, fills full cue]' },
-        { time: 44.9, sfx: '[6.7-second continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip, prominent, fills full cue]' },
-        { time: 51.6, sfx: '[5.4-second continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip, prominent, fills full cue]' },
-        { time: 57.0, sfx: '[5.5-second continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click, prominent, fills full cue]' }
+        { time: 0.0,  sfx: '[7.4-second continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end, prominent, fills full cue]' },
+        { time: 7.4,  sfx: '[6.4-second continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss, prominent, fills full cue]' },
+        { time: 13.8,  sfx: '[6.4-second continuous deep pump motor hum rising, liquid surging through pipe, bubbles, prominent, fills full cue]' },
+        { time: 20.2,  sfx: '[6.0-second continuous unchecked pouring, overflow splashing on concrete, pooling liquid, prominent, fills full cue]' },
+        { time: 26.2,  sfx: '[7.4-second continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap, prominent, fills full cue]' },
+        { time: 33.6,  sfx: '[7.4-second continuous latch click, steady fuel flow, overflow splashing growing, distant station bell, prominent, fills full cue]' },
+        { time: 41.0,  sfx: '[7.4-second continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex, prominent, fills full cue]' },
+        { time: 48.4,  sfx: '[6.4-second continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming, prominent, fills full cue]' },
+        { time: 54.8,  sfx: '[7.4-second continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip, prominent, fills full cue]' },
+        { time: 62.2,  sfx: '[7.0-second continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip, prominent, fills full cue]' },
+        { time: 69.2,  sfx: '[6.0-second continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click, prominent, fills full cue]' }
       ],
       captions: [
         {
@@ -244,98 +244,98 @@
           state: 'curious',
           voPacing: 'normal',
           text: 'This nozzle clicks off by itself, but it never knows your tank is full.',
-          elevenLabsText: '[5.5-second continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end, prominent, fills full cue] This nozzle clicks off by itself, but it never knows your tank is full.',
-          ttsText: '[5.5-second continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end, prominent, fills full cue] This nozzle clicks off by itself, but it never knows your tank is full.'
+          elevenLabsText: '[7.4-second continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end, prominent, fills full cue] This nozzle clicks off by itself, but it never knows your tank is full.',
+          ttsText: '[7.4-second continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end, prominent, fills full cue] This nozzle clicks off by itself, but it never knows your tank is full.'
         },
         {
-          time: 5.5,
+          time: 7.4,
           end: '',
           state: 'serious',
           voPacing: 'normal',
           text: 'Pour from a bottle, and one splash lands on a hot engine.',
-          elevenLabsText: '[4.1-second continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss, prominent, fills full cue] Pour from a bottle, and one splash lands on a hot engine.',
-          ttsText: '[4.1-second continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss, prominent, fills full cue] Pour from a bottle, and one splash lands on a hot engine.'
-        },
-        {
-          time: 9.6,
-          end: '',
-          state: 'curious',
-          voPacing: 'normal',
-          text: 'So fuel hides in an underground tank, pumped up through a hose.',
-          elevenLabsText: '[4.2-second continuous deep pump motor hum rising, liquid surging through pipe, bubbles, prominent, fills full cue] So fuel hides in an underground tank, pumped up through a hose.',
-          ttsText: '[4.2-second continuous deep pump motor hum rising, liquid surging through pipe, bubbles, prominent, fills full cue] So fuel hides in an underground tank, pumped up through a hose.'
+          elevenLabsText: '[6.4-second continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss, prominent, fills full cue] Pour from a bottle, and one splash lands on a hot engine.',
+          ttsText: '[6.4-second continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss, prominent, fills full cue] Pour from a bottle, and one splash lands on a hot engine.'
         },
         {
           time: 13.8,
           end: '',
+          state: 'curious',
+          voPacing: 'normal',
+          text: 'So fuel hides in an underground tank, pumped up through a hose.',
+          elevenLabsText: '[6.4-second continuous deep pump motor hum rising, liquid surging through pipe, bubbles, prominent, fills full cue] So fuel hides in an underground tank, pumped up through a hose.',
+          ttsText: '[6.4-second continuous deep pump motor hum rising, liquid surging through pipe, bubbles, prominent, fills full cue] So fuel hides in an underground tank, pumped up through a hose.'
+        },
+        {
+          time: 20.2,
+          end: '',
           state: 'dramatic',
           voPacing: 'normal',
           text: 'But a plain hose keeps pouring, long after the tank overflows.',
-          elevenLabsText: '[5-second continuous unchecked pouring, overflow splashing on concrete, pooling liquid, prominent, fills full cue] But a plain hose keeps pouring, long after the tank overflows.',
-          ttsText: '[5-second continuous unchecked pouring, overflow splashing on concrete, pooling liquid, prominent, fills full cue] But a plain hose keeps pouring, long after the tank overflows.'
+          elevenLabsText: '[6.0-second continuous unchecked pouring, overflow splashing on concrete, pooling liquid, prominent, fills full cue] But a plain hose keeps pouring, long after the tank overflows.',
+          ttsText: '[6.0-second continuous unchecked pouring, overflow splashing on concrete, pooling liquid, prominent, fills full cue] But a plain hose keeps pouring, long after the tank overflows.'
         },
         {
-          time: 18.8,
+          time: 26.2,
           end: '',
           state: 'excited',
           voPacing: 'fastStart',
           text: 'So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.',
-          elevenLabsText: '[7.2-second continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap, prominent, fills full cue] So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.',
-          ttsText: '[7.2-second continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap, prominent, fills full cue] So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.'
+          elevenLabsText: '[7.4-second continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap, prominent, fills full cue] So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.',
+          ttsText: '[7.4-second continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap, prominent, fills full cue] So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.'
         },
         {
-          time: 26.0,
+          time: 33.6,
           end: '',
           state: 'dramatic',
           voPacing: 'normal',
-          text: 'A latch holds the lever for you, until you look away, and it floods again.',
-          elevenLabsText: '[6.4-second continuous latch click, steady fuel flow, overflow splashing growing, distant station bell, prominent, fills full cue] A latch holds the lever for you, until you look away, and it floods again.',
-          ttsText: '[6.4-second continuous latch click, steady fuel flow, overflow splashing growing, distant station bell, prominent, fills full cue] A latch holds the lever for you, until you look away, and it floods again.'
+          text: 'A latch holds the lever open, until you look away and it floods again.',
+          elevenLabsText: '[7.4-second continuous latch click, steady fuel flow, overflow splashing growing, distant station bell, prominent, fills full cue] A latch holds the lever open, until you look away and it floods again.',
+          ttsText: '[7.4-second continuous latch click, steady fuel flow, overflow splashing growing, distant station bell, prominent, fills full cue] A latch holds the lever open, until you look away and it floods again.'
         },
         {
-          time: 32.4,
+          time: 41.0,
           end: '',
           state: 'curious',
           voPacing: 'normal',
-          text: 'So engineers drill a tiny hole near the tip, with an air tube to a rubber diaphragm.',
-          elevenLabsText: '[6.7-second continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex, prominent, fills full cue] So engineers drill a tiny hole near the tip, with an air tube to a rubber diaphragm.',
-          ttsText: '[6.7-second continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex, prominent, fills full cue] So engineers drill a tiny hole near the tip, with an air tube to a rubber diaphragm.'
+          text: 'Engineers drill a tiny hole near the tip, tube leading to a rubber diaphragm.',
+          elevenLabsText: '[7.4-second continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex, prominent, fills full cue] Engineers drill a tiny hole near the tip, tube leading to a rubber diaphragm.',
+          ttsText: '[7.4-second continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex, prominent, fills full cue] Engineers drill a tiny hole near the tip, tube leading to a rubber diaphragm.'
         },
         {
-          time: 39.1,
+          time: 48.4,
           end: '',
           state: 'excited',
           voPacing: 'normal',
-          text: 'Inside, fuel squeezes through a narrow throat, and that rush sucks air through the tube.',
-          elevenLabsText: '[5.8-second continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming, prominent, fills full cue] Inside, fuel squeezes through a narrow throat, and that rush sucks air through the tube.',
-          ttsText: '[5.8-second continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming, prominent, fills full cue] Inside, fuel squeezes through a narrow throat, and that rush sucks air through the tube.'
+          text: 'Inside, fuel squeezes through a narrow throat, sucking air through that tube.',
+          elevenLabsText: '[6.4-second continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming, prominent, fills full cue] Inside, fuel squeezes through a narrow throat, sucking air through that tube.',
+          ttsText: '[6.4-second continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming, prominent, fills full cue] Inside, fuel squeezes through a narrow throat, sucking air through that tube.'
         },
         {
-          time: 44.9,
+          time: 54.8,
           end: '',
           state: 'dramatic',
           voPacing: 'normal',
-          text: 'When rising fuel covers the hole, the suction grabs the diaphragm, trips the latch. Click.',
-          elevenLabsText: '[6.7-second continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip, prominent, fills full cue] When rising fuel covers the hole, the suction grabs the diaphragm, trips the latch. Click.',
-          ttsText: '[6.7-second continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip, prominent, fills full cue] When rising fuel covers the hole, the suction grabs the diaphragm, trips the latch. Click.'
+          text: 'When fuel covers the hole, suction grabs the diaphragm and trips the latch. Click.',
+          elevenLabsText: '[7.4-second continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip, prominent, fills full cue] When fuel covers the hole, suction grabs the diaphragm and trips the latch. Click.',
+          ttsText: '[7.4-second continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip, prominent, fills full cue] When fuel covers the hole, suction grabs the diaphragm and trips the latch. Click.'
         },
         {
-          time: 51.6,
+          time: 62.2,
           end: '',
           state: 'serious',
           voPacing: 'fastStart',
-          text: 'Squeeze too hard, splashback covers the hole early, and it clicks at half a tank.',
-          elevenLabsText: '[5.4-second continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip, prominent, fills full cue] Squeeze too hard, splashback covers the hole early, and it clicks at half a tank.',
-          ttsText: '[5.4-second continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip, prominent, fills full cue] Squeeze too hard, splashback covers the hole early, and it clicks at half a tank.'
+          text: 'Squeeze too hard, splashback covers the hole early, clicking at half a tank.',
+          elevenLabsText: '[7.0-second continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip, prominent, fills full cue] Squeeze too hard, splashback covers the hole early, clicking at half a tank.',
+          ttsText: '[7.0-second continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip, prominent, fills full cue] Squeeze too hard, splashback covers the hole early, clicking at half a tank.'
         },
         {
-          time: 57.0,
-          end: 62.5,
+          time: 69.2,
+          end: 75.2,
           state: 'whispers',
           voPacing: 'slowStart',
           text: 'It never knew full. It only felt that tiny hole drown.',
-          elevenLabsText: '[5.5-second continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click, prominent, fills full cue] It never knew full. It only felt that tiny hole drown.',
-          ttsText: '[5.5-second continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click, prominent, fills full cue] It never knew full. It only felt that tiny hole drown.'
+          elevenLabsText: '[6.0-second continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click, prominent, fills full cue] It never knew full. It only felt that tiny hole drown.',
+          ttsText: '[6.0-second continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click, prominent, fills full cue] It never knew full. It only felt that tiny hole drown.'
         }
       ],
       fullVoiceoverScript: ''
@@ -2140,10 +2140,21 @@
     }
 
     function updateDirector(t) {
+      // RETIME 2026-12-19 (VO lyric limit 2.0 words/s): piecewise-linear map new 75.2s timeline -> original 62.5s timeline per cue, so all hardcoded beat logic below runs unchanged, proportionally stretched per cue. Captions use __tNew.
+      const __retimeNew = [0.0, 7.4, 13.8, 20.2, 26.2, 33.6, 41.0, 48.4, 54.8, 62.2, 69.2, 75.2];
+      const __retimeOld = [0.0, 5.5, 9.6, 13.8, 18.8, 26.0, 32.4, 39.1, 44.9, 51.6, 57.0, 62.5];
+      const __tNew = t;
+      for (let __i = 0; __i < __retimeNew.length - 1; __i++) {
+        if (t < __retimeNew[__i + 1] || __i === __retimeNew.length - 2) {
+          const __f = Math.max(0, Math.min(1, (t - __retimeNew[__i]) / (__retimeNew[__i + 1] - __retimeNew[__i])));
+          t = __retimeOld[__i] + __f * (__retimeOld[__i + 1] - __retimeOld[__i]);
+          break;
+        }
+      }
       skyUniforms.uTime.value = t;
       let activeCap = CONTENT_DATA.captions[0]?.text || '';
       for (let i = 0; i < CONTENT_DATA.captions.length; i++) {
-        if (t >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
+        if (__tNew >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
       }
       renderFormattedCaption(activeCap);
 

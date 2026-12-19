@@ -1,0 +1,34 @@
+# This Nozzle Never Knows Your Tank Is Full
+Source: Grasfam @Grasfam "Kok selang bensin tahu tangki udah penuh? #shorts" https://www.youtube.com/shorts/wiZcNybEcnI — 121,606 views, 1,097 likes, 79s (yt-dlp metadata 2026-12-19, top of 41 shorts listed; dynabolt P4ESOT0rtME excluded). Storytelling judged from id-orig transcript: bottle spill on hot engine -> underground tank pump -> hose overflows -> lever valve -> latch fails when looking away -> sensing hole + air tube + diaphragm -> venturi suction -> fuel covers hole, click -> splashback false click at half tank -> payoff: never knew full, only hole drowned. ATM own English words, same beat order.
+VO: Dialoq only, ahsiap key, Charon both speakers, consistent. VO LAMA (vo/dialoq/part-01.wav 62.06s, vo/final-mix.wav) TIDAK LAGI VALID: naskah cue 6-10 berubah dan semua timing bergeser; tidak ada log atempo per cue (satu take gabungan, mix_audio.py tanpa atempo, starts hardcoded lama). Regenerate VO utuh via Dialoq setelah quota reset ~15:00 WIB 20 Des 2026, lalu re-mix SFX/backsound ke durasi baru (mix_audio.py TOTAL/starts lama harus diperbarui saat itu). Jangan pakai final-mix.wav lama untuk scene retimed.
+
+## Naskah baru — batas aman lirik VO (Damar 2026-12-19 22:33 WIB)
+Aturan: tiap cue maks 2,0 kata/detik terencana (plafon 2,2), cue ideal 10–14 kata, maks mutlak 16. Window cue = kata/2,0 + 0,4 detik jeda, dibulatkan KE ATAS ke 0,2 detik terdekat. Angka dihitung kata ucapannya. Atempo target 1,00x, maks 1,05x. Tetap 11 cue, tidak ada cue dipecah; beat/fakta kunci/mekanisme dipertahankan. Cue yang teksnya dipotong/diubah: 6, 7, 8, 9, 10.
+Audit: kata total 151 -> 141, cue maks 17 -> 14 kata, durasi 62.5s -> 75.2s.
+1. This nozzle clicks off by itself, but it never knows your tank is full.
+2. Pour from a bottle, and one splash lands on a hot engine.
+3. So fuel hides in an underground tank, pumped up through a hose.
+4. But a plain hose keeps pouring, long after the tank overflows.
+5. So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.
+6. A latch holds the lever open, until you look away and it floods again.
+7. Engineers drill a tiny hole near the tip, tube leading to a rubber diaphragm.
+8. Inside, fuel squeezes through a narrow throat, sucking air through that tube.
+9. When fuel covers the hole, suction grabs the diaphragm and trips the latch. Click.
+10. Squeeze too hard, splashback covers the hole early, clicking at half a tank.
+11. It never knew full. It only felt that tiny hole drown.
+
+## Timing
+| Cue | Kata | Window (s) | Start–End (s) | Kata/detik |
+|---|---|---|---|---|
+| 1 | 14 | 7.4 | 0.0–7.4 | 1.89 |
+| 2 | 12 | 6.4 | 7.4–13.8 | 1.88 |
+| 3 | 12 | 6.4 | 13.8–20.2 | 1.88 |
+| 4 | 11 | 6.0 | 20.2–26.2 | 1.83 |
+| 5 | 14 | 7.4 | 26.2–33.6 | 1.89 |
+| 6 | 14 | 7.4 | 33.6–41.0 | 1.89 |
+| 7 | 14 | 7.4 | 41.0–48.4 | 1.89 |
+| 8 | 12 | 6.4 | 48.4–54.8 | 1.88 |
+| 9 | 14 | 7.4 | 54.8–62.2 | 1.89 |
+| 10 | 13 | 7.0 | 62.2–69.2 | 1.86 |
+| 11 | 11 | 6.0 | 69.2–75.2 | 1.83 |
+| Total | 141 | 75.2 | 0.0–75.2 | 1.88 |
