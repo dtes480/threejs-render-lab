@@ -180,7 +180,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // 1. METADATA, NARRATIVE CHAPTERS, EMOTION STATE, SFX CUES & LOCKED CAPTIONS
-    const TOTAL_DURATION = 73.0;
+    const TOTAL_DURATION = 78.2;
     const CONTENT_DATA = {
       meta: {
         totalDuration: TOTAL_DURATION,
@@ -188,97 +188,97 @@
         watermark: '@wildwarningnew'
       },
       scenes: [
-        { time: 0.0,  label: '00:00 — 1. Payoff: Roof Tank High Above House' },
-        { time: 7.4,  label: '00:07 — 2. Ground Tank Level With Tap: Weak Drip' },
-        { time: 14.4, label: '00:14 — 3. Electric Pump Cycles Every Tap' },
-        { time: 21.9, label: '00:21 — 4. Blackout Kills Pump & Water' },
-        { time: 26.0, label: '00:26 — 5. Crane Lifts Tank to Roof Deck' },
-        { time: 33.4, label: '00:33 — 6. Gravity Head: 0.1 Bar Per Meter' },
-        { time: 41.7, label: '00:41 — 7. Blackout Flow Continues From Roof' },
-        { time: 47.0, label: '00:47 — 8. Upstairs Shower Weak at 1 m Head' },
-        { time: 53.6, label: '00:53 — 9. 7 m Steel Tower & Wider Main Pipe' },
-        { time: 61.9, label: '01:01 — 10. Straighten Bends & Vent Air Bubble' },
-        { time: 67.2, label: '01:07 — 11. Payoff Loop: Stored Pressure' }
+        { time: 0.0,  label: '00:00.0 — 1. Payoff: Roof Tank High Above House' },
+        { time: 7.4,  label: '00:07.4 — 2. Ground Tank Level With Tap: Weak Drip' },
+        { time: 14.8,  label: '00:14.8 — 3. Electric Pump Cycles Every Tap' },
+        { time: 22.2,  label: '00:22.2 — 4. Blackout Kills Pump & Water' },
+        { time: 27.6,  label: '00:27.6 — 5. Crane Lifts Tank to Roof Deck' },
+        { time: 35.0,  label: '00:35.0 — 6. Gravity Head: 0.1 Bar Per Meter' },
+        { time: 42.4,  label: '00:42.4 — 7. Blackout Flow Continues From Roof' },
+        { time: 49.4,  label: '00:49.4 — 8. Upstairs Shower Weak at 1 m Head' },
+        { time: 56.4,  label: '00:56.4 — 9. 7 m Steel Tower & Wider Main Pipe' },
+        { time: 63.8,  label: '01:03.8 — 10. Straighten Bends & Vent Air Bubble' },
+        { time: 70.8,  label: '01:10.8 — 11. Payoff Loop: Stored Pressure' }
       ],
       sfxCues: [
         { time: 0.0,  sfx: '[7.4-second continuous roof tank water sloshing, downpipe rush, strong shower spray, prominent, fills full cue]' },
-        { time: 7.4,  sfx: '[7.0-second continuous slow tap drips echoing, weak trickle, prominent, fills full cue]' },
-        { time: 14.4, sfx: '[7.5-second continuous pump motor starting and stopping repeatedly, pipe vibration, prominent, fills full cue]' },
-        { time: 21.9, sfx: '[4.1-second continuous power cut clunk, pump dying whine, single drip silence, prominent, fills full cue]' },
-        { time: 26.0, sfx: '[7.4-second continuous crane creak, pump filling tank, water level rising gurgle, prominent, fills full cue]' },
-        { time: 33.4, sfx: '[8.3-second continuous deep water pressure rumble rising, gauge ticking, prominent, fills full cue]' },
-        { time: 41.7, sfx: '[5.3-second continuous blackout quiet, steady tap and shower flow continuing, prominent, fills full cue]' },
-        { time: 47.0, sfx: '[6.6-second continuous weak shower trickle sputtering, droplets on tile, prominent, fills full cue]' },
-        { time: 53.6, sfx: '[8.3-second continuous tower steel creaks, pipe widening whoosh, shower strengthening, prominent, fills full cue]' },
-        { time: 61.9, sfx: '[5.3-second continuous air bubble gurgling up vent, pop, flow smoothing steady, prominent, fills full cue]' },
-        { time: 67.2, sfx: '[5.8-second continuous stored pressure hum, whole house water flowing, final shower spray, prominent, fills full cue]' }
+        { time: 7.4,  sfx: '[7.4-second continuous slow tap drips echoing, weak trickle, prominent, fills full cue]' },
+        { time: 14.8,  sfx: '[7.4-second continuous pump motor starting and stopping repeatedly, pipe vibration, prominent, fills full cue]' },
+        { time: 22.2,  sfx: '[5.4-second continuous power cut clunk, pump dying whine, single drip silence, prominent, fills full cue]' },
+        { time: 27.6,  sfx: '[7.4-second continuous crane creak, pump filling tank, water level rising gurgle, prominent, fills full cue]' },
+        { time: 35.0,  sfx: '[7.4-second continuous deep water pressure rumble rising, gauge ticking, prominent, fills full cue]' },
+        { time: 42.4,  sfx: '[7.0-second continuous blackout quiet, steady tap and shower flow continuing, prominent, fills full cue]' },
+        { time: 49.4,  sfx: '[7.0-second continuous weak shower trickle sputtering, droplets on tile, prominent, fills full cue]' },
+        { time: 56.4,  sfx: '[7.4-second continuous tower steel creaks, pipe widening whoosh, shower strengthening, prominent, fills full cue]' },
+        { time: 63.8,  sfx: '[7.0-second continuous air bubble gurgling up vent, pop, flow smoothing steady, prominent, fills full cue]' },
+        { time: 70.8,  sfx: '[7.4-second continuous stored pressure hum, whole house water flowing, final shower spray, prominent, fills full cue]' }
       ],
       captions: [
         {
           time: 0.0, end: '', state: 'curious',
-          text: 'Almost every house puts its water tank on the roof, even though pumping it up there takes work.',
-          elevenLabsText: '[7.4-second continuous roof tank water sloshing, downpipe rush, strong shower spray, prominent, fills full cue] Almost every house puts its water tank on the roof, even though pumping it up there takes work.',
-          ttsText: '[7.4-second continuous roof tank water sloshing, downpipe rush, strong shower spray, prominent, fills full cue] Almost every house puts its water tank on the roof, even though pumping it up there takes work.'
+          text: 'Almost every house puts its water tank on the roof, despite the pumping work.',
+          elevenLabsText: '[7.4-second continuous roof tank water sloshing, downpipe rush, strong shower spray, prominent, fills full cue] Almost every house puts its water tank on the roof, despite the pumping work.',
+          ttsText: '[7.4-second continuous roof tank water sloshing, downpipe rush, strong shower spray, prominent, fills full cue] Almost every house puts its water tank on the roof, despite the pumping work.'
         },
         {
           time: 7.4, end: '', state: 'serious',
-          text: 'Put that tank on the ground, level with the tap, and opening it gives you a drip.',
-          elevenLabsText: '[7.0-second continuous slow tap drips echoing, weak trickle, prominent, fills full cue] Put that tank on the ground, level with the tap, and opening it gives you a drip.',
-          ttsText: '[7.0-second continuous slow tap drips echoing, weak trickle, prominent, fills full cue] Put that tank on the ground, level with the tap, and opening it gives you a drip.'
+          text: 'Put the tank on the ground, level with the tap, and get a drip.',
+          elevenLabsText: '[7.4-second continuous slow tap drips echoing, weak trickle, prominent, fills full cue] Put the tank on the ground, level with the tap, and get a drip.',
+          ttsText: '[7.4-second continuous slow tap drips echoing, weak trickle, prominent, fills full cue] Put the tank on the ground, level with the tap, and get a drip.'
         },
         {
-          time: 14.4, end: '', state: 'excited',
-          text: 'The water has no push, so the pump must wake up every single time you turn a tap.',
-          elevenLabsText: '[7.5-second continuous pump motor starting and stopping repeatedly, pipe vibration, prominent, fills full cue] The water has no push, so the pump must wake up every single time you turn a tap.',
-          ttsText: '[7.5-second continuous pump motor starting and stopping repeatedly, pipe vibration, prominent, fills full cue] The water has no push, so the pump must wake up every single time you turn a tap.'
+          time: 14.8, end: '', state: 'excited',
+          text: 'No push means the pump must wake every single time you turn a tap.',
+          elevenLabsText: '[7.4-second continuous pump motor starting and stopping repeatedly, pipe vibration, prominent, fills full cue] No push means the pump must wake every single time you turn a tap.',
+          ttsText: '[7.4-second continuous pump motor starting and stopping repeatedly, pipe vibration, prominent, fills full cue] No push means the pump must wake every single time you turn a tap.'
         },
         {
-          time: 21.9, end: '', state: 'dramatic', voPacing: 'fastStart',
+          time: 22.2, end: '', state: 'dramatic', voPacing: 'fastStart',
           text: 'Then the power dies, and your water dies with it.',
-          elevenLabsText: '[4.1-second continuous power cut clunk, pump dying whine, single drip silence, prominent, fills full cue] Then the power dies, and your water dies with it.',
-          ttsText: '[4.1-second continuous power cut clunk, pump dying whine, single drip silence, prominent, fills full cue] Then the power dies, and your water dies with it.'
+          elevenLabsText: '[5.4-second continuous power cut clunk, pump dying whine, single drip silence, prominent, fills full cue] Then the power dies, and your water dies with it.',
+          ttsText: '[5.4-second continuous power cut clunk, pump dying whine, single drip silence, prominent, fills full cue] Then the power dies, and your water dies with it.'
         },
         {
-          time: 26.0, end: '', state: 'curious',
-          text: 'Lift the tank to the roof instead. The pump runs once to fill it, then gravity takes over.',
-          elevenLabsText: '[7.4-second continuous crane creak, pump filling tank, water level rising gurgle, prominent, fills full cue] Lift the tank to the roof instead. The pump runs once to fill it, then gravity takes over.',
-          ttsText: '[7.4-second continuous crane creak, pump filling tank, water level rising gurgle, prominent, fills full cue] Lift the tank to the roof instead. The pump runs once to fill it, then gravity takes over.'
+          time: 27.6, end: '', state: 'curious',
+          text: 'Lift it to the roof instead: pump fills it once, then gravity takes over.',
+          elevenLabsText: '[7.4-second continuous crane creak, pump filling tank, water level rising gurgle, prominent, fills full cue] Lift it to the roof instead: pump fills it once, then gravity takes over.',
+          ttsText: '[7.4-second continuous crane creak, pump filling tank, water level rising gurgle, prominent, fills full cue] Lift it to the roof instead: pump fills it once, then gravity takes over.'
         },
         {
-          time: 33.4, end: '', state: 'serious',
-          text: 'Water is heavy, and its own weight shoves it downhill. Every extra meter adds about a tenth of a bar.',
-          elevenLabsText: '[8.3-second continuous deep water pressure rumble rising, gauge ticking, prominent, fills full cue] Water is heavy, and its own weight shoves it downhill. Every extra meter adds about a tenth of a bar.',
-          ttsText: '[8.3-second continuous deep water pressure rumble rising, gauge ticking, prominent, fills full cue] Water is heavy, and its own weight shoves it downhill. Every extra meter adds about a tenth of a bar.'
+          time: 35.0, end: '', state: 'serious',
+          text: 'Its weight shoves water downhill: each extra meter adds a tenth of a bar.',
+          elevenLabsText: '[7.4-second continuous deep water pressure rumble rising, gauge ticking, prominent, fills full cue] Its weight shoves water downhill: each extra meter adds a tenth of a bar.',
+          ttsText: '[7.4-second continuous deep water pressure rumble rising, gauge ticking, prominent, fills full cue] Its weight shoves water downhill: each extra meter adds a tenth of a bar.'
         },
         {
-          time: 41.7, end: '', state: 'excited',
+          time: 42.4, end: '', state: 'excited',
           text: 'Even in a blackout, taps keep flowing until that roof tank runs dry.',
-          elevenLabsText: '[5.3-second continuous blackout quiet, steady tap and shower flow continuing, prominent, fills full cue] Even in a blackout, taps keep flowing until that roof tank runs dry.',
-          ttsText: '[5.3-second continuous blackout quiet, steady tap and shower flow continuing, prominent, fills full cue] Even in a blackout, taps keep flowing until that roof tank runs dry.'
+          elevenLabsText: '[7.0-second continuous blackout quiet, steady tap and shower flow continuing, prominent, fills full cue] Even in a blackout, taps keep flowing until that roof tank runs dry.',
+          ttsText: '[7.0-second continuous blackout quiet, steady tap and shower flow continuing, prominent, fills full cue] Even in a blackout, taps keep flowing until that roof tank runs dry.'
         },
         {
-          time: 47.0, end: '', state: 'serious',
-          text: 'But the upstairs shower is still weak, because it sits just one meter below the tank.',
-          elevenLabsText: '[6.6-second continuous weak shower trickle sputtering, droplets on tile, prominent, fills full cue] But the upstairs shower is still weak, because it sits just one meter below the tank.',
-          ttsText: '[6.6-second continuous weak shower trickle sputtering, droplets on tile, prominent, fills full cue] But the upstairs shower is still weak, because it sits just one meter below the tank.'
+          time: 49.4, end: '', state: 'serious',
+          text: 'But the upstairs shower stays weak, sitting just one meter below the tank.',
+          elevenLabsText: '[7.0-second continuous weak shower trickle sputtering, droplets on tile, prominent, fills full cue] But the upstairs shower stays weak, sitting just one meter below the tank.',
+          ttsText: '[7.0-second continuous weak shower trickle sputtering, droplets on tile, prominent, fills full cue] But the upstairs shower stays weak, sitting just one meter below the tank.'
         },
         {
-          time: 53.6, end: '', state: 'excited',
-          text: 'So raise the tank on a tower, seven meters above the shower if you can, and widen the main pipe.',
-          elevenLabsText: '[8.3-second continuous tower steel creaks, pipe widening whoosh, shower strengthening, prominent, fills full cue] So raise the tank on a tower, seven meters above the shower if you can, and widen the main pipe.',
-          ttsText: '[8.3-second continuous tower steel creaks, pipe widening whoosh, shower strengthening, prominent, fills full cue] So raise the tank on a tower, seven meters above the shower if you can, and widen the main pipe.'
+          time: 56.4, end: '', state: 'excited',
+          text: 'Raise it on a tower, seven meters above the shower, and widen the pipe.',
+          elevenLabsText: '[7.4-second continuous tower steel creaks, pipe widening whoosh, shower strengthening, prominent, fills full cue] Raise it on a tower, seven meters above the shower, and widen the pipe.',
+          ttsText: '[7.4-second continuous tower steel creaks, pipe widening whoosh, shower strengthening, prominent, fills full cue] Raise it on a tower, seven meters above the shower, and widen the pipe.'
         },
         {
-          time: 61.9, end: '', state: 'curious',
+          time: 63.8, end: '', state: 'curious',
           text: 'Straighten the bends, vent the trapped air bubble, and the flow stops stuttering.',
-          elevenLabsText: '[5.3-second continuous air bubble gurgling up vent, pop, flow smoothing steady, prominent, fills full cue] Straighten the bends, vent the trapped air bubble, and the flow stops stuttering.',
-          ttsText: '[5.3-second continuous air bubble gurgling up vent, pop, flow smoothing steady, prominent, fills full cue] Straighten the bends, vent the trapped air bubble, and the flow stops stuttering.'
+          elevenLabsText: '[7.0-second continuous air bubble gurgling up vent, pop, flow smoothing steady, prominent, fills full cue] Straighten the bends, vent the trapped air bubble, and the flow stops stuttering.',
+          ttsText: '[7.0-second continuous air bubble gurgling up vent, pop, flow smoothing steady, prominent, fills full cue] Straighten the bends, vent the trapped air bubble, and the flow stops stuttering.'
         },
         {
-          time: 67.2, end: 73.0, state: 'whispers',
+          time: 70.8, end: 78.2, state: 'whispers',
           text: 'That roof tank was never storage. It is stored pressure for the whole house.',
-          elevenLabsText: '[5.8-second continuous stored pressure hum, whole house water flowing, final shower spray, prominent, fills full cue] That roof tank was never storage. It is stored pressure for the whole house.',
-          ttsText: '[5.8-second continuous stored pressure hum, whole house water flowing, final shower spray, prominent, fills full cue] That roof tank was never storage. It is stored pressure for the whole house.'
+          elevenLabsText: '[7.4-second continuous stored pressure hum, whole house water flowing, final shower spray, prominent, fills full cue] That roof tank was never storage. It is stored pressure for the whole house.',
+          ttsText: '[7.4-second continuous stored pressure hum, whole house water flowing, final shower spray, prominent, fills full cue] That roof tank was never storage. It is stored pressure for the whole house.'
         }
       ],
       fullVoiceoverScript: ''
@@ -1974,9 +1974,20 @@
     }
 
     function updateDirector(t) {
+      // RETIME 2026-12-19 (VO lyric limit 2.0 words/s): piecewise-linear map new 78.2s timeline -> original 73.0s timeline per cue, so all hardcoded beat logic below runs unchanged, proportionally stretched per cue. Captions use __tNew.
+      const __retimeNew = [0.0, 7.4, 14.8, 22.2, 27.6, 35.0, 42.4, 49.4, 56.4, 63.8, 70.8, 78.2];
+      const __retimeOld = [0.0, 7.4, 14.4, 21.9, 26.0, 33.4, 41.7, 47.0, 53.6, 61.9, 67.2, 73.0];
+      const __tNew = t;
+      for (let __i = 0; __i < __retimeNew.length - 1; __i++) {
+        if (t < __retimeNew[__i + 1] || __i === __retimeNew.length - 2) {
+          const __f = Math.max(0, Math.min(1, (t - __retimeNew[__i]) / (__retimeNew[__i + 1] - __retimeNew[__i])));
+          t = __retimeOld[__i] + __f * (__retimeOld[__i + 1] - __retimeOld[__i]);
+          break;
+        }
+      }
       let activeCap = CONTENT_DATA.captions[0]?.text || '';
       for (let i = 0; i < CONTENT_DATA.captions.length; i++) {
-        if (t >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
+        if (__tNew >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
       }
       renderFormattedCaption(activeCap);
 

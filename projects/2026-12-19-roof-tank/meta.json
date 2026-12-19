@@ -1,1 +1,9 @@
-{"title":"Your Roof Tank Is Stored Pressure","durationSec":73.0,"status":"ready"}
+{
+ "title": "Your Roof Tank Is Stored Pressure",
+ "durationSec": 78.2,
+ "cueCount": 11,
+ "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md, caption scene persis kata per kata",
+ "lyricSafeLimit": "lolos batas aman 2,0 kata/detik (plafon 2,2), cue maks 14 kata",
+ "sceneSource": "gemini-result-retimed.html"
+}
