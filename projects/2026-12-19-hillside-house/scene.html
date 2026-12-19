@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Hillside House Fights the Whole Slope</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090e16;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #5cb3f6;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    /* Telemetry HUD (Glassmorphic Top-Right & Rendered to 1080p; hidden by default for clean framing) */
+    #physics-hud {
+      position: absolute;
+      top: 12%;
+      right: 6%;
+      z-index: 22;
+      pointer-events: none;
+      background: rgba(18, 25, 38, 0.72);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 7px 11px;
+      color: #f1f5f9;
+      font-size: 10.5px;
+      line-height: 1.42;
+      font-variant-numeric: tabular-nums;
+      min-width: 132px;
+      box-shadow: 0 6px 18px rgba(10, 15, 26, 0.28);
+      display: none;
+    }
+    .phys-row { display: flex; justify-content: space-between; gap: 10px; }
+    .phys-label { color: #cbd5e1; font-weight: 500; }
+    .phys-val { font-weight: 700; color: #7dd3fc; }
+    .phys-val.ok { color: #86efac; }
+    .phys-val.warn { color: #fde68a; }
+    .phys-val.crit { color: #fca5a5; }
+
+    /* Screen Flash Overlay (Impact / Transition Pulse) */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #eef6ff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    /* 3D Callout Pills (Kept empty for unobstructed action) */
+    #callouts-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+    .studio-callout {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.9);
+      opacity: 0;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 20px rgba(10, 15, 26, 0.28);
+      pointer-events: none;
+    }
+    .studio-callout.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .studio-callout.dark {
+      background: rgba(20, 27, 39, 0.78);
+      color: #f8fafc;
+    }
+    .studio-callout.orange {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.9), rgba(234, 88, 12, 0.94));
+      color: #fffaf5;
+      border-color: rgba(255, 237, 213, 0.45);
+    }
+    .studio-callout.xray {
+      background: rgba(14, 116, 144, 0.84);
+      color: #ecfeff;
+      border-color: rgba(103, 232, 249, 0.5);
+    }
+    .studio-callout.small {
+      font-size: 9.8px;
+      padding: 4px 10px;
+      border-radius: 9px;
+    }
+    .studio-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: rgba(249, 115, 22, 0.95);
+      color: #fffaf5;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Subtitle & Watermark Pill */
+    #caption-bar {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      z-index: 26;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #caption-text {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(22, 29, 42, 0.68) 0%, rgba(15, 20, 30, 0.82) 100%);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      color: #f8fafc;
+      font-size: 13px;
+      line-height: 1.42;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 9px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(10, 15, 26, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-shadow: 0 1px 2px rgba(10, 14, 22, 0.4);
+    }
+    .cap-accent { color: #fde68a; font-weight: 700; }
+    .cap-sfx { color: #38bdf8; font-weight: 700; font-style: italic; }
+
+    #watermark-pill {
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.62);
+      color: rgba(241, 245, 249, 0.92);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <canvas id="gl-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <div id="physics-hud">
+      <div class="phys-row"><span id="lbl-m1" class="phys-label">Slope:</span><span id="ph-m1" class="phys-val">33.4°</span></div>
+      <div class="phys-row"><span id="lbl-m2" class="phys-label">Safety F:</span><span id="ph-m2" class="phys-val">1.85</span></div>
+      <div class="phys-row"><span id="lbl-m3" class="phys-label">Water:</span><span id="ph-m3" class="phys-val">Low</span></div>
+      <div class="phys-row"><span id="lbl-out" class="phys-label">State:</span><span id="ph-out" class="phys-val ok">Anchored</span></div>
+    </div>
+
+    <div id="callouts-layer"></div>
+
+    <div id="caption-bar">
+      <div id="caption-text"></div>
+      <div id="watermark-pill">@wildwarningnew</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // 1. METADATA, NARRATIVE CHAPTERS, EMOTION STATE, SFX CUES & TEXT-ONLY ELEVENLABS-READY CAPTIONS
+    const TOTAL_DURATION = 71.8;
+    const CONTENT_DATA = {
+      meta: {
+        totalDuration: TOTAL_DURATION,
+        title: 'A Hillside House Fights the Whole Slope',
+        watermark: '@wildwarningnew'
+      },
+      scenes: [
+        { time: 0.0,  label: '00:00 — 1. Cold Open: Finished Hillside System' },
+        { time: 7.0,  label: '00:07 — 2. Gravity Slide on Bare Slope' },
+        { time: 14.0, label: '00:14 — 3. Unequal Concrete Stilts Level Floor' },
+        { time: 20.4, label: '00:20 — 4. Heavy Rain Erodes Stilt Footings' },
+        { time: 26.8, label: '00:26 — 5. Stepped Drainage Channel Slows Water' },
+        { time: 33.2, label: '00:33 — 6. Slope Creep Bends Stilts' },
+        { time: 39.6, label: '00:39 — 7. Bored Piles Anchored Into Bedrock' },
+        { time: 46.0, label: '00:46 — 8. Saturated Slope Landslide' },
+        { time: 52.0, label: '00:52 — 9. Soil Nails, Shotcrete & Drain Pipes' },
+        { time: 58.4, label: '00:58 — 10. Endless Wet Zigzag Staircase' },
+        { time: 65.4, label: '01:05 — 11. Inclined Lift Payoff & Loop' }
+      ],
+      sfxCues: [
+        { time: 0.0,  sfx: '[7.0-second continuous lift cable winch whirring, stepped drain water foaming, hillside wind, prominent, fills full cue]' },
+        { time: 7.0,  sfx: '[7.0-second continuous soil shearing rumble, house sliding and creaking downhill, stones rolling, prominent, fills full cue]' },
+        { time: 14.0, sfx: '[6.4-second continuous concrete stilts rising and locking, timber beams creaking level, prominent, fills full cue]' },
+        { time: 20.4, sfx: '[6.4-second continuous heavy rain, runoff rushing, soil eroding and splashing around footings, prominent, fills full cue]' },
+        { time: 26.8, sfx: '[6.4-second continuous channel water cascading step by step, foam splashes slowing, prominent, fills full cue]' },
+        { time: 33.2, sfx: '[6.4-second continuous slow soil creep grinding, concrete cracking under strain, trees creaking, prominent, fills full cue]' },
+        { time: 39.6, sfx: '[6.4-second continuous rotary drill boring soil then grinding bedrock, concrete pouring, prominent, fills full cue]' },
+        { time: 46.0, sfx: '[6.0-second continuous multi-day rain, saturated soil slumping, mudslide roaring down, prominent, fills full cue]' },
+        { time: 52.0, sfx: '[6.4-second continuous soil-nail drilling, shotcrete spray hissing, drain pipes trickling, prominent, fills full cue]' },
+        { time: 58.4, sfx: '[7.0-second continuous wet footsteps echoing on long staircase, bag slipping and tumbling down steps, prominent, fills full cue]' },
+        { time: 65.4, sfx: '[6.4-second continuous inclined lift winch pulling cable, cabin wheels on rails, arrival clunk, prominent, fills full cue]' }
+      ],
+      captions: [
+        {
+          time: 0.0,
+          end: '',
+          state: 'curious',
+          text: 'A steep slope house gets the best view, if slope lets it stay.',
+          elevenLabsText: '[7.0-second continuous lift cable winch whirring, stepped drain water foaming, hillside wind, prominent, fills full cue] A steep slope house gets the best view, if slope lets it stay.',
+          ttsText: '[7.0-second continuous lift cable winch whirring, stepped drain water foaming, hillside wind, prominent, fills full cue] A steep slope house gets the best view, if slope lets it stay.'
+        },
+        {
+          time: 7.0,
+          end: '',
+          state: 'dramatic',
+          text: 'Set it flat, and gravity wins: the whole house slides toward the valley.',
+          elevenLabsText: '[7.0-second continuous soil shearing rumble, house sliding and creaking downhill, stones rolling, prominent, fills full cue] Set it flat, and gravity wins: the whole house slides toward the valley.',
+          ttsText: '[7.0-second continuous soil shearing rumble, house sliding and creaking downhill, stones rolling, prominent, fills full cue] Set it flat, and gravity wins: the whole house slides toward the valley.'
+        },
+        {
+          time: 14.0,
+          end: '',
+          state: 'serious',
+          text: 'Lift on concrete stilts, short uphill, tall downhill, until floor sits level.',
+          elevenLabsText: '[6.4-second continuous concrete stilts rising and locking, timber beams creaking level, prominent, fills full cue] Lift on concrete stilts, short uphill, tall downhill, until floor sits level.',
+          ttsText: '[6.4-second continuous concrete stilts rising and locking, timber beams creaking level, prominent, fills full cue] Lift on concrete stilts, short uphill, tall downhill, until floor sits level.'
+        },
+        {
+          time: 20.4,
+          end: '',
+          state: 'dramatic',
+          text: 'Heavy rain sends slope water downhill, carving soil from under every stilt.',
+          elevenLabsText: '[6.4-second continuous heavy rain, runoff rushing, soil eroding and splashing around footings, prominent, fills full cue] Heavy rain sends slope water downhill, carving soil from under every stilt.',
+          ttsText: '[6.4-second continuous heavy rain, runoff rushing, soil eroding and splashing around footings, prominent, fills full cue] Heavy rain sends slope water downhill, carving soil from under every stilt.'
+        },
+        {
+          time: 26.8,
+          end: '',
+          state: 'serious',
+          text: 'Catch water above, walk it down stepped channels, slowing step by step.',
+          elevenLabsText: '[6.4-second continuous channel water cascading step by step, foam splashes slowing, prominent, fills full cue] Catch water above, walk it down stepped channels, slowing step by step.',
+          ttsText: '[6.4-second continuous channel water cascading step by step, foam splashes slowing, prominent, fills full cue] Catch water above, walk it down stepped channels, slowing step by step.'
+        },
+        {
+          time: 33.2,
+          end: '',
+          state: 'dramatic',
+          text: 'The slope creeps downhill yearly, dragging stilts until they lean and bend.',
+          elevenLabsText: '[6.4-second continuous slow soil creep grinding, concrete cracking under strain, trees creaking, prominent, fills full cue] The slope creeps downhill yearly, dragging stilts until they lean and bend.',
+          ttsText: '[6.4-second continuous slow soil creep grinding, concrete cracking under strain, trees creaking, prominent, fills full cue] The slope creeps downhill yearly, dragging stilts until they lean and bend.'
+        },
+        {
+          time: 39.6,
+          end: '',
+          state: 'excited',
+          text: 'Drill bored piles through loose soil, anchoring every pile into solid bedrock.',
+          elevenLabsText: '[6.4-second continuous rotary drill boring soil then grinding bedrock, concrete pouring, prominent, fills full cue] Drill bored piles through loose soil, anchoring every pile into solid bedrock.',
+          ttsText: '[6.4-second continuous rotary drill boring soil then grinding bedrock, concrete pouring, prominent, fills full cue] Drill bored piles through loose soil, anchoring every pile into solid bedrock.'
+        },
+        {
+          time: 46.0,
+          end: '',
+          state: 'dramatic',
+          text: 'Days of rain soak it heavy; slope slips, buries the house.',
+          elevenLabsText: '[6.0-second continuous multi-day rain, saturated soil slumping, mudslide roaring down, prominent, fills full cue] Days of rain soak it heavy; slope slips, buries the house.',
+          ttsText: '[6.0-second continuous multi-day rain, saturated soil slumping, mudslide roaring down, prominent, fills full cue] Days of rain soak it heavy; slope slips, buries the house.'
+        },
+        {
+          time: 52.0,
+          end: '',
+          state: 'excited',
+          text: 'Nail the slope with steel bars, spray concrete, pipe trapped water out.',
+          elevenLabsText: '[6.4-second continuous soil-nail drilling, shotcrete spray hissing, drain pipes trickling, prominent, fills full cue] Nail the slope with steel bars, spray concrete, pipe trapped water out.',
+          ttsText: '[6.4-second continuous soil-nail drilling, shotcrete spray hissing, drain pipes trickling, prominent, fills full cue] Nail the slope with steel bars, spray concrete, pipe trapped water out.'
+        },
+        {
+          time: 58.4,
+          end: '',
+          state: 'serious',
+          text: 'Only climb remains: stairs longer than house height, one wet slip from disaster.',
+          elevenLabsText: '[7.0-second continuous wet footsteps echoing on long staircase, bag slipping and tumbling down steps, prominent, fills full cue] Only climb remains: stairs longer than house height, one wet slip from disaster.',
+          ttsText: '[7.0-second continuous wet footsteps echoing on long staircase, bag slipping and tumbling down steps, prominent, fills full cue] Only climb remains: stairs longer than house height, one wet slip from disaster.'
+        },
+        {
+          time: 65.4,
+          end: 71.8,
+          state: 'excited',
+          text: 'Inclined lift, cable pulled on rails, reaches door. View yours. Slope loses.',
+          elevenLabsText: '[6.4-second continuous inclined lift winch pulling cable, cabin wheels on rails, arrival clunk, prominent, fills full cue] Inclined lift, cable pulled on rails, reaches door. View yours. Slope loses.',
+          ttsText: '[6.4-second continuous inclined lift winch pulling cable, cabin wheels on rails, arrival clunk, prominent, fills full cue] Inclined lift, cable pulled on rails, reaches door. View yours. Slope loses.'
+        }
+      ],
+      fullVoiceoverScript: ''
+    };
+    CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+
+    // 2. REAL-WORLD PARAMETRIC CAD DIMENSIONS (SCALE: 1 scene unit = 4.0 real meters)
+    const DIMS = {
+      scale: 0.25,          // 1 m = 0.25 units
+      dioramaXMin: -2.45,
+      dioramaXMax: 2.38,
+      dioramaZMin: -1.62,
+      dioramaZMax: 1.52,
+      baseY: -2.05,
+      houseXMin: -0.56,
+      houseXMax: 0.72,
+      houseZMin: -0.80,
+      houseZMax: 0.80,
+      deckXMax: 1.16,
+      houseFloorY: 1.72,
+      pileRadius: 0.075,    // 0.60 m diameter bored pile
+      stiltRadius: 0.055,
+      stepCount: 9,
+      stepDropM: 0.55,
+      xrayTriggerRadius: 3.1
+    };
+
+    // 3. THREE.JS SETUP (42 DEG 9:16 CINEMA LENS)
+    const shell = document.getElementById('app-shell');
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.14;
+    renderer.localClippingEnabled = false;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2('#9dc3dc', 0.022);
+
+    const camera = new THREE.PerspectiveCamera(42, 9 / 16, 0.1, 220);
+    camera.position.set(5.9, 2.75, 7.6);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enabled = false;
+    controls.enableDamping = true;
+    controls.target.set(0.22, 0.96, -0.05);
+
+    // 3B. 4-CHANNEL PROCEDURAL PBR GENERATOR (ALBEDO + SOBEL NORMAL + CAVITY AO)
+    function heightCanvasToNormalAndAOTextures(heightCanvas, strength = 2.4, repeatX = 1, repeatY = 1) {
+      const w = heightCanvas.width;
+      const h = heightCanvas.height;
+      const ctx = heightCanvas.getContext('2d');
+      const src = ctx.getImageData(0, 0, w, h).data;
+
+      const normCanvas = document.createElement('canvas');
+      normCanvas.width = w;
+      normCanvas.height = h;
+      const normCtx = normCanvas.getContext('2d');
+      const normImg = normCtx.createImageData(w, h);
+
+      const aoCanvas = document.createElement('canvas');
+      aoCanvas.width = w;
+      aoCanvas.height = h;
+      const aoCtx = aoCanvas.getContext('2d');
+      const aoImg = aoCtx.createImageData(w, h);
+
+      const sample = (x, y) => {
+        const wx = (x + w) % w;
+        const wy = (y + h) % h;
+        return src[(wy * w + wx) * 4] / 255;
+      };
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = sample(x - 1, y - 1), t = sample(x, y - 1), tr = sample(x + 1, y - 1);
+          const l = sample(x - 1, y),      c = sample(x, y),     r = sample(x + 1, y);
+          const bl = sample(x - 1, y + 1), b = sample(x, y + 1), br = sample(x + 1, y + 1);
+
+          const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
+          const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
+          let nx = -dx * strength;
+          let ny = -dy * strength;
+          let nz = 1.0;
+          const invLen = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= invLen; ny *= invLen; nz *= invLen;
+
+          const idx = (y * w + x) * 4;
+          normImg.data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+          normImg.data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          normImg.data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          normImg.data[idx + 3] = 255;
+
+          const localAvg = (tl + t + tr + l + r + bl + b + br) / 8;
+          const cavity = THREE.MathUtils.clamp(1.0 - Math.max(0, localAvg - c) * 2.5, 0.35, 1.0);
+          const aoByte = Math.round(cavity * 255);
+          aoImg.data[idx] = aoByte;
+          aoImg.data[idx + 1] = aoByte;
+          aoImg.data[idx + 2] = aoByte;
+          aoImg.data[idx + 3] = 255;
+        }
+      }
+      normCtx.putImageData(normImg, 0, 0);
+      aoCtx.putImageData(aoImg, 0, 0);
+
+      const normalMap = new THREE.CanvasTexture(normCanvas);
+      const aoMap = new THREE.CanvasTexture(aoCanvas);
+      [normalMap, aoMap].forEach((tex) => {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+      });
+      return { normalMap, aoMap };
+    }
+
+    // 3C. FRESNEL CAMERA X-RAY ENGINE, 3D EXPLAINER ARROWS & COLLISION GUARD
+    const blockerMeshes = [];
+    const layer1XRayMaterials = [];
+    const layer2XRayMaterials = [];
+
+    function smooth01(t) {
+      const c = THREE.MathUtils.clamp(t, 0, 1);
+      return c * c * (3 - 2 * c);
+    }
+
+    // Single source of truth for slope elevation profile (x in [-2.45, +2.38])
+    function getTerrainHeightBase(x) {
+      if (x <= -1.90) return 3.12 + Math.sin((x + 2.2) * 3.1) * 0.03;
+      if (x <= -0.92) {
+        const u = (x - (-1.90)) / (-0.92 - (-1.90));
+        return THREE.MathUtils.lerp(3.12, 1.66, smooth01(u) * 0.25 + u * 0.75);
+      }
+      if (x <= -0.68) {
+        const u = (x - (-0.92)) / 0.24;
+        return THREE.MathUtils.lerp(1.66, 1.60, u);
+      }
+      if (x <= 1.80) {
+        return 1.60 - (x + 0.68) * 0.655;
+      }
+      const u = smooth01((x - 1.80) / 0.58);
+      return THREE.MathUtils.lerp(-0.025, -0.22, u);
+    }
+
+    function getTerrainHeight(x, z = 0) {
+      const base = getTerrainHeightBase(x);
+      const undul = (Math.sin(x * 2.1 + z * 1.4) * 0.018 + Math.cos(z * 2.8 - x * 1.1) * 0.012);
+      const dampen = (x > -0.96 && x < -0.64) ? 0.1 : 1.0;
+      return base + undul * dampen;
+    }
+
+    function registerXRayMaterial(mat, layer = 1, rimHex = '#38bdf8') {
+      const uniforms = {
+        uXRayFactor: { value: 0.0 },
+        uXRayRimColor: { value: new THREE.Color(rimHex) }
+      };
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uXRayFactor = uniforms.uXRayFactor;
+        shader.uniforms.uXRayRimColor = uniforms.uXRayRimColor;
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             uniform float uXRayFactor;
+             uniform vec3 uXRayRimColor;`
+          )
+          .replace(
+            '#include <dithering_fragment>',
+            `if (uXRayFactor > 0.01) {
+               vec3 vDir = normalize(vViewPosition);
+               float fresnel = pow(1.0 - abs(dot(normalize(vNormal), vDir)), 2.4);
+               gl_FragColor.rgb = mix(gl_FragColor.rgb, uXRayRimColor * (0.45 + fresnel * 1.45), uXRayFactor * (0.35 + fresnel * 0.65));
+               gl_FragColor.a = mix(gl_FragColor.a, clamp(0.06 + fresnel * 0.62, 0.06, 0.72), uXRayFactor);
+             }
+             #include <dithering_fragment>`
+          );
+      };
+      const entry = {
+        mat,
+        uniforms,
+        baseOpacity: mat.opacity !== undefined ? mat.opacity : 1.0
+      };
+      if (layer === 1) layer1XRayMaterials.push(entry);
+      else layer2XRayMaterials.push(entry);
+      return mat;
+    }
+
+    function applyXRayState(layer1Factor, layer2Factor = 0.0) {
+      const applyGroup = (list, rawF) => {
+        const f = THREE.MathUtils.clamp(rawF, 0, 1);
+        for (let i = 0; i < list.length; i++) {
+          const entry = list[i];
+          entry.uniforms.uXRayFactor.value = f;
+          entry.mat.transparent = f > 0.01 || entry.baseOpacity < 1.0;
+          entry.mat.depthWrite = f < 0.08 && entry.baseOpacity >= 0.99;
+        }
+      };
+      applyGroup(layer1XRayMaterials, layer1Factor);
+      applyGroup(layer2XRayMaterials, layer2Factor);
+    }
+
+    function createExplainerArrow({ points, color = '#f97316', radius = 0.022, headLength = 0.13, headRadius = 0.056, chevronCount = 3 }) {
+      const group = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3(points);
+      const totalLen = curve.getLength();
+      const shaftFraction = Math.max(0.1, (totalLen - headLength) / totalLen);
+      const shaftPts = [];
+      for (let i = 0; i <= 20; i++) shaftPts.push(curve.getPointAt((i / 20) * shaftFraction));
+      const shaftCurve = new THREE.CatmullRomCurve3(shaftPts);
+      const shaftGeo = new THREE.TubeGeometry(shaftCurve, 20, radius, 10, false);
+      const arrowMat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.15 });
+      group.add(new THREE.Mesh(shaftGeo, arrowMat));
+      const headGeo = new THREE.ConeGeometry(headRadius, headLength, 14);
+      headGeo.translate(0, headLength * 0.5, 0);
+      headGeo.rotateX(Math.PI * 0.5);
+      const headMesh = new THREE.Mesh(headGeo, arrowMat);
+      const tipStart = curve.getPointAt(shaftFraction);
+      const tipDir = curve.getTangentAt(Math.min(1.0, shaftFraction + 0.02)).normalize();
+      headMesh.position.copy(tipStart);
+      headMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tipDir);
+      group.add(headMesh);
+      const ringGeo = new THREE.TorusGeometry(radius * 1.5, radius * 0.35, 8, 16);
+      const ringMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 });
+      const rings = [];
+      for (let i = 0; i < chevronCount; i++) {
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        group.add(ring);
+        rings.push({ mesh: ring, offset: i / chevronCount });
+      }
+      group.userData.updateFlow = (t, speed = 0.85) => {
+        for (let i = 0; i < rings.length; i++) {
+          const u = ((t * speed + rings[i].offset) % 1.0) * shaftFraction;
+          rings[i].mesh.position.copy(curve.getPointAt(u));
+          rings[i].mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), curve.getTangentAt(u).normalize());
+        }
+      };
+      return group;
+    }
+
+    const _raycaster = new THREE.Raycaster();
+    function enforceCameraClearance(camPos, camLook, minHeroDist = 5.6) {
+      const floorY = getTerrainHeight(camPos.x, camPos.z) + 0.55;
+      if (camPos.y < Math.max(floorY, -0.8)) camPos.y = Math.max(floorY, -0.8);
+      const toCam = camPos.clone().sub(camLook);
+      const dist = toCam.length();
+      if (dist < minHeroDist && dist > 0.0001) {
+        toCam.normalize().multiplyScalar(minHeroDist);
+        camPos.copy(camLook).add(toCam);
+      }
+      if (blockerMeshes.length > 0 && dist > 0.01) {
+        const dir = toCam.clone().normalize();
+        _raycaster.set(camLook, dir);
+        _raycaster.far = dist;
+        const hits = _raycaster.intersectObjects(blockerMeshes, true);
+        if (hits.length > 0 && hits[0].distance > minHeroDist * 0.85) {
+          camPos.copy(camLook).addScaledVector(dir, hits[0].distance * 0.92);
+        }
+      }
+      return camPos;
+    }
+
+    // DETERMINISTIC PRNG for crisp reproducible PBR textures and foliage
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // PROCEDURAL PBR TEXTURE FACTORY
+    function makeCanvas(w = 256, h = 256) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      return c;
+    }
+
+    function finalizeTex(c, repeatX = 1, repeatY = 1, srgb = true) {
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repeatX, repeatY);
+      t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.needsUpdate = true;
+      return t;
+    }
+
+    function makeConcretePBR(baseHex = '#bbb7ae', darkHex = '#7f7c74', repeatX = 2, repeatY = 2, isShotcrete = false) {
+      const rng = mulberry32(isShotcrete ? 4111 : 1024);
+      const sz = 256;
+      const cc = makeCanvas(sz, sz), hc = makeCanvas(sz, sz);
+      const ctx = cc.getContext('2d'), htx = hc.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, sz, sz);
+      htx.fillStyle = '#808080'; htx.fillRect(0, 0, sz, sz);
+
+      // Coarse patches
+      for (let i = 0; i < (isShotcrete ? 1600 : 650); i++) {
+        const x = rng() * sz, y = rng() * sz, r = isShotcrete ? (1.5 + rng() * 5.2) : (1.0 + rng() * 3.5);
+        const shade = rng();
+        ctx.fillStyle = shade > 0.55 ? `rgba(235,232,224,${isShotcrete ? 0.22 : 0.14})` : `rgba(88,85,78,${isShotcrete ? 0.26 : 0.14})`;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        const hv = Math.round(shade > 0.5 ? 160 + rng() * 75 : 55 + rng() * 75);
+        htx.fillStyle = `rgba(${hv},${hv},${hv},0.36)`;
+        htx.beginPath(); htx.arc(x, y, r, 0, Math.PI * 2); htx.fill();
+      }
+      // Fine aggregate speckle
+      for (let i = 0; i < 2400; i++) {
+        const x = rng() * sz, y = rng() * sz, s = 0.8 + rng() * 1.4;
+        ctx.fillStyle = rng() > 0.5 ? 'rgba(60,58,54,0.28)' : 'rgba(245,244,240,0.25)';
+        ctx.fillRect(x, y, s, s);
+      }
+      if (!isShotcrete) {
+        // Horizontal formwork seams & tie-rod dimples
+        ctx.strokeStyle = darkHex; ctx.globalAlpha = 0.36; ctx.lineWidth = 1.5;
+        htx.strokeStyle = '#383838'; htx.lineWidth = 2;
+        for (let y = 64; y < sz; y += 64) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(sz, y); ctx.stroke();
+          htx.beginPath(); htx.moveTo(0, y); htx.lineTo(sz, y); htx.stroke();
+        }
+        ctx.globalAlpha = 0.45;
+        for (let y = 32; y < sz; y += 64) {
+          for (let x = 48; x < sz; x += 96) {
+            ctx.fillStyle = '#4e4b45'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+            htx.fillStyle = '#1f1f1f'; htx.beginPath(); htx.arc(x, y, 2.5, 0, Math.PI * 2); htx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        // Damp vertical streaks & rough nozzle ribs
+        for (let i = 0; i < 24; i++) {
+          const x = rng() * sz, w = 4 + rng() * 14;
+          const grad = ctx.createLinearGradient(0, 0, 0, sz);
+          grad.addColorStop(0, 'rgba(72,70,62,0.18)');
+          grad.addColorStop(0.6, 'rgba(65,64,58,0.06)');
+          grad.addColorStop(1, 'rgba(60,58,52,0)');
+          ctx.fillStyle = grad; ctx.fillRect(x, 0, w, sz);
+        }
+      }
+      const map = finalizeTex(cc, repeatX, repeatY, true);
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, isShotcrete ? 4.2 : 2.1, repeatX, repeatY);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeGrassPBR(repeatX = 4, repeatY = 3) {
+      const rng = mulberry32(2049);
+      const sz = 256;
+      const cc = makeCanvas(sz, sz), hc = makeCanvas(sz, sz);
+      const ctx = cc.getContext('2d'), htx = hc.getContext('2d');
+      ctx.fillStyle = '#4a7735'; ctx.fillRect(0, 0, sz, sz);
+      htx.fillStyle = '#7c7c7c'; htx.fillRect(0, 0, sz, sz);
+      for (let i = 0; i < 500; i++) {
+        const x = rng() * sz, y = rng() * sz, r = 6 + rng() * 18;
+        ctx.fillStyle = rng() > 0.45 ? 'rgba(92,135,54,0.16)' : (rng() > 0.5 ? 'rgba(54,84,36,0.18)' : 'rgba(130,118,56,0.12)');
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = 0; i < 3200; i++) {
+        const x = rng() * sz, y = rng() * sz, len = 3 + rng() * 7;
+        const ang = (rng() - 0.5) * 1.4;
+        const bright = rng();
+        ctx.strokeStyle = bright > 0.72 ? '#7eaa47' : (bright > 0.35 ? '#467231' : '#315224');
+        ctx.lineWidth = 1.0 + rng() * 0.8;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); ctx.stroke();
+        const hv = Math.round(110 + bright * 120);
+        htx.strokeStyle = `rgb(${hv},${hv},${hv})`; htx.beginPath(); htx.moveTo(x, y); htx.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); htx.stroke();
+      }
+      const map = finalizeTex(cc, repeatX, repeatY, true);
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 2.5, repeatX, repeatY);
+      return { map, normalMap, aoMap };
+    }
+
+    // Layered geology texture where UV.y = 1 is terrain surface, UV.y = 0 is bottom of bedrock (-2.05)
+    function makeStrataPBR() {
+      const rng = mulberry32(8871);
+      const w = 512, h = 512;
+      const cc = makeCanvas(w, h), hc = makeCanvas(w, h);
+      const ctx = cc.getContext('2d'), htx = hc.getContext('2d');
+      // Base vertical strata gradient
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0.00, '#4f7a34'); // turf edge
+      g.addColorStop(0.04, '#3f5a27');
+      g.addColorStop(0.055, '#4c3423'); // dark topsoil
+      g.addColorStop(0.16, '#5b3d28');
+      g.addColorStop(0.18, '#a4693b'); // warm clay
+      g.addColorStop(0.42, '#8f5732');
+      g.addColorStop(0.45, '#8a806d'); // weathered rock
+      g.addColorStop(0.66, '#71695c');
+      g.addColorStop(0.69, '#4c535d'); // fractured solid bedrock
+      g.addColorStop(1.00, '#323842');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      htx.fillStyle = '#808080'; htx.fillRect(0, 0, w, h);
+
+      // Subtle wavy strata bedding lines
+      for (let i = 0; i < 42; i++) {
+        const y0 = rng() * h;
+        const isRock = y0 > h * 0.44;
+        ctx.strokeStyle = isRock ? (rng() > 0.5 ? 'rgba(30,34,40,0.34)' : 'rgba(145,148,152,0.22)') : 'rgba(65,38,20,0.22)';
+        ctx.lineWidth = 1.2 + rng() * 2.8;
+        htx.strokeStyle = rng() > 0.5 ? '#484848' : '#b2b2b2'; htx.lineWidth = 2.0;
+        ctx.beginPath(); htx.beginPath();
+        for (let x = 0; x <= w; x += 16) {
+          const yy = y0 + Math.sin(x * 0.025 + i * 1.3) * (isRock ? 5 : 9);
+          if (x === 0) { ctx.moveTo(x, yy); htx.moveTo(x, yy); }
+          else { ctx.lineTo(x, yy); htx.lineTo(x, yy); }
+        }
+        ctx.stroke(); htx.stroke();
+      }
+      // Fine organic roots inside topsoil (y in [24, 96])
+      ctx.strokeStyle = 'rgba(204,176,132,0.52)';
+      for (let i = 0; i < 55; i++) {
+        let rx = rng() * w, ry = 18 + rng() * 14;
+        ctx.lineWidth = 0.8 + rng() * 1.3;
+        ctx.beginPath(); ctx.moveTo(rx, ry);
+        for (let s = 0; s < 5; s++) {
+          rx += (rng() - 0.5) * 14; ry += 8 + rng() * 12;
+          ctx.lineTo(rx, ry);
+        }
+        ctx.stroke();
+      }
+      // Embedded rounded pebbles in topsoil/clay, angular blocks in weathered rock & bedrock
+      for (let i = 0; i < 420; i++) {
+        const px = rng() * w, py = 30 + rng() * (h - 36);
+        const rx = py > h * 0.67 ? (8 + rng() * 18) : (2 + rng() * 7.5);
+        const ry = rx * (0.45 + rng() * 0.45);
+        if (py < h * 0.44) {
+          ctx.fillStyle = rng() > 0.5 ? 'rgba(130,115,96,0.55)' : 'rgba(68,46,31,0.48)';
+          ctx.beginPath(); ctx.ellipse(px, py, rx, ry, rng() * 3, 0, Math.PI * 2); ctx.fill();
+          htx.fillStyle = 'rgba(215,215,215,0.45)';
+          htx.beginPath(); htx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); htx.fill();
+        } else {
+          ctx.save(); ctx.translate(px, py); ctx.rotate((rng() - 0.5) * 0.55);
+          ctx.fillStyle = py > h * 0.67
+            ? (rng() > 0.4 ? 'rgba(64,70,80,0.65)' : 'rgba(105,112,124,0.42)')
+            : (rng() > 0.4 ? 'rgba(128,118,100,0.6)' : 'rgba(84,78,68,0.55)');
+          ctx.fillRect(-rx, -ry, rx * 2, ry * 2);
+          ctx.strokeStyle = 'rgba(26,30,36,0.45)'; ctx.lineWidth = 1;
+          ctx.strokeRect(-rx, -ry, rx * 2, ry * 2);
+          ctx.restore();
+          htx.fillStyle = rng() > 0.5 ? 'rgba(198,198,198,0.4)' : 'rgba(58,58,58,0.45)';
+          htx.fillRect(px - rx, py - ry, rx * 2, ry * 2);
+        }
+      }
+      // Subtle quartz cracks in bedrock
+      ctx.strokeStyle = 'rgba(205,215,226,0.22)'; ctx.lineWidth = 1.0;
+      for (let i = 0; i < 28; i++) {
+        let cx = rng() * w, cy = h * 0.68 + rng() * h * 0.30;
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        for (let s = 0; s < 4; s++) { cx += (rng() - 0.3) * 28; cy += (rng() - 0.5) * 18; ctx.lineTo(cx, cy); }
+        ctx.stroke();
+      }
+      const map = finalizeTex(cc, 1, 1, true);
+      map.wrapT = THREE.ClampToEdgeWrapping;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 2.8, 1, 1);
+      normalMap.wrapT = THREE.ClampToEdgeWrapping;
+      aoMap.wrapT = THREE.ClampToEdgeWrapping;
+      return { map, normalMap, aoMap };
+    }
+
+    function makeWoodPBR(baseHex = '#b57644', plankCount = 12, repeatX = 2, repeatY = 2) {
+      const rng = mulberry32(3197 + plankCount);
+      const sz = 256;
+      const cc = makeCanvas(sz, sz), hc = makeCanvas(sz, sz);
+      const ctx = cc.getContext('2d'), htx = hc.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, sz, sz);
+      htx.fillStyle = '#9a9a9a'; htx.fillRect(0, 0, sz, sz);
+      const ph = sz / plankCount;
+      for (let p = 0; p < plankCount; p++) {
+        const py = p * ph;
+        const delta = Math.round((rng() - 0.5) * 22);
+        ctx.fillStyle = `rgba(${delta > 0 ? 255 : 30},${delta > 0 ? 225 : 18},${delta > 0 ? 185 : 8},${Math.abs(delta) / 160})`;
+        ctx.fillRect(0, py, sz, ph);
+        // Grain fibers
+        for (let g = 0; g < 18; g++) {
+          const gy = py + rng() * ph;
+          ctx.strokeStyle = rng() > 0.5 ? 'rgba(65,36,16,0.22)' : 'rgba(225,180,128,0.16)';
+          ctx.lineWidth = 0.7 + rng() * 0.9;
+          ctx.beginPath(); ctx.moveTo(0, gy);
+          ctx.bezierCurveTo(sz * 0.33, gy + (rng() - 0.5) * 3, sz * 0.66, gy + (rng() - 0.5) * 3, sz, gy);
+          ctx.stroke();
+        }
+        // Plank groove
+        ctx.fillStyle = 'rgba(34,20,10,0.65)'; ctx.fillRect(0, py, sz, 1.8);
+        htx.fillStyle = '#202020'; htx.fillRect(0, py, sz, 2.2);
+      }
+      const map = finalizeTex(cc, repeatX, repeatY, true);
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 2.4, repeatX, repeatY);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeRoofTilePBR(repeatX = 4, repeatY = 2) {
+      const rng = mulberry32(5502);
+      const sz = 256;
+      const cc = makeCanvas(sz, sz), hc = makeCanvas(sz, sz);
+      const ctx = cc.getContext('2d'), htx = hc.getContext('2d');
+      ctx.fillStyle = '#9c452d'; ctx.fillRect(0, 0, sz, sz);
+      htx.fillStyle = '#606060'; htx.fillRect(0, 0, sz, sz);
+      const cols = 8, rows = 6;
+      const cw = sz / cols, rh = sz / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = c * cw, y = r * rh;
+          const tint = Math.round((rng() - 0.5) * 36);
+          const gr = ctx.createLinearGradient(x, y, x + cw, y);
+          gr.addColorStop(0.0, `rgb(${110 + tint},${45 + tint * 0.4},${30 + tint * 0.3})`);
+          gr.addColorStop(0.45, `rgb(${194 + tint},${88 + tint * 0.5},${56 + tint * 0.35})`);
+          gr.addColorStop(0.85, `rgb(${145 + tint},${62 + tint * 0.4},${40 + tint * 0.3})`);
+          gr.addColorStop(1.0, `rgb(${84 + tint},${34 + tint * 0.3},${24 + tint * 0.2})`);
+          ctx.fillStyle = gr; ctx.fillRect(x, y, cw, rh);
+          ctx.fillStyle = 'rgba(32,12,8,0.48)'; ctx.fillRect(x, y + rh - 4, cw, 4);
+          const hgr = htx.createLinearGradient(x, y, x + cw, y);
+          hgr.addColorStop(0, '#363636'); hgr.addColorStop(0.5, '#efefef'); hgr.addColorStop(1, '#282828');
+          htx.fillStyle = hgr; htx.fillRect(x, y, cw, rh);
+          htx.fillStyle = '#181818'; htx.fillRect(x, y + rh - 4, cw, 4);
+        }
+      }
+      const map = finalizeTex(cc, repeatX, repeatY, true);
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 3.8, repeatX, repeatY);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeStoneMasonryPBR(repeatX = 2, repeatY = 3) {
+      const rng = mulberry32(6123);
+      const sz = 256;
+      const cc = makeCanvas(sz, sz), hc = makeCanvas(sz, sz);
+      const ctx = cc.getContext('2d'), htx = hc.getContext('2d');
+      ctx.fillStyle = '#6c6860'; ctx.fillRect(0, 0, sz, sz);
+      htx.fillStyle = '#252525'; htx.fillRect(0, 0, sz, sz);
+      const rows = 8, rh = sz / rows;
+      for (let r = 0; r < rows; r++) {
+        let x = -((r % 2) * 24);
+        while (x < sz) {
+          const bw = 34 + rng() * 34;
+          const v = 112 + Math.round((rng() - 0.5) * 44);
+          ctx.fillStyle = `rgb(${v + 4},${v},${v - 8})`;
+          ctx.fillRect(x + 2, r * rh + 2, bw - 4, rh - 4);
+          const hv = 165 + Math.round((rng() - 0.5) * 50);
+          htx.fillStyle = `rgb(${hv},${hv},${hv})`;
+          htx.fillRect(x + 2.5, r * rh + 2.5, bw - 5, rh - 5);
+          x += bw;
+        }
+      }
+      const map = finalizeTex(cc, repeatX, repeatY, true);
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 3.0, repeatX, repeatY);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeWindowInteriorTex() {
+      const c = makeCanvas(256, 256), ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.0, '#ffefc7');
+      g.addColorStop(0.45, '#f2ba72');
+      g.addColorStop(1.0, '#784621');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+      // Warm pendant light glow
+      const rg = ctx.createRadialGradient(128, 70, 6, 128, 70, 118);
+      rg.addColorStop(0, 'rgba(255,252,232,0.95)');
+      rg.addColorStop(0.35, 'rgba(255,212,128,0.45)');
+      rg.addColorStop(1, 'rgba(255,180,90,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, 256, 256);
+      // Curtain sides
+      ctx.fillStyle = 'rgba(130,96,70,0.45)';
+      ctx.fillRect(0, 0, 34, 256); ctx.fillRect(222, 0, 34, 256);
+      // Interior sofa / table silhouette
+      ctx.fillStyle = 'rgba(66,40,22,0.68)';
+      ctx.fillRect(30, 178, 196, 36);
+      ctx.fillRect(46, 152, 86, 32);
+      ctx.fillStyle = 'rgba(240,222,190,0.45)';
+      ctx.fillRect(156, 112, 42, 34);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    // Build shared PBR textures once
+    const concTex = makeConcretePBR('#c2beb4', '#7f7a70', 2, 2, false);
+    const shotTex = makeConcretePBR('#aba599', '#6e695f', 3, 2, true);
+    const grassTex = makeGrassPBR(5, 4);
+    const strataTex = makeStrataPBR();
+    const cedarTex = makeWoodPBR('#ba7944', 12, 2, 1.5);
+    const deckTex = makeWoodPBR('#8f5d38', 14, 2, 2);
+    const roofTex = makeRoofTilePBR(4, 2);
+    const stoneTex = makeStoneMasonryPBR(2, 3);
+    const interiorTex = makeWindowInteriorTex();
+
+    // Shared PBR Materials
+    const matConcrete = registerXRayMaterial(new THREE.MeshStandardMaterial({
+      map: concTex.map, normalMap: concTex.normalMap, normalScale: new THREE.Vector2(0.85, 0.85),
+      aoMap: concTex.aoMap, aoMapIntensity: 0.65, roughness: 0.82, metalness: 0.04
+    }), 1, '#38bdf8');
+    const matConcreteDark = new THREE.MeshStandardMaterial({
+      map: concTex.map, normalMap: concTex.normalMap, color: '#97938a', roughness: 0.88, metalness: 0.04
+    });
+    const matShotcrete = new THREE.MeshStandardMaterial({
+      map: shotTex.map, normalMap: shotTex.normalMap, normalScale: new THREE.Vector2(1.4, 1.4),
+      aoMap: shotTex.aoMap, aoMapIntensity: 0.75, roughness: 0.94, metalness: 0.02
+    });
+    const matGrass = new THREE.MeshStandardMaterial({
+      map: grassTex.map, normalMap: grassTex.normalMap, normalScale: new THREE.Vector2(0.9, 0.9),
+      aoMap: grassTex.aoMap, aoMapIntensity: 0.6, roughness: 0.92, metalness: 0.0
+    });
+    const matStrata = registerXRayMaterial(new THREE.MeshStandardMaterial({
+      map: strataTex.map, normalMap: strataTex.normalMap, normalScale: new THREE.Vector2(1.3, 1.3),
+      aoMap: strataTex.aoMap, aoMapIntensity: 0.7, roughness: 0.92, metalness: 0.02
+    }), 1, '#38bdf8');
+    const matBedrockRock = new THREE.MeshStandardMaterial({
+      map: stoneTex.map, normalMap: stoneTex.normalMap, color: '#616873', roughness: 0.88, metalness: 0.05
+    });
+    const matCedar = new THREE.MeshStandardMaterial({
+      map: cedarTex.map, normalMap: cedarTex.normalMap, normalScale: new THREE.Vector2(0.85, 0.85),
+      aoMap: cedarTex.aoMap, aoMapIntensity: 0.5, roughness: 0.72, metalness: 0.02
+    });
+    const matDeck = new THREE.MeshStandardMaterial({
+      map: deckTex.map, normalMap: deckTex.normalMap, normalScale: new THREE.Vector2(0.95, 0.95),
+      roughness: 0.76, metalness: 0.02
+    });
+    const matRoof = new THREE.MeshStandardMaterial({
+      map: roofTex.map, normalMap: roofTex.normalMap, normalScale: new THREE.Vector2(1.3, 1.3),
+      aoMap: roofTex.aoMap, aoMapIntensity: 0.65, roughness: 0.68, metalness: 0.05
+    });
+    const matStone = new THREE.MeshStandardMaterial({
+      map: stoneTex.map, normalMap: stoneTex.normalMap, normalScale: new THREE.Vector2(1.1, 1.1),
+      roughness: 0.84, metalness: 0.04
+    });
+    const matSteel = new THREE.MeshStandardMaterial({
+      color: '#cfd6dc', roughness: 0.34, metalness: 0.82
+    });
+    const matSteelDark = new THREE.MeshStandardMaterial({
+      color: '#313740', roughness: 0.42, metalness: 0.76
+    });
+    const matRigYellow = new THREE.MeshStandardMaterial({
+      color: '#e5a31a', roughness: 0.36, metalness: 0.35
+    });
+    const matRebar = new THREE.MeshStandardMaterial({
+      color: '#8f472e', roughness: 0.55, metalness: 0.68
+    });
+    const matBrass = new THREE.MeshStandardMaterial({
+      color: '#d4a34a', roughness: 0.28, metalness: 0.88
+    });
+    const matGlass = new THREE.MeshPhysicalMaterial({
+      color: '#bfe2f7', roughness: 0.08, metalness: 0.05, transmission: 0.55, transparent: true, opacity: 0.48
+    });
+    const matPVC = new THREE.MeshStandardMaterial({
+      color: '#7390a8', roughness: 0.42, metalness: 0.1
+    });
+    const matMudWet = new THREE.MeshStandardMaterial({
+      color: '#3d2a1b', normalMap: shotTex.normalMap, normalScale: new THREE.Vector2(1.1, 1.1),
+      roughness: 0.26, metalness: 0.08
+    });
+    const matWindowGlow = new THREE.MeshStandardMaterial({
+      map: interiorTex, emissiveMap: interiorTex, emissive: new THREE.Color('#ffcf87'), emissiveIntensity: 0.72, roughness: 0.4
+    });
+    const matStressGlow = new THREE.MeshStandardMaterial({
+      color: '#ff6028', emissive: new THREE.Color('#ff4212'), emissiveIntensity: 1.5, roughness: 0.3, transparent: true, opacity: 0.9
+    });
+
+    // Helper: set UV2 for aoMap compatibility
+    function ensureUV2(geo) {
+      if (geo.attributes.uv && !geo.attributes.uv2) {
+        geo.setAttribute('uv2', new THREE.BufferAttribute(geo.attributes.uv.array, 2));
+      }
+      return geo;
+    }
+
+    // GLSL PROCEDURAL SKY DOME (smooth warm-golden <-> slate storm blending + drifting clouds)
+    const skyUniforms = {
+      uTime: { value: 0.0 },
+      uStorm: { value: 0.0 },
+      uSunDir: { value: new THREE.Vector3(0.55, 0.52, 0.45).normalize() }
+    };
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: skyUniforms,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uStorm;
+        uniform vec3 uSunDir;
+        varying vec3 vWorldPos;
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453123); }
+        float noise(vec2 p){
+          vec2 i = floor(p), f = fract(p);
+          f = f*f*(3.0-2.0*f);
+          return mix(mix(hash(i), hash(i+vec2(1.,0.)), f.x), mix(hash(i+vec2(0.,1.)), hash(i+vec2(1.,1.)), f.x), f.y);
+        }
+        float fbm(vec2 p){
+          float v=0., a=0.5;
+          for(int i=0;i<4;i++){ v+=a*noise(p); p*=2.05; a*=0.5; }
+          return v;
+        }
+        void main(){
+          vec3 dir = normalize(vWorldPos);
+          float h = clamp(dir.y, 0.0, 1.0);
+          vec3 dayZen = vec3(0.18, 0.48, 0.79);
+          vec3 dayHor = vec3(0.76, 0.87, 0.94);
+          vec3 stZen  = vec3(0.13, 0.19, 0.27);
+          vec3 stHor  = vec3(0.35, 0.43, 0.50);
+          vec3 col = mix(mix(dayHor, stHor, uStorm), mix(dayZen, stZen, uStorm), pow(h, 0.62));
+          float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
+          col += vec3(1.0, 0.88, 0.66) * (pow(sunDot, 10.0) * 0.26 + pow(sunDot, 96.0) * 0.75) * (1.0 - uStorm * 0.92);
+          if (dir.y > 0.02) {
+            vec2 cuv = dir.xz / (dir.y + 0.18) * 1.45 + vec2(uTime * 0.018, uTime * 0.006);
+            float cl = smoothstep(0.46 - uStorm * 0.18, 0.78 - uStorm * 0.06, fbm(cuv));
+            vec3 clDay = mix(vec3(0.84, 0.88, 0.93), vec3(1.0, 0.97, 0.92), smoothstep(0.35, 0.85, sunDot + dir.y * 0.3));
+            vec3 clSt = vec3(0.30, 0.36, 0.42);
+            col = mix(col, mix(clDay, clSt, uStorm), cl * (0.72 + uStorm * 0.22) * smoothstep(0.02, 0.22, dir.y));
+          }
+          if (dir.y < 0.0) {
+            col = mix(mix(dayHor, stHor, uStorm), mix(vec3(0.42, 0.54, 0.48), vec3(0.18, 0.24, 0.27), uStorm), clamp(-dir.y * 4.0, 0.0, 1.0));
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(95, 28, 18), skyMat);
+    scene.add(skyDome);
+
+    // DRAMATIC 4-POINT LIGHTING (warm sun + cool sky fill + wet rim + interior porch glow)
+    const hemiLight = new THREE.HemisphereLight('#bfe2ff', '#4b5540', 0.92);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight('#ffe4ba', 2.45);
+    sunLight.position.set(7.5, 9.2, 6.2);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 28;
+    sunLight.shadow.camera.left = -4.8;
+    sunLight.shadow.camera.right = 4.8;
+    sunLight.shadow.camera.top = 5.2;
+    sunLight.shadow.camera.bottom = -4.2;
+    sunLight.shadow.bias = -0.0006;
+    sunLight.shadow.normalBias = 0.025;
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight('#9ed8f5', 1.15);
+    rimLight.position.set(-6.5, 5.4, -5.0);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight('#c9ddf0', 0.48);
+    fillLight.position.set(-2.5, 2.0, 7.5);
+    scene.add(fillLight);
+
+    // =========================================================================
+    // NAMED GROUP 1: slopeLayersGroup (WATERTIGHT 4-SIDED LAYERED DIORAMA)
+    // =========================================================================
+    const slopeLayersGroup = new THREE.Group();
+    slopeLayersGroup.name = 'slopeLayersGroup';
+    scene.add(slopeLayersGroup);
+
+    function buildSlopeBlock() {
+      const segX = 48, segZ = 20;
+      const x0 = DIMS.dioramaXMin, x1 = DIMS.dioramaXMax;
+      const z0 = DIMS.dioramaZMin, z1 = DIMS.dioramaZMax;
+
+      // Top grass surface
+      const topPos = [], topUV = [], topIdx = [];
+      for (let iz = 0; iz <= segZ; iz++) {
+        const tz = iz / segZ;
+        const z = THREE.MathUtils.lerp(z0, z1, tz);
+        for (let ix = 0; ix <= segX; ix++) {
+          const tx = ix / segX;
+          const x = THREE.MathUtils.lerp(x0, x1, tx);
+          topPos.push(x, getTerrainHeight(x, z), z);
+          topUV.push(tx, tz);
+        }
+      }
+      for (let iz = 0; iz < segZ; iz++) {
+        for (let ix = 0; ix < segX; ix++) {
+          const a = iz * (segX + 1) + ix;
+          const b = a + 1;
+          const c = a + (segX + 1);
+          const d = c + 1;
+          topIdx.push(a, c, b, b, c, d);
+        }
+      }
+      const topGeo = new THREE.BufferGeometry();
+      topGeo.setAttribute('position', new THREE.Float32BufferAttribute(topPos, 3));
+      topGeo.setAttribute('uv', new THREE.Float32BufferAttribute(topUV, 2));
+      topGeo.setIndex(topIdx);
+      topGeo.computeVertexNormals();
+      ensureUV2(topGeo);
+      const topMesh = new THREE.Mesh(topGeo, matGrass);
+      topMesh.receiveShadow = true; topMesh.castShadow = false;
+      slopeLayersGroup.add(topMesh);
+
+      // Helper for vertical stratified walls
+      function buildSideWall(fixedCoord, isAlongX, flipWinding) {
+        const segs = isAlongX ? segX : segZ;
+        const pos = [], uv = [], idx = [];
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const x = isAlongX ? THREE.MathUtils.lerp(x0, x1, t) : fixedCoord;
+          const z = isAlongX ? fixedCoord : THREE.MathUtils.lerp(z0, z1, t);
+          const yt = getTerrainHeight(x, z);
+          // Upper edge UV.y = 1, bottom baseY UV.y = 0 (aligning strata seamlessly)
+          pos.push(x, yt, z); uv.push(t, 1.0);
+          pos.push(x, DIMS.baseY, z); uv.push(t, 0.0);
+        }
+        for (let i = 0; i < segs; i++) {
+          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+          if (!flipWinding) idx.push(a, b, c, c, b, d);
+          else idx.push(a, c, b, b, c, d);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        ensureUV2(geo);
+        const mesh = new THREE.Mesh(geo, matStrata);
+        mesh.receiveShadow = true; mesh.castShadow = true;
+        return mesh;
+      }
+
+      // Front cutaway face (+Z), Back face (-Z), Left wall (-X), Right wall (+X)
+      const frontWall = buildSideWall(z1, true, false);
+      const backWall = buildSideWall(z0, true, true);
+      const leftWall = buildSideWall(x0, false, true);
+      const rightWall = buildSideWall(x1, false, false);
+      slopeLayersGroup.add(frontWall, backWall, leftWall, rightWall);
+
+      // Solid bottom slab cap (watertight diorama)
+      const botGeo = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
+      botGeo.rotateX(Math.PI / 2);
+      const botMesh = new THREE.Mesh(botGeo, matBedrockRock);
+      botMesh.position.set((x0 + x1) * 0.5, DIMS.baseY, (z0 + z1) * 0.5);
+      slopeLayersGroup.add(botMesh);
+
+      // 3D Cutaway Geological Detail: dangling fine roots, protruding cobbles & fractured bedrock shelf along +Z
+      const rng = mulberry32(441);
+      const cobbleGeo = new THREE.DodecahedronGeometry(0.055, 0);
+      const rootGeo = new THREE.CylinderGeometry(0.008, 0.003, 0.16, 5);
+      const cobbleMat = new THREE.MeshStandardMaterial({ color: '#787166', roughness: 0.88 });
+      const rootMat = new THREE.MeshStandardMaterial({ color: '#7c5d3f', roughness: 0.9 });
+      for (let i = 0; i < 34; i++) {
+        const cx = THREE.MathUtils.lerp(x0 + 0.12, x1 - 0.12, rng());
+        const yt = getTerrainHeight(cx, z1);
+        const frac = rng();
+        const cy = THREE.MathUtils.lerp(DIMS.baseY + 0.25, yt - 0.14, frac);
+        const m = new THREE.Mesh(cobbleGeo, frac < 0.35 ? matBedrockRock : cobbleMat);
+        m.position.set(cx, cy, z1 + 0.004);
+        m.scale.set(0.8 + rng() * 1.4, 0.5 + rng() * 0.7, 0.45);
+        m.rotation.set(rng() * 3, rng() * 3, rng() * 3);
+        m.castShadow = true;
+        slopeLayersGroup.add(m);
+      }
+      for (let i = 0; i < 20; i++) {
+        const rx = THREE.MathUtils.lerp(x0 + 0.2, x1 - 0.2, rng());
+        const yt = getTerrainHeight(rx, z1);
+        const r = new THREE.Mesh(rootGeo, rootMat);
+        r.position.set(rx, yt - 0.10 - rng() * 0.12, z1 + 0.012);
+        r.rotation.z = (rng() - 0.5) * 0.65;
+        slopeLayersGroup.add(r);
+      }
+
+      // Grass rim overhanging lip strips along +Z / -Z edges for tactile diorama finish
+      const tuftGeo = new THREE.ConeGeometry(0.025, 0.09, 4);
+      const tuftMat = new THREE.MeshStandardMaterial({ color: '#4c7a31', roughness: 0.9 });
+      const tuftInst = new THREE.InstancedMesh(tuftGeo, tuftMat, 140);
+      const dum = new THREE.Object3D();
+      for (let i = 0; i < 140; i++) {
+        const gx = THREE.MathUtils.lerp(x0 + 0.08, x1 - 0.08, rng());
+        const gz = THREE.MathUtils.lerp(z0 + 0.08, z1 - 0.08, rng());
+        if (gx > DIMS.houseXMin - 0.1 && gx < DIMS.deckXMax + 0.1 && gz > DIMS.houseZMin - 0.1 && gz < DIMS.houseZMax + 0.1) {
+          dum.scale.set(0, 0, 0);
+        } else {
+          dum.position.set(gx, getTerrainHeight(gx, gz) + 0.032, gz);
+          dum.rotation.set((rng() - 0.5) * 0.35, rng() * Math.PI, (rng() - 0.5) * 0.35);
+          dum.scale.set(0.8 + rng() * 1.1, 0.7 + rng() * 1.2, 0.8 + rng() * 1.1);
+        }
+        dum.updateMatrix();
+        tuftInst.setMatrixAt(i, dum.matrix);
+      }
+      slopeLayersGroup.add(tuftInst);
+
+      return topMesh;
+    }
+    const terrainTopMesh = buildSlopeBlock();
+
+    // Dynamic Cutaway Water Table Slab (rises in Cue 8 saturated slope)
+    const waterTableUniforms = { uTime: { value: 0.0 } };
+    const waterTableMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: waterTableUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main(){
+          float wave = sin(vUv.x * 26.0 + uTime * 2.2) * 0.5 + 0.5;
+          float topEdge = smoothstep(0.92, 0.99, vUv.y);
+          float bubble = step(0.88, fract(sin(dot(floor(vUv * vec2(45.0, 18.0) + vec2(0.0, -uTime * 1.4)), vec2(12.9, 78.2))) * 43758.5));
+          vec3 col = mix(vec3(0.10, 0.45, 0.78), vec3(0.45, 0.84, 0.98), topEdge * 0.8 + wave * 0.25 + bubble * 0.4);
+          gl_FragColor = vec4(col, 0.42 + topEdge * 0.38);
+        }
+      `
+    });
+    const waterTablePlane = new THREE.Mesh(new THREE.PlaneGeometry(DIMS.dioramaXMax - DIMS.dioramaXMin - 0.04, 1.85), waterTableMat);
+    waterTablePlane.position.set(-0.04, -0.5, DIMS.dioramaZMax + 0.014);
+    waterTablePlane.rotation.z = -0.52;
+    waterTablePlane.visible = false;
+    slopeLayersGroup.add(waterTablePlane);
+
+    // Slip Plane Crack Ribbon along +Z cutaway (Cue 2 & Cue 8)
+    const slipPts = [
+      new THREE.Vector3(-1.75, 2.35, DIMS.dioramaZMax + 0.018),
+      new THREE.Vector3(-1.10, 1.45, DIMS.dioramaZMax + 0.018),
+      new THREE.Vector3(-0.35, 0.72, DIMS.dioramaZMax + 0.018),
+      new THREE.Vector3(0.55, 0.22, DIMS.dioramaZMax + 0.018),
+      new THREE.Vector3(1.55, -0.10, DIMS.dioramaZMax + 0.018)
+    ];
+    const slipCurve = new THREE.CatmullRomCurve3(slipPts);
+    const slipPlaneRibbon = new THREE.Mesh(new THREE.TubeGeometry(slipCurve, 32, 0.032, 8, false), matStressGlow.clone());
+    slipPlaneRibbon.visible = false;
+    slopeLayersGroup.add(slipPlaneRibbon);
+
+    // Slope-Creep Soil Slice Overlay (Cue 6 animated topsoil shifting downhill)
+    const creepLayerGroup = new THREE.Group();
+    const creepMat = new THREE.MeshStandardMaterial({
+      color: '#6b472d', normalMap: shotTex.normalMap, roughness: 0.9, transparent: true, opacity: 0.85
+    });
+    const creepSlice = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.28, 0.05), creepMat);
+    creepSlice.position.set(0.18, 0.98, DIMS.dioramaZMax + 0.025);
+    creepSlice.rotation.z = -0.57;
+    creepLayerGroup.add(creepSlice);
+    creepLayerGroup.visible = false;
+    slopeLayersGroup.add(creepLayerGroup);
+
+    // Stylized Architectural Pine Trees & Shrubs (multi-tier fluted foliage, tiltable in Cue 6!)
+    const trees = [];
+    const barkMat = new THREE.MeshStandardMaterial({ color: '#5b3f2b', roughness: 0.92 });
+    const pineMat1 = new THREE.MeshStandardMaterial({ color: '#2b5831', roughness: 0.86 });
+    const pineMat2 = new THREE.MeshStandardMaterial({ color: '#396f3a', roughness: 0.84 });
+    function createPineTree(h = 1.0, seed = 1) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.028 * h, 0.052 * h, 0.50 * h, 7), barkMat);
+      trunk.position.y = 0.25 * h; trunk.castShadow = true; trunk.receiveShadow = true;
+      g.add(trunk);
+      const tiers = 4;
+      for (let i = 0; i < tiers; i++) {
+        const f = i / (tiers - 1);
+        const rad = THREE.MathUtils.lerp(0.32, 0.12, f) * h;
+        const ch = THREE.MathUtils.lerp(0.36, 0.28, f) * h;
+        const cGeo = new THREE.ConeGeometry(rad, ch, 9, 1);
+        const pa = cGeo.attributes.position;
+        for (let k = 0; k < pa.count; k++) {
+          if (pa.getY(k) < -ch * 0.35) {
+            const ang = Math.atan2(pa.getZ(k), pa.getX(k));
+            const flare = 1.0 + Math.sin(ang * 5 + seed + i) * 0.18;
+            pa.setX(k, pa.getX(k) * flare);
+            pa.setZ(k, pa.getZ(k) * flare);
+            pa.setY(k, pa.getY(k) - Math.abs(Math.sin(ang * 4)) * 0.04 * h);
+          }
+        }
+        cGeo.computeVertexNormals();
+        const cone = new THREE.Mesh(cGeo, i % 2 === 0 ? pineMat1 : pineMat2);
+        cone.position.y = (0.42 + i * 0.22) * h;
+        cone.castShadow = true; cone.receiveShadow = true;
+        g.add(cone);
+      }
+      return g;
+    }
+
+    const treeCoords = [
+      [-2.20, -1.10, 1.05], [-2.05, -0.45, 0.92], [-2.25, 0.32, 1.12], [-2.08, 1.05, 0.88],
+      [-1.96, 0.65, 0.72],  [-2.30, -0.05, 0.85], [-1.35, -1.28, 0.78], [1.45, 0.45, 0.76],
+      [1.92, 0.58, 0.68],   [2.12, -0.48, 0.82],  [1.52, -1.35, 0.74],  [0.25, -1.38, 0.84],
+      [-0.45, -1.36, 0.70]
+    ];
+    treeCoords.forEach(([tx, tz, sc], idx) => {
+      const t = createPineTree(sc, idx * 2.1);
+      t.position.set(tx, getTerrainHeight(tx, tz) - 0.02, tz);
+      t.userData.baseRotZ = 0;
+      t.userData.onMainSlope = tx > -0.85 && tx < 1.75;
+      slopeLayersGroup.add(t);
+      trees.push(t);
+    });
+
+    // Scattered natural boulders on slope & valley bank
+    const boulderCoords = [
+      [1.95, 0.22, 0.14], [2.18, 0.82, 0.16], [1.62, 0.88, 0.11], [-2.12, 1.32, 0.15],
+      [2.15, -1.30, 0.13], [-0.95, 1.32, 0.10], [1.28, -0.42, 0.09]
+    ];
+    boulderCoords.forEach(([bx, bz, bs], i) => {
+      const bg = new THREE.DodecahedronGeometry(bs, 1);
+      const bm = new THREE.Mesh(bg, matStone);
+      bm.position.set(bx, getTerrainHeight(bx, bz) + bs * 0.28, bz);
+      bm.scale.set(1.2, 0.72, 1.0);
+      bm.rotation.set(i * 0.7, i * 1.1, 0);
+      bm.castShadow = true; bm.receiveShadow = true;
+      slopeLayersGroup.add(bm);
+    });
+
+    // =========================================================================
+    // VALLEY BACKGROUND ENVIRONMENT (distant river, misty ridges — zero empty void)
+    // =========================================================================
+    const valleyEnvGroup = new THREE.Group();
+    valleyEnvGroup.name = 'valleyEnvGroup';
+    scene.add(valleyEnvGroup);
+
+    // Distant valley ground skirt around diorama
+    const valleyFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(54, 54),
+      new THREE.MeshStandardMaterial({ color: '#4c6d42', roughness: 0.96, metalness: 0.0 })
+    );
+    valleyFloor.rotation.x = -Math.PI / 2;
+    valleyFloor.position.y = DIMS.baseY - 0.02;
+    valleyFloor.receiveShadow = true;
+    valleyEnvGroup.add(valleyFloor);
+
+    // Animated Valley River Ribbon beyond the slope toe
+    const riverUniforms = { uTime: { value: 0.0 } };
+    const riverMat = new THREE.ShaderMaterial({
+      uniforms: riverUniforms,
+      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime; varying vec2 vUv;
+        void main(){
+          float r1 = sin(vUv.y * 42.0 - uTime * 2.1 + sin(vUv.x * 12.0) * 1.2) * 0.5 + 0.5;
+          float r2 = sin(vUv.x * 28.0 + uTime * 1.4) * 0.5 + 0.5;
+          vec3 col = mix(vec3(0.14, 0.42, 0.58), vec3(0.42, 0.72, 0.84), r1 * 0.45 + r2 * 0.2);
+          float bank = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
+          col = mix(vec3(0.32, 0.46, 0.34), col, bank);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const riverMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 48), riverMat);
+    riverMesh.rotation.x = -Math.PI / 2;
+    riverMesh.position.set(5.4, DIMS.baseY + 0.03, 0);
+    valleyEnvGroup.add(riverMesh);
+
+    // Layered rolling mountain ridges framing horizon in EVERY direction (upper half never empty)
+    const ridgeColors = ['#537169', '#617f84', '#7292a0'];
+    for (let ring = 0; ring < 3; ring++) {
+      const rDist = 14 + ring * 7.5;
+      const rGeo = new THREE.CylinderGeometry(rDist, rDist + 1.5, 4.6 + ring * 2.4, 48, 4, true);
+      const pa = rGeo.attributes.position;
+      for (let i = 0; i < pa.count; i++) {
+        const y = pa.getY(i);
+        if (y > 0) {
+          const ang = Math.atan2(pa.getZ(i), pa.getX(i));
+          const wave = Math.sin(ang * (5 + ring) + ring * 1.8) * 1.9 + Math.cos(ang * (9 - ring) + ring) * 1.1;
+          pa.setY(i, y + wave + ring * 0.7);
+        }
+      }
+      rGeo.computeVertexNormals();
+      const ridge = new THREE.Mesh(
+        rGeo,
+        new THREE.MeshStandardMaterial({ color: ridgeColors[ring], roughness: 0.96, side: THREE.BackSide })
+      );
+      ridge.position.y = DIMS.baseY + 2.0 + ring * 0.9;
+      valleyEnvGroup.add(ridge);
+    }
+
+    // =========================================================================
+    // NAMED GROUP 2: houseGroup (COZY ENGINEERED HILLSIDE HOUSE ~7.6m × 7.2m)
+    // =========================================================================
+    const houseGroup = new THREE.Group();
+    houseGroup.name = 'houseGroup';
+    scene.add(houseGroup);
+
+    const hX0 = DIMS.houseXMin, hX1 = DIMS.houseXMax;
+    const hZ0 = DIMS.houseZMin, hZ1 = DIMS.houseZMax;
+    const hW = hX1 - hX0;      // 1.28u depth along slope
+    const hL = hZ1 - hZ0;      // 1.60u width facing valley
+    const hCx = (hX0 + hX1) * 0.5;
+    const deckW = DIMS.deckXMax - hX1; // 0.44u cantilevered deck
+    const wallH = 0.78;
+    const ridgeH = 0.44;
+
+    // Position houseGroup at local origin y = houseFloorY so tilting/sliding rotates cleanly around center!
+    houseGroup.position.set(0, DIMS.houseFloorY, 0);
+
+    // 1. Engineered timber/steel floor chassis & perimeter joists
+    const floorChassis = new THREE.Group();
+    houseGroup.add(floorChassis);
+
+    const mainSlab = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(hW, 0.12, hL)), matConcreteDark);
+    mainSlab.position.set(hCx, -0.06, 0);
+    mainSlab.castShadow = true; mainSlab.receiveShadow = true;
+    floorChassis.add(mainSlab);
+
+    // Steel perimeter rim beams under house
+    [-0.74, 0.0, 0.74].forEach((bz) => {
+      const bm = new THREE.Mesh(new THREE.BoxGeometry(hW + deckW + 0.02, 0.08, 0.075), matSteelDark);
+      bm.position.set(hCx + deckW * 0.5, -0.14, bz);
+      bm.castShadow = true;
+      floorChassis.add(bm);
+    });
+    // Cross girders aligning with pile/stilt lines
+    [-0.44, 0.12, 0.68, 1.08].forEach((gx) => {
+      const cg = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.09, hL + 0.02), matSteelDark);
+      cg.position.set(gx, -0.14, 0);
+      cg.castShadow = true;
+      floorChassis.add(cg);
+    });
+
+    // Cantilevered front timber deck (facing +X valley)
+    const deckTop = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(deckW, 0.06, hL)), matDeck);
+    deckTop.position.set(hX1 + deckW * 0.5, -0.03, 0);
+    deckTop.castShadow = true; deckTop.receiveShadow = true;
+    floorChassis.add(deckTop);
+
+    // Deck glass & cable railing posts around +X front, +Z left, and partial -Z (gap for lift gate)
+    const postGeo = new THREE.BoxGeometry(0.028, 0.24, 0.028);
+    const railPostPositions = [
+      [DIMS.deckXMax - 0.03, -0.77], [DIMS.deckXMax - 0.03, -0.25], [DIMS.deckXMax - 0.03, 0.25], [DIMS.deckXMax - 0.03, 0.77],
+      [hX1 + 0.18, 0.77]
+    ];
+    railPostPositions.forEach(([px, pz]) => {
+      const p = new THREE.Mesh(postGeo, matSteelDark);
+      p.position.set(px, 0.12, pz); p.castShadow = true;
+      floorChassis.add(p);
+    });
+    const frontHandrail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.024, hL), matCedar);
+    frontHandrail.position.set(DIMS.deckXMax - 0.03, 0.245, 0);
+    floorChassis.add(frontHandrail);
+    const frontGlassPanel = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.19, hL - 0.08), matGlass);
+    frontGlassPanel.position.set(DIMS.deckXMax - 0.03, 0.12, 0);
+    floorChassis.add(frontGlassPanel);
+    const sideHandrailL = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.024, 0.04), matCedar);
+    sideHandrailL.position.set(hX1 + deckW * 0.5, 0.245, 0.77);
+    floorChassis.add(sideHandrailL);
+    const sideGlassL = new THREE.Mesh(new THREE.BoxGeometry(deckW - 0.04, 0.19, 0.014), matGlass);
+    sideGlassL.position.set(hX1 + deckW * 0.5, 0.12, 0.77);
+    floorChassis.add(sideGlassL);
+
+    // 2. Main cedar-clad body + pitched gable ends
+    const wallBody = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(hW, wallH, hL)), matCedar);
+    wallBody.position.set(hCx, wallH * 0.5, 0);
+    wallBody.castShadow = true; wallBody.receiveShadow = true;
+    houseGroup.add(wallBody);
+
+    // Gable triangular walls (front +X and back -X)
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-hL * 0.5, 0);
+    gableShape.lineTo(hL * 0.5, 0);
+    gableShape.lineTo(0, ridgeH);
+    gableShape.closePath();
+    const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: hW, bevelEnabled: false });
+    gableGeo.rotateY(Math.PI / 2);
+    gableGeo.translate(hX0, wallH, 0);
+    const gableMesh = new THREE.Mesh(gableGeo, matCedar);
+    gableMesh.castShadow = true; gableMesh.receiveShadow = true;
+    houseGroup.add(gableMesh);
+
+    // 3. Stone-clad corner chimney stack rising past eaves
+    const chimney = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.24, 1.38, 0.26)), matStone);
+    chimney.position.set(hX0 + 0.18, 0.72, -0.58);
+    chimney.castShadow = true; chimney.receiveShadow = true;
+    houseGroup.add(chimney);
+    const chimCap = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.05, 0.32), matSteelDark);
+    chimCap.position.set(hX0 + 0.18, 1.43, -0.58);
+    houseGroup.add(chimCap);
+
+    // 4. Pitched terracotta tiled roof with overhanging eaves + rafter tails + ridge cap + gutter
+    const slopeLen = Math.hypot(hL * 0.5 + 0.18, ridgeH + 0.08);
+    const roofAngle = Math.atan2(ridgeH, hL * 0.5);
+    const roofDepth = hW + 0.30;
+    const roofPanelGeo = ensureUV2(new THREE.BoxGeometry(roofDepth, 0.06, slopeLen));
+    [-1, 1].forEach((side) => {
+      const rp = new THREE.Mesh(roofPanelGeo, matRoof);
+      rp.rotation.x = side * roofAngle;
+      const dist = slopeLen * 0.5 - 0.02;
+      rp.position.set(hCx + 0.04, wallH + ridgeH - Math.sin(roofAngle) * dist + 0.04, side * Math.cos(roofAngle) * dist);
+      rp.castShadow = true; rp.receiveShadow = true;
+      houseGroup.add(rp);
+
+      // Fascia trim + copper/zinc gutter
+      const gutter = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, roofDepth, 10, 1, false, Math.PI, Math.PI), matSteelDark);
+      gutter.rotation.z = Math.PI / 2;
+      gutter.position.set(hCx + 0.04, wallH - 0.08, side * (hL * 0.5 + 0.15));
+      houseGroup.add(gutter);
+    });
+    // Extruded ridge cap
+    const ridgeCap = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, roofDepth + 0.04, 10), new THREE.MeshStandardMaterial({ color: '#7f3320', roughness: 0.72 }));
+    ridgeCap.rotation.z = Math.PI / 2;
+    ridgeCap.position.set(hCx + 0.04, wallH + ridgeH + 0.06, 0);
+    ridgeCap.castShadow = true;
+    houseGroup.add(ridgeCap);
+
+    // Roof downspout leading to +Z side gutter -> stepped drain channel
+    const downspout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.90, 8), matSteelDark);
+    downspout.position.set(hX0 + 0.02, wallH * 0.42, hZ1 + 0.04);
+    houseGroup.add(downspout);
+
+    // 5. Recessed framed windows with warm glowing interior + reflective glass + mullions
+    function addWindow(x, y, z, rotY, w, h) {
+      const wg = new THREE.Group();
+      wg.position.set(x, y, z);
+      wg.rotation.y = rotY;
+      // Outer dark bronze frame
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, h + 0.05, 0.045), matSteelDark);
+      wg.add(frame);
+      // Warm lit interior recess
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matWindowGlow);
+      back.position.z = 0.014;
+      wg.add(back);
+      // Reflective glass overlay
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matGlass);
+      pane.position.z = 0.025;
+      wg.add(pane);
+      // Center mullion
+      const mul = new THREE.Mesh(new THREE.BoxGeometry(0.018, h, 0.032), matSteelDark);
+      mul.position.z = 0.022;
+      wg.add(mul);
+      houseGroup.add(wg);
+    }
+    // Front valley panoramic sliding door/windows (+X face)
+    addWindow(hX1 + 0.005, 0.36, 0.34, Math.PI / 2, 0.56, 0.54);
+    addWindow(hX1 + 0.005, 0.38, -0.34, Math.PI / 2, 0.52, 0.50);
+    // Triangular attic upper window on valley gable
+    addWindow(hX1 + 0.005, wallH + 0.16, 0, Math.PI / 2, 0.36, 0.22);
+    // Side windows (+Z cutaway-facing wall)
+    addWindow(hCx + 0.22, 0.42, hZ1 + 0.005, 0, 0.40, 0.36);
+    addWindow(hCx - 0.28, 0.42, hZ1 + 0.005, 0, 0.32, 0.36);
+    // Side entry door facing inclined lift (-Z side)
+    const sideDoor = new THREE.Group();
+    sideDoor.position.set(hX1 - 0.26, 0.30, hZ0 - 0.005);
+    sideDoor.rotation.y = Math.PI;
+    sideDoor.add(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.045), matSteelDark));
+    const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.52, 0.028), new THREE.MeshStandardMaterial({ color: '#6b3e24', roughness: 0.6 }));
+    doorLeaf.position.z = 0.016; sideDoor.add(doorLeaf);
+    const doorHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 8), matBrass);
+    doorHandle.position.set(0.08, -0.02, 0.04); sideDoor.add(doorHandle);
+    houseGroup.add(sideDoor);
+
+    // Side landing platform bridging house door to inclined lift docking gate
+    const liftLanding = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.56, 0.08, 0.38)), matDeck);
+    liftLanding.position.set(hX1 - 0.16, -0.04, hZ0 - 0.19);
+    liftLanding.castShadow = true; liftLanding.receiveShadow = true;
+    houseGroup.add(liftLanding);
+
+    // Warm porch sconce lights on front deck
+    const porchLight = new THREE.PointLight('#ffca7a', 1.45, 3.2, 1.8);
+    porchLight.position.set(hX1 + 0.16, 0.56, 0.0);
+    houseGroup.add(porchLight);
+    [-0.08, 0.08].forEach(() => {});
+    const sconceMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.08, 8), new THREE.MeshStandardMaterial({ color: '#ffe3a8', emissive: '#ffbc52', emissiveIntensity: 1.5 }));
+    sconceMesh.position.set(hX1 + 0.03, 0.54, 0.0);
+    houseGroup.add(sconceMesh);
+
+    // Spirit Level Gauge (mounted on front-side beam in Cue 3 when stilts lift house level!)
+    const levelGaugeGroup = new THREE.Group();
+    levelGaugeGroup.position.set(0.18, -0.14, hZ1 + 0.10);
+    const lgBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.10, 0.08), matRigYellow);
+    levelGaugeGroup.add(lgBody);
+    const lgTube = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.50, 12), new THREE.MeshPhysicalMaterial({ color: '#86efac', emissive: '#10b981', emissiveIntensity: 0.45, transparent: true, opacity: 0.72, roughness: 0.1 }));
+    lgTube.rotation.z = Math.PI / 2; lgTube.position.z = 0.03;
+    levelGaugeGroup.add(lgTube);
+    const lgBubble = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), new THREE.MeshStandardMaterial({ color: '#f8fafc', emissive: '#e0f2fe', emissiveIntensity: 0.7 }));
+    lgBubble.scale.set(1.5, 0.9, 0.9); lgBubble.position.set(0, 0, 0.05);
+    levelGaugeGroup.add(lgBubble);
+    [-0.08, 0.08].forEach((mx) => {
+      const mk = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.075, 0.015), matSteelDark);
+      mk.position.set(mx, 0, 0.062); levelGaugeGroup.add(mk);
+    });
+    levelGaugeGroup.visible = false;
+    houseGroup.add(levelGaugeGroup);
+
+    // =========================================================================
+    // SUPPORTING GROUP: stiltsGroup (Cues 3, 4, 6 — unequal stilts + creep bend + jacks)
+    // =========================================================================
+    const stiltsGroup = new THREE.Group();
+    stiltsGroup.name = 'stiltsGroup';
+    scene.add(stiltsGroup);
+
+    const stiltCols = [];
+    const stiltXs = [-0.44, 0.12, 0.68, 1.08];
+    const stiltZs = [-0.72, 0.0, 0.72];
+    const crackRingGeo = new THREE.TorusGeometry(DIMS.stiltRadius * 1.18, 0.012, 6, 12);
+    const footingGeo = ensureUV2(new THREE.BoxGeometry(0.24, 0.12, 0.24));
+    const stiltSegGeo = ensureUV2(new THREE.BoxGeometry(DIMS.stiltRadius * 2, 1.0, DIMS.stiltRadius * 2, 1, 6, 1));
+    const saddleGeo = new THREE.BoxGeometry(0.15, 0.045, 0.15);
+
+    stiltXs.forEach((sx) => {
+      stiltZs.forEach((sz) => {
+        const gY = getTerrainHeight(sx, sz);
+        const topY = DIMS.houseFloorY - 0.18;
+        const height = Math.max(0.20, topY - (gY - 0.06));
+        const unit = new THREE.Group();
+        unit.position.set(sx, gY - 0.06, sz);
+
+        // Spread footing pad
+        const foot = new THREE.Mesh(footingGeo, matConcreteDark);
+        foot.position.y = 0.02; foot.castShadow = true; foot.receiveShadow = true;
+        unit.add(foot);
+
+        // Steel base plate & 4 bolts
+        const bPlate = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.022, 0.15), matSteelDark);
+        bPlate.position.y = 0.09; unit.add(bPlate);
+
+        // Column shaft with 6 vertical segments for smooth S-curve bend in Cue 6
+        const shaftMat = matConcrete.clone();
+        const shaftGeo = ensureUV2(new THREE.BoxGeometry(DIMS.stiltRadius * 2, height, DIMS.stiltRadius * 2, 1, 8, 1));
+        shaftGeo.translate(0, height * 0.5, 0);
+        const origPos = new Float32Array(shaftGeo.attributes.position.array);
+        const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+        shaft.castShadow = true; shaft.receiveShadow = true;
+        unit.add(shaft);
+
+        // Top steel U-saddle bracket
+        const saddle = new THREE.Mesh(saddleGeo, matSteelDark);
+        saddle.position.y = height;
+        unit.add(saddle);
+
+        // Stress crack glow rings (Cue 6 bending strain)
+        const crackRing = new THREE.Mesh(crackRingGeo, matStressGlow.clone());
+        crackRing.rotation.x = Math.PI / 2;
+        crackRing.position.y = height * 0.45;
+        crackRing.visible = false;
+        unit.add(crackRing);
+
+        // Erosion gully dark washout crater around footing (Cue 4)
+        const gully = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.24, 0.08, 12), matMudWet);
+        gully.position.y = 0.04; gully.visible = false;
+        unit.add(gully);
+
+        stiltsGroup.add(unit);
+        stiltCols.push({ unit, shaft, origPos, height, sx, sz, gY, saddle, crackRing, foot, gully, shaftMat });
+      });
+    });
+
+    // Hydraulic Lifting Jacks (yellow industrial pistons lifting house in Cue 3 — NO hands!)
+    const jacksGroup = new THREE.Group();
+    [[0.68, 0.85], [0.68, -0.85], [-0.44, 0.85]].forEach(([jx, jz]) => {
+      const gy = getTerrainHeight(jx, jz);
+      const jg = new THREE.Group();
+      jg.position.set(jx, gy, jz);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.18), matSteelDark);
+      jg.add(base);
+      const cylH = (DIMS.houseFloorY - 0.18 - gy) * 0.55;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, cylH, 12), matRigYellow);
+      barrel.position.y = cylH * 0.5; barrel.castShadow = true;
+      jg.add(barrel);
+      const ram = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, cylH * 1.15, 12), matSteel);
+      ram.position.y = cylH * 1.05; ram.castShadow = true;
+      jg.add(ram);
+      jacksGroup.add(jg);
+    });
+    jacksGroup.visible = false;
+    stiltsGroup.add(jacksGroup);
+
+    // =========================================================================
+    // NAMED GROUP 3: boredPileGroup (DEEP 0.6m BORED PILES INTO SOLID BEDROCK)
+    // =========================================================================
+    const boredPileGroup = new THREE.Group();
+    boredPileGroup.name = 'boredPileGroup';
+    scene.add(boredPileGroup);
+
+    const pileEntries = [];
+    const pileXs = [-0.44, 0.12, 0.68, 1.08];
+    const pileZs = [-0.72, 0.0, 0.72];
+    const bedrockSocketY = -1.62; // deep socket inside dark bedrock!
+
+    // Concrete pile-cap grade beam connecting house underside to piles
+    [-0.72, 0.0, 0.72].forEach((pz) => {
+      const cap = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(1.74, 0.12, 0.24)), matConcrete);
+      cap.position.set(0.32, DIMS.houseFloorY - 0.18, pz);
+      cap.castShadow = true; cap.receiveShadow = true;
+      boredPileGroup.add(cap);
+    });
+
+    pileXs.forEach((px) => {
+      pileZs.forEach((pz) => {
+        const topY = DIMS.houseFloorY - 0.20;
+        const pH = topY - bedrockSocketY;
+        const pileMesh = new THREE.Mesh(
+          ensureUV2(new THREE.CylinderGeometry(DIMS.pileRadius, DIMS.pileRadius, pH, 14)),
+          matConcrete
+        );
+        pileMesh.position.set(px, bedrockSocketY + pH * 0.5, pz);
+        pileMesh.castShadow = true; pileMesh.receiveShadow = true;
+        boredPileGroup.add(pileMesh);
+        pileEntries.push({ mesh: pileMesh, baseBottom: bedrockSocketY, fullH: pH, px, pz });
+      });
+    });
+
+    // 2 HERO CUTAWAY BORED PILES FLUSH AT +Z=1.49 (half-recessed shaft + spiral steel rebar cage + bedrock socket!)
+    const cutawayPiles = [];
+    function buildRebarCage(radius, height) {
+      const cg = new THREE.Group();
+      const barCount = 6;
+      const barGeo = new THREE.CylinderGeometry(0.006, 0.006, height, 6);
+      for (let i = 0; i < barCount; i++) {
+        const ang = (i / barCount) * Math.PI * 2;
+        const b = new THREE.Mesh(barGeo, matRebar);
+        b.position.set(Math.cos(ang) * radius, height * 0.5, Math.sin(ang) * radius);
+        cg.add(b);
+      }
+      // Helical spiral coil
+      const hPts = [];
+      const turns = Math.floor(height * 4.5);
+      for (let i = 0; i <= turns * 8; i++) {
+        const u = i / (turns * 8);
+        const a = u * turns * Math.PI * 2;
+        hPts.push(new THREE.Vector3(Math.cos(a) * (radius + 0.005), u * height, Math.sin(a) * (radius + 0.005)));
+      }
+      const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hPts), 64, 0.0045, 5, false), matRebar);
+      cg.add(coil);
+      return cg;
+    }
+
+    [-0.44, 0.68].forEach((cx) => {
+      const gy = getTerrainHeight(cx, DIMS.dioramaZMax);
+      const topY = DIMS.houseFloorY - 0.18;
+      const boreBottom = -1.68;
+      const boreH = gy - boreBottom;
+      const cg = new THREE.Group();
+      cg.position.set(cx, 0, DIMS.dioramaZMax - 0.01);
+
+      // Dark borehole recessed sleeve showing soil penetrated to bedrock
+      const shaftCavity = new THREE.Mesh(
+        new THREE.CylinderGeometry(DIMS.pileRadius * 1.18, DIMS.pileRadius * 1.18, boreH, 16, 1, false, Math.PI, Math.PI),
+        new THREE.MeshStandardMaterial({ color: '#1b1d20', roughness: 0.96, side: THREE.DoubleSide })
+      );
+      shaftCavity.position.set(0, boreBottom + boreH * 0.5, 0.025);
+      cg.add(shaftCavity);
+
+      // Exposed bedrock socket collar ring at base
+      const sock = new THREE.Mesh(
+        new THREE.CylinderGeometry(DIMS.pileRadius * 1.32, DIMS.pileRadius * 1.32, 0.34, 14),
+        new THREE.MeshStandardMaterial({ color: '#39404b', roughness: 0.85, emissive: '#0c4a6e', emissiveIntensity: 0.25 })
+      );
+      sock.position.set(0, boreBottom + 0.17, 0.02);
+      cg.add(sock);
+
+      // Steel spiral reinforcement cage inside shaft
+      const cageH = (topY - boreBottom) * 0.96;
+      const cage = buildRebarCage(DIMS.pileRadius * 0.82, cageH);
+      cage.position.set(0, boreBottom + 0.04, 0.022);
+      cg.add(cage);
+
+      // Poured concrete fill (half-section cylinder so rebar gleams through on cutaway!)
+      const fillH = topY - boreBottom;
+      const fillGeo = ensureUV2(new THREE.CylinderGeometry(DIMS.pileRadius * 0.94, DIMS.pileRadius * 0.94, fillH, 16, 1, false, Math.PI * 0.9, Math.PI * 1.2));
+      fillGeo.translate(0, fillH * 0.5, 0);
+      const fill = new THREE.Mesh(fillGeo, matConcrete);
+      fill.position.set(0, boreBottom, 0.028);
+      fill.castShadow = true;
+      cg.add(fill);
+
+      // Tie cross-beam connecting cutaway display pile to house main grade beam
+      const tie = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.18, 0.12, 0.80)), matConcreteDark);
+      tie.position.set(0, topY, -0.40);
+      cg.add(tie);
+
+      boredPileGroup.add(cg);
+      cutawayPiles.push({ cg, cage, fill, sock, boreBottom, topY, fillH, cageH, cx });
+    });
+
+    // Articulated Mechanical Rotary Drill Rig (Cue 7 — NO hands, NO people!)
+    const drillRigGroup = new THREE.Group();
+    drillRigGroup.name = 'drillRigGroup';
+    const rigBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.56), matSteelDark);
+    rigBase.position.y = 0.06; rigBase.castShadow = true;
+    drillRigGroup.add(rigBase);
+    [-0.22, 0.22].forEach((tz) => {
+      const track = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.14, 0.14), new THREE.MeshStandardMaterial({ color: '#1f2328', roughness: 0.92 }));
+      track.position.set(0, 0.07, tz); drillRigGroup.add(track);
+    });
+    const rigCab = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.34), matRigYellow);
+    rigCab.position.set(-0.10, 0.26, 0); rigCab.castShadow = true;
+    drillRigGroup.add(rigCab);
+    // Tall steel mast lattice
+    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.35, 0.14), matRigYellow);
+    mast.position.set(0.24, 1.25, 0); mast.castShadow = true;
+    drillRigGroup.add(mast);
+    // Rotary drive gearbox + spinning helical steel auger bar
+    const driveHead = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.22, 12), matSteelDark);
+    driveHead.position.set(0.28, 1.75, 0);
+    drillRigGroup.add(driveHead);
+    const augerGroup = new THREE.Group();
+    augerGroup.position.set(0.28, 1.70, 0);
+    const kellyBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 3.2, 8), matSteel);
+    kellyBar.position.y = -1.6; augerGroup.add(kellyBar);
+    const spiralPts = [];
+    for (let i = 0; i <= 54; i++) {
+      const u = i / 54;
+      spiralPts.push(new THREE.Vector3(Math.cos(u * 28) * 0.068, -2.9 + u * 1.15, Math.sin(u * 28) * 0.068));
+    }
+    const augerFlight = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiralPts), 64, 0.015, 6, false), matSteelDark);
+    augerGroup.add(augerFlight);
+    drillRigGroup.add(augerGroup);
+    drillRigGroup.position.set(-0.72, getTerrainHeight(-0.72, DIMS.dioramaZMax) + 0.04, DIMS.dioramaZMax - 0.02);
+    drillRigGroup.visible = false;
+    scene.add(drillRigGroup);
+
+    // =========================================================================
+    // NAMED GROUP 4: steppedDrainGroup (INTERCEPTOR + 9-STEP FOAMING CASCADE)
+    // =========================================================================
+    const steppedDrainGroup = new THREE.Group();
+    steppedDrainGroup.name = 'steppedDrainGroup';
+    scene.add(steppedDrainGroup);
+
+    // Upper interceptor catch channel behind house (x = -0.82, z in [-1.35, +1.28])
+    const catchX = -0.82, catchY = 1.60;
+    const catchLen = 2.68;
+    const catchFloor = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.24, 0.07, catchLen)), matConcreteDark);
+    catchFloor.position.set(catchX, catchY - 0.02, -0.04); catchFloor.receiveShadow = true;
+    steppedDrainGroup.add(catchFloor);
+    [-0.12, 0.12].forEach((ox) => {
+      const cw = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.045, 0.16, catchLen)), matConcrete);
+      cw.position.set(catchX + ox, catchY + 0.05, -0.04); cw.castShadow = true; cw.receiveShadow = true;
+      steppedDrainGroup.add(cw);
+    });
+    // Translucent water ribbon inside catch channel
+    const waterRibbonUniforms = { uTime: { value: 0.0 }, uFlow: { value: 1.0 } };
+    const waterCascadeMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: waterRibbonUniforms,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime; uniform float uFlow;
+        varying vec2 vUv;
+        void main(){
+          float energy = mix(0.88, 0.22, clamp(vUv.y, 0.0, 1.0));
+          float stream = sin(vUv.x * 22.0 + sin(vUv.y * 18.0 - uTime * 7.5)) * 0.5 + 0.5;
+          float foamLine = smoothstep(0.58, 0.88, sin(vUv.y * 44.0 - uTime * 9.0) * 0.5 + 0.5) * energy;
+          vec3 deepBlue = vec3(0.11, 0.52, 0.84);
+          vec3 foam = vec3(0.90, 0.97, 1.0);
+          vec3 col = mix(deepBlue, foam, foamLine * 0.82 + stream * 0.20 * energy);
+          gl_FragColor = vec4(col, (0.58 + foamLine * 0.30) * uFlow);
+        }
+      `
+    });
+    const catchWater = new THREE.Mesh(new THREE.PlaneGeometry(0.20, catchLen - 0.08), waterCascadeMat);
+    catchWater.rotation.x = -Math.PI / 2;
+    catchWater.position.set(catchX, catchY + 0.075, -0.04);
+    steppedDrainGroup.add(catchWater);
+
+    // 9-Step Concrete Cascade along z = +1.18 from x = -0.68 down to x = +2.02
+    const stepZ = 1.18, chW = 0.28;
+    const stepX0 = -0.68, stepX1 = 2.02;
+    const stepCount = DIMS.stepCount;
+    const stepDX = (stepX1 - stepX0) / stepCount;
+    const stepTreads = [];
+    for (let i = 0; i < stepCount; i++) {
+      const sx = stepX0 + (i + 0.5) * stepDX;
+      const sy = getTerrainHeight(sx, stepZ) + 0.03;
+      const blk = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(stepDX + 0.03, 0.28, chW)), matConcrete);
+      blk.position.set(sx, sy - 0.14, stepZ);
+      blk.castShadow = true; blk.receiveShadow = true;
+      steppedDrainGroup.add(blk);
+
+      // Raised side retaining walls + coping
+      [-chW * 0.5 - 0.02, chW * 0.5 + 0.02].forEach((dz) => {
+        const sw = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(stepDX + 0.03, 0.34, 0.042)), matConcrete);
+        sw.position.set(sx, sy - 0.01, stepZ + dz);
+        sw.castShadow = true; sw.receiveShadow = true;
+        steppedDrainGroup.add(sw);
+      });
+
+      // Energy-dissipator baffle teeth blocks on tread
+      [-0.07, 0.07].forEach((bz) => {
+        const baf = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.055, 0.045), matConcreteDark);
+        baf.position.set(sx + 0.04, sy + 0.025, stepZ + bz);
+        steppedDrainGroup.add(baf);
+      });
+
+      // Horizontal translucent water tread + vertical waterfall drop sheet
+      const wt = new THREE.Mesh(new THREE.PlaneGeometry(stepDX + 0.02, chW - 0.02), waterCascadeMat);
+      wt.rotation.x = -Math.PI / 2; wt.position.set(sx, sy + 0.042, stepZ);
+      steppedDrainGroup.add(wt);
+      if (i < stepCount - 1) {
+        const nextY = getTerrainHeight(stepX0 + (i + 1.5) * stepDX, stepZ) + 0.03;
+        const dropH = Math.max(0.05, sy - nextY);
+        const fall = new THREE.Mesh(new THREE.PlaneGeometry(chW - 0.02, dropH + 0.02), waterCascadeMat);
+        fall.rotation.y = Math.PI / 2;
+        fall.position.set(sx + stepDX * 0.5 + 0.015, sy - dropH * 0.5 + 0.02, stepZ);
+        steppedDrainGroup.add(fall);
+      }
+      stepTreads.push({ x: sx, y: sy, z: stepZ });
+    }
+    // Calm stone-lined plunge pool outflow at toe
+    const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.30, 0.14, 14), matStone);
+    pool.position.set(stepX1 + 0.22, getTerrainHeight(stepX1 + 0.22, stepZ) - 0.03, stepZ);
+    steppedDrainGroup.add(pool);
+    const poolWater = new THREE.Mesh(new THREE.CircleGeometry(0.23, 18), waterCascadeMat);
+    poolWater.rotation.x = -Math.PI / 2;
+    poolWater.position.set(stepX1 + 0.22, getTerrainHeight(stepX1 + 0.22, stepZ) + 0.048, stepZ);
+    steppedDrainGroup.add(poolWater);
+
+    // 220 Instanced Foaming Water Droplets & Bubbles cascading step-by-step (slowing progressively!)
+    const dropGeo = new THREE.SphereGeometry(0.022, 6, 5);
+    const dropMat = new THREE.MeshStandardMaterial({
+      color: '#e0f4ff', emissive: '#9bd8ff', emissiveIntensity: 0.32, transparent: true, opacity: 0.80, roughness: 0.08
+    });
+    const cascadeDrops = new THREE.InstancedMesh(dropGeo, dropMat, 200);
+    const dropSeeds = [];
+    const dRng = mulberry32(7731);
+    for (let i = 0; i < 200; i++) {
+      dropSeeds.push({ phase: dRng(), lane: (dRng() - 0.5) * (chW - 0.08), speed: 0.18 + dRng() * 0.14, size: 0.55 + dRng() * 0.95 });
+    }
+    steppedDrainGroup.add(cascadeDrops);
+
+    // =========================================================================
+    // NAMED GROUP 5: soilNailGroup (SOIL NAILS + SHOTCRETE + WEEPING DRAIN PIPES)
+    // =========================================================================
+    const soilNailGroup = new THREE.Group();
+    soilNailGroup.name = 'soilNailGroup';
+    scene.add(soilNailGroup);
+
+    const wallXBot = -0.92, wallXTop = -1.90;
+    const wallYBot = 1.66, wallYTop = 3.12;
+    const wallDX = wallXBot - wallXTop, wallDY = wallYTop - wallYBot;
+    const wallLen = Math.hypot(wallDX, wallDY);
+    const wallTilt = Math.atan2(wallDX, wallDY); // slope angle vs vertical
+
+    // Steel welded wire mesh backing sheet (visible under shotcrete sweep in Cue 9!)
+    const meshCanvas = makeCanvas(64, 64);
+    const mctx = meshCanvas.getContext('2d');
+    mctx.clearRect(0, 0, 64, 64);
+    mctx.strokeStyle = '#d1d5db'; mctx.lineWidth = 4;
+    mctx.strokeRect(2, 2, 60, 60);
+    const wireTex = finalizeTex(meshCanvas, 18, 10, true);
+    const wireSheet = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.96, wallLen + 0.06),
+      new THREE.MeshStandardMaterial({ map: wireTex, transparent: true, alphaTest: 0.3, roughness: 0.4, metalness: 0.75, side: THREE.DoubleSide })
+    );
+    wireSheet.rotation.order = 'YXZ';
+    wireSheet.rotation.y = Math.PI / 2;
+    wireSheet.rotation.x = -wallTilt;
+    wireSheet.position.set((wallXBot + wallXTop) * 0.5 + 0.025, (wallYBot + wallYTop) * 0.5, -0.05);
+    soilNailGroup.add(wireSheet);
+
+    // Rough textured Shotcrete facing slab
+    const shotSlab = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.11, wallLen + 0.08, 3.04)), matShotcrete);
+    shotSlab.position.set((wallXBot + wallXTop) * 0.5 + 0.04, (wallYBot + wallYTop) * 0.5, -0.05);
+    shotSlab.rotation.z = wallTilt;
+    shotSlab.castShadow = true; shotSlab.receiveShadow = true;
+    soilNailGroup.add(shotSlab);
+
+    // Staggered Galvanized Steel Soil-Nail Bearing Plates & Hex Nuts (4 rows x 6 cols = 24)
+    const nailPlateGeo = new THREE.BoxGeometry(0.025, 0.11, 0.11);
+    const nailNutGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.032, 6);
+    const nailPlates = [];
+    for (let r = 0; r < 4; r++) {
+      const f = (r + 0.55) / 4.2;
+      const nx = THREE.MathUtils.lerp(wallXBot, wallXTop, f) + 0.095;
+      const ny = THREE.MathUtils.lerp(wallYBot, wallYTop, f);
+      for (let c = 0; c < 6; c++) {
+        const nz = THREE.MathUtils.lerp(-1.26, 1.18, c / 5) + (r % 2 === 0 ? 0.05 : -0.05);
+        const ng = new THREE.Group();
+        ng.position.set(nx, ny, nz);
+        ng.rotation.z = wallTilt;
+        const pl = new THREE.Mesh(nailPlateGeo, matSteel);
+        pl.castShadow = true; ng.add(pl);
+        const nut = new THREE.Mesh(nailNutGeo, matSteelDark);
+        nut.rotation.z = Math.PI / 2; nut.position.x = 0.022;
+        ng.add(nut);
+        soilNailGroup.add(ng);
+        nailPlates.push(ng);
+      }
+    }
+
+    // Cutaway Soil-Nail Bars plunging deep into the strata behind shotcrete face (+Z = 1.525)!
+    const cutawayNails = [];
+    for (let r = 0; r < 4; r++) {
+      const f = (r + 0.55) / 4.2;
+      const startX = THREE.MathUtils.lerp(wallXBot, wallXTop, f) + 0.05;
+      const startY = THREE.MathUtils.lerp(wallYBot, wallYTop, f);
+      const barGroup = new THREE.Group();
+      barGroup.position.set(startX, startY, DIMS.dioramaZMax + 0.022);
+      barGroup.rotation.z = 0.24; // plunged 14° downward into slope
+      // Grout sheath + central galvanized bar
+      const grout = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.05, 8), new THREE.MeshStandardMaterial({ color: '#d6d2c8', roughness: 0.9 }));
+      grout.rotation.z = Math.PI / 2; grout.position.x = -0.52;
+      barGroup.add(grout);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.08, 8), matSteel);
+      rod.rotation.z = Math.PI / 2; rod.position.set(-0.52, 0, 0.016);
+      barGroup.add(rod);
+      soilNailGroup.add(barGroup);
+      cutawayNails.push(barGroup);
+    }
+
+    // Perforated PVC Drain Pipes weeping clear water streams into catch channel
+    const weepStreams = [];
+    const weepDropGeo = new THREE.SphereGeometry(0.014, 5, 5);
+    const weepMat = new THREE.MeshStandardMaterial({ color: '#c4ecff', emissive: '#7dd3fc', emissiveIntensity: 0.35, transparent: true, opacity: 0.85, roughness: 0.05 });
+    const weepDrops = new THREE.InstancedMesh(weepDropGeo, weepMat, 60);
+    soilNailGroup.add(weepDrops);
+
+    for (let r = 0; r < 2; r++) {
+      const f = r === 0 ? 0.20 : 0.44;
+      const px = THREE.MathUtils.lerp(wallXBot, wallXTop, f) + 0.09;
+      const py = THREE.MathUtils.lerp(wallYBot, wallYTop, f);
+      for (let c = 0; c < 4; c++) {
+        const pz = THREE.MathUtils.lerp(-1.05, 1.05, c / 3);
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.26, 10), matPVC);
+        pipe.rotation.z = Math.PI / 2 + 0.12;
+        pipe.position.set(px + 0.04, py, pz);
+        pipe.castShadow = true;
+        soilNailGroup.add(pipe);
+        // Thin translucent arcing water jet
+        const pts = [
+          new THREE.Vector3(px + 0.16, py - 0.01, pz),
+          new THREE.Vector3(px + 0.26, py - 0.08, pz),
+          new THREE.Vector3(catchX + 0.05, catchY + 0.08, pz)
+        ];
+        const arc = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.009, 6, false),
+          waterCascadeMat
+        );
+        soilNailGroup.add(arc);
+        weepStreams.push({ x: px + 0.16, y: py - 0.01, z: pz });
+      }
+    }
+
+    // Articulated Shotcrete Spray Arm (Cue 9 — NO hands, NO people!)
+    const sprayerGroup = new THREE.Group();
+    const boomBase = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), matRigYellow);
+    sprayerGroup.add(boomBase);
+    const boomArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.72), matRigYellow);
+    boomArm.position.set(0, 0, -0.36); sprayerGroup.add(boomArm);
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.036, 0.14, 10), matSteelDark);
+    nozzle.rotation.z = Math.PI / 2; nozzle.position.set(-0.08, 0, -0.72); sprayerGroup.add(nozzle);
+    const sprayCone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.18, 0.42, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: '#d8d2c6', transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+    );
+    sprayCone.rotation.z = -Math.PI / 2; sprayCone.position.set(-0.28, 0, -0.72); sprayerGroup.add(sprayCone);
+    sprayerGroup.visible = false;
+    soilNailGroup.add(sprayerGroup);
+
+    // =========================================================================
+    // NAMED GROUP 6: inclinedLiftGroup (FUNICULAR LIFT ON RAILS + CABLE + WINCH)
+    // =========================================================================
+    const inclinedLiftGroup = new THREE.Group();
+    inclinedLiftGroup.name = 'inclinedLiftGroup';
+    scene.add(inclinedLiftGroup);
+
+    const liftZ = -1.06;
+    const liftBot = new THREE.Vector3(1.94, 0.08, liftZ);
+    const liftTop = new THREE.Vector3(0.56, 1.66, liftZ);
+    const liftDir = liftTop.clone().sub(liftBot);
+    const liftLen = liftDir.length();
+    const liftAngle = Math.atan2(liftDir.y, -liftDir.x); // positive incline angle
+    const liftNorm = new THREE.Vector3(-liftDir.y, liftDir.x, 0).normalize();
+
+    // Concrete lower boarding pier & upper docking headframe
+    const botPier = new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.42, 0.42, 0.56)), matConcrete);
+    botPier.position.set(liftBot.x + 0.10, liftBot.y - 0.22, liftZ);
+    botPier.castShadow = true; botPier.receiveShadow = true;
+    inclinedLiftGroup.add(botPier);
+
+    // Twin steel running rails + transverse sleeper ties + unequal support piers
+    [-0.12, 0.12].forEach((rz) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(liftLen + 0.16, 0.036, 0.028), matSteel);
+      rail.position.copy(liftBot).lerp(liftTop, 0.5).add(new THREE.Vector3(0, 0, rz));
+      rail.rotation.z = -liftAngle;
+      rail.castShadow = true;
+      inclinedLiftGroup.add(rail);
+    });
+    for (let i = 0; i <= 10; i++) {
+      const u = i / 10;
+      const p = liftBot.clone().lerp(liftTop, u);
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.03, 0.34), matSteelDark);
+      tie.position.set(p.x, p.y - 0.028, liftZ);
+      tie.rotation.z = -liftAngle;
+      inclinedLiftGroup.add(tie);
+      if (i % 3 === 0) {
+        const gy = getTerrainHeight(p.x, liftZ);
+        const ph = Math.max(0.06, p.y - gy - 0.02);
+        const pier = new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.032, 0.042, ph, 10)), matConcreteDark);
+        pier.position.set(p.x, gy + ph * 0.5, liftZ);
+        pier.castShadow = true;
+        inclinedLiftGroup.add(pier);
+      }
+    }
+
+    // Upper Winch Drum, Electric Drive Motor & Rotating Sheave Pulley Wheel
+    const winchPos = liftTop.clone().add(new THREE.Vector3(-0.24, 0.22, 0));
+    const winchFrame = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.36), matSteelDark);
+    winchFrame.position.set(winchPos.x, winchPos.y - 0.10, liftZ);
+    winchFrame.castShadow = true;
+    inclinedLiftGroup.add(winchFrame);
+
+    const winchDrum = new THREE.Group();
+    winchDrum.position.set(winchPos.x, winchPos.y + 0.04, liftZ);
+    const drumCore = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.22, 16), matSteelDark);
+    drumCore.rotation.x = Math.PI / 2;
+    winchDrum.add(drumCore);
+    for (let k = -3; k <= 3; k++) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.008, 6, 16), matSteel);
+      coil.position.z = k * 0.022;
+      winchDrum.add(coil);
+    }
+    inclinedLiftGroup.add(winchDrum);
+
+    const pulleyPos = liftTop.clone().add(new THREE.Vector3(-0.02, 0.10, 0));
+    const pulleyWheel = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 8, 20), matRigYellow);
+    pulleyWheel.position.copy(pulleyPos);
+    inclinedLiftGroup.add(pulleyWheel);
+
+    // Taut Steel Haul Cable (dynamically stretched to cabin tow hook every frame)
+    const haulCable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.0, 6), matSteel);
+    inclinedLiftGroup.add(haulCable);
+
+    // Self-Leveling Inclined Lift Cabin (wedge chassis + 4 flanged wheels + glass cabin + warm interior)
+    const liftCabin = new THREE.Group();
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.30), matSteelDark);
+    chassis.rotation.z = -liftAngle;
+    chassis.position.y = 0.04;
+    liftCabin.add(chassis);
+    const wheels = [];
+    [[-0.10, -0.12], [-0.10, 0.12], [0.10, -0.12], [0.10, 0.12]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.024, 12), matBrass);
+      w.rotation.x = Math.PI / 2;
+      const d = liftDir.clone().normalize();
+      w.position.set(d.x * wx, d.y * wx + 0.01, wz);
+      liftCabin.add(w);
+      wheels.push(w);
+    });
+    // Vertical leveled glass & timber cabin sitting cleanly atop wedge truss
+    const cabBody = new THREE.Group();
+    cabBody.position.y = 0.24;
+    const cabFloor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.32), matDeck);
+    cabFloor.position.y = -0.14; cabBody.add(cabFloor);
+    const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.045, 0.34), matSteelDark);
+    cabRoof.position.y = 0.20; cabRoof.castShadow = true; cabBody.add(cabRoof);
+    const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.31, 0.29), matGlass);
+    cabGlass.position.y = 0.03; cabBody.add(cabGlass);
+    [[-0.15, -0.14], [-0.15, 0.14], [0.15, -0.14], [0.15, 0.14]].forEach(([cx, cz]) => {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.34, 0.025), matSteelDark);
+      st.position.set(cx, 0.03, cz); cabBody.add(st);
+    });
+    // Interior warm ceiling light glow inside lift cabin
+    const cabLight = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.18), new THREE.MeshBasicMaterial({ color: '#ffeaaf' }));
+    cabLight.rotation.x = Math.PI / 2; cabLight.position.y = 0.174;
+    cabBody.add(cabLight);
+    liftCabin.add(cabBody);
+    inclinedLiftGroup.add(liftCabin);
+
+    function setLiftProgress(u) {
+      const c = THREE.MathUtils.clamp(u, 0.0, 1.0);
+      const pos = liftBot.clone().lerp(liftTop, c);
+      liftCabin.position.copy(pos);
+      wheels.forEach((w) => { w.rotation.z = c * liftLen / 0.036; });
+      winchDrum.rotation.z = c * liftLen / 0.075;
+      pulleyWheel.rotation.z = c * liftLen / 0.075;
+      // Update taut haul cable from pulleyWheel to cabin front clevis
+      const cabHook = pos.clone().add(new THREE.Vector3(-0.14, 0.10, 0));
+      const cableVec = cabHook.clone().sub(pulleyPos);
+      const cableLen = Math.max(0.02, cableVec.length());
+      haulCable.scale.set(1, cableLen, 1);
+      haulCable.position.copy(pulleyPos).lerp(cabHook, 0.5);
+      haulCable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cableVec.normalize());
+    }
+    setLiftProgress(0.85);
+
+    // =========================================================================
+    // SUPPORTING GROUP: mudslideGroup (Cue 8 — Saturated Soil Landslide)
+    // =========================================================================
+    const mudslideGroup = new THREE.Group();
+    mudslideGroup.name = 'mudslideGroup';
+    const mudLobeGeo = new THREE.SphereGeometry(0.68, 22, 16);
+    const paMud = mudLobeGeo.attributes.position;
+    for (let i = 0; i < paMud.count; i++) {
+      const vx = paMud.getX(i), vy = paMud.getY(i), vz = paMud.getZ(i);
+      paMud.setXYZ(i, vx * 1.45, vy * 0.42 + Math.sin(vx * 6 + vz * 5) * 0.06, vz * 1.65);
+    }
+    mudLobeGeo.computeVertexNormals();
+    const mudLobe = new THREE.Mesh(mudLobeGeo, matMudWet);
+    mudLobe.castShadow = true; mudLobe.receiveShadow = true;
+    mudslideGroup.add(mudLobe);
+    const mudDebris = [];
+    for (let i = 0; i < 16; i++) {
+      const db = new THREE.Mesh(new THREE.DodecahedronGeometry(0.06 + (i % 4) * 0.025, 0), i % 2 === 0 ? matMudWet : matStone);
+      mudslideGroup.add(db);
+      mudDebris.push({ mesh: db, ox: (i - 8) * 0.11, oz: ((i * 37) % 10 - 5) * 0.18, ph: i * 0.45 });
+    }
+    mudslideGroup.visible = false;
+    scene.add(mudslideGroup);
+
+    // =========================================================================
+    // SUPPORTING GROUP: staircaseGroup (Cue 10 — Zigzag Wet Stairs + Bag Tumble)
+    // =========================================================================
+    const staircaseGroup = new THREE.Group();
+    staircaseGroup.name = 'staircaseGroup';
+    const stZ1 = -1.04, stZ2 = -1.36;
+    const stairWetMat = new THREE.MeshStandardMaterial({ color: '#45515e', roughness: 0.22, metalness: 0.78 });
+
+    function addFlight(pA, pB, steps) {
+      const d = pB.clone().sub(pA);
+      const len = d.length();
+      const ang = Math.atan2(d.y, -d.x);
+      // Twin steel stringers
+      [-0.12, 0.12].forEach((sz) => {
+        const s = new THREE.Mesh(new THREE.BoxGeometry(len, 0.055, 0.022), stairWetMat);
+        s.position.copy(pA).lerp(pB, 0.5).add(new THREE.Vector3(0, 0, sz));
+        s.rotation.z = -ang; s.castShadow = true;
+        staircaseGroup.add(s);
+        // Tubular handrail
+        const hr = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, len, 6), matSteel);
+        hr.rotation.z = Math.PI / 2 - ang;
+        hr.position.copy(pA).lerp(pB, 0.5).add(new THREE.Vector3(0, 0.22, sz));
+        staircaseGroup.add(hr);
+      });
+      // Wet treads
+      for (let i = 0; i < steps; i++) {
+        const u = (i + 0.5) / steps;
+        const p = pA.clone().lerp(pB, u);
+        const tr = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(d.x) / steps + 0.02, 0.02, 0.24), stairWetMat);
+        tr.position.copy(p); tr.receiveShadow = true;
+        staircaseGroup.add(tr);
+      }
+    }
+    const f1A = new THREE.Vector3(1.98, 0.02, stZ1), f1B = new THREE.Vector3(0.88, 1.15, stZ1);
+    const f2A = new THREE.Vector3(0.88, 1.15, stZ2), f2B = new THREE.Vector3(-0.18, 2.22, stZ2);
+    const f3A = new THREE.Vector3(-0.18, 2.22, stZ1), f3B = new THREE.Vector3(-1.05, 3.08, stZ1);
+    addFlight(f1A, f1B, 11);
+    addFlight(f2A, f2B, 11);
+    addFlight(f3A, f3B, 9);
+    // Landing platforms & support columns
+    [f1B, f2B, f3B].forEach((lp) => {
+      const plat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.62), stairWetMat);
+      plat.position.set(lp.x, lp.y, (stZ1 + stZ2) * 0.5);
+      plat.castShadow = true; staircaseGroup.add(plat);
+      const gy = getTerrainHeight(lp.x, stZ2);
+      const colH = Math.max(0.1, lp.y - gy);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, colH, 8), matSteelDark);
+      col.position.set(lp.x, gy + colH * 0.5, stZ2 - 0.14);
+      staircaseGroup.add(col);
+    });
+
+    // Articulated Mechanical Carrier Rig Arm at Top Landing (NO human hand/person!)
+    const carrierArm = new THREE.Group();
+    carrierArm.position.set(f3B.x - 0.16, f3B.y + 0.06, stZ1);
+    carrierArm.add(new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.032, 0.42, 8), matRigYellow));
+    const cBoom = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.035, 0.035), matRigYellow);
+    cBoom.position.set(0.15, 0.20, 0); carrierArm.add(cBoom);
+    staircaseGroup.add(carrierArm);
+
+    // Kraft Paper Grocery Bag + Produce (slips & tumbles down all 3 flights!)
+    const bagGroup = new THREE.Group();
+    const bagMat = new THREE.MeshStandardMaterial({ color: '#c89b67', roughness: 0.9 });
+    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.09), bagMat);
+    bagBody.castShadow = true; bagGroup.add(bagBody);
+    const baguette = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 8), new THREE.MeshStandardMaterial({ color: '#d7a14a', roughness: 0.85 }));
+    baguette.position.set(0.03, 0.10, 0.01); baguette.rotation.z = -0.3; bagGroup.add(baguette);
+    const apple1 = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), new THREE.MeshStandardMaterial({ color: '#d63329', roughness: 0.35 }));
+    apple1.position.set(-0.03, 0.09, -0.01); bagGroup.add(apple1);
+    const lettuce = new THREE.Mesh(new THREE.DodecahedronGeometry(0.032, 0), new THREE.MeshStandardMaterial({ color: '#61a539', roughness: 0.8 }));
+    lettuce.position.set(-0.01, 0.08, 0.02); bagGroup.add(lettuce);
+    staircaseGroup.add(bagGroup);
+
+    const appleLoose = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), new THREE.MeshStandardMaterial({ color: '#d63329', roughness: 0.35 }));
+    staircaseGroup.add(appleLoose);
+
+    staircaseGroup.visible = false;
+    scene.add(staircaseGroup);
+
+    // =========================================================================
+    // RAIN STREAKS, RUNOFF SHEETS, EROSION PARTICLES & DUST MOTES
+    // =========================================================================
+    const rainGeo = new THREE.PlaneGeometry(0.012, 0.34);
+    const rainMat = new THREE.MeshBasicMaterial({ color: '#d9efff', transparent: true, opacity: 0.56, side: THREE.DoubleSide, depthWrite: false });
+    const rainCount = 380;
+    const rainInst = new THREE.InstancedMesh(rainGeo, rainMat, rainCount);
+    const rainSeeds = [];
+    const rRng = mulberry32(9912);
+    for (let i = 0; i < rainCount; i++) {
+      rainSeeds.push({ x: (rRng() - 0.5) * 6.5, y: rRng() * 5.2, z: (rRng() - 0.5) * 5.5, spd: 5.5 + rRng() * 2.5 });
+    }
+    rainInst.visible = false;
+    scene.add(rainInst);
+
+    // Erosion splash silt / dust motes
+    const dustGeo = new THREE.DodecahedronGeometry(0.032, 0);
+    const dustMat = new THREE.MeshStandardMaterial({ color: '#b48a62', transparent: true, opacity: 0.65, roughness: 0.95 });
+    const dustInst = new THREE.InstancedMesh(dustGeo, dustMat, 110);
+    const dustSeeds = [];
+    for (let i = 0; i < 110; i++) {
+      dustSeeds.push({ x: (rRng() - 0.5) * 2.2, ph: rRng(), z: (rRng() - 0.5) * 2.0, s: 0.5 + rRng() * 1.4 });
+    }
+    dustInst.visible = false;
+    scene.add(dustInst);
+
+    // Surface rain runoff sheets (Cue 4)
+    const runoffGroup = new THREE.Group();
+    [-0.45, 0.0, 0.45].forEach((rz) => {
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.24), waterCascadeMat);
+      strip.rotation.order = 'YXZ';
+      strip.rotation.x = -Math.PI / 2;
+      strip.rotation.y = 0;
+      strip.rotation.z = -0.58;
+      strip.position.set(0.32, getTerrainHeight(0.32, rz) + 0.045, rz);
+      runoffGroup.add(strip);
+    });
+    runoffGroup.visible = false;
+    scene.add(runoffGroup);
+
+    // 3D Force / Flow Explainer Arrow (subtle, directional reinforcement in Slide / Creep cues)
+    const slideArrow = createExplainerArrow({
+      points: [new THREE.Vector3(-0.2, 1.55, 0.98), new THREE.Vector3(0.45, 1.15, 0.98), new THREE.Vector3(1.15, 0.68, 0.98)],
+      color: '#f97316', radius: 0.024, headLength: 0.14, headRadius: 0.058, chevronCount: 3
+    });
+    slideArrow.visible = false;
+    scene.add(slideArrow);
+
+    // 4. DETERMINISTIC CINEMA DIRECTOR FUNCTION
+    let simTime = 0;
+    let isPlaying = true;
+    let playbackSpeed = 1.0;
+    let isExportLocked = false;
+    let manualXRay = null;
+    let latestTelemetry = { m1: 33.4, m2: 1.85, rpm: 'Low', out: 'Anchored' };
+
+    const hudEl = document.getElementById('physics-hud');
+    const phM1 = document.getElementById('ph-m1');
+    const phM2 = document.getElementById('ph-m2');
+    const phM3 = document.getElementById('ph-m3');
+    const phOut = document.getElementById('ph-out');
+    const capBarEl = document.getElementById('caption-bar');
+    const capTextEl = document.getElementById('caption-text');
+    const wmEl = document.getElementById('watermark-pill');
+
+    function renderFormattedCaption(text) {
+      const clean = String(text || '').replace(/\s*\[[^\]]*\]\s*/g, ' ').trim();
+      const escaped = clean.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      capTextEl.innerHTML = escaped
+        .replace(/(\b\d+(?:,\d+)*(?:\.\d+)?\s*(?:m|s|°|%))/g, '<span class="cap-accent">$1</span>');
+    }
+
+    const _dum = new THREE.Object3D();
+
+    function updateRain(t, intensity, slant = 0.22) {
+      rainInst.visible = intensity > 0.01;
+      if (!rainInst.visible) return;
+      rainMat.opacity = 0.56 * intensity;
+      for (let i = 0; i < rainCount; i++) {
+        const s = rainSeeds[i];
+        const y = 4.6 - ((t * s.spd + s.y) % 5.6);
+        const x = s.x + (4.6 - y) * slant;
+        _dum.position.set(x, y, s.z);
+        _dum.rotation.set(0, 0, -slant);
+        _dum.scale.set(1, 0.7 + intensity * 0.6, 1);
+        _dum.updateMatrix();
+        rainInst.setMatrixAt(i, _dum.matrix);
+      }
+      rainInst.instanceMatrix.needsUpdate = true;
+    }
+
+    function updateCascadeParticles(t, active) {
+      if (!active) return;
+      for (let i = 0; i < 200; i++) {
+        const ds = dropSeeds[i];
+        // Flow visibly slows down step by step via non-linear exponent
+        const rawU = (t * ds.speed + ds.phase) % 1.0;
+        const u = 1.0 - Math.pow(1.0 - rawU, 1.85);
+        const idxF = u * (stepTreads.length - 1);
+        const i0 = Math.min(stepTreads.length - 2, Math.floor(idxF));
+        const frac = idxF - i0;
+        const t0 = stepTreads[i0], t1 = stepTreads[i0 + 1];
+        const px = THREE.MathUtils.lerp(t0.x, t1.x, frac);
+        const hop = Math.sin(frac * Math.PI) * (0.095 * (1.0 - u * 0.72));
+        const py = THREE.MathUtils.lerp(t0.y, t1.y, frac) + 0.045 + hop;
+        _dum.position.set(px, py, stepZ + ds.lane);
+        const sc = ds.size * (1.0 - u * 0.35);
+        _dum.scale.set(sc, sc * (1.0 + hop * 2.5), sc);
+        _dum.rotation.set(0, 0, 0);
+        _dum.updateMatrix();
+        cascadeDrops.setMatrixAt(i, _dum.matrix);
+      }
+      cascadeDrops.instanceMatrix.needsUpdate = true;
+    }
+
+    function updateWeepDrops(t, active) {
+      weepDrops.visible = active;
+      if (!active) return;
+      for (let i = 0; i < 60; i++) {
+        const p = weepStreams[i % weepStreams.length];
+        const u = (t * 1.45 + (i * 0.173)) % 1.0;
+        _dum.position.set(p.x + u * 0.14, p.y - u * u * 0.24, p.z + Math.sin(i) * 0.008);
+        _dum.scale.setScalar(0.85 + Math.sin(u * 3.14) * 0.4);
+        _dum.updateMatrix();
+        weepDrops.setMatrixAt(i, _dum.matrix);
+      }
+      weepDrops.instanceMatrix.needsUpdate = true;
+    }
+
+    function updateDust(t, active, originX = 0.2, originY = 1.1, isMud = false) {
+      dustInst.visible = active;
+      if (!active) return;
+      dustMat.color.set(isMud ? '#4a311e' : '#b78f66');
+      for (let i = 0; i < 110; i++) {
+        const s = dustSeeds[i];
+        const u = (t * 0.8 + s.ph) % 1.0;
+        _dum.position.set(originX + s.x * 0.75 + u * 0.85, originY + Math.sin(u * Math.PI) * 0.35 - u * 0.45, s.z * 0.8);
+        _dum.rotation.set(t * 2 + i, t + i, 0);
+        _dum.scale.setScalar(s.s * (1.0 - u * 0.5));
+        _dum.updateMatrix();
+        dustInst.setMatrixAt(i, _dum.matrix);
+      }
+      dustInst.instanceMatrix.needsUpdate = true;
+    }
+
+    function setHUD(slopeStr, sfStr, wStr, statusStr, cls = 'ok') {
+      if (phM1) phM1.textContent = slopeStr;
+      if (phM2) phM2.textContent = sfStr;
+      if (phM3) phM3.textContent = wStr;
+      if (phOut) { phOut.textContent = statusStr; phOut.className = 'phys-val ' + cls; }
+      latestTelemetry = { m1: slopeStr, m2: sfStr, rpm: wStr, out: statusStr };
+    }
+
+    function resetStiltsNeutral() {
+      stiltCols.forEach((sc) => {
+        const pa = sc.shaft.geometry.attributes.position;
+        pa.array.set(sc.origPos);
+        pa.needsUpdate = true;
+        sc.shaft.geometry.computeVertexNormals();
+        sc.shaft.scale.y = 1.0;
+        sc.saddle.position.set(0, sc.height, 0);
+        sc.crackRing.visible = false;
+        sc.gully.visible = false;
+        sc.foot.position.y = 0.02;
+        sc.shaftMat.emissive.setHex(0x000000);
+        sc.shaftMat.emissiveIntensity = 0;
+      });
+    }
+
+    function updateDirector(t) {
+      let activeCap = CONTENT_DATA.captions[0]?.text || '';
+      for (let i = 0; i < CONTENT_DATA.captions.length; i++) {
+        if (t >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
+      }
+      renderFormattedCaption(activeCap);
+
+      // Global animated shaders
+      skyUniforms.uTime.value = t;
+      riverUniforms.uTime.value = t;
+      waterTableUniforms.uTime.value = t;
+      waterRibbonUniforms.uTime.value = t;
+
+      // Default resets
+      houseGroup.position.set(0, DIMS.houseFloorY, 0);
+      houseGroup.rotation.set(0, 0, 0);
+      stiltsGroup.visible = false;
+      jacksGroup.visible = false;
+      levelGaugeGroup.visible = false;
+      boredPileGroup.visible = false;
+      drillRigGroup.visible = false;
+      steppedDrainGroup.visible = false;
+      soilNailGroup.visible = false;
+      sprayerGroup.visible = false;
+      inclinedLiftGroup.visible = false;
+      mudslideGroup.visible = false;
+      staircaseGroup.visible = false;
+      waterTablePlane.visible = false;
+      slipPlaneRibbon.visible = false;
+      creepLayerGroup.visible = false;
+      runoffGroup.visible = false;
+      slideArrow.visible = false;
+      updateRain(t, 0.0);
+      updateDust(t, false);
+      updateWeepDrops(t, false);
+      trees.forEach((tr) => { tr.rotation.z = 0; tr.position.x = tr.userData.origX ?? (tr.userData.origX = tr.position.x); });
+      matGrass.color.set('#ffffff');
+      matStrata.color.set('#ffffff');
+      skyUniforms.uStorm.value = 0.0;
+      sunLight.intensity = 2.45;
+      scene.fog.color.set('#9dc3dc');
+      waterRibbonUniforms.uFlow.value = 1.0;
+
+      // Camera target & position (all distances 6–10 units, fov 42, outside geometry!)
+      const heroCamPos = new THREE.Vector3(5.85, 2.68, 7.55);
+      const heroCamLook = new THREE.Vector3(0.24, 0.94, -0.05);
+      let camPos = heroCamPos.clone();
+      let camLook = heroCamLook.clone();
+
+      // Determine active cue (1..11)
+      if (t < 7.0) {
+        // CUE 1 (0.0-7.0s): Hero Payoff — full finished hillside system!
+        const u = t / 7.0;
+        boredPileGroup.visible = true;
+        steppedDrainGroup.visible = true;
+        soilNailGroup.visible = true;
+        inclinedLiftGroup.visible = true;
+        updateCascadeParticles(t, true);
+        updateWeepDrops(t, true);
+        cutawayPiles.forEach((cp) => { cp.fill.scale.y = 1; cp.cage.visible = true; cp.sock.visible = true; });
+        pileEntries.forEach((p) => { p.mesh.scale.y = 1; p.mesh.position.y = p.baseBottom + p.fullH * 0.5; });
+        shotSlab.scale.y = 1.0; shotSlab.visible = true; wireSheet.visible = false;
+        nailPlates.forEach((n) => n.scale.setScalar(1));
+        cutawayNails.forEach((n) => n.scale.setScalar(1));
+        // Subtle rise arriving cleanly near door so Cue 11 -> Cue 1 loops seamlessly!
+        setLiftProgress(THREE.MathUtils.lerp(0.68, 1.0, smooth01(u / 0.72)));
+        camPos.lerpVectors(new THREE.Vector3(5.85, 2.68, 7.55), new THREE.Vector3(5.65, 2.58, 7.35), Math.sin(u * Math.PI));
+        setHUD('33.4°', '1.92', 'Drained', 'Secured', 'ok');
+      }
+      else if (t < 14.0) {
+        // CUE 2 (7.0-14.0s): Bare slope, flat house slides & tilts downhill!
+        const u = (t - 7.0) / 7.0;
+        const slideU = smooth01((u - 0.14) / 0.80);
+        // Set house lower down on the bare cut notch, then slide/tilt right toward valley (+X)!
+        houseGroup.position.set(slideU * 0.92, 1.18 - slideU * 0.62, 0);
+        houseGroup.rotation.z = -0.02 - slideU * 0.28;
+        slipPlaneRibbon.visible = true;
+        slipPlaneRibbon.scale.setScalar(1);
+        slideArrow.visible = true;
+        slideArrow.userData.updateFlow(t, 1.15);
+        updateDust(t, slideU > 0.08, 0.35 + slideU * 0.7, 0.85 - slideU * 0.4, false);
+        camPos.lerpVectors(new THREE.Vector3(2.25, 2.02, 7.95), new THREE.Vector3(2.65, 1.92, 7.80), u);
+        camLook.lerpVectors(new THREE.Vector3(0.22, 0.92, 0.25), new THREE.Vector3(0.45, 0.75, 0.22), u);
+        setHUD('33.4°', '0.68', 'Dry', 'Sliding!', 'crit');
+      }
+      else if (t < 20.4) {
+        // CUE 3 (14.0-20.4s): Hydraulic jacks lift house level on unequal concrete stilts!
+        const u = (t - 14.0) / 6.4;
+        const liftU = smooth01(u / 0.78);
+        stiltsGroup.visible = true;
+        jacksGroup.visible = u < 0.88;
+        levelGaugeGroup.visible = true;
+        resetStiltsNeutral();
+        houseGroup.position.set(0, THREE.MathUtils.lerp(1.42, DIMS.houseFloorY, liftU), 0);
+        houseGroup.rotation.z = THREE.MathUtils.lerp(-0.16, 0.0, liftU);
+        lgBubble.position.x = THREE.MathUtils.lerp(0.18, 0.0, liftU);
+        stiltCols.forEach((sc) => { sc.shaft.scale.y = Math.max(0.15, liftU); sc.saddle.position.y = sc.height * Math.max(0.15, liftU); });
+        camPos.lerpVectors(new THREE.Vector3(2.35, 1.88, 6.55), new THREE.Vector3(1.95, 1.78, 6.38), u);
+        camLook.set(0.24, 1.28, 0.16);
+        setHUD('33.4°', '1.22', 'Dry', 'Leveling', 'warn');
+      }
+      else if (t < 26.8) {
+        // CUE 4 (20.4-26.8s): Heavy rain runoff carves gullies under stilt footings; house shudders!
+        const u = (t - 20.4) / 6.4;
+        stiltsGroup.visible = true;
+        resetStiltsNeutral();
+        skyUniforms.uStorm.value = 0.78;
+        sunLight.intensity = 1.05;
+        scene.fog.color.set('#5a7284');
+        matGrass.color.set('#8aa08a');
+        runoffGroup.visible = true;
+        updateRain(t, 0.95, 0.24);
+        updateDust(t, true, 0.45, 0.65, true);
+        const erodeU = smooth01(u / 0.82);
+        stiltCols.forEach((sc, idx) => {
+          sc.gully.visible = true;
+          sc.gully.scale.setScalar(0.5 + erodeU * 1.15);
+          if (sc.sx >= 0.68) {
+            sc.foot.position.y = 0.02 - erodeU * 0.10;
+            sc.shaftMat.emissive.setHex(0xff3311);
+            sc.shaftMat.emissiveIntensity = erodeU * 0.55;
+          }
+        });
+        // House shudders as one footing undermines
+        const shake = erodeU > 0.55 ? Math.sin(t * 36) * 0.022 * (erodeU - 0.55) : 0;
+        houseGroup.position.set(0, DIMS.houseFloorY - erodeU * 0.08 + shake, 0);
+        houseGroup.rotation.z = -erodeU * 0.055 + shake * 1.2;
+        camPos.lerpVectors(new THREE.Vector3(2.95, 1.92, 6.50), new THREE.Vector3(2.65, 1.68, 6.32), u);
+        camLook.set(0.32, 0.96, 0.42);
+        setHUD('33.4°', '0.84', 'Runoff!', 'Eroding', 'crit');
+      }
+      else if (t < 33.2) {
+        // CUE 5 (26.8-33.2s): Interceptor catch channel + stepped cascade slows foaming water!
+        const u = (t - 26.8) / 6.4;
+        stiltsGroup.visible = true;
+        resetStiltsNeutral();
+        steppedDrainGroup.visible = true;
+        skyUniforms.uStorm.value = 0.35;
+        sunLight.intensity = 1.85;
+        scene.fog.color.set('#7fa5c0');
+        updateRain(t, 0.35, 0.16);
+        updateCascadeParticles(t, true);
+        camPos.lerpVectors(new THREE.Vector3(3.45, 2.55, 7.65), new THREE.Vector3(3.85, 2.22, 7.20), u);
+        camLook.lerpVectors(new THREE.Vector3(0.45, 0.85, 0.95), new THREE.Vector3(0.75, 0.65, 1.02), u);
+        setHUD('33.4°', '1.35', 'Controlled', 'Slowing', 'ok');
+      }
+      else if (t < 39.6) {
+        // CUE 6 (33.2-39.6s): Time-lapse slope creep bends stilts sideways & tilts trees!
+        const u = (t - 33.2) / 6.4;
+        const creepU = smooth01(u / 0.88);
+        stiltsGroup.visible = true;
+        steppedDrainGroup.visible = true;
+        creepLayerGroup.visible = true;
+        creepSlice.position.x = 0.18 + creepU * 0.24;
+        creepSlice.position.y = 0.98 - creepU * 0.15;
+        updateCascadeParticles(t, true);
+        // Bend stilts laterally in an S-curve with strain cracks
+        stiltCols.forEach((sc) => {
+          const pa = sc.shaft.geometry.attributes.position;
+          for (let i = 0; i < pa.count; i++) {
+            const ox = sc.origPos[i * 3];
+            const oy = sc.origPos[i * 3 + 1];
+            const oz = sc.origPos[i * 3 + 2];
+            const f = THREE.MathUtils.clamp(oy / sc.height, 0, 1);
+            // Mid-section dragged downhill (+X) in creep shear zone
+            const bendX = Math.sin(f * Math.PI * 0.85) * creepU * 0.22 + (f * creepU * 0.08);
+            pa.setXYZ(i, ox + bendX, oy, oz);
+          }
+          pa.needsUpdate = true;
+          sc.shaft.geometry.computeVertexNormals();
+          sc.saddle.position.set(creepU * 0.18, sc.height, 0);
+          sc.crackRing.visible = creepU > 0.28;
+          sc.crackRing.position.set(creepU * 0.18, sc.height * 0.45, 0);
+          sc.crackRing.material.emissiveIntensity = 0.6 + creepU * 1.4;
+          sc.shaftMat.emissive.setHex(0xee3311);
+          sc.shaftMat.emissiveIntensity = creepU * 0.42;
+        });
+        trees.forEach((tr) => {
+          if (tr.userData.onMainSlope) {
+            tr.rotation.z = -creepU * 0.26;
+            tr.position.x = tr.userData.origX + creepU * 0.14;
+          }
+        });
+        houseGroup.position.set(creepU * 0.16, DIMS.houseFloorY - creepU * 0.04, 0);
+        houseGroup.rotation.z = -creepU * 0.05;
+        camPos.lerpVectors(new THREE.Vector3(1.68, 1.88, 7.25), new THREE.Vector3(1.52, 1.65, 6.85), u);
+        camLook.set(0.18, 0.92, 0.35);
+        setHUD('33.4°', '0.91', 'Creep', 'Bending!', 'crit');
+      }
+      else if (t < 46.0) {
+        // CUE 7 (39.6-46.0s): Cutaway Bored Piles — rig drills, cages lower, concrete fills to bedrock!
+        const u = (t - 39.6) / 6.4;
+        boredPileGroup.visible = true;
+        steppedDrainGroup.visible = true;
+        updateCascadeParticles(t, true);
+        const drillU = smooth01(u / 0.40);
+        const cageU = smooth01((u - 0.32) / 0.25);
+        const pourU = smooth01((u - 0.52) / 0.40);
+        drillRigGroup.visible = u < 0.62;
+        const activeRigX = u < 0.28 ? -0.72 : 0.40;
+        drillRigGroup.position.set(activeRigX, getTerrainHeight(activeRigX, DIMS.dioramaZMax) + 0.04, DIMS.dioramaZMax - 0.02);
+        augerGroup.rotation.y = t * 18.0;
+        augerGroup.position.y = THREE.MathUtils.lerp(2.2, 0.65, drillU);
+        // Cutaway pile staging
+        cutawayPiles.forEach((cp) => {
+          cp.cage.visible = cageU > 0.02;
+          cp.cage.position.y = THREE.MathUtils.lerp(cp.topY + 0.35, cp.boreBottom + 0.04, cageU);
+          cp.fill.scale.y = Math.max(0.01, pourU);
+          cp.sock.visible = pourU > 0.05;
+        });
+        pileEntries.forEach((p) => {
+          const sy = Math.max(0.05, pourU);
+          p.mesh.scale.y = sy;
+          p.mesh.position.y = p.baseBottom + p.fullH * sy * 0.5;
+        });
+        camPos.lerpVectors(new THREE.Vector3(0.95, 1.38, 7.65), new THREE.Vector3(0.68, 1.05, 7.30), u);
+        camLook.set(0.08, 0.35, 0.55);
+        setHUD('33.4°', '1.74', 'Dry', 'Socketed', 'ok');
+      }
+      else if (t < 52.0) {
+        // CUE 8 (46.0-52.0s): Saturated slope landslide! Water table rises & mudslide buries roofline!
+        const u = (t - 46.0) / 6.0;
+        boredPileGroup.visible = true;
+        steppedDrainGroup.visible = true;
+        mudslideGroup.visible = true;
+        waterTablePlane.visible = true;
+        slipPlaneRibbon.visible = true;
+        skyUniforms.uStorm.value = 1.0;
+        sunLight.intensity = 0.72;
+        scene.fog.color.set('#3d505e');
+        matGrass.color.set('#5a6b54');
+        matStrata.color.set('#7a6c60');
+        updateRain(t, 1.0, 0.28);
+        updateCascadeParticles(t, true);
+        // Water table rises visibly inside cutaway!
+        const wtU = smooth01(u / 0.55);
+        waterTablePlane.position.y = THREE.MathUtils.lerp(-1.25, -0.18, wtU);
+        // Mudslide surges down slope & covers upper wall + roofline!
+        const mudU = smooth01((u - 0.28) / 0.65);
+        mudLobe.position.set(THREE.MathUtils.lerp(-1.62, -0.12, mudU), THREE.MathUtils.lerp(2.75, 2.02, mudU), 0.05);
+        mudLobe.scale.set(0.65 + mudU * 0.75, 0.55 + mudU * 0.65, 0.8 + mudU * 0.45);
+        mudDebris.forEach((db) => {
+          db.mesh.position.set(
+            mudLobe.position.x + db.ox + mudU * 0.55,
+            mudLobe.position.y - 0.15 + Math.abs(Math.sin(t * 7 + db.ph)) * 0.10,
+            db.oz
+          );
+          db.mesh.rotation.set(t * 4 + db.ph, t * 3, 0);
+        });
+        updateDust(t, mudU > 0.1, mudLobe.position.x + 0.3, mudLobe.position.y, true);
+        camPos.lerpVectors(new THREE.Vector3(2.65, 2.25, 7.80), new THREE.Vector3(2.85, 2.08, 7.60), u);
+        camLook.set(-0.08, 1.25, 0.25);
+        setHUD('33.4°', '0.52', 'High!', 'Landslide!', 'crit');
+      }
+      else if (t < 58.4) {
+        // CUE 9 (52.0-58.4s): Soil nails drilled, shotcrete sprayed, drain pipes weep clear water!
+        const u = (t - 52.0) / 6.4;
+        boredPileGroup.visible = true;
+        steppedDrainGroup.visible = true;
+        soilNailGroup.visible = true;
+        skyUniforms.uStorm.value = 0.45;
+        sunLight.intensity = 1.65;
+        scene.fog.color.set('#7fa1b8');
+        updateRain(t, 0.48, 0.16);
+        updateCascadeParticles(t, true);
+
+        const nailU = smooth01(u / 0.42);
+        const shotU = smooth01((u - 0.28) / 0.44);
+        const drainU = smooth01((u - 0.62) / 0.30);
+
+        wireSheet.visible = shotU < 0.85;
+        shotSlab.visible = shotU > 0.02;
+        shotSlab.scale.y = Math.max(0.05, shotU);
+        nailPlates.forEach((n, idx) => {
+          const p = smooth01((nailU * 1.3) - (idx / 24) * 0.45);
+          n.scale.setScalar(p);
+        });
+        cutawayNails.forEach((n, idx) => {
+          const p = smooth01((nailU * 1.3) - (idx / 4) * 0.35);
+          n.scale.set(p, 1, 1);
+        });
+        sprayerGroup.visible = shotU > 0.05 && shotU < 0.96;
+        sprayerGroup.position.set(
+          THREE.MathUtils.lerp(wallXBot + 0.48, wallXTop + 0.48, shotU),
+          THREE.MathUtils.lerp(wallYBot + 0.15, wallYTop - 0.15, shotU),
+          Math.sin(t * 9.0) * 0.95 + 0.35
+        );
+        updateWeepDrops(t, drainU > 0.1);
+        camPos.lerpVectors(new THREE.Vector3(3.85, 2.65, 6.75), new THREE.Vector3(3.55, 2.45, 6.55), u);
+        camLook.set(-1.12, 2.22, 0.20);
+        setHUD('56.0°', '1.88', 'Weeping', 'Stabilized', 'ok');
+      }
+      else if (t < 65.4) {
+        // CUE 10 (58.4-65.4s): Endless zigzag wet staircase & mechanical rig bag slip tumble!
+        const u = (t - 58.4) / 7.0;
+        boredPileGroup.visible = true;
+        steppedDrainGroup.visible = true;
+        soilNailGroup.visible = true;
+        staircaseGroup.visible = true;
+        skyUniforms.uStorm.value = 0.62;
+        sunLight.intensity = 1.25;
+        scene.fog.color.set('#647c91');
+        updateRain(t, 0.72, 0.20);
+        updateCascadeParticles(t, true);
+        updateWeepDrops(t, true);
+
+        // Grocery bag set down by yellow carrier arm (NO hands!), slips & tumbles down flights!
+        if (u < 0.22) {
+          const drop = smooth01(u / 0.22);
+          bagGroup.position.copy(f3B).add(new THREE.Vector3(0.06, 0.26 - drop * 0.18, 0));
+          bagGroup.rotation.set(0, 0, 0);
+          appleLoose.visible = false;
+        } else {
+          const tumbleU = (u - 0.22) / 0.78;
+          let bp;
+          if (tumbleU < 0.32) bp = f3B.clone().lerp(f3A, tumbleU / 0.32);
+          else if (tumbleU < 0.66) bp = f2B.clone().lerp(f2A, (tumbleU - 0.32) / 0.34);
+          else bp = f1B.clone().lerp(f1A, (tumbleU - 0.66) / 0.34);
+          const bounce = Math.abs(Math.sin(tumbleU * Math.PI * 15)) * 0.08;
+          bagGroup.position.set(bp.x, bp.y + 0.08 + bounce, bp.z);
+          bagGroup.rotation.set(tumbleU * 18, tumbleU * 8, tumbleU * 22);
+          appleLoose.visible = true;
+          appleLoose.position.set(bp.x + 0.09, bp.y + 0.04 + bounce * 1.4, bp.z + 0.06);
+        }
+        // Unobstructed rear/side (-Z) camera viewing the full steep zigzag climb!
+        camPos.lerpVectors(new THREE.Vector3(4.55, 2.38, -6.15), new THREE.Vector3(4.25, 2.15, -5.85), u);
+        camLook.set(0.45, 1.45, -0.95);
+        setHUD('33.4°', '1.88', 'Wet Slip', 'Too Steep', 'warn');
+      }
+      else {
+        // CUE 11 (65.4-71.8s): Inclined Lift Payoff & Seamless Loop back to Cue 1!
+        const u = (t - 65.4) / 6.4;
+        boredPileGroup.visible = true;
+        steppedDrainGroup.visible = true;
+        soilNailGroup.visible = true;
+        inclinedLiftGroup.visible = true;
+        updateCascadeParticles(t, true);
+        updateWeepDrops(t, true);
+        const rideU = smooth01(u / 0.72);
+        setLiftProgress(THREE.MathUtils.lerp(0.05, 1.0, rideU));
+        // Subtle arrival clunk settle on damper when reaching door
+        if (u > 0.72 && u < 0.85) {
+          liftCabin.position.y += Math.sin((u - 0.72) * 55) * 0.015 * (1 - (u - 0.72) / 0.13);
+        }
+        camPos.lerpVectors(new THREE.Vector3(5.35, 2.45, 6.85), heroCamPos, smooth01(u / 0.85));
+        camLook.lerpVectors(new THREE.Vector3(0.42, 1.08, -0.35), heroCamLook, smooth01(u / 0.85));
+        setHUD('33.4°', '1.92', 'Drained', 'View Yours', 'ok');
+      }
+
+      if (!controls.enabled) {
+        enforceCameraClearance(camPos, camLook, 5.6);
+        camera.position.copy(camPos);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(camLook);
+      } else {
+        controls.update();
+      }
+
+      // Pure Camera X-Ray (0 during normal rich PBR playback; active when studio calls setXRay)
+      const finalLayer1XRay = manualXRay !== null ? manualXRay : 0.0;
+      const finalLayer2XRay = manualXRay !== null ? manualXRay * 0.85 : 0.0;
+      applyXRayState(finalLayer1XRay, finalLayer2XRay);
+    }
+
+    function handleResize() {
+      if (isExportLocked) return;
+      const rect = shell.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — NO BUILT-IN AUDIO)
+    const STUDIO_SANDBOX = {
+      getMetadata: () => ({
+        ...CONTENT_DATA.meta,
+        scenes: CONTENT_DATA.scenes,
+        captions: CONTENT_DATA.captions,
+        sfxCues: CONTENT_DATA.sfxCues,
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+      }),
+      getContent: () => structuredClone(CONTENT_DATA),
+      setContent(patch = {}) {
+        if (patch.meta) Object.assign(CONTENT_DATA.meta, patch.meta);
+        if (Array.isArray(patch.scenes)) CONTENT_DATA.scenes = patch.scenes;
+        if (Array.isArray(patch.captions)) {
+          CONTENT_DATA.captions = patch.captions;
+          CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+        }
+        if (Array.isArray(patch.sfxCues)) CONTENT_DATA.sfxCues = patch.sfxCues;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      getState: () => ({
+        time: simTime,
+        duration: TOTAL_DURATION,
+        isPlaying,
+        playbackSpeed,
+        orbitMode: controls.enabled,
+        telemetry: latestTelemetry
+      }),
+      play: () => { isPlaying = true; },
+      pause: () => { isPlaying = false; },
+      seek: (sec) => {
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      stepFrame: (sec) => {
+        isPlaying = false;
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      setSpeed: (spd) => { playbackSpeed = spd; },
+      setOrbit: (val) => { controls.enabled = Boolean(val); },
+      setXRay: (val) => { manualXRay = val === null ? null : THREE.MathUtils.clamp(Number(val), 0, 1); updateDirector(simTime); renderer.render(scene, camera); },
+      setAudio: () => {},
+      setOverlays(opts = {}) {
+        if (typeof opts.telemetry === 'boolean' && hudEl) hudEl.style.display = opts.telemetry ? '' : 'none';
+        if (typeof opts.captions === 'boolean' && capBarEl) capBarEl.style.display = opts.captions ? '' : 'none';
+        if (typeof opts.watermarkText === 'string' && wmEl) wmEl.textContent = opts.watermarkText;
+        if (typeof opts.watermark === 'boolean' && wmEl) wmEl.style.display = opts.watermark ? 'inline-block' : 'none';
+      },
+      setExportResolution(w = 1080, h = 1920) {
+        isExportLocked = true;
+        renderer.setPixelRatio(1);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      },
+      restorePreviewResolution() {
+        isExportLocked = false;
+        handleResize();
+      },
+      three: { THREE, scene, camera, renderer, controls, canvas }
+    };
+
+    window.STUDIO_SANDBOX = STUDIO_SANDBOX;
+    window.CONTENT_DATA = CONTENT_DATA;
+    if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {
+      __studio.registerSandbox(STUDIO_SANDBOX);
+    }
+
+    // 6. MAIN ANIMATION LOOP CONNECTED TO __studio
+    let lastNow = performance.now();
+    let lastRenderedSimTime = -1;
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+
+      const studioPlaying = typeof __studio !== 'undefined' && typeof __studio.isPlaying === 'function' ? __studio.isPlaying() : isPlaying;
+      if (typeof __studio !== 'undefined' && typeof __studio.getTime === 'function') {
+        simTime = __studio.getTime();
+      } else if (isPlaying) {
+        simTime = (simTime + dt * playbackSpeed) % TOTAL_DURATION;
+      }
+
+      if (studioPlaying || controls.enabled || simTime !== lastRenderedSimTime) {
+        lastRenderedSimTime = simTime;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
