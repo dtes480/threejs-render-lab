@@ -7,3 +7,4 @@ contains `scene.html`, `preset.json`, and `meta.json`. Copy
 | Project | Title | Duration | Status |
 | --- | --- | --- | --- |
 | [2026-12-19-gas-nozzle](2026-12-19-gas-nozzle/) | This Nozzle Never Knows Your Tank Is Full | 62.5s | ready |
+| [2026-12-19-roof-tank](2026-12-19-roof-tank/) | Your Roof Tank Is Stored Pressure | 73s | ready |
