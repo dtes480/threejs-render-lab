@@ -190,7 +190,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // 1. METADATA, NARRATIVE CHAPTERS, EMOTION STATE, SFX CUES & LOCKED CAPTIONS
-    const TOTAL_DURATION = 74.5;
+    const TOTAL_DURATION = 79.4;
     const CONTENT_DATA = {
       meta: {
         totalDuration: TOTAL_DURATION,
@@ -198,97 +198,97 @@
         watermark: '@wildwarningnew'
       },
       scenes: [
-        { time: 0.0,  label: '00:00 — 1. Payoff: Hole With a Lid' },
-        { time: 8.2,  label: '00:08 — 2. Unstoppable Spring Flood' },
-        { time: 14.8, label: '00:14 — 3. Threaded Stem & Rubber Seal' },
-        { time: 22.6, label: '00:22 — 4. Single Narrow Stream' },
-        { time: 28.0, label: '00:28 — 5. Perforated Can Shower' },
-        { time: 35.0, label: '00:35 — 6. Freezing Spring & Heater' },
-        { time: 41.2, label: '00:41 — 7. Two Taps Hard to Balance' },
-        { time: 48.2, label: '00:48 — 8. Hollow Ball Mixer' },
-        { time: 54.3, label: '00:54 — 9. Lever Tilts & Rubber Wear' },
-        { time: 61.3, label: '01:01 — 10. Drip & Ceramic Disc Swap' },
-        { time: 68.3, label: '01:08 — 11. Loop: Smooth Warm Flow' }
+        { time: 0.0,  label: '00:00.0 — 1. Payoff: Hole With a Lid' },
+        { time: 7.0,  label: '00:07.0 — 2. Unstoppable Spring Flood' },
+        { time: 14.4,  label: '00:14.4 — 3. Threaded Stem & Rubber Seal' },
+        { time: 21.8,  label: '00:21.8 — 4. Single Narrow Stream' },
+        { time: 28.8,  label: '00:28.8 — 5. Perforated Can Shower' },
+        { time: 36.2,  label: '00:36.2 — 6. Freezing Spring & Heater' },
+        { time: 43.2,  label: '00:43.2 — 7. Two Taps Hard to Balance' },
+        { time: 50.6,  label: '00:50.6 — 8. Hollow Ball Mixer' },
+        { time: 57.6,  label: '00:57.6 — 9. Lever Tilts & Rubber Wear' },
+        { time: 64.6,  label: '01:04.6 — 10. Drip & Ceramic Disc Swap' },
+        { time: 72.0,  label: '01:12.0 — 11. Loop: Smooth Warm Flow' }
       ],
       sfxCues: [
-        { time: 0.0,  sfx: '[8.2-second continuous ceramic discs sliding, warm water bursting, lever clicks, prominent, fills full cue]' },
-        { time: 8.2,  sfx: '[6.6-second continuous spring water rushing unstoppable, bathroom flooding splashes, prominent, fills full cue]' },
-        { time: 14.8, sfx: '[7.8-second continuous threaded stem squeaking down, rubber seal squelch, flow stopping, prominent, fills full cue]' },
-        { time: 22.6, sfx: '[5.4-second continuous single thin stream splashing narrow spot, prominent, fills full cue]' },
-        { time: 28.0, sfx: '[7.0-second continuous tin can clink, shower jets spreading, water patter, prominent, fills full cue]' },
-        { time: 35.0, sfx: '[6.2-second continuous icy water crackle, heater ignition whoosh, pipes humming, prominent, fills full cue]' },
-        { time: 41.2, sfx: '[7.0-second continuous two taps squeaking, steam hiss then icy splash alternating, prominent, fills full cue]' },
-        { time: 48.2, sfx: '[6.1-second continuous ball valve rotating clunk, hot cold streams blending, prominent, fills full cue]' },
-        { time: 54.3, sfx: '[7.0-second continuous lever tilts clicking, rubber seal grinding faintly, prominent, fills full cue]' },
-        { time: 61.3, sfx: '[7.0-second continuous slow drip plinks, cartridge swap clunks, drip stopping, prominent, fills full cue]' },
-        { time: 68.3, sfx: '[6.2-second continuous lever lift, ceramic discs aligning, smooth warm flow, final shutoff, prominent, fills full cue]' }
+        { time: 0.0,  sfx: '[7.0-second continuous ceramic discs sliding, warm water bursting, lever clicks, prominent, fills full cue]' },
+        { time: 7.0,  sfx: '[7.4-second continuous spring water rushing unstoppable, bathroom flooding splashes, prominent, fills full cue]' },
+        { time: 14.4,  sfx: '[7.4-second continuous threaded stem squeaking down, rubber seal squelch, flow stopping, prominent, fills full cue]' },
+        { time: 21.8,  sfx: '[7.0-second continuous single thin stream splashing narrow spot, prominent, fills full cue]' },
+        { time: 28.8,  sfx: '[7.4-second continuous tin can clink, shower jets spreading, water patter, prominent, fills full cue]' },
+        { time: 36.2,  sfx: '[7.0-second continuous icy water crackle, heater ignition whoosh, pipes humming, prominent, fills full cue]' },
+        { time: 43.2,  sfx: '[7.4-second continuous two taps squeaking, steam hiss then icy splash alternating, prominent, fills full cue]' },
+        { time: 50.6,  sfx: '[7.0-second continuous ball valve rotating clunk, hot cold streams blending, prominent, fills full cue]' },
+        { time: 57.6,  sfx: '[7.0-second continuous lever tilts clicking, rubber seal grinding faintly, prominent, fills full cue]' },
+        { time: 64.6,  sfx: '[7.4-second continuous slow drip plinks, cartridge swap clunks, drip stopping, prominent, fills full cue]' },
+        { time: 72.0,  sfx: '[7.4-second continuous lever lift, ceramic discs aligning, smooth warm flow, final shutoff, prominent, fills full cue]' }
       ],
       captions: [
         {
           time: 0.0, end: '', emotion: 'curious', state: 'curious',
-          text: 'Every faucet you own is just a hole with a lid, and it took a flooded bathroom to learn that.',
-          elevenLabsText: '[8.2-second continuous ceramic discs sliding, warm water bursting, lever clicks, prominent, fills full cue]',
-          ttsText: '[8.2-second continuous ceramic discs sliding, warm water bursting, lever clicks, prominent, fills full cue]'
+          text: 'Every faucet is a hole with a lid; a flooded bathroom proved it.',
+          elevenLabsText: '[7.0-second continuous ceramic discs sliding, warm water bursting, lever clicks, prominent, fills full cue]',
+          ttsText: '[7.0-second continuous ceramic discs sliding, warm water bursting, lever clicks, prominent, fills full cue]'
         },
         {
-          time: 8.2, end: '', emotion: 'excited', state: 'excited',
-          text: 'Pipe spring water straight into the house, and it never stops. The floor becomes a pool.',
-          elevenLabsText: '[6.6-second continuous spring water rushing unstoppable, bathroom flooding splashes, prominent, fills full cue]',
-          ttsText: '[6.6-second continuous spring water rushing unstoppable, bathroom flooding splashes, prominent, fills full cue]'
+          time: 7.0, end: '', emotion: 'excited', state: 'excited',
+          text: 'Pipe spring water straight indoors, and it never stops. The floor becomes a pool.',
+          elevenLabsText: '[7.4-second continuous spring water rushing unstoppable, bathroom flooding splashes, prominent, fills full cue]',
+          ttsText: '[7.4-second continuous spring water rushing unstoppable, bathroom flooding splashes, prominent, fills full cue]'
         },
         {
-          time: 14.8, end: '', emotion: 'serious', state: 'serious',
-          text: 'So screw a threaded stem into the pipe, tipped with rubber. Turn it down, the rubber seals the hole.',
-          elevenLabsText: '[7.8-second continuous threaded stem squeaking down, rubber seal squelch, flow stopping, prominent, fills full cue]',
-          ttsText: '[7.8-second continuous threaded stem squeaking down, rubber seal squelch, flow stopping, prominent, fills full cue]'
+          time: 14.4, end: '', emotion: 'serious', state: 'serious',
+          text: 'Screw a threaded stem tipped with rubber. Turn it down, rubber seals the hole.',
+          elevenLabsText: '[7.4-second continuous threaded stem squeaking down, rubber seal squelch, flow stopping, prominent, fills full cue]',
+          ttsText: '[7.4-second continuous threaded stem squeaking down, rubber seal squelch, flow stopping, prominent, fills full cue]'
         },
         {
-          time: 22.6, end: '', emotion: 'curious', state: 'curious',
+          time: 21.8, end: '', emotion: 'curious', state: 'curious',
           text: 'One stream only, though. Your head gets soaked while your back stays dry.',
-          elevenLabsText: '[5.4-second continuous single thin stream splashing narrow spot, prominent, fills full cue]',
-          ttsText: '[5.4-second continuous single thin stream splashing narrow spot, prominent, fills full cue]'
+          elevenLabsText: '[7.0-second continuous single thin stream splashing narrow spot, prominent, fills full cue]',
+          ttsText: '[7.0-second continuous single thin stream splashing narrow spot, prominent, fills full cue]'
         },
         {
-          time: 28.0, end: '', emotion: 'excited', state: 'excited',
-          text: 'Punch holes in a can, fit it over the outlet, and the stream spreads into a shower.',
-          elevenLabsText: '[7.0-second continuous tin can clink, shower jets spreading, water patter, prominent, fills full cue]',
-          ttsText: '[7.0-second continuous tin can clink, shower jets spreading, water patter, prominent, fills full cue]'
+          time: 28.8, end: '', emotion: 'excited', state: 'excited',
+          text: 'Punch holes in a can, fit it over the outlet: stream becomes a shower.',
+          elevenLabsText: '[7.4-second continuous tin can clink, shower jets spreading, water patter, prominent, fills full cue]',
+          ttsText: '[7.4-second continuous tin can clink, shower jets spreading, water patter, prominent, fills full cue]'
         },
         {
-          time: 35.0, end: '', emotion: 'dramatic', state: 'dramatic',
-          text: 'Then mountain water arrives freezing, so a heater and a second pipe join the first.',
-          elevenLabsText: '[6.2-second continuous icy water crackle, heater ignition whoosh, pipes humming, prominent, fills full cue]',
-          ttsText: '[6.2-second continuous icy water crackle, heater ignition whoosh, pipes humming, prominent, fills full cue]'
+          time: 36.2, end: '', emotion: 'dramatic', state: 'dramatic',
+          text: 'Then freezing mountain water arrives, so a heater and second pipe join in.',
+          elevenLabsText: '[7.0-second continuous icy water crackle, heater ignition whoosh, pipes humming, prominent, fills full cue]',
+          ttsText: '[7.0-second continuous icy water crackle, heater ignition whoosh, pipes humming, prominent, fills full cue]'
         },
         {
-          time: 41.2, end: '', emotion: 'dramatic', state: 'dramatic',
-          text: 'Two taps, hot and cold, and balancing them scalds you one second and chills you the next.',
-          elevenLabsText: '[7.0-second continuous two taps squeaking, steam hiss then icy splash alternating, prominent, fills full cue]',
-          ttsText: '[7.0-second continuous two taps squeaking, steam hiss then icy splash alternating, prominent, fills full cue]'
+          time: 43.2, end: '', emotion: 'dramatic', state: 'dramatic',
+          text: 'Two taps, hot and cold: balancing them scalds you, then chills you, every time.',
+          elevenLabsText: '[7.4-second continuous two taps squeaking, steam hiss then icy splash alternating, prominent, fills full cue]',
+          ttsText: '[7.4-second continuous two taps squeaking, steam hiss then icy splash alternating, prominent, fills full cue]'
         },
         {
-          time: 48.2, end: '', emotion: 'serious', state: 'serious',
-          text: 'So both pipes meet inside one lever, around a hollow ball squeezed between rubber seals.',
-          elevenLabsText: '[6.1-second continuous ball valve rotating clunk, hot cold streams blending, prominent, fills full cue]',
-          ttsText: '[6.1-second continuous ball valve rotating clunk, hot cold streams blending, prominent, fills full cue]'
+          time: 50.6, end: '', emotion: 'serious', state: 'serious',
+          text: 'Both pipes meet in one lever, around a hollow ball between rubber seals.',
+          elevenLabsText: '[7.0-second continuous ball valve rotating clunk, hot cold streams blending, prominent, fills full cue]',
+          ttsText: '[7.0-second continuous ball valve rotating clunk, hot cold streams blending, prominent, fills full cue]'
         },
         {
-          time: 54.3, end: '', emotion: 'serious', state: 'serious',
-          text: 'Tilt left for hot, right for cold, center for warm. But every tilt grinds the rubber thinner.',
+          time: 57.6, end: '', emotion: 'serious', state: 'serious',
+          text: 'Tilt left hot, right cold, center warm. Every tilt grinds the rubber thinner.',
           elevenLabsText: '[7.0-second continuous lever tilts clicking, rubber seal grinding faintly, prominent, fills full cue]',
           ttsText: '[7.0-second continuous lever tilts clicking, rubber seal grinding faintly, prominent, fills full cue]'
         },
         {
-          time: 61.3, end: '', emotion: 'curious', state: 'curious',
-          text: 'Until it drips. Swap in two ceramic discs, one fixed, one turning, hard enough to barely wear.',
-          elevenLabsText: '[7.0-second continuous slow drip plinks, cartridge swap clunks, drip stopping, prominent, fills full cue]',
-          ttsText: '[7.0-second continuous slow drip plinks, cartridge swap clunks, drip stopping, prominent, fills full cue]'
+          time: 64.6, end: '', emotion: 'curious', state: 'curious',
+          text: 'Until it drips. Swap in two ceramic discs, one fixed, one turning, barely wearing.',
+          elevenLabsText: '[7.4-second continuous slow drip plinks, cartridge swap clunks, drip stopping, prominent, fills full cue]',
+          ttsText: '[7.4-second continuous slow drip plinks, cartridge swap clunks, drip stopping, prominent, fills full cue]'
         },
         {
-          time: 68.3, end: '74.5', emotion: 'excited', state: 'excited',
-          text: 'Lift, turn, warm water. Every faucet still does one job: opening and closing a hole.',
-          elevenLabsText: '[6.2-second continuous lever lift, ceramic discs aligning, smooth warm flow, final shutoff, prominent, fills full cue]',
-          ttsText: '[6.2-second continuous lever lift, ceramic discs aligning, smooth warm flow, final shutoff, prominent, fills full cue]'
+          time: 72.0, end: '79.4', emotion: 'excited', state: 'excited',
+          text: 'Lift, turn, warm water. Every faucet does one job: opening and closing a hole.',
+          elevenLabsText: '[7.4-second continuous lever lift, ceramic discs aligning, smooth warm flow, final shutoff, prominent, fills full cue]',
+          ttsText: '[7.4-second continuous lever lift, ceramic discs aligning, smooth warm flow, final shutoff, prominent, fills full cue]'
         }
       ],
       fullVoiceoverScript: ''
@@ -1171,9 +1171,20 @@
     }
 
     function updateDirector(t) {
+      // RETIME 2026-12-19 (VO lyric limit 2.0 words/s): piecewise-linear map new 79.4s timeline -> original 74.5s timeline per cue, so all hardcoded beat logic below runs unchanged, proportionally stretched per cue. Captions use __tNew.
+      const __retimeNew = [0.0, 7.0, 14.4, 21.8, 28.8, 36.2, 43.2, 50.6, 57.6, 64.6, 72.0, 79.4];
+      const __retimeOld = [0.0, 8.2, 14.8, 22.6, 28.0, 35.0, 41.2, 48.2, 54.3, 61.3, 68.3, 74.5];
+      const __tNew = t;
+      for (let __i = 0; __i < __retimeNew.length - 1; __i++) {
+        if (t < __retimeNew[__i + 1] || __i === __retimeNew.length - 2) {
+          const __f = Math.max(0, Math.min(1, (t - __retimeNew[__i]) / (__retimeNew[__i + 1] - __retimeNew[__i])));
+          t = __retimeOld[__i] + __f * (__retimeOld[__i + 1] - __retimeOld[__i]);
+          break;
+        }
+      }
       let activeCap = CONTENT_DATA.captions[0]?.text || '';
       for (let i = 0; i < CONTENT_DATA.captions.length; i++) {
-        if (t >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
+        if (__tNew >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
       }
       renderFormattedCaption(activeCap);
 
