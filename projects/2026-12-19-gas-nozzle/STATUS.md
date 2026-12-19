@@ -1,10 +1,9 @@
 # #1 gas-nozzle — This Nozzle Never Knows Your Tank Is Full
 
-- Durasi: 75.2 detik, 11 cue.
-- Lirik: lolos batas aman 2,0 kata/detik (plafon 2,2), cue maks 14 kata; window = kata/2,0 + 0,4 detik. Lirik final di `script.md`; caption di `scene.html` terverifikasi persis kata per kata dengan script.md (11/11 cue).
-- Scene: `gemini-result-retimed.html` diserahkan sebagai `scene.html`; preset lower-third = judul konten ini.
-- QC studio retimed 11 frame (studio-shots-retimed/, readout 01:15): rich — nozzle cutaway merah, motor tangki cutaway + gauge, dispenser SPBU berangka, tangki bawah tanah cue 3, caption karaoke sinkron cue baru (3s cue1, 31s cue5 "RELEASE", 59s cue9). Lower-third preset benar judul ini.
-- Kelemahan jujur: pohon latar blob hijau flat, tanah bawah berbintik telur, band kanopi atas beige flat, cutaway nozzle ramai/sibuk dibaca.
-- VO: digenerate MANUAL oleh Damar via ElevenLabs/Gemini dari lirik final `script.md`. Agen tidak generate VO.
-- Setelah VO masuk: cek menu 3.1 Lirik VO Timeline di studio sandbox — wajib nol pill amber (percepatan >1,15x), idealnya rate 1,00x tanpa fitted. Pill amber = gagal QC.
-- Render: oleh Damar sendiri. JANGAN dispatch GitHub Actions, jangan upload YT/FB/Gofile tanpa perintah Damar.
+- Build ulang v3 (Damar 2026-12-19 23:55 WIB): scene lama REJECT grafis kacau. Rasio benda 1:1 real world dalam meter: nozzle 0,28m, spout dia 0,02m, tangki motor 0,45m, motor 2,0x1,1m, pompa 1,5x0,9m, selang dia 0,025m, kanopi 5m. Cutaway via kamera dekat ke nozzle ukuran asli.
+- Durasi 147,6 detik, 11 cue, lirik 141 kata tidak berubah, caption = lirik kata per kata terverifikasi 11/11. Window kata/1.0 + 0,6s jeda mengikuti laju VO asli Damar.
+- Generate Gemini ahsiap480 Plus Helium Sangat menyeluruh, baris pertama prompt persis (send result as file .html). Sangat menyeluruh error berulang di beberapa percobaan (error/refusal), percobaan terakhir berhasil 136.998 karakter, node --check lolos.
+- QC studio sandbox 11 frame midpoint cue: cue lebar (2,3) proporsi terbaca benar, motor utuh vs pompa vs tangki bawah tanah; cue dekat mekanisme terbaca, nozzle lebih kecil dari tangki.
+- Kelemahan jujur: tangki cutaway cue dekat masih terbaca kotak amber transparan dengan outline merah, latar panel cokelat flat di cue dekat, diafragma ring merah kecil masih terlihat. Belum rich sempurna.
+- Menu 3.1: input start 0,0-136,0 end 147,6, pill VO saja tanpa fitted/amber di QC lokal; verifikasi akhir setelah VO Damar masuk.
+- VO manual Damar, render manual Damar. Agen tidak dispatch Actions, tidak upload.

@@ -1,9 +1,10 @@
 {
  "title": "This Nozzle Never Knows Your Tank Is Full",
- "durationSec": 75.2,
+ "durationSec": 147.6,
  "cueCount": 11,
- "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
- "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md, caption scene persis kata per kata",
- "lyricSafeLimit": "lolos batas aman 2,0 kata/detik (plafon 2,2), cue maks 14 kata",
- "sceneSource": "gemini-result-retimed.html"
+ "status": "scene build ulang v3 rasio 1:1 real world - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md 141 kata, caption scene persis kata per kata",
+ "timing": "window kata/1.0 + 0.6s jeda mengikuti laju VO asli Damar, VO tidak dipercepat",
+ "scale": "1:1 meter: nozzle 0.28m, tangki motor 0.45m, motor 2.0x1.1m, pompa 1.5x0.9m, selang dia 0.025m, kanopi 5m",
+ "sceneSource": "Gemini ahsiap480 Plus Helium Sangat menyeluruh, prompt baris pertama (send result as file .html)"
 }

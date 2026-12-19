@@ -32,3 +32,21 @@ Audit: kata total 151 -> 141, cue maks 17 -> 14 kata, durasi 62.5s -> 75.2s.
 | 10 | 13 | 7.0 | 62.2–69.2 | 1.86 |
 | 11 | 11 | 6.0 | 69.2–75.2 | 1.83 |
 | Total | 141 | 75.2 | 0.0–75.2 | 1.88 |
+
+## Build ulang v2 (Damar 2026-12-19 23:55 WIB)
+Scene lama REJECT grafis kacau. Syarat utama: rasio benda 1:1 real world (nozzle 0,28m, tangki motor 0,45m, motor 2,0x1,1m, pompa 1,5x0,9m, selang dia 0,025m, kanopi 5m). Cutaway via kamera dekat ke nozzle ukuran asli, bukan nozzle diperbesar.
+VO digenerate manual oleh Damar via ElevenLabs/Gemini. Window mengikuti laju VO asli: kata/1.0 + 0,6s jeda bulat ke atas 0,2s. Lirik 141 kata 11 cue tidak berubah.
+| Cue | Kata | Window (s) | Start-End (s) |
+|---|---|---|---|
+| 1 | 14 | 14.6 | 0.0-14.6 |
+| 2 | 12 | 12.6 | 14.6-27.2 |
+| 3 | 12 | 12.6 | 27.2-39.8 |
+| 4 | 11 | 11.6 | 39.8-51.4 |
+| 5 | 14 | 14.6 | 51.4-66.0 |
+| 6 | 14 | 14.6 | 66.0-80.6 |
+| 7 | 14 | 14.6 | 80.6-95.2 |
+| 8 | 12 | 12.6 | 95.2-107.8 |
+| 9 | 14 | 14.6 | 107.8-122.4 |
+| 10 | 13 | 13.6 | 122.4-136.0 |
+| 11 | 11 | 11.6 | 136.0-147.6 |
+| Total | 141 | 147.6 | 0.0-147.6 |
