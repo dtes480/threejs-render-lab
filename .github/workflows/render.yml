@@ -1,0 +1,56 @@
+name: Render
+
+# Renders are started manually, one project at a time. A normal push
+# never triggers a render.
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder name under projects/ (e.g. 2026-12-19-gas-nozzle)"
+        required: true
+        type: string
+
+concurrency:
+  group: render-${{ inputs.project }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate project folder
+        run: |
+          test -f "projects/${{ inputs.project }}/scene.html" || {
+            echo "projects/${{ inputs.project }}/scene.html not found"
+            ls projects/
+            exit 1
+          }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Edge for Playwright
+        run: npx playwright install --with-deps msedge
+
+      - name: Render ${{ inputs.project }}
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: node renderer/render.mjs
+
+      - name: Upload render output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ inputs.project }}
+          path: |
+            projects/${{ inputs.project }}/out.mp4
+            projects/${{ inputs.project }}/result.json
+          if-no-files-found: warn

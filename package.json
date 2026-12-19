@@ -1,0 +1,1 @@
+{"dependencies":{"playwright":"^1.66.1"},"description":"Headless renderer for three.js / studio HTML scenes, organized by project folder.","engines":{"node":">=22"},"license":"MIT","name":"threejs-render-lab","private":true,"scripts":{"render":"node renderer/render.mjs"},"type":"module","version":"1.0.0"}

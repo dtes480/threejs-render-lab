@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>This Nozzle Never Knows Your Tank Is Full — 3D Engineering Studio Production</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden; background: #090e16;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    #app-shell { position: relative; width: 100%; height: 100%; overflow: hidden; background: #5cb3f6; }
+    canvas { width: 100%; height: 100%; display: block; }
+    #physics-hud {
+      position: absolute; top: 12%; right: 6%; z-index: 22; pointer-events: none;
+      display: none;
+      background: rgba(18, 25, 38, 0.72); backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 11px; padding: 7px 11px;
+      color: #f1f5f9; font-size: 10.5px; line-height: 1.42; font-variant-numeric: tabular-nums;
+      min-width: 132px; box-shadow: 0 6px 18px rgba(10, 15, 26, 0.28);
+    }
+    .phys-row { display: flex; justify-content: space-between; gap: 10px; }
+    .phys-label { color: #cbd5e1; font-weight: 500; }
+    .phys-val { font-weight: 700; color: #7dd3fc; }
+    .phys-val.ok { color: #86efac; }
+    .phys-val.warn { color: #fde68a; }
+    .phys-val.crit { color: #fca5a5; }
+    #flash-overlay { position: absolute; inset: 0; background: #eef6ff; opacity: 0; pointer-events: none; z-index: 18; }
+    #callouts-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; overflow: hidden; display: none; }
+    #lower-third {
+      position: absolute; left: 5%; top: 7.5%; z-index: 24; pointer-events: none;
+      padding: 6px 12px; border-radius: 10px;
+      background: rgba(14, 20, 31, 0.72); backdrop-filter: blur(10px);
+      border-left: 3px solid #f59e0b; color: #f8fafc;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+    }
+    #caption-bar {
+      position: absolute; left: 6%; right: 6%; bottom: 13%; z-index: 26;
+      pointer-events: none; display: flex; flex-direction: column; align-items: center;
+    }
+    #caption-text {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(22, 29, 42, 0.72) 0%, rgba(15, 20, 30, 0.86) 100%);
+      backdrop-filter: blur(14px) saturate(135%); color: #f8fafc;
+      font-size: 13.5px; line-height: 1.45; font-weight: 600; letter-spacing: 0.01em;
+      padding: 9px 15px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center; box-shadow: 0 8px 24px rgba(10, 15, 26, 0.32);
+    }
+    .cap-accent { color: #fde68a; font-weight: 700; }
+    .cap-active { color: #38bdf8; text-decoration: underline; text-underline-offset: 3px; }
+    #watermark-pill {
+      margin-top: 6px; padding: 2px 9px; border-radius: 999px;
+      background: rgba(15, 20, 30, 0.62); color: rgba(241, 245, 249, 0.9);
+      font-size: 9px; font-weight: 600; letter-spacing: 0.02em;
+      border: 1px solid rgba(255, 255, 255, 0.16); pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <canvas id="gl-canvas"></canvas>
+    <div id="flash-overlay"></div>
+    <div id="lower-third">Nozzle Shutoff System • Venturi &amp; Sensing Port</div>
+    <div id="physics-hud">
+      <div class="phys-row"><span id="lbl-m1" class="phys-label">Tank Fill:</span><span id="ph-m1" class="phys-val">0%</span></div>
+      <div class="phys-row"><span id="lbl-m2" class="phys-label">Vacuum:</span><span id="ph-m2" class="phys-val">0 kPa</span></div>
+      <div class="phys-row"><span id="lbl-m3" class="phys-label">Port State:</span><span id="ph-m3" class="phys-val">OPEN</span></div>
+      <div class="phys-row"><span id="lbl-out" class="phys-label">Valve:</span><span id="ph-out" class="phys-val ok">READY</span></div>
+    </div>
+    <div id="callouts-layer"></div>
+    <div id="caption-bar">
+      <div id="caption-text"></div>
+      <div id="watermark-pill">@wildwarningnew</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const TOTAL_DURATION = 62.5;
+    const CONTENT_DATA = {
+      meta: {
+        totalDuration: TOTAL_DURATION,
+        title: 'This Nozzle Never Knows Your Tank Is Full',
+        watermark: '@wildwarningnew'
+      },
+      scenes: [
+        { time: 0.0, label: '00:00 — 1. Payoff: Spout Inside Tank & Shutoff' },
+        { time: 5.5, label: '00:05 — 2. Bottle Pour & Hot Engine Splash' },
+        { time: 9.6, label: '00:09 — 3. Underground Tank, Pump & Hose' },
+        { time: 13.8, label: '00:13 — 4. Plain Hose Overflow' },
+        { time: 18.8, label: '00:18 — 5. Lever & Valve Snap Shut' },
+        { time: 26.0, label: '00:26 — 6. Latch Clip & Distraction Flood' },
+        { time: 32.4, label: '00:32 — 7. Sensing Hole & Air Tube Diaphragm' },
+        { time: 39.1, label: '00:39 — 8. Venturi Throat Vacuum Suction' },
+        { time: 44.9, label: '00:44 — 9. Fuel Covers Port, Latch Trips, Click' },
+        { time: 51.6, label: '00:51 — 10. Splashback Early Shutoff' },
+        { time: 57.0, label: '00:57 — 11. Loop: Hole Drowns, Soft Click' }
+      ],
+      sfxCues: [
+        { time: 0.0, sfx: '[5.5s continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end]' },
+        { time: 5.5, sfx: '[4.1s continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss]' },
+        { time: 9.6, sfx: '[4.2s continuous deep pump motor hum rising, liquid surging through pipe, bubbles]' },
+        { time: 13.8, sfx: '[5.0s continuous unchecked pouring, overflow splashing on concrete, pooling liquid]' },
+        { time: 18.8, sfx: '[7.2s continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap]' },
+        { time: 26.0, sfx: '[6.4s continuous latch click, steady fuel flow, overflow splashing growing, distant station bell]' },
+        { time: 32.4, sfx: '[6.7s continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex]' },
+        { time: 39.1, sfx: '[5.8s continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming]' },
+        { time: 44.9, sfx: '[6.7s continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip]' },
+        { time: 51.6, sfx: '[5.4s continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip]' },
+        { time: 57.0, sfx: '[5.5s continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click]' }
+      ],
+      captions: [
+        {
+          time: 0.0, end: '', emotion: 'curious',
+          text: 'This nozzle clicks off by itself, but it never knows your tank is full.',
+          elevenLabsText: '[5.5-second continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end, prominent, fills full cue] This nozzle clicks off by itself, but it never knows your tank is full.',
+          ttsText: '[5.5-second continuous fuel rushing and gurgling in tank, rising pitch, sharp metallic click shutoff at end, prominent, fills full cue] This nozzle clicks off by itself, but it never knows your tank is full.'
+        },
+        {
+          time: 5.5, end: '', emotion: 'serious',
+          text: 'Pour from a bottle, and one splash lands on a hot engine.',
+          elevenLabsText: '[4.1-second continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss, prominent, fills full cue] Pour from a bottle, and one splash lands on a hot engine.',
+          ttsText: '[4.1-second continuous liquid pouring glugs, splash splatter, hot metal sizzle hiss, prominent, fills full cue] Pour from a bottle, and one splash lands on a hot engine.'
+        },
+        {
+          time: 9.6, end: '', emotion: 'curious',
+          text: 'So fuel hides in an underground tank, pumped up through a hose.',
+          elevenLabsText: '[4.2-second continuous deep pump motor hum rising, liquid surging through pipe, bubbles, prominent, fills full cue] So fuel hides in an underground tank, pumped up through a hose.',
+          ttsText: '[4.2-second continuous deep pump motor hum rising, liquid surging through pipe, bubbles, prominent, fills full cue] So fuel hides in an underground tank, pumped up through a hose.'
+        },
+        {
+          time: 13.8, end: '', emotion: 'dramatic',
+          text: 'But a plain hose keeps pouring, long after the tank overflows.',
+          elevenLabsText: '[5-second continuous unchecked pouring, overflow splashing on concrete, pooling liquid, prominent, fills full cue] But a plain hose keeps pouring, long after the tank overflows.',
+          ttsText: '[5-second continuous unchecked pouring, overflow splashing on concrete, pooling liquid, prominent, fills full cue] But a plain hose keeps pouring, long after the tank overflows.'
+        },
+        {
+          time: 18.8, end: '', emotion: 'excited',
+          text: 'So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.',
+          elevenLabsText: '[7.2-second continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap, prominent, fills full cue] So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.',
+          ttsText: '[7.2-second continuous lever creak, fuel jet rush, valve snap shut clunk, second faster squeeze and snap, prominent, fills full cue] So the nozzle gets a lever. Squeeze, fuel flows. Release, a valve snaps shut.'
+        },
+        {
+          time: 26.0, end: '', emotion: 'dramatic',
+          text: 'A latch holds the lever for you, until you look away, and it floods again.',
+          elevenLabsText: '[6.4-second continuous latch click, steady fuel flow, overflow splashing growing, distant station bell, prominent, fills full cue] A latch holds the lever for you, until you look away, and it floods again.',
+          ttsText: '[6.4-second continuous latch click, steady fuel flow, overflow splashing growing, distant station bell, prominent, fills full cue] A latch holds the lever for you, until you look away, and it floods again.'
+        },
+        {
+          time: 32.4, end: '', emotion: 'curious',
+          text: 'So engineers drill a tiny hole near the tip, with an air tube to a rubber diaphragm.',
+          elevenLabsText: '[6.7-second continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex, prominent, fills full cue] So engineers drill a tiny hole near the tip, with an air tube to a rubber diaphragm.',
+          ttsText: '[6.7-second continuous small drill whine, metal shavings tinkling, air tube whoosh, soft rubber diaphragm flex, prominent, fills full cue] So engineers drill a tiny hole near the tip, with an air tube to a rubber diaphragm.'
+        },
+        {
+          time: 39.1, end: '', emotion: 'excited',
+          text: 'Inside, fuel squeezes through a narrow throat, and that rush sucks air through the tube.',
+          elevenLabsText: '[5.8-second continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming, prominent, fills full cue] Inside, fuel squeezes through a narrow throat, and that rush sucks air through the tube.',
+          ttsText: '[5.8-second continuous fuel rushing faster through narrow throat, air suction hiss, bubbles streaming, prominent, fills full cue] Inside, fuel squeezes through a narrow throat, and that rush sucks air through the tube.'
+        },
+        {
+          time: 44.9, end: '', emotion: 'dramatic',
+          text: 'When rising fuel covers the hole, the suction grabs the diaphragm, trips the latch. Click.',
+          elevenLabsText: '[6.7-second continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip, prominent, fills full cue] When rising fuel covers the hole, the suction grabs the diaphragm, trips the latch. Click.',
+          ttsText: '[6.7-second continuous fuel rising gurgle, suction deepening, diaphragm thump, latch trip and loud metallic click, final drip, prominent, fills full cue] When rising fuel covers the hole, the suction grabs the diaphragm, trips the latch. Click.'
+        },
+        {
+          time: 51.6, end: '', emotion: 'serious',
+          text: 'Squeeze too hard, splashback covers the hole early, and it clicks at half a tank.',
+          elevenLabsText: '[5.4-second continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip, prominent, fills full cue] Squeeze too hard, splashback covers the hole early, and it clicks at half a tank.',
+          ttsText: '[5.4-second continuous violent fuel jet, splashback foam surge, premature click shutoff, frustrated drip, prominent, fills full cue] Squeeze too hard, splashback covers the hole early, and it clicks at half a tank.'
+        },
+        {
+          time: 57.0, end: 62.5, emotion: 'whispers',
+          text: 'It never knew full. It only felt that tiny hole drown.',
+          elevenLabsText: '[5.5-second continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click, prominent, fills full cue] It never knew full. It only felt that tiny hole drown.',
+          ttsText: '[5.5-second continuous gentle fuel flow calming, liquid covering hole gurgle, soft diaphragm flex and final click, prominent, fills full cue] It never knew full. It only felt that tiny hole drown.'
+        }
+      ],
+      fullVoiceoverScript: ''
+    };
+    CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+
+    const DIMS = {
+      dioramaW: 22.0, dioramaD: 22.0, strataH: 2.6,
+      tankRadius: 1.55, tankLength: 4.8,
+      nozzleScale: 1.0, xrayTriggerRadius: 2.6
+    };
+
+    const shell = document.getElementById('app-shell');
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.localClippingEnabled = false;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#7eb9e8');
+    scene.fog = new THREE.FogExp2('#9bc6e6', 0.011);
+
+    const camera = new THREE.PerspectiveCamera(40, 9 / 16, 0.08, 220);
+    camera.position.set(1.6, 2.2, 3.2);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enabled = false;
+    controls.enableDamping = true;
+
+    // Procedural PBR Texture Generators
+    function makeConcreteTextures() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#6c727a'; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 6500; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512, r = 0.6 + Math.random() * 2.5;
+        const v = 88 + Math.floor(Math.random() * 55);
+        ctx.fillStyle = `rgba(${v},${v+2},${v+5},0.35)`;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(40,44,48,0.45)'; ctx.lineWidth = 2;
+      for (let g = 0; g < 512; g += 128) {
+        ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(512, g); ctx.stroke();
+      }
+      const oil = ctx.createRadialGradient(260, 290, 8, 260, 290, 95);
+      oil.addColorStop(0, 'rgba(20,18,16,0.52)'); oil.addColorStop(1, 'rgba(20,18,16,0)');
+      ctx.fillStyle = oil; ctx.fillRect(150, 180, 220, 220);
+      const map = new THREE.CanvasTexture(c);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(5, 5); map.colorSpace = THREE.SRGBColorSpace;
+      return map;
+    }
+
+    function makeBrushedMetalTexture(baseHex = '#b8c0c8') {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y++) {
+        const a = (Math.random() - 0.5) * 0.14;
+        ctx.fillStyle = a > 0 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${-a})`;
+        ctx.fillRect(0, y, 256, 1);
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 2); map.colorSpace = THREE.SRGBColorSpace;
+      return map;
+    }
+
+    function makeSoilTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#4f3d2d'); g.addColorStop(0.35, '#6b4d35'); g.addColorStop(0.75, '#4b3b30'); g.addColorStop(1, '#322b26');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * 512, y = Math.random() * 256, rad = 2 + Math.random() * 10;
+        const v = 55 + Math.floor(Math.random() * 75);
+        ctx.fillStyle = `rgb(${v+18},${v+6},${v-8})`;
+        ctx.beginPath(); ctx.ellipse(x, y, rad * 1.4, rad * 0.8, Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace;
+      return map;
+    }
+
+    function makePumpDisplayTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0d1b1e'; ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 4; ctx.strokeRect(6, 6, 244, 116);
+      ctx.fillStyle = '#67e8f9'; ctx.font = 'bold 34px monospace';
+      ctx.fillText('018.4 L', 22, 56);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px monospace';
+      ctx.fillText('$ 29.80', 22, 102);
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      return map;
+    }
+
+    const concreteTex = makeConcreteTextures();
+    const metalTex = makeBrushedMetalTexture('#c7cfd6');
+    const darkMetalTex = makeBrushedMetalTexture('#4b525a');
+    const soilTex = makeSoilTexture();
+    const pumpDisplayTex = makePumpDisplayTexture();
+
+    // Shared PBR Materials
+    const matConcrete = new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.92, metalness: 0.04 });
+    const matCastAlum = new THREE.MeshStandardMaterial({ map: metalTex, color: 0xd0d7de, roughness: 0.36, metalness: 0.82 });
+    const matSteel = new THREE.MeshStandardMaterial({ map: metalTex, color: 0xe2e8f0, roughness: 0.22, metalness: 0.92 });
+    const matChrome = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.08, metalness: 0.98 });
+    const matRubber = new THREE.MeshStandardMaterial({ map: darkMetalTex, color: 0x1e2228, roughness: 0.86, metalness: 0.05 });
+    const matDiaphragm = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.62, metalness: 0.08, side: THREE.DoubleSide });
+    const matTankPaint = new THREE.MeshPhysicalMaterial({ color: 0xc83e2b, roughness: 0.16, metalness: 0.25, clearcoat: 0.95, clearcoatRoughness: 0.08 });
+    const matEngineAlloy = new THREE.MeshStandardMaterial({ map: darkMetalTex, color: 0x6b7280, roughness: 0.42, metalness: 0.78 });
+    const matPumpBody = new THREE.MeshStandardMaterial({ color: 0x1f4e68, roughness: 0.35, metalness: 0.32 });
+    const matCanopy = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45, metalness: 0.12 });
+    const matSoil = new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.95, metalness: 0.02 });
+    const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xdff5ff, roughness: 0.06, metalness: 0.0, transmission: 0.72, transparent: true, opacity: 0.38 });
+    const matFuel = new THREE.MeshPhysicalMaterial({
+      color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.28,
+      roughness: 0.08, metalness: 0.0, transmission: 0.68, transparent: true, opacity: 0.86
+    });
+    const matFoam = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85, metalness: 0.0, transparent: true, opacity: 0.82 });
+    const matAirTube = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55, roughness: 0.2, transparent: true, opacity: 0.85 });
+    const matBrass = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.28, metalness: 0.88 });
+    const matSpring = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.9 });
+
+    // Lighting: warm late-afternoon sun + canopy shade + rim
+    scene.add(new THREE.HemisphereLight('#d9eeff', '#4b3b2d', 0.95));
+    const sunLight = new THREE.DirectionalLight('#ffd7a8', 2.65);
+    sunLight.position.set(11, 14, 9);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 1; sunLight.shadow.camera.far = 45;
+    const sc = 12;
+    sunLight.shadow.camera.left = -sc; sunLight.shadow.camera.right = sc;
+    sunLight.shadow.camera.top = sc; sunLight.shadow.camera.bottom = -sc;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight('#7dd3fc', 1.15);
+    rimLight.position.set(-9, 6, -8);
+    scene.add(rimLight);
+    const macroLight = new THREE.PointLight('#ffedd5', 2.2, 6);
+    scene.add(macroLight);
+
+    // ENVIRONMENT: Forecourt, Soil Cutaway, Underground Tank, Pump Island, Canopy, Trees, Cones
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    const forecourt = new THREE.Mesh(new THREE.BoxGeometry(DIMS.dioramaW, 0.35, DIMS.dioramaD), matConcrete);
+    forecourt.position.set(0, -0.175, 0); forecourt.receiveShadow = true;
+    envGroup.add(forecourt);
+
+    // Painted safety stripes
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.8 });
+    for (let i = -2; i <= 2; i++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 2.2), stripeMat);
+      st.position.set(i * 1.4, 0.01, -6.5);
+      envGroup.add(st);
+    }
+
+    // Station canopy & pump island (midground/background)
+    const island = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.28, 5.2), matConcrete);
+    island.position.set(-4.6, 0.14, -2.5); island.receiveShadow = true;
+    envGroup.add(island);
+    const pumpBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.25, 0.72), matPumpBody);
+    pumpBody.position.set(-4.6, 1.4, -2.5); pumpBody.castShadow = true;
+    envGroup.add(pumpBody);
+    const pumpScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.44), new THREE.MeshBasicMaterial({ map: pumpDisplayTex }));
+    pumpScreen.position.set(-4.6, 1.92, -2.13);
+    envGroup.add(pumpScreen);
+
+    // Price digit drum wheel for Cue 6
+    const priceDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.55, 16), new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.3, metalness: 0.2 }));
+    priceDrum.rotation.z = Math.PI / 2;
+    priceDrum.position.set(-4.6, 2.38, -2.13);
+    envGroup.add(priceDrum);
+
+    // Station bell on pump side
+    const bellMesh = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 16), matBrass);
+    bellMesh.position.set(-3.95, 1.35, -2.1);
+    envGroup.add(bellMesh);
+
+    const canopyDeck = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.45, 7.6), matCanopy);
+    canopyDeck.position.set(-3.4, 4.4, -2.6); canopyDeck.castShadow = true;
+    envGroup.add(canopyDeck);
+    for (const zOff of [-5.6, 0.4]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 4.4, 16), matPumpBody);
+      col.position.set(-7.2, 2.2, zOff); col.castShadow = true;
+      envGroup.add(col);
+    }
+
+    // Traffic cones
+    const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 });
+    for (const [cx, cz] of [[3.6, -2.8], [4.4, -3.5], [-1.8, -6.2]]) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 14), coneMat);
+      cone.position.set(cx, 0.31, cz); cone.castShadow = true;
+      envGroup.add(cone);
+    }
+
+    // Distant treeline & clouds
+    const treeMat = new THREE.MeshStandardMaterial({ color: 0x2d4a37, roughness: 0.92 });
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const r = 18 + (i % 3) * 2.5;
+      const tr = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (i % 2) * 0.7, 1), treeMat);
+      tr.position.set(Math.cos(ang) * r, 0.9, Math.sin(ang) * r);
+      envGroup.add(tr);
+    }
+
+    // UNDERGROUND SOIL CUTAWAY + STEEL TANK + PUMP (Cue 3)
+    const undergroundGroup = new THREE.Group();
+    undergroundGroup.position.set(0, -1.8, 0);
+    scene.add(undergroundGroup);
+
+    const soilBox = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.4, 5.2), matSoil);
+    soilBox.position.set(0, -1.2, 0);
+    undergroundGroup.add(soilBox);
+
+    // Embedded stones in cutaway soil
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x7c746b, roughness: 0.9 });
+    for (let i = 0; i < 26; i++) {
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + (i % 4) * 0.05, 0), stoneMat);
+      st.position.set(-3.4 + (i % 7) * 1.1, -0.35 - (i % 3) * 0.55, 2.62);
+      undergroundGroup.add(st);
+    }
+
+    const ugTank = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 3.6, 24), matSteel);
+    ugTank.rotation.z = Math.PI / 2; ugTank.position.set(-0.6, -1.2, 0);
+    undergroundGroup.add(ugTank);
+
+    const ugFuel = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 3.4, 20), matFuel);
+    ugFuel.rotation.z = Math.PI / 2; ugFuel.position.set(-0.6, -1.35, 0);
+    undergroundGroup.add(ugFuel);
+
+    const pumpRotor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.45, 12), matBrass);
+    pumpRotor.position.set(1.85, -0.85, 0);
+    undergroundGroup.add(pumpRotor);
+
+    // Riser pipe from underground tank to station pump
+    const riserCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(1.85, -0.85, 0),
+      new THREE.Vector3(1.85, 1.2, -0.5),
+      new THREE.Vector3(-3.8, 1.6, -2.2),
+      new THREE.Vector3(-4.6, 1.6, -2.5)
+    ]);
+    const riserPipe = new THREE.Mesh(new THREE.TubeGeometry(riserCurve, 32, 0.11, 12, false), matSteel);
+    undergroundGroup.add(riserPipe);
+
+    // MOTORCYCLE + FUEL TANK + ENGINE + EXHAUST (No humans!)
+    const motoGroup = new THREE.Group();
+    scene.add(motoGroup);
+
+    // Chassis frame, wheels, stand
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.45, metalness: 0.7 });
+    const frameBeam = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 1.65), frameMat);
+    frameBeam.position.set(0, 0.88, -0.1); motoGroup.add(frameBeam);
+
+    for (const zW of [-0.95, 0.95]) {
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 14, 28), matRubber);
+      tire.rotation.y = Math.PI / 2; tire.position.set(0, 0.46, zW); tire.castShadow = true;
+      motoGroup.add(tire);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.03, 10, 24), matChrome);
+      rim.rotation.y = Math.PI / 2; rim.position.set(0, 0.46, zW);
+      motoGroup.add(rim);
+    }
+
+    // Finned engine block + exhaust pipe
+    const engineGroup = new THREE.Group();
+    engineGroup.position.set(0, 0.84, 0.12);
+    motoGroup.add(engineGroup);
+    const crank = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.36, 0.42), matEngineAlloy);
+    engineGroup.add(crank);
+    for (let f = -0.14; f <= 0.16; f += 0.06) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.025, 0.48), matSteel);
+      fin.position.set(0, f, 0.04); engineGroup.add(fin);
+    }
+    const exhaustCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.26, -0.05, 0.15),
+      new THREE.Vector3(0.38, -0.22, -0.45),
+      new THREE.Vector3(0.36, -0.14, -1.25)
+    ]);
+    const exhaustPipe = new THREE.Mesh(new THREE.TubeGeometry(exhaustCurve, 20, 0.055, 10, false), matChrome);
+    engineGroup.add(exhaustPipe);
+
+    // Glossy Motorcycle Fuel Tank + Cutaway Neck & Liquid
+    const tankGroup = new THREE.Group();
+    tankGroup.position.set(0, 1.38, 0.25);
+    motoGroup.add(tankGroup);
+
+    const tankBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.58, 12, 24), matTankPaint);
+    tankBody.rotation.x = Math.PI / 2; tankBody.scale.set(1.05, 1.0, 0.82);
+    tankBody.castShadow = true;
+    tankGroup.add(tankBody);
+
+    // Tank filler neck collar
+    const neckCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.26, 20), matChrome);
+    neckCollar.position.set(0, 0.31, 0.12);
+    tankGroup.add(neckCollar);
+
+    // Translucent internal fuel cutaway inside tank
+    const tankFuel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.42, 20), matFuel);
+    tankFuel.position.set(0, 0.06, 0.05);
+    tankGroup.add(tankFuel);
+
+    // Splashback foam dome inside neck
+    const splashFoam = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), matFoam);
+    splashFoam.position.set(0, 0.34, 0.12);
+    splashFoam.scale.set(1, 0.35, 1);
+    splashFoam.visible = false;
+    tankGroup.add(splashFoam);
+
+    // Overflow puddle on concrete
+    const puddleMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.015, 24), matFuel);
+    puddleMesh.position.set(0.35, 0.012, 0.35);
+    scene.add(puddleMesh);
+
+    // Pour stream from glass bottle (Cue 2)
+    const bottleGroup = new THREE.Group();
+    bottleGroup.position.set(0.55, 2.28, 0.42);
+    const bottleBody = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.36, 16), matGlass);
+    bottleBody.rotation.z = 0.72;
+    bottleGroup.add(bottleBody);
+    const rigArm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.06), matCastAlum);
+    rigArm.position.set(0.65, 0.12, 0);
+    bottleGroup.add(rigArm);
+    scene.add(bottleGroup);
+
+    // AUTOMATIC SHUTOFF NOZZLE ASSEMBLY (Hero Mechanism)
+    const nozzleGroup = new THREE.Group();
+    nozzleGroup.position.set(0.0, 1.98, 0.12);
+    scene.add(nozzleGroup);
+
+    // Cast aluminium body + rubber grip ribs
+    const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.56), matCastAlum);
+    bodyMesh.castShadow = true;
+    nozzleGroup.add(bodyMesh);
+    for (let r = -0.18; r <= 0.18; r += 0.09) {
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.05), matRubber);
+      rib.position.set(0, -0.14, r);
+      nozzleGroup.add(rib);
+    }
+
+    // Spout tube (steel) angled down into tank neck
+    const spoutMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.036, 0.62, 18), matSteel);
+    spoutMesh.position.set(0, -0.34, 0.22);
+    spoutMesh.rotation.x = 0.22;
+    nozzleGroup.add(spoutMesh);
+
+    // Tiny sensing hole indicator near spout tip
+    const sensingPort = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.9 }));
+    sensingPort.position.set(0, -0.58, 0.27);
+    nozzleGroup.add(sensingPort);
+
+    // Venturi throat & internal valve (visible in cutaway/X-ray)
+    const venturiNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.028, 0.22, 16), matBrass);
+    venturiNeck.rotation.x = Math.PI / 2; venturiNeck.position.set(0, 0.02, 0.12);
+    nozzleGroup.add(venturiNeck);
+
+    const valvePoppet = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 16), matSpring);
+    valvePoppet.position.set(0, 0.02, 0.02);
+    nozzleGroup.add(valvePoppet);
+
+    // Rubber diaphragm chamber + flexing diaphragm
+    const chamberRing = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 12, 24), matBrass);
+    chamberRing.position.set(0, 0.19, 0.04);
+    nozzleGroup.add(chamberRing);
+
+    const diaphragmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.024, 24), matDiaphragm);
+    diaphragmMesh.rotation.x = Math.PI / 2; diaphragmMesh.position.set(0, 0.19, 0.04);
+    nozzleGroup.add(diaphragmMesh);
+
+    // Air tube connecting sensing port to diaphragm chamber
+    const airTubeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.04, -0.56, 0.26),
+      new THREE.Vector3(0.13, -0.22, 0.18),
+      new THREE.Vector3(0.13, 0.14, 0.08),
+      new THREE.Vector3(0.08, 0.19, 0.04)
+    ]);
+    const airTube = new THREE.Mesh(new THREE.TubeGeometry(airTubeCurve, 24, 0.016, 10, false), matAirTube);
+    nozzleGroup.add(airTube);
+
+    // Lever + Latch clip
+    const leverPivot = new THREE.Group();
+    leverPivot.position.set(0, -0.05, -0.18);
+    const leverBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.44), matSpring);
+    leverBar.position.set(0, -0.06, -0.16);
+    leverPivot.add(leverBar);
+    nozzleGroup.add(leverPivot);
+
+    const latchClip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.09), matBrass);
+    latchClip.position.set(0, -0.08, -0.34);
+    nozzleGroup.add(latchClip);
+
+    // Braided rubber hose from nozzle back to pump
+    const hoseCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.02, -0.28),
+      new THREE.Vector3(-1.1, 0.45, -0.9),
+      new THREE.Vector3(-2.7, 0.85, -1.7),
+      new THREE.Vector3(-4.1, 1.25, -2.35)
+    ]);
+    const hoseMesh = new THREE.Mesh(new THREE.TubeGeometry(hoseCurve, 32, 0.058, 12, false), matRubber);
+    scene.add(hoseMesh);
+
+    // Fuel jet & animated bubbles / droplets
+    const jetMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.036, 0.52, 12), matFuel);
+    jetMesh.position.set(0, 1.56, 0.25);
+    scene.add(jetMesh);
+
+    const particleCount = 48;
+    const pGeo = new THREE.SphereGeometry(0.022, 8, 8);
+    const particles = [];
+    for (let i = 0; i < particleCount; i++) {
+      const m = new THREE.Mesh(pGeo, i % 3 === 0 ? matFoam : matFuel);
+      scene.add(m);
+      particles.push({ mesh: m, seed: i * 0.37 });
+    }
+
+    // Camera framing per cue (11 cues, 62.5s; cue 11 loops to cue 1 framing)
+    const CUE_CAMERAS = [
+      { t: 0.0,  pos: [0.85, 1.92, 1.25], look: [0.0, 1.68, 0.18], xray: 0.55 },
+      { t: 5.5,  pos: [1.35, 1.72, 1.55], look: [0.22, 1.32, 0.22], xray: 0.0 },
+      { t: 9.6,  pos: [0.4, -1.45, 5.4],  look: [-0.2, -2.75, 0.0],  xray: 0.25 },
+      { t: 13.8, pos: [1.25, 1.55, 1.65], look: [0.08, 1.18, 0.20], xray: 0.0 },
+      { t: 18.8, pos: [0.78, 1.96, 0.92], look: [0.0, 1.92, 0.04],  xray: 0.85 },
+      { t: 26.0, pos: [1.65, 1.85, 2.35], look: [-0.6, 1.48, -0.35], xray: 0.15 },
+      { t: 32.4, pos: [0.48, 1.62, 0.88], look: [0.0, 1.52, 0.22],  xray: 0.65 },
+      { t: 39.1, pos: [0.68, 2.04, 0.78], look: [0.0, 2.02, 0.08],  xray: 0.95 },
+      { t: 44.9, pos: [0.78, 1.84, 1.05], look: [0.0, 1.72, 0.15],  xray: 0.72 },
+      { t: 51.6, pos: [0.95, 1.74, 1.32], look: [0.0, 1.56, 0.18],  xray: 0.35 },
+      { t: 57.0, pos: [0.85, 1.92, 1.25], look: [0.0, 1.68, 0.18],  xray: 0.55 }
+    ];
+
+    function getCueIndex(t) {
+      let idx = 0;
+      for (let i = 0; i < CONTENT_DATA.captions.length; i++) {
+        if (t >= CONTENT_DATA.captions[i].time) idx = i;
+      }
+      return idx;
+    }
+
+    function applyXRay(factor) {
+      const f = THREE.MathUtils.clamp(factor, 0, 1);
+      matCastAlum.transparent = f > 0.1;
+      matCastAlum.opacity = THREE.MathUtils.lerp(1.0, 0.28, f);
+      matCastAlum.depthWrite = f < 0.5;
+      matTankPaint.transparent = f > 0.1;
+      matTankPaint.opacity = THREE.MathUtils.lerp(1.0, 0.35, f);
+      matTankPaint.depthWrite = f < 0.5;
+      matAirTube.emissiveIntensity = THREE.MathUtils.lerp(0.45, 1.35, f);
+    }
+
+    let simTime = 0, isPlaying = true, playbackSpeed = 1.0, isExportLocked = false, manualXRay = null;
+    let latestTelemetry = { m1: 0, m2: 0, rpm: 0, out: 0 };
+    const hudEl = document.getElementById('physics-hud');
+    const capBarEl = document.getElementById('caption-bar');
+    const capTextEl = document.getElementById('caption-text');
+    const wmEl = document.getElementById('watermark-pill');
+    const flashEl = document.getElementById('flash-overlay');
+
+    function updateDirector(t) {
+      const cueIdx = getCueIndex(t);
+      const cue = CONTENT_DATA.captions[cueIdx];
+      const cueStart = cue.time;
+      const cueEnd = cueIdx < CONTENT_DATA.captions.length - 1 ? CONTENT_DATA.captions[cueIdx + 1].time : TOTAL_DURATION;
+      const p = THREE.MathUtils.clamp((t - cueStart) / Math.max(0.01, cueEnd - cueStart), 0, 1);
+
+      const escaped = cue.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      capTextEl.innerHTML = escaped.replace(/(\b\d+(?:\.\d+)?%|\bClick\b)/g, '<span class="cap-accent">$1</span>');
+
+      // Mechanical animations by cue
+      bottleGroup.visible = cueIdx === 1;
+      undergroundGroup.visible = cueIdx === 2;
+      latchClip.visible = cueIdx === 0 || cueIdx === 5 || cueIdx === 8 || cueIdx === 9 || cueIdx === 10;
+
+      let flowActive = true;
+      let leverAngle = -0.18;
+      let diaphragmFlex = 0;
+      let tankFill = 0.55;
+      let puddleScale = 0.3;
+      let foamOn = false;
+      let flashVal = 0;
+
+      if (cueIdx === 0) {
+        tankFill = THREE.MathUtils.lerp(0.55, 0.98, THREE.MathUtils.smoothstep(p, 0, 0.78));
+        flowActive = p < 0.82;
+        leverAngle = flowActive ? -0.22 : 0.06;
+        diaphragmFlex = p > 0.78 ? 1 : 0;
+        flashVal = (p > 0.81 && p < 0.87) ? 0.16 : 0;
+      } else if (cueIdx === 1) {
+        bottleGroup.rotation.z = THREE.MathUtils.lerp(0.1, 0.65, Math.sin(p * Math.PI));
+        flowActive = true; leverAngle = 0; tankFill = 0.45;
+      } else if (cueIdx === 2) {
+        pumpRotor.rotation.y += 0.25;
+        flowActive = false; tankFill = 0.5;
+      } else if (cueIdx === 3) {
+        tankFill = THREE.MathUtils.lerp(0.6, 1.05, p);
+        puddleScale = THREE.MathUtils.lerp(0.3, 4.2, p);
+        flowActive = true;
+      } else if (cueIdx === 4) {
+        const cycle = (p * 2.2) % 1.0;
+        flowActive = cycle < 0.65;
+        leverAngle = flowActive ? -0.26 : 0.05;
+        tankFill = 0.52;
+      } else if (cueIdx === 5) {
+        priceDrum.rotation.x += 0.18;
+        bellMesh.rotation.z = Math.sin(t * 22) * 0.25;
+        puddleScale = THREE.MathUtils.lerp(1.2, 5.5, p);
+        leverAngle = -0.24; flowActive = true;
+      } else if (cueIdx === 6) {
+        diaphragmFlex = Math.sin(p * Math.PI * 3) * 0.5 + 0.5;
+        flowActive = false;
+      } else if (cueIdx === 7) {
+        diaphragmFlex = 0.15;
+        flowActive = true; leverAngle = -0.22;
+      } else if (cueIdx === 8) {
+        tankFill = THREE.MathUtils.lerp(0.65, 0.99, THREE.MathUtils.smoothstep(p, 0, 0.72));
+        flowActive = p < 0.78;
+        leverAngle = flowActive ? -0.24 : 0.08;
+        diaphragmFlex = p > 0.74 ? 1 : 0;
+        flashVal = (p > 0.77 && p < 0.83) ? 0.22 : 0;
+      } else if (cueIdx === 9) {
+        foamOn = p > 0.35;
+        flowActive = p < 0.62;
+        leverAngle = flowActive ? -0.30 : 0.07;
+        tankFill = 0.50;
+      } else {
+        tankFill = THREE.MathUtils.lerp(0.75, 0.98, THREE.MathUtils.smoothstep(p, 0, 0.75));
+        flowActive = p < 0.82;
+        leverAngle = flowActive ? -0.22 : 0.06;
+        diaphragmFlex = p > 0.78 ? 1 : 0;
+      }
+
+      leverPivot.rotation.x = leverAngle;
+      diaphragmMesh.position.z = 0.04 + diaphragmFlex * 0.035;
+      jetMesh.visible = flowActive;
+      jetMesh.scale.set(cueIdx === 9 ? 1.7 : 1.0, flowActive ? 1.0 : 0.01, cueIdx === 9 ? 1.7 : 1.0);
+      tankFuel.scale.y = THREE.MathUtils.clamp(tankFill, 0.25, 1.15);
+      puddleMesh.scale.set(puddleScale, 1, puddleScale);
+      splashFoam.visible = foamOn;
+      flashEl.style.opacity = String(flashVal);
+
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        const phase = (t * (flowActive ? 2.4 : 0.4) + pt.seed) % 1.0;
+        pt.mesh.visible = flowActive || cueIdx === 1 || cueIdx === 2;
+        pt.mesh.position.set(
+          Math.sin(pt.seed * 13 + t * 5) * (cueIdx === 9 ? 0.16 : 0.08),
+          1.25 + phase * 0.55,
+          0.18 + Math.cos(pt.seed * 9 + t * 4) * 0.12
+        );
+      }
+
+      // Camera framing
+      const camCfg = CUE_CAMERAS[cueIdx];
+      const nextCfg = CUE_CAMERAS[Math.min(CUE_CAMERAS.length - 1, cueIdx + 1)];
+      if (!controls.enabled) {
+        const lerpF = cueIdx === 10 ? 0 : THREE.MathUtils.smoothstep(p, 0.78, 1.0);
+        const pos = new THREE.Vector3().lerpVectors(new THREE.Vector3(...camCfg.pos), new THREE.Vector3(...nextCfg.pos), lerpF);
+        const look = new THREE.Vector3().lerpVectors(new THREE.Vector3(...camCfg.look), new THREE.Vector3(...nextCfg.look), lerpF);
+        pos.x += Math.sin(t * 1.1) * 0.03;
+        camera.position.copy(pos);
+        camera.lookAt(look);
+      } else {
+        controls.update();
+      }
+
+      applyXRay(manualXRay !== null ? manualXRay : camCfg.xray);
+
+      latestTelemetry = {
+        m1: Math.round(tankFill * 100),
+        m2: flowActive ? -14 : -2,
+        rpm: flowActive ? 1850 : 0,
+        out: flowActive ? 1 : 0
+      };
+      document.getElementById('ph-m1').textContent = `${latestTelemetry.m1}%`;
+      document.getElementById('ph-m2').textContent = `${latestTelemetry.m2} kPa`;
+      document.getElementById('ph-m3').textContent = tankFill > 0.94 ? 'COVERED' : 'OPEN';
+      document.getElementById('ph-out').textContent = flowActive ? 'FLOWING' : 'CLICK OFF';
+    }
+
+    function handleResize() {
+      if (isExportLocked) return;
+      const rect = shell.getBoundingClientRect();
+      const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    const STUDIO_SANDBOX = {
+      getMetadata: () => ({
+        ...CONTENT_DATA.meta,
+        scenes: CONTENT_DATA.scenes,
+        captions: CONTENT_DATA.captions,
+        sfxCues: CONTENT_DATA.sfxCues,
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+      }),
+      getContent: () => structuredClone(CONTENT_DATA),
+      setContent(patch = {}) {
+        if (patch.meta) Object.assign(CONTENT_DATA.meta, patch.meta);
+        if (Array.isArray(patch.scenes)) CONTENT_DATA.scenes = patch.scenes;
+        if (Array.isArray(patch.captions)) {
+          CONTENT_DATA.captions = patch.captions;
+          CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+        }
+        if (Array.isArray(patch.sfxCues)) CONTENT_DATA.sfxCues = patch.sfxCues;
+        updateDirector(simTime); renderer.render(scene, camera);
+      },
+      getState: () => ({ time: simTime, duration: TOTAL_DURATION, isPlaying, playbackSpeed, orbitMode: controls.enabled, telemetry: latestTelemetry }),
+      play: () => { isPlaying = true; },
+      pause: () => { isPlaying = false; },
+      seek: (sec) => { simTime = Math.max(0, Math.min(TOTAL_DURATION, sec)); updateDirector(simTime); renderer.render(scene, camera); },
+      stepFrame: (sec) => { isPlaying = false; simTime = Math.max(0, Math.min(TOTAL_DURATION, sec)); updateDirector(simTime); renderer.render(scene, camera); },
+      setSpeed: (spd) => { playbackSpeed = spd; },
+      setOrbit: (val) => { controls.enabled = Boolean(val); },
+      setXRay: (val) => { manualXRay = val === null ? null : THREE.MathUtils.clamp(Number(val), 0, 1); updateDirector(simTime); renderer.render(scene, camera); },
+      setAudio: () => {},
+      setOverlays(opts = {}) {
+        if (typeof opts.telemetry === 'boolean' && hudEl) hudEl.style.display = opts.telemetry ? '' : 'none';
+        if (typeof opts.captions === 'boolean' && capBarEl) capBarEl.style.display = opts.captions ? '' : 'none';
+        if (typeof opts.watermarkText === 'string' && wmEl) wmEl.textContent = opts.watermarkText;
+        if (typeof opts.watermark === 'boolean' && wmEl) wmEl.style.display = opts.watermark ? 'inline-block' : 'none';
+      },
+      setExportResolution(w = 1080, h = 1920) {
+        isExportLocked = true; renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+      },
+      restorePreviewResolution() { isExportLocked = false; handleResize(); },
+      three: { THREE, scene, camera, renderer, controls, canvas }
+    };
+
+    window.STUDIO_SANDBOX = STUDIO_SANDBOX;
+    window.CONTENT_DATA = CONTENT_DATA;
+    if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {
+      __studio.registerSandbox(STUDIO_SANDBOX);
+    }
+
+    let lastNow = performance.now(), lastRenderedSimTime = -1;
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      const studioPlaying = typeof __studio !== 'undefined' && typeof __studio.isPlaying === 'function' ? __studio.isPlaying() : isPlaying;
+      if (typeof __studio !== 'undefined' && typeof __studio.getTime === 'function') {
+        simTime = __studio.getTime();
+      } else if (isPlaying) {
+        simTime = (simTime + dt * playbackSpeed) % TOTAL_DURATION;
+      }
+      if (studioPlaying || controls.enabled || simTime !== lastRenderedSimTime) {
+        lastRenderedSimTime = simTime;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Projects
+
+One folder per scene project, named `YYYY-MM-DD-<slug>`. Each folder
+contains `scene.html`, `preset.json`, and `meta.json`. Copy
+`_template/` to start a new one.
+
+| Project | Title | Duration | Status |
+| --- | --- | --- | --- |
+| [2026-12-19-gas-nozzle](2026-12-19-gas-nozzle/) | This Nozzle Never Knows Your Tank Is Full | 62.5s | ready |
