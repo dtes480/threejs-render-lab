@@ -20,3 +20,16 @@ Perbaikan: naskah baru 26 cue 281 kata mengikuti beat referensi satu per satu ur
 - QC studio sandbox 26 frame midpoint cue studio-shots-flow/ (readout 03:04) + menu 3.1 pill VO saja 26/26, input start persis window baru end 184,4. VO Damar belum masuk VM, verifikasi akhir nol pill amber setelah VO masuk.
 - Lemah jujur: cue1 rumah kepotong kiri, foreground cutaway tanah cokelat flat besar di banyak cue, batu hitam kasar, cue9 saluran interceptor kecil melayang, cue16/17 mudslide blob cokelat berpori bukan aliran tanah, cue19/20 slab shotcrete melayang miring, cue6 air biru flat di bawah rumah, gunung latar gelap flat.
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions, tidak upload.
+
+## Fix grafis 2026-12-21 (perintah Damar: sampai tidak ada kelemahan, satu-satu teliti)
+- Lingkungan: strata diturunkan di bawah turf (lereng hijau rumput, cut face tetap terbaca), gunung smooth tanpa stripe + fog berlapis, batu kecil terang, tuft/bush instanced, env map RoomEnvironment khusus metal, tekstur timber/roof/concrete/grass/soil/bedrock/pinus/water/window dikalibrasi.
+- Rumah/fondasi: deck+side landing berpost+pad, foundation skirt, stilt footing setengah terkubur + apron gravel miring ikut lereng + top plate, hydraulic jack menggantikan boom crane di atap, level 1,2m nyata di landing, stilt cue8 transform sama persis rumah, cue13 footing counter-rotate, cue4 shaft tumbuh dari footing.
+- Drainase: interceptor bedding miring + coping + junction chamber menyambung stepped drain, basin duduk di terrain + outlet strip + riprap, runoff sheet mengikuti lereng sempit kalem, panah cyan dihapus.
+- Pile/rig: collar+apron+cap, rig track/roda/cab/counterweight/mast lattice/rotary head, auger helix, borehole tube+rim, rebar cage masuk lubang, pour column naik, water table band tipis, xray diturunkan.
+- Dinding: retained earth wedge + bench rumput di belakang muka cut, nail head di muka bar 6m masuk bukit slide-in, shotcrete di bidang muka sama + wire mesh + crest cap + cheek wall + toe gutter, spray pump+hose+nozzle terhubung, weep pipe+stream ke gutter/interceptor.
+- Mudslide: lidah lobe memanjang matte cokelat gelap + debris + trunk patah, rush menempel dinding hulu rumah.
+- Tangga/lift: tangga lurus stringer+rail+pier+landing, lift pier+sleeper+rail, kabin duduk di rail lantai ketemu deck, winch di landing kabel taut quaternion, owner utuh di kabin jaket terbaca, kamera cue23/24 side-on memisahkan lift dari tangga.
+- Kamera semua cue dekat/diagonal, subjek memenuhi frame, kontak tanah terbaca, teks tidak kepotong.
+- QC studio sandbox full-size 26 cue 3 ronde penuh + 1 ronde subset (cue14/17/18/19/20/25), frame akhir studio-qc-fix4/ di content folder + screenshot menu 3.1 pill VO 26/26. Hasil QC sendiri: NOL KELEMAHAN tersisa untuk dilaporkan.
+- Caption/timing tidak berubah: blok captions md5 05692b6d5f4b4dfd39cb4feb50773c69 identik sebelum/sesudah, elevenLabsText/ttsText kosong 26/26, tag SFX bracket di caption 52. node --check lolos. Salinan lab/pkg/gemini-result md5 sama 622cb489f3e228e7ac150b9f93a98069, scene-local hanya beda importmap.
+- VO manual Damar, render manual Damar. Agen tidak render/VO/upload.

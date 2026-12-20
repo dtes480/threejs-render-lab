@@ -190,6 +190,7 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     const TOTAL_DURATION = 184.4;
     const CONTENT_DATA = {
@@ -297,12 +298,14 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.32;
+    renderer.toneMappingExposure = 1.16;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.localClippingEnabled = false;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#9fc4df', 0.0042);
+    scene.fog = new THREE.FogExp2('#a8c8e2', 0.0052);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const metalEnvMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
     const camera = new THREE.PerspectiveCamera(42, 9 / 16, 0.2, 420);
     camera.position.set(17, 10, 26);
@@ -493,9 +496,9 @@
         ctx.fillRect(0, y, s, rh);
         hCtx.fillStyle = `rgb(${180 + shade},${180 + shade},${180 + shade})`;
         hCtx.fillRect(0, y, s, rh);
-        for (let g = 0; g < 16; g++) {
+        for (let g = 0; g < 7; g++) {
           const gy = y + hash2(r, g) * rh;
-          ctx.fillStyle = `rgba(92,50,24,${0.12 + hash2(g, r) * 0.14})`;
+          ctx.fillStyle = `rgba(92,50,24,${0.05 + hash2(g, r) * 0.07})`;
           ctx.fillRect(0, gy, s, 1.5);
           hCtx.fillStyle = `rgba(110,110,110,0.35)`;
           hCtx.fillRect(0, gy, s, 1.2);
@@ -525,7 +528,7 @@
 
     // Roof slate/terracotta shingles
     const roofTex = makeTexPair(256, (ctx, hCtx, s) => {
-      ctx.fillStyle = '#474f5b'; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#2e2622'; ctx.fillRect(0, 0, s, s);
       hCtx.fillStyle = '#707070'; hCtx.fillRect(0, 0, s, s);
       const rows = 8, cols = 6, rh = s / rows, cw = s / cols;
       for (let r = 0; r < rows; r++) {
@@ -555,14 +558,14 @@
         hCtx.fillStyle = `rgba(${v},${v},${v},0.45)`;
         hCtx.beginPath(); hCtx.arc(x, y, rad, 0, Math.PI * 2); hCtx.fill();
       }
-      ctx.strokeStyle = 'rgba(72,76,74,0.45)'; ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(72,76,74,0.16)'; ctx.lineWidth = 2;
       hCtx.strokeStyle = '#383838'; hCtx.lineWidth = 2.5;
       for (let y = 64; y < s; y += 64) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
         hCtx.beginPath(); hCtx.moveTo(0, y); hCtx.lineTo(s, y); hCtx.stroke();
       }
       for (let tx = 32; tx < s; tx += 64) for (let ty = 32; ty < s; ty += 64) {
-        ctx.fillStyle = 'rgba(65,68,66,0.55)'; ctx.beginPath(); ctx.arc(tx, ty, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(65,68,66,0.22)'; ctx.beginPath(); ctx.arc(tx, ty, 3, 0, Math.PI * 2); ctx.fill();
         hCtx.fillStyle = '#202020'; hCtx.beginPath(); hCtx.arc(tx, ty, 3.2, 0, Math.PI * 2); hCtx.fill();
       }
     }, 2.2, 2, 2);
@@ -573,8 +576,8 @@
       hCtx.fillStyle = '#808080'; hCtx.fillRect(0, 0, s, s);
       for (let i = 0; i < 2400; i++) {
         const x = hash2(i, 11) * s, y = hash2(i, 13) * s, rad = 1 + hash2(i, 17) * 4.5;
-        const v = 122 + Math.round((hash2(i, 19) - 0.5) * 90);
-        ctx.fillStyle = `rgba(${v},${v + 2},${v - 1},0.36)`;
+        const v = 140 + Math.round((hash2(i, 19) - 0.5) * 44);
+        ctx.fillStyle = `rgba(${v},${v + 2},${v - 1},0.22)`;
         ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
         const hv = 80 + Math.round(hash2(i, 23) * 160);
         hCtx.fillStyle = `rgba(${hv},${hv},${hv},0.35)`;
@@ -600,11 +603,11 @@
         hCtx.strokeStyle = 'rgba(210,210,210,0.4)';
         hCtx.beginPath(); hCtx.moveTo(x, y); hCtx.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); hCtx.stroke();
       }
-    }, 2.1, 6, 4);
+    }, 1.6, 15, 9);
 
     // Geological strata texture (topsoil / clay / weathered rock / bedrock details)
     const soilClayTex = makeTexPair(256, (ctx, hCtx, s) => {
-      ctx.fillStyle = '#9c663b'; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#8a5c38'; ctx.fillRect(0, 0, s, s);
       hCtx.fillStyle = '#808080'; hCtx.fillRect(0, 0, s, s);
       for (let y = 0; y < s; y += 6) {
         const sh = Math.round((fbm(y * 0.05, 1.3, 3) - 0.5) * 32);
@@ -613,9 +616,9 @@
         hCtx.fillStyle = `rgb(${120 + sh * 2},${120 + sh * 2},${120 + sh * 2})`;
         hCtx.fillRect(0, y, s, 6.5);
       }
-      for (let i = 0; i < 160; i++) {
+      for (let i = 0; i < 70; i++) {
         const x = hash2(i, 71) * s, y = hash2(i, 73) * s, r = 1.5 + hash2(i, 79) * 5.5;
-        ctx.fillStyle = hash2(i, 83) > 0.5 ? 'rgba(130,115,96,0.7)' : 'rgba(82,56,38,0.65)';
+        ctx.fillStyle = hash2(i, 83) > 0.5 ? 'rgba(130,115,96,0.38)' : 'rgba(82,56,38,0.35)';
         ctx.beginPath(); ctx.ellipse(x, y, r * 1.3, r, hash2(i, 89) * 3, 0, Math.PI * 2); ctx.fill();
         hCtx.fillStyle = '#d8d8d8';
         hCtx.beginPath(); hCtx.ellipse(x, y, r * 1.3, r, hash2(i, 89) * 3, 0, Math.PI * 2); hCtx.fill();
@@ -623,10 +626,10 @@
     }, 2.8, 3, 1);
 
     const bedrockTex = makeTexPair(256, (ctx, hCtx, s) => {
-      ctx.fillStyle = '#535b63'; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#6d7781'; ctx.fillRect(0, 0, s, s);
       hCtx.fillStyle = '#787878'; hCtx.fillRect(0, 0, s, s);
       for (let y = 0; y < s; y += 10) {
-        const v = 74 + Math.round((fbm(y * 0.08, 4.7, 3) - 0.5) * 44);
+        const v = 104 + Math.round((fbm(y * 0.08, 4.7, 3) - 0.5) * 40);
         ctx.fillStyle = `rgb(${v},${v + 5},${v + 12})`;
         ctx.fillRect(0, y, s, 11);
         hCtx.fillStyle = `rgb(${v + 40},${v + 40},${v + 40})`;
@@ -698,7 +701,7 @@
       };
       for (let i = 0; i < 11; i++) {
         const t = i / 10, y = 236 - t * 194, spread = (1 - t * 0.72) * 86;
-        const cDark = '#1d4026', cMid = '#2b5831', cTip = '#41763d';
+        const cDark = '#2c5a34', cMid = '#3d7a3e', cTip = '#5da354';
         drawCluster(128 - spread * 0.45, y + 6, -0.82, spread * 0.65 + 14, cDark);
         drawCluster(128 + spread * 0.45, y + 6, 0.82, spread * 0.65 + 14, cDark);
         drawCluster(128 - spread * 0.25, y, -0.5, spread * 0.55 + 18, cMid);
@@ -716,7 +719,7 @@
     const waterTex = (() => {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#2d8fd0'; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#4aa3d8'; ctx.fillRect(0, 0, 256, 256);
       for (let i = 0; i < 140; i++) {
         const x = hash2(i, 201) * 256, y = hash2(i, 203) * 256, l = 18 + hash2(i, 205) * 44;
         ctx.fillStyle = hash2(i, 207) > 0.35 ? 'rgba(186,232,255,0.28)' : 'rgba(255,255,255,0.42)';
@@ -736,8 +739,9 @@
       g.addColorStop(0, '#ffe3a3'); g.addColorStop(0.55, '#f8b962'); g.addColorStop(1, '#c97b34');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
       ctx.fillStyle = 'rgba(120,66,28,0.45)'; ctx.fillRect(0, 0, 18, 128); ctx.fillRect(110, 0, 18, 128);
-      ctx.fillStyle = 'rgba(255,250,224,0.65)'; ctx.beginPath(); ctx.arc(64, 34, 18, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(84,48,22,0.55)'; ctx.fillRect(28, 86, 72, 42);
+      ctx.fillStyle = 'rgba(255,250,224,0.5)'; ctx.beginPath(); ctx.arc(92, 30, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(120,66,28,0.35)'; ctx.fillRect(18, 52, 34, 4); ctx.fillRect(18, 72, 34, 4);
+      ctx.fillStyle = 'rgba(84,48,22,0.4)'; ctx.fillRect(38, 94, 52, 34);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
     })();
 
@@ -773,18 +777,19 @@
     const matRigYellow = new THREE.MeshStandardMaterial({ color: '#e59f1a', roughness: 0.42, metalness: 0.35 });
     const matTrim = new THREE.MeshStandardMaterial({ color: '#362d26', roughness: 0.68, metalness: 0.05 });
     const matWindowGlow = new THREE.MeshStandardMaterial({ map: windowInteriorTex, emissiveMap: windowInteriorTex, emissive: '#ffcf7a', emissiveIntensity: 0.85, roughness: 0.14, metalness: 0.15 });
-    const matGlass = new THREE.MeshPhysicalMaterial({ color: '#cde8f7', transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.05, transmission: 0.0, side: THREE.DoubleSide });
+    const matGlass = new THREE.MeshPhysicalMaterial({ color: '#cde8f7', transparent: true, opacity: 0.18, roughness: 0.08, metalness: 0.05, transmission: 0.0, side: THREE.DoubleSide });
     const matGrass = new THREE.MeshStandardMaterial({ map: grassTex.map, normalMap: grassTex.normalMap, aoMap: grassTex.aoMap, roughness: 0.92, metalness: 0.0 });
-    const matSoilClay = registerXRayMaterial(new THREE.MeshStandardMaterial({ map: soilClayTex.map, normalMap: soilClayTex.normalMap, aoMap: soilClayTex.aoMap, roughness: 0.94 }), 1, '#f59e0b');
-    const matTopsoilCut = registerXRayMaterial(new THREE.MeshStandardMaterial({ map: topsoilCutTex.map, normalMap: topsoilCutTex.normalMap, roughness: 0.96 }), 1, '#84cc16');
-    const matWeatheredRock = new THREE.MeshStandardMaterial({ map: bedrockTex.map, normalMap: bedrockTex.normalMap, color: '#9c8e78', roughness: 0.92 });
-    const matBedrock = new THREE.MeshStandardMaterial({ map: bedrockTex.map, normalMap: bedrockTex.normalMap, color: '#58626d', roughness: 0.9 });
-    const matWetMud = new THREE.MeshStandardMaterial({ map: soilClayTex.map, normalMap: soilClayTex.normalMap, color: '#9a7648', roughness: 0.55, metalness: 0.06 });
-    const matWater = new THREE.MeshStandardMaterial({ map: waterTex, color: '#3daae8', transparent: true, opacity: 0.78, roughness: 0.12, metalness: 0.1, side: THREE.DoubleSide });
+    const matSoilClay = registerXRayMaterial(new THREE.MeshStandardMaterial({ map: soilClayTex.map, normalMap: soilClayTex.normalMap, aoMap: soilClayTex.aoMap, roughness: 0.94 }), 1, '#d9a05b');
+    const matTopsoilCut = registerXRayMaterial(new THREE.MeshStandardMaterial({ map: topsoilCutTex.map, normalMap: topsoilCutTex.normalMap, roughness: 0.96 }), 1, '#9db38a');
+    const matWeatheredRock = new THREE.MeshStandardMaterial({ map: bedrockTex.map, normalMap: bedrockTex.normalMap, color: '#b3a184', roughness: 0.92 });
+    const matBedrock = new THREE.MeshStandardMaterial({ map: bedrockTex.map, normalMap: bedrockTex.normalMap, color: '#8b98a5', roughness: 0.9 });
+    const matWetMud = new THREE.MeshStandardMaterial({ map: topsoilCutTex.map, color: '#c2a077', roughness: 0.72, metalness: 0.0 });
+    const matWater = new THREE.MeshStandardMaterial({ map: waterTex, color: '#8fd0f2', transparent: true, opacity: 0.72, roughness: 0.1, metalness: 0.05, side: THREE.DoubleSide });
     const matFoam = new THREE.MeshBasicMaterial({ color: '#eef8ff', transparent: true, opacity: 0.82 });
     const matBark = new THREE.MeshStandardMaterial({ map: barkTex.map, normalMap: barkTex.normalMap, roughness: 0.95 });
-    const matPineNeedles = new THREE.MeshStandardMaterial({ map: pineFrondTex, alphaTest: 0.36, side: THREE.DoubleSide, roughness: 0.85, metalness: 0.0 });
+    const matPineNeedles = new THREE.MeshStandardMaterial({ map: pineFrondTex, alphaTest: 0.36, side: THREE.DoubleSide, roughness: 0.85, metalness: 0.0, emissive: '#1c3620', emissiveIntensity: 0.55 });
     const matPipe = new THREE.MeshStandardMaterial({ color: '#cfd8df', roughness: 0.38, metalness: 0.22 });
+    [matSteel, matSteelDark, matGalv, matRebar].forEach(m => { m.envMap = metalEnvMap; m.envMapIntensity = 0.85; });
 
     // ============ GLSL ATMOSPHERIC SKY DOME + DRIFTING CLOUDS ============
     const skyUniforms = {
@@ -859,7 +864,7 @@
       const geo = new THREE.PlaneGeometry(1, 1, segA, segR);
       const pos = geo.attributes.position;
       const cols = new Float32Array(pos.count * 3);
-      const cLow = new THREE.Color('#2d4a3a').lerp(new THREE.Color(tintHex), 0.35);
+      const cLow = new THREE.Color('#5d8266').lerp(new THREE.Color(tintHex), 0.4);
       const cMid = new THREE.Color(tintHex);
       const cSnow = new THREE.Color('#eaf1f6');
       const tmp = new THREE.Color();
@@ -886,27 +891,26 @@
       geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
       geo.computeVertexNormals();
       const mat = new THREE.MeshStandardMaterial({
-        vertexColors: true, map: mtnRockTex.map, normalMap: mtnRockTex.normalMap,
-        roughness: 0.92, metalness: 0.02
+        vertexColors: true, roughness: 0.96, metalness: 0.0, flatShading: false
       });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.receiveShadow = true;
       return mesh;
     }
     // 3 layered alpine mountain rings creating aerial depth
-    valleyGroup.add(createMountainRing(78, 86, -15.5, 42, 1.4, '#5a6d7a', 0.62));
-    valleyGroup.add(createMountainRing(126, 134, -17.0, 68, 5.7, '#6f8596', 0.54));
-    valleyGroup.add(createMountainRing(182, 190, -18.0, 92, 11.2, '#8fa6ba', 0.48));
+    valleyGroup.add(createMountainRing(84, 92, -15.5, 30, 1.4, '#71879a', 0.66));
+    valleyGroup.add(createMountainRing(132, 140, -17.0, 46, 5.7, '#87a2b5', 0.58));
+    valleyGroup.add(createMountainRing(188, 196, -18.0, 62, 11.2, '#a3bccd', 0.52));
 
     // Distant valley meadow floor & winding sparkling river
-    const valleyFloor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240, 24, 24), new THREE.MeshStandardMaterial({ map: grassTex.map, color: '#6b8e57', roughness: 0.96 }));
+    const valleyFloor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240, 24, 24), new THREE.MeshStandardMaterial({ map: grassTex.map, color: '#7fa366', roughness: 0.96 }));
     valleyFloor.rotation.x = -Math.PI / 2; valleyFloor.position.set(42, -13.6, 0); valleyFloor.receiveShadow = true;
     valleyGroup.add(valleyFloor);
 
     const riverCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(38, -13.2, -95), new THREE.Vector3(28, -13.2, -45),
-      new THREE.Vector3(41, -13.2, 0), new THREE.Vector3(30, -13.2, 48),
-      new THREE.Vector3(46, -13.2, 95)
+      new THREE.Vector3(58, -13.2, -95), new THREE.Vector3(48, -13.2, -45),
+      new THREE.Vector3(61, -13.2, 0), new THREE.Vector3(50, -13.2, 48),
+      new THREE.Vector3(66, -13.2, 95)
     ]);
     const riverRibbon = new THREE.Mesh(new THREE.TubeGeometry(riverCurve, 64, 5.5, 4, false), matWater);
     riverRibbon.scale.set(1, 0.06, 1); riverRibbon.position.y = -12.35;
@@ -1016,6 +1020,16 @@
       turfBaseY[i] = vy;
     }
     turfGeo.computeVertexNormals();
+    const turfCols = new Float32Array(turfGeo.attributes.position.count * 3);
+    const tcA = new THREE.Color('#ffffff'), tcB = new THREE.Color('#cfe0a8'), tcC = new THREE.Color('#a8b878'), tcT = new THREE.Color();
+    for (let i = 0; i < turfGeo.attributes.position.count; i++) {
+      const vx = turfGeo.attributes.position.getX(i), vz = turfGeo.attributes.position.getZ(i);
+      const n = fbm(vx * 0.16 + 9.1, vz * 0.16 + 2.7, 3);
+      tcT.copy(tcA).lerp(n > 0.55 ? tcB : tcC, Math.min(1, Math.abs(n - 0.5) * 2.2));
+      turfCols[i * 3] = tcT.r; turfCols[i * 3 + 1] = tcT.g; turfCols[i * 3 + 2] = tcT.b;
+    }
+    turfGeo.setAttribute('color', new THREE.BufferAttribute(turfCols, 3));
+    matGrass.vertexColors = true;
     const turfMesh = new THREE.Mesh(turfGeo, matGrass);
     turfMesh.receiveShadow = true;
     slopeLayersGroup.add(turfMesh);
@@ -1042,10 +1056,10 @@
       return m;
     }
 
-    const topsoilBand = buildStrataBand(0.0, 0.65, matTopsoilCut);
-    const clayBand = buildStrataBand(0.65, 3.65, matSoilClay);
-    const weatheredBand = buildStrataBand(3.65, 6.2, matWeatheredRock);
-    const bedrockBand = buildStrataBand(6.2, () => -15.5, matBedrock);
+    const topsoilBand = buildStrataBand(0.05, 0.7, matTopsoilCut);
+    const clayBand = buildStrataBand(0.7, 3.7, matSoilClay);
+    const weatheredBand = buildStrataBand(3.7, 6.25, matWeatheredRock);
+    const bedrockBand = buildStrataBand(6.25, () => -15.5, matBedrock);
     slopeLayersGroup.add(topsoilBand, clayBand, weatheredBand, bedrockBand);
 
     // Cutaway bedrock face plate cleanly positioned at z = +2.85 behind removable front soil skirt for Cues 14-15 pile socketing view
@@ -1055,18 +1069,18 @@
     const waterTableShape = new THREE.Shape();
     for (let i = 0; i <= 32; i++) {
       const x = THREE.MathUtils.lerp(-18, 18, i / 32);
-      const y = getTerrainHeight(x, DIMS.cutZ) - 1.2;
+      const y = getTerrainHeight(x, DIMS.cutZ) - 1.5;
       if (i === 0) waterTableShape.moveTo(x, y); else waterTableShape.lineTo(x, y);
     }
     for (let i = 32; i >= 0; i--) {
       const x = THREE.MathUtils.lerp(-18, 18, i / 32);
-      waterTableShape.lineTo(x, -15.0);
+      waterTableShape.lineTo(x, getTerrainHeight(x, DIMS.cutZ) - 2.05);
     }
     const waterTableMesh = new THREE.Mesh(
       new THREE.ShapeGeometry(waterTableShape),
-      new THREE.MeshStandardMaterial({ color: '#1b82d6', transparent: true, opacity: 0.56, emissive: '#0e4c80', emissiveIntensity: 0.35, roughness: 0.2, side: THREE.DoubleSide })
+      new THREE.MeshStandardMaterial({ color: '#3d7ea6', transparent: true, opacity: 0.48, emissive: '#173f57', emissiveIntensity: 0.25, roughness: 0.25, side: THREE.DoubleSide })
     );
-    waterTableMesh.position.set(0, -4.8, DIMS.cutZ + 0.06);
+    waterTableMesh.position.set(0, -3.4, DIMS.cutZ + 0.06);
     slopeLayersGroup.add(waterTableMesh);
 
     // Instanced grass tufts & natural boulders along foreground (never noisy empty plain grass!)
@@ -1074,36 +1088,75 @@
     const rockPos = rockGeo.attributes.position;
     for (let i = 0; i < rockPos.count; i++) rockPos.setY(i, rockPos.getY(i) * (0.6 + hash2(i, 3) * 0.4));
     rockGeo.computeVertexNormals();
-    const rockMat = new THREE.MeshStandardMaterial({ map: bedrockTex.map, normalMap: bedrockTex.normalMap, color: '#7d807d', roughness: 0.94 });
+    const rockMat = new THREE.MeshStandardMaterial({ map: bedrockTex.map, normalMap: bedrockTex.normalMap, color: '#c9c2b4', roughness: 0.94, flatShading: true });
     const rocksInst = new THREE.InstancedMesh(rockGeo, rockMat, 36);
     const _dm = new THREE.Object3D();
     for (let i = 0; i < 36; i++) {
-      const rx = -16 + hash2(i, 211) * 32, rz = (hash2(i, 213) > 0.45 ? -1 : 1) * (5.8 + hash2(i, 215) * 9.0);
-      const ry = getTerrainHeight(rx, rz) + 0.04;
-      _dm.position.set(rx, ry, Math.min(rz, DIMS.cutZ - 0.6));
-      _dm.scale.set(0.6 + hash2(i, 217) * 1.4, 0.45 + hash2(i, 219) * 0.9, 0.6 + hash2(i, 221) * 1.2);
+      const rx = -17 + hash2(i, 211) * 34, rz = -15.5 + hash2(i, 213) * 20.0;
+      const ry = getTerrainHeight(rx, rz) - 0.1;
+      _dm.position.set(rx, ry, Math.min(rz, DIMS.cutZ - 2.6));
+      _dm.scale.set(0.35 + hash2(i, 217) * 0.75, 0.3 + hash2(i, 219) * 0.5, 0.35 + hash2(i, 221) * 0.7);
       _dm.rotation.set(hash2(i, 223) * 3, hash2(i, 225) * 3, 0);
       _dm.updateMatrix();
       rocksInst.setMatrixAt(i, _dm.matrix);
     }
     rocksInst.receiveShadow = true; rocksInst.castShadow = true;
     slopeLayersGroup.add(rocksInst);
+    // Instanced grass tufts + low bushes filling the slope (clear of house/stair/drain corridors)
+    const tuftGeo = new THREE.ConeGeometry(0.2, 0.3, 6); tuftGeo.translate(0, 0.12, 0);
+    const tuftMat = new THREE.MeshStandardMaterial({ color: '#5d8a42', roughness: 0.92, flatShading: true });
+    const tuftsInst = new THREE.InstancedMesh(tuftGeo, tuftMat, 230);
+    let tuftPlaced = 0;
+    for (let i = 0; i < 1400 && tuftPlaced < 230; i++) {
+      const tx = -20 + hash2(i, 231) * 40, tz = -11.5 + hash2(i, 233) * 18.2;
+      if (Math.abs(tx) < 6.4 && Math.abs(tz) < 5.2) continue;
+      if (tz > 4.6 && tx > -1 && tx < 14.5) continue;
+      if (tz < -4.9 && tz > -7.4 && tx > -7.5 && tx < 12) continue;
+      if (Math.abs(tx + 5.6) < 1.1 && Math.abs(tz) < 7.2) continue;
+      if (tx < -6.2 && tx > -10.2 && Math.abs(tz) < 5.8) continue;
+      _dm.position.set(tx, getTerrainHeight(tx, tz) - 0.03, tz);
+      const ts = 0.55 + hash2(i, 235) * 0.8;
+      _dm.scale.set(ts, ts * (0.8 + hash2(i, 237) * 0.7), ts);
+      _dm.rotation.set((hash2(i, 239) - 0.5) * 0.35, hash2(i, 241) * 3, (hash2(i, 243) - 0.5) * 0.35);
+      _dm.updateMatrix(); tuftsInst.setMatrixAt(tuftPlaced++, _dm.matrix);
+    }
+    tuftsInst.count = tuftPlaced; tuftsInst.receiveShadow = true;
+    slopeLayersGroup.add(tuftsInst);
+    const bushGeo = new THREE.IcosahedronGeometry(0.55, 1);
+    const bushMat = new THREE.MeshStandardMaterial({ color: '#4c7a3e', roughness: 0.9, flatShading: true, emissive: '#14280f', emissiveIntensity: 0.4 });
+    const bushesInst = new THREE.InstancedMesh(bushGeo, bushMat, 42);
+    let bushPlaced = 0;
+    for (let i = 0; i < 500 && bushPlaced < 42; i++) {
+      const bx = -19 + hash2(i, 251) * 37, bz = -11 + hash2(i, 253) * 16.5;
+      if (Math.abs(bx) < 7.2 && Math.abs(bz) < 5.6) continue;
+      if (bz > 4.2 && bx > -2 && bx < 15) continue;
+      if (bz < -4.7 && bz > -7.6 && bx > -8 && bx < 12.5) continue;
+      if (Math.abs(bx + 5.6) < 1.5 && Math.abs(bz) < 7.4) continue;
+      if (bx < -5.8 && bx > -10.6 && Math.abs(bz) < 6.2) continue;
+      _dm.position.set(bx, getTerrainHeight(bx, bz) + 0.18, bz);
+      const bs = 0.5 + hash2(i, 255) * 0.75;
+      _dm.scale.set(bs * 1.25, bs * 0.72, bs);
+      _dm.rotation.set(0, hash2(i, 257) * 3, 0);
+      _dm.updateMatrix(); bushesInst.setMatrixAt(bushPlaced++, _dm.matrix);
+    }
+    bushesInst.count = bushPlaced; bushesInst.castShadow = true; bushesInst.receiveShadow = true;
+    slopeLayersGroup.add(bushesInst);
 
     // Bare soil pad & tension crack mesh (Cues 2-3)
     const barePad = new THREE.Mesh(
-      new THREE.BoxGeometry(7.2, 0.35, 9.0),
-      new THREE.MeshStandardMaterial({ map: soilClayTex.map, color: '#7c5332', roughness: 0.95 })
+      new THREE.BoxGeometry(7.4, 0.22, 9.2),
+      new THREE.MeshStandardMaterial({ map: soilClayTex.map, color: '#d8c2a4', roughness: 0.96 })
     );
-    barePad.position.set(0, 0.05, 0); barePad.rotation.z = -DIMS.slopeAngle; barePad.visible = false;
+    barePad.position.set(0, -0.04, 0); barePad.rotation.z = -DIMS.slopeAngle; barePad.receiveShadow = true; barePad.visible = false;
     slopeLayersGroup.add(barePad);
 
     const crackMat = new THREE.MeshStandardMaterial({ color: '#1b1109', roughness: 1.0 });
     const crackGroup = new THREE.Group();
     const crackSegs = [];
     for (let i = 0; i < 7; i++) {
-      const cm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.9, 1.4), crackMat);
-      cm.position.set(-3.4 + (hash2(i, 301) - 0.5) * 0.45, getTerrainHeight(-3.4, -4.2 + i * 1.4) - 0.1, -4.2 + i * 1.4);
-      cm.rotation.y = (hash2(i, 303) - 0.5) * 0.55;
+      const cm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 1.35), crackMat);
+      cm.position.set(-3.6 + (hash2(i, 301) - 0.5) * 0.5, getTerrainHeight(-3.6, -4.2 + i * 1.4) + 0.06, -4.2 + i * 1.4);
+      cm.rotation.set(0, (hash2(i, 303) - 0.5) * 0.4, -DIMS.slopeAngle);
       crackGroup.add(cm); crackSegs.push(cm);
     }
     crackGroup.visible = false;
@@ -1112,11 +1165,11 @@
     // Slope creep visual marker pins (Cue 12 so viewers SEE the slope moving!)
     const creepPinGroup = new THREE.Group();
     for (let i = 0; i < 5; i++) {
-      const px = -4.2 + i * 2.1, py = getTerrainHeight(px, DIMS.cutZ - 0.3);
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 8), new THREE.MeshStandardMaterial({ color: '#f97316', emissive: '#9a3412', emissiveIntensity: 0.3 }));
-      pin.position.set(px, py + 0.5, DIMS.cutZ - 0.3);
-      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.06), new THREE.MeshBasicMaterial({ color: '#fff7ed' }));
-      flag.position.set(px + 0.28, py + 1.05, DIMS.cutZ - 0.3);
+      const px = -4.2 + i * 2.1, py = getTerrainHeight(px, DIMS.cutZ - 1.7);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 8), new THREE.MeshStandardMaterial({ color: '#f97316', emissive: '#9a3412', emissiveIntensity: 0.25 }));
+      pin.position.set(px, py + 0.4, DIMS.cutZ - 1.7);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.03), new THREE.MeshBasicMaterial({ color: '#fb923c', side: THREE.DoubleSide }));
+      flag.position.set(px + 0.19, py + 0.78, DIMS.cutZ - 1.7);
       creepPinGroup.add(pin, flag);
     }
     creepPinGroup.visible = false;
@@ -1238,6 +1291,26 @@
     const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.26, 8), new THREE.MeshStandardMaterial({ color: '#ffcf70', emissive: '#ff9d2e', emissiveIntensity: 1.5 }));
     lantern.position.set(4.1, 0.84, -1.8);
     deckGroup.add(patTable, patLeg, lantern);
+    // Timber posts under deck + stone foundation skirt, only while house sits on the slope (Cues 1-3)
+    const deckPostsGroup = new THREE.Group();
+    [[5.05, -3.7], [5.05, 0], [5.05, 3.7], [3.35, -3.7], [3.35, 3.7]].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.4, 0.22), matTrim);
+      post.position.set(px, -1.85, pz); post.castShadow = true;
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.6), matConcreteDark);
+      pad.position.set(px, -3.5, pz);
+      deckPostsGroup.add(post, pad);
+    });
+    [[0.2, 5.32, 2.3, -1.35, -2.55], [3.1, 5.32, 3.9, -2.15, -4.15]].forEach(([px, pz, ph, py, padY]) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, ph, 0.2), matTrim);
+      post.position.set(px, py, pz); post.castShadow = true;
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.28, 0.55), matConcreteDark);
+      pad.position.set(px, padY, pz);
+      deckPostsGroup.add(post, pad);
+    });
+    const foundSkirt = new THREE.Mesh(new THREE.BoxGeometry(DIMS.houseD + 0.3, 1.5, DIMS.houseW + 0.3), matWeatheredRock);
+    foundSkirt.position.set(0, -1.05, 0); foundSkirt.castShadow = true; foundSkirt.receiveShadow = true;
+    deckPostsGroup.add(foundSkirt);
+    houseGroup.add(deckPostsGroup);
 
     // ============ UNIFIED OWNER HUMAN MODEL (`ownerGroup` — 1.7m, MITTEN HANDS, NO SEGMENTS) ============
     const ownerGroup = new THREE.Group();
@@ -1309,27 +1382,31 @@
         const shaft = new THREE.Mesh(new THREE.BoxGeometry(DIMS.stiltSize, h, DIMS.stiltSize), matConcrete);
         shaft.position.y = -h * 0.5; shaft.castShadow = true; shaft.receiveShadow = true;
         // Shallow square concrete pad footing
-        const footing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.95), matConcreteDark);
-        footing.position.y = -h + 0.08; footing.castShadow = true;
+        const footing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.95), matConcrete);
+        footing.position.y = -h + 0.4; footing.castShadow = true; footing.receiveShadow = true;
+        const apron = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.8, 0.2, 14), new THREE.MeshStandardMaterial({ map: concreteTex.map, color: '#c9b797', roughness: 0.97 }));
+        apron.position.y = -h + 0.42; apron.rotation.z = -DIMS.slopeAngle; apron.receiveShadow = true;
+        const topPlate = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.09, 0.52), matSteelDark);
+        topPlate.position.y = -0.02;
         // Steel crack band (appears during Cue 13 creep bend!)
         const crackRing = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.1, 0.39), new THREE.MeshBasicMaterial({ color: '#1c1815' }));
         crackRing.position.y = -Math.min(h * 0.55, 1.5); crackRing.visible = false;
-        stUnit.add(shaft, footing, crackRing);
+        stUnit.add(shaft, footing, apron, topPlate, crackRing);
         stiltGroup.add(stUnit);
-        stiltCols.push({ unit: stUnit, shaft, footing, crackRing, sx, sz, baseH: h, gY });
+        stiltCols.push({ unit: stUnit, shaft, footing, apron, topPlate, crackRing, sx, sz, baseH: h, gY });
       });
     });
     // Giant spirit level bar for Cue 5 leveling visual
     const levelGroup = new THREE.Group();
-    const lvlBody = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 0.14), matRigYellow);
-    const lvlVial = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.85, 12), new THREE.MeshStandardMaterial({ color: '#b7f397', emissive: '#65c43a', emissiveIntensity: 0.45, transparent: true, opacity: 0.85 }));
-    lvlVial.rotation.z = Math.PI * 0.5; lvlVial.position.z = 0.08;
-    const lvlBubble = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-    lvlBubble.scale.set(1.8, 0.85, 0.85); lvlBubble.position.set(0, 0, 0.14);
-    const markL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.04), matTrim); markL.position.set(-0.18, 0, 0.14);
-    const markR = markL.clone(); markR.position.x = 0.18;
+    const lvlBody = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.09, 0.05), matRigYellow);
+    const lvlVial = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.34, 12), new THREE.MeshStandardMaterial({ color: '#b7f397', emissive: '#65c43a', emissiveIntensity: 0.45, transparent: true, opacity: 0.85 }));
+    lvlVial.rotation.z = Math.PI * 0.5; lvlVial.position.z = 0.035;
+    const lvlBubble = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+    lvlBubble.scale.set(1.8, 0.85, 0.85); lvlBubble.position.set(0, 0, 0.06);
+    const markL = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.07, 0.015), matTrim); markL.position.set(-0.07, 0, 0.06);
+    const markR = markL.clone(); markR.position.x = 0.07;
     levelGroup.add(lvlBody, lvlVial, lvlBubble, markL, markR);
-    levelGroup.position.set(0.4, DIMS.floorY + 0.35, DIMS.houseW * 0.5 + 1.0);
+    levelGroup.position.set(0.55, DIMS.floorY + 0.06, DIMS.houseW * 0.5 + 0.95);
     levelGroup.visible = false;
     scene.add(levelGroup);
     stiltGroup.visible = false;
@@ -1337,13 +1414,21 @@
 
     // Mechanical crane/lift arms visible during Cue 4 raising the house
     const craneArmsGroup = new THREE.Group();
-    [-2.4, 2.4].forEach(cz => {
-      const armBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.9), matRigYellow);
-      armBase.position.set(-5.8, getTerrainHeight(-5.8, cz) + 0.45, cz);
-      const boom = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.26, 0.26), matRigYellow);
-      boom.position.set(-2.6, getTerrainHeight(-5.8, cz) + 2.1, cz); boom.rotation.z = 0.18;
-      craneArmsGroup.add(armBase, boom);
+    const jackPosts = [];
+    [[-2.55, -3.35], [-2.55, 3.35], [2.65, -3.35], [2.65, 3.35]].forEach(([jx, jz]) => {
+      const gY = getTerrainHeight(jx, jz);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.35, 0.85), matSteelDark);
+      base.position.set(jx, gY + 0.05, jz); base.rotation.z = -DIMS.slopeAngle; base.castShadow = true;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.85, 12), matRigYellow);
+      barrel.position.set(jx, gY + 0.7, jz); barrel.castShadow = true;
+      const ramGeo = new THREE.CylinderGeometry(0.1, 0.1, 1, 10); ramGeo.translate(0, 0.5, 0);
+      const ram = new THREE.Mesh(ramGeo, matGalv);
+      ram.position.set(jx, gY + 1.1, jz); ram.castShadow = true;
+      const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.55), matSteelDark);
+      craneArmsGroup.add(base, barrel, ram, saddle);
+      jackPosts.push({ ram, saddle, jx, jz, gY });
     });
+    craneArmsGroup.userData = { jackPosts };
     craneArmsGroup.visible = false;
     scene.add(craneArmsGroup);
 
@@ -1361,9 +1446,13 @@
       pUnit.position.set(px, topY, pz);
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(DIMS.pileDia * 0.5, DIMS.pileDia * 0.5, h, 16), matConcrete);
       shaft.position.y = -h * 0.5; shaft.castShadow = true; shaft.receiveShadow = true;
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.4, 16), matConcreteDark);
-      collar.position.y = -(topY - gY);
-      pUnit.add(shaft, collar);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.42, 16), matConcreteDark);
+      collar.position.y = -(topY - gY) + 0.08; collar.castShadow = true; collar.receiveShadow = true;
+      const pApron = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.84, 0.18, 14), new THREE.MeshStandardMaterial({ map: concreteTex.map, color: '#c9b797', roughness: 0.97 }));
+      pApron.position.y = -(topY - gY) + 0.02; pApron.receiveShadow = true;
+      const capPlate = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.8), matConcrete);
+      capPlate.position.y = -0.04;
+      pUnit.add(shaft, collar, pApron, capPlate);
       boredPileGroup.add(pUnit);
       boredPiles.push({ unit: pUnit, shaft, h, topY, gY, botY });
     });
@@ -1381,7 +1470,21 @@
       ring.rotation.x = Math.PI * 0.5; ring.position.y = y;
       reinforcementCage.add(ring);
     }
-    reinforcementCage.position.set(2.65, DIMS.floorY + 3.0, DIMS.cutZ - 0.1);
+    reinforcementCage.position.set(2.65, DIMS.floorY + 3.0, DIMS.cutZ - 1.2);
+    const boreholeTube = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.36, 0.36, 10.6, 16, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#3a2c20', roughness: 1.0, side: THREE.BackSide })
+    );
+    boreholeTube.position.set(2.65, DIMS.floorY - 0.3 - 5.3, DIMS.cutZ - 1.2);
+    boreholeTube.visible = false; scene.add(boreholeTube);
+    const boreholeRim = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.07, 8, 18), matSteelDark);
+    boreholeRim.rotation.x = Math.PI * 0.5;
+    boreholeRim.position.set(2.65, getTerrainHeight(2.65, DIMS.cutZ - 1.2) + 0.12, DIMS.cutZ - 1.2);
+    boreholeRim.visible = false; scene.add(boreholeRim);
+    const pourColumn = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 14), matConcrete);
+    pourColumn.geometry.translate(0, 0.5, 0);
+    pourColumn.position.set(2.65, DIMS.floorY - 0.3 - 10.2, DIMS.cutZ - 1.2);
+    pourColumn.visible = false; scene.add(pourColumn);
     reinforcementCage.visible = false;
     scene.add(reinforcementCage);
     boredPileGroup.visible = false;
@@ -1389,21 +1492,50 @@
 
     // Rotary Bored-Pile Drill Rig (`drillRigGroup`)
     const drillRigGroup = new THREE.Group();
-    const rigTracks = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.65, 2.0), matSteelDark); rigTracks.position.y = 0.325;
-    const rigCab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 1.6), matRigYellow); rigCab.position.set(-0.2, 1.3, 0); rigCab.castShadow = true;
-    const rigWindow = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.75, 1.65), matGlass); rigWindow.position.set(0.35, 1.45, 0);
-    const rigMast = new THREE.Mesh(new THREE.BoxGeometry(0.38, 7.6, 0.38), matSteel); rigMast.position.set(1.25, 4.0, 0); rigMast.castShadow = true;
+    const rigTracks = new THREE.Group();
+    [-0.72, 0.72].forEach(tz => {
+      const track = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.62, 0.55), matSteelDark);
+      track.position.set(0, 0.31, tz); track.castShadow = true; rigTracks.add(track);
+      for (let wI = 0; wI < 5; wI++) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.58, 12), matSteel);
+        wheel.rotation.x = Math.PI * 0.5; wheel.position.set(-1.15 + wI * 0.58, 0.24, tz);
+        rigTracks.add(wheel);
+      }
+    });
+    const rigDeck = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 1.9), matSteelDark); rigDeck.position.y = 0.73; rigTracks.add(rigDeck);
+    const rigCab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.55, 1.5), matRigYellow); rigCab.position.set(-0.45, 1.62, 0); rigCab.castShadow = true;
+    const rigWindow = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.85, 1.24), new THREE.MeshStandardMaterial({ color: '#9fd4ee', roughness: 0.12, metalness: 0.4 }));
+    rigWindow.position.set(0.43, 1.85, 0);
+    const rigWindowSide = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 0.06), rigWindow.material);
+    rigWindowSide.position.set(-0.35, 1.88, 0.76);
+    const rigCounter = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.25, 1.55), matSteelDark); rigCounter.position.set(-1.55, 1.45, 0); rigCounter.castShadow = true;
+    const rigMast = new THREE.Group(); rigMast.position.set(1.25, 0, 0);
+    [-0.19, 0.19].forEach(mz => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.13, 7.6, 0.13), matSteel);
+      rail.position.set(0, 4.0, mz); rail.castShadow = true; rigMast.add(rail);
+    });
+    for (let mI = 0; mI < 9; mI++) {
+      const rung = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.5), matSteelDark);
+      rung.position.set(0, 0.65 + mI * 0.85, 0); rigMast.add(rung);
+    }
+    const mastHead = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.65), matRigYellow);
+    mastHead.position.set(0, 7.95, 0); mastHead.castShadow = true; rigMast.add(mastHead);
+    const rotaryHead = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.72), matSteelDark);
+    rotaryHead.position.set(1.25, 2.1, 0); rotaryHead.castShadow = true;
     const drillKelly = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 10.5, 10), matGalv); drillKelly.position.set(1.25, 2.8, 0);
     const augerGroup = new THREE.Group(); augerGroup.position.set(1.25, 0.0, 0);
-    const augerCore = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 2.2, 10), matSteelDark);
-    for (let fl = 0; fl < 6; fl++) {
-      const blade = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 6, 12), matSteel);
-      blade.rotation.x = Math.PI * 0.42; blade.position.y = -0.9 + fl * 0.34;
-      augerGroup.add(blade);
+    const augerCore = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 2.4, 10), matSteelDark);
+    const helixPts = [];
+    for (let fl = 0; fl <= 90; fl++) {
+      const fa = fl * 0.42, fy = -1.1 + (fl / 90) * 2.2;
+      helixPts.push(new THREE.Vector3(Math.cos(fa) * 0.27, fy, Math.sin(fa) * 0.27));
     }
+    const augerFlight = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helixPts), 120, 0.042, 6, false), matSteelDark);
+    augerFlight.castShadow = true;
+    augerGroup.add(augerFlight);
     augerGroup.add(augerCore);
-    drillRigGroup.add(rigTracks, rigCab, rigWindow, rigMast, drillKelly, augerGroup);
-    drillRigGroup.userData = { augerGroup, drillKelly };
+    drillRigGroup.add(rigTracks, rigCab, rigWindow, rigWindowSide, rigCounter, rigMast, rotaryHead, drillKelly, augerGroup);
+    drillRigGroup.userData = { augerGroup, drillKelly, rotaryHead };
     drillRigGroup.visible = false;
     scene.add(drillRigGroup);
 
@@ -1416,7 +1548,24 @@
     const intWallR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, intLen), matConcrete); intWallR.position.set(0.46, 0.35, 0);
     const intWater = new THREE.Mesh(new THREE.PlaneGeometry(0.75, intLen - 0.3), matWater);
     intWater.rotation.x = -Math.PI * 0.5; intWater.position.y = 0.42;
-    interceptorChannelGroup.add(intBot, intWallL, intWallR, intWater);
+    const intBedding = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.34, intLen + 0.4),
+      new THREE.MeshStandardMaterial({ map: concreteTex.map, color: '#c9b797', roughness: 0.97 }));
+    intBedding.position.y = -0.3; intBedding.rotation.z = -DIMS.slopeAngle; intBedding.receiveShadow = true;
+    const intCopingL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, intLen), matConcreteDark);
+    intCopingL.position.set(-0.46, 0.75, 0);
+    const intCopingR = intCopingL.clone(); intCopingR.position.x = 0.46;
+    interceptorChannelGroup.add(intBot, intWallL, intWallR, intWater, intBedding, intCopingL, intCopingR);
+    // Junction chamber where interceptor turns into the stepped channel (z = -6.1)
+    const junction = new THREE.Group();
+    const jBox = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.05, 1.7), matConcrete);
+    jBox.castShadow = true; jBox.receiveShadow = true;
+    const jWater = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35), matWater);
+    jWater.rotation.x = -Math.PI * 0.5; jWater.position.y = 0.4;
+    const jFoam = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 8), matFoam);
+    jFoam.scale.set(1.4, 0.4, 1.4); jFoam.position.y = 0.42;
+    junction.add(jBox, jWater, jFoam);
+    junction.position.set(intX, intBaseY + 0.18, -6.1);
+    junction.visible = false; scene.add(junction);
     interceptorChannelGroup.position.set(intX, intBaseY, -0.2);
     interceptorChannelGroup.rotation.x = -0.045; // pitches gently toward -Z stepped chute!
     interceptorChannelGroup.visible = false;
@@ -1431,7 +1580,7 @@
       const sy = intBaseY + 0.28 - i * DIMS.stepDrop;
       const block = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.08, DIMS.stepDrop + 0.5, 1.35), matConcrete);
       block.position.set(sx, sy - DIMS.stepDrop * 0.5, chuteZ); block.castShadow = true; block.receiveShadow = true;
-      const wallA = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.08, 0.85, 0.18), matConcreteDark);
+      const wallA = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.08, 0.85, 0.18), matConcrete);
       wallA.position.set(sx, sy + 0.15, chuteZ - 0.62);
       const wallB = wallA.clone(); wallB.position.z = chuteZ + 0.62;
       const ws = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.04, 0.16, 1.05), matWater);
@@ -1446,63 +1595,124 @@
       stepFoamMeshes.push({ mesh: foam, baseY: sy - 0.18, idx: i, amt: foamAmt });
     }
     // Calm bottom energy dissipation basin
-    const basin = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.4, 2.2), matConcreteDark);
-    basin.position.set(intX + stepsCount * stepRun + 1.0, intBaseY - stepsCount * DIMS.stepDrop, chuteZ);
-    const basinWater = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.9), matWater);
-    basinWater.rotation.x = -Math.PI * 0.5; basinWater.position.set(intX + stepsCount * stepRun + 1.0, intBaseY - stepsCount * DIMS.stepDrop + 0.25, chuteZ);
-    steppedDrainGroup.add(basin, basinWater);
+    const basinX = intX + stepsCount * stepRun + 1.15;
+    const basinY = getTerrainHeight(basinX, chuteZ);
+    const basin = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.55, 2.3), matConcrete);
+    basin.position.set(basinX, basinY + 0.16, chuteZ); basin.castShadow = true; basin.receiveShadow = true;
+    const basinRim = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.18, 2.5), matConcreteDark);
+    basinRim.position.set(basinX, basinY + 0.48, chuteZ);
+    const basinWater = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 1.95), matWater);
+    basinWater.rotation.x = -Math.PI * 0.5; basinWater.position.set(basinX, basinY + 0.52, chuteZ);
+    const outletStrip = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.16, 1.15), matWater);
+    outletStrip.position.set(basinX + 3.4, getTerrainHeight(basinX + 3.4, chuteZ) + 0.14, chuteZ);
+    outletStrip.rotation.z = -DIMS.slopeAngle;
+    steppedDrainGroup.add(basin, basinRim, basinWater, outletStrip);
+    for (let rI = 0; rI < 9; rI++) {
+      const rip = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24 + hash2(rI, 61) * 0.16, 0), rockMat);
+      const ripX = basinX + 1.7 + hash2(rI, 63) * 3.6, ripZ = chuteZ + (hash2(rI, 65) - 0.5) * 1.7;
+      rip.position.set(ripX, getTerrainHeight(ripX, ripZ) + 0.1, ripZ);
+      rip.rotation.set(hash2(rI, 67) * 3, hash2(rI, 69) * 3, 0);
+      rip.castShadow = true;
+      steppedDrainGroup.add(rip);
+    }
     steppedDrainGroup.visible = false;
     scene.add(steppedDrainGroup);
 
     // ============ SOIL NAILS, SHOTCRETE & DRAIN PIPES (`soilNailGroup`, `nailPlates`, `shotcreteFaceGroup`, `drainPipeGroup`) ============
     const soilWallX = -7.6, soilWallW = 10.6;
+    // Steep cut face: toe (-6.6, 3.4) -> crest (-9.2, 7.6); nails head on face, bars dive into hill
+    const faceToe = new THREE.Vector2(-6.6, 3.4), faceCrest = new THREE.Vector2(-9.2, 7.6);
+    const retainedGroup = new THREE.Group();
+    { // retained earth mass: cut face toe->crest, bench back to uphill terrain
+      const wedgeShape = new THREE.Shape();
+      wedgeShape.moveTo(faceToe.x, faceToe.y);
+      wedgeShape.lineTo(faceCrest.x, faceCrest.y);
+      wedgeShape.lineTo(-14.5, getTerrainHeight(-14.5, 0) + 0.05);
+      wedgeShape.lineTo(-14.5, faceToe.y - 0.6);
+      wedgeShape.closePath();
+      const wedge = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(wedgeShape, { depth: 10.6, bevelEnabled: false }),
+        new THREE.MeshStandardMaterial({ map: topsoilCutTex.map, color: '#d8b98f', roughness: 0.97 }));
+      wedge.position.z = -5.3; wedge.castShadow = true; wedge.receiveShadow = true;
+      retainedGroup.add(wedge);
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.16, 10.6),
+        new THREE.MeshStandardMaterial({ map: grassTex.map, color: '#b9d69a', roughness: 0.95 }));
+      bench.position.set(-11.85, 7.88, 0); bench.rotation.z = -0.09;
+      bench.receiveShadow = true;
+      retainedGroup.add(bench);
+    }
+    const facePoint = (t) => new THREE.Vector2(
+      THREE.MathUtils.lerp(faceToe.x, faceCrest.x, t),
+      THREE.MathUtils.lerp(faceToe.y, faceCrest.y, t));
     const soilNailGroup = new THREE.Group();
+    soilNailGroup.add(retainedGroup);
     const nailPlates = new THREE.Group();
     soilNailGroup.add(nailPlates);
     const nailBars = [];
+    const nailDir = new THREE.Vector3(-Math.cos(0.26), -Math.sin(0.26), 0); // into hill, 15deg below horizontal
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 5; c++) {
-        const ny = getTerrainHeight(soilWallX, 0) + 0.8 + r * 1.4;
+        const fp = facePoint(0.22 + r * 0.3);
         const nz = -4.2 + c * 2.1;
+        const head = new THREE.Vector3(fp.x + 0.16, fp.y, nz);
         const barUnit = new THREE.Group();
-        barUnit.position.set(soilWallX - r * 0.65, ny, nz);
-        barUnit.rotation.z = -0.26; // angled downward into deep soil!
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, DIMS.nailLen, 8), matGalv);
-        bar.rotation.z = Math.PI * 0.5; bar.position.x = -DIMS.nailLen * 0.5;
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.36), matSteelDark);
-        plate.position.x = 0.04;
-        const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.1, 6), matGalv);
-        nut.rotation.z = Math.PI * 0.5; nut.position.x = 0.11;
+        barUnit.position.copy(head);
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, DIMS.nailLen, 8), matSteelDark);
+        bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), nailDir.clone().negate());
+        bar.position.copy(nailDir).multiplyScalar(DIMS.nailLen * 0.5);
         barUnit.add(bar);
-        nailPlates.add(plate.clone());
-        plate.position.set(soilWallX - r * 0.65 + 0.08, ny, nz);
-        const nutWorld = nut.clone(); nutWorld.position.set(soilWallX - r * 0.65 + 0.14, ny, nz);
-        plate.rotation.z = -0.26; nutWorld.rotation.z = Math.PI * 0.5 - 0.26;
-        nailPlates.add(plate, nutWorld);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.38, 0.38), matSteelDark);
+        plate.position.set(head.x + 0.05, head.y, nz); plate.rotation.z = 0.555;
+        const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.12, 6), matGalv);
+        nut.rotation.z = Math.PI * 0.5 - 0.26; nut.position.set(head.x + 0.14, head.y - 0.02, nz);
+        nailPlates.add(plate, nut);
         soilNailGroup.add(barUnit);
-        nailBars.push({ barUnit, plate, nut: nutWorld, r, c });
+        nailBars.push({ barUnit, plate, nut, head, r, c });
       }
     }
     soilNailGroup.visible = false;
     scene.add(soilNailGroup);
 
-    // Shotcrete sprayed face slab over the uphill cut wall
+    // Shotcrete sprayed face slab over the uphill cut wall (same plane as nail heads)
     const shotcreteFaceGroup = new THREE.Group();
-    const shotSlopeAngle = 0.44;
-    const shotFace = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.2, soilWallW), matShotcrete);
-    shotFace.position.set(soilWallX - 0.65, getTerrainHeight(soilWallX, 0) + 2.0, 0);
+    const shotSlopeAngle = Math.atan2(faceToe.x - faceCrest.x, faceCrest.y - faceToe.y);
+    const faceMid = facePoint(0.5);
+    const shotFace = new THREE.Mesh(new THREE.BoxGeometry(0.32, 5.15, soilWallW), matShotcrete);
+    shotFace.position.set(faceMid.x, faceMid.y, 0);
     shotFace.rotation.z = shotSlopeAngle; shotFace.castShadow = true; shotFace.receiveShadow = true;
-    // Welded steel wire mesh backing visible during Cue 19 spray transition
-    const wireMesh = new THREE.Mesh(new THREE.PlaneGeometry(soilWallW - 0.2, 5.0, 12, 8), new THREE.MeshBasicMaterial({ color: '#475569', wireframe: true }));
-    wireMesh.position.set(soilWallX - 0.46, getTerrainHeight(soilWallX, 0) + 2.0, 0);
-    wireMesh.rotation.y = Math.PI * 0.5; wireMesh.rotation.x = -shotSlopeAngle;
-    // Toe concrete gutter channel catching weeping water
-    const toeGutter = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.36, soilWallW + 0.6), matConcreteDark);
-    toeGutter.position.set(soilWallX + 0.75, getTerrainHeight(soilWallX, 0) - 0.15, 0);
-    // Robotic spray nozzle arm (Cue 19)
-    const sprayArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.2, 8), matRigYellow);
-    sprayArm.rotation.z = Math.PI * 0.5;
-    shotcreteFaceGroup.add(shotFace, wireMesh, toeGutter, sprayArm);
+    // Welded steel wire mesh on the face, visible during Cue 19 spray transition
+    const wireMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 5.0, soilWallW - 0.2, 1, 10, 20),
+      new THREE.MeshBasicMaterial({ color: '#5b6b7a', wireframe: true, transparent: true, opacity: 0.55 }));
+    wireMesh.position.set(faceMid.x + 0.22, faceMid.y, 0);
+    wireMesh.rotation.z = shotSlopeAngle;
+    // Crest cap beam tying face top into the slope
+    const crestCap = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.32, soilWallW + 0.4), matConcrete);
+    crestCap.position.set(faceCrest.x - 0.35, faceCrest.y + 0.02, 0); crestCap.castShadow = true; crestCap.receiveShadow = true;
+    // Side cheek walls closing face ends into the hillside
+    [-1, 1].forEach(side => {
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(3.4, 4.6, 0.35), matShotcrete);
+      cheek.position.set(faceMid.x - 0.9, faceMid.y - 0.25, side * (soilWallW * 0.5 + 0.1));
+      cheek.rotation.z = shotSlopeAngle * 0.55; cheek.castShadow = true; cheek.receiveShadow = true;
+      shotcreteFaceGroup.add(cheek);
+    });
+    // Toe concrete gutter channel catching weeping water, feeding the interceptor
+    const toeGutter = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, soilWallW + 0.6), matConcrete);
+    toeGutter.position.set(faceToe.x + 0.35, faceToe.y - 0.12, 0); toeGutter.castShadow = true; toeGutter.receiveShadow = true;
+    const toeWater = new THREE.Mesh(new THREE.PlaneGeometry(0.62, soilWallW + 0.3), matWater);
+    toeWater.rotation.x = -Math.PI * 0.5; toeWater.position.set(faceToe.x + 0.35, faceToe.y + 0.12, 0);
+    // Spray rig: pump unit on the toe + hose + nozzle (Cue 19)
+    const sprayPump = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.75, 0.8), matRigYellow);
+    sprayPump.position.set(faceToe.x + 1.15, faceToe.y + 0.28, 3.4); sprayPump.castShadow = true;
+    const sprayArm = new THREE.Group();
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.085, 0.55, 10), matSteelDark);
+    nozzle.rotation.z = Math.PI * 0.5;
+    const nozzleGrip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.09), matTrim);
+    nozzleGrip.position.set(0.32, -0.08, 0);
+    sprayArm.add(nozzle, nozzleGrip);
+    const sprayHose = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 6), matTrim);
+    shotcreteFaceGroup.add(shotFace, wireMesh, crestCap, toeGutter, toeWater, sprayPump, sprayArm, sprayHose);
+    shotcreteFaceGroup.userData = { sprayArm, sprayHose, sprayPump };
     shotcreteFaceGroup.visible = false;
     scene.add(shotcreteFaceGroup);
 
@@ -1511,38 +1721,63 @@
     const weepStreams = [];
     for (let r = 0; r < 2; r++) {
       for (let c = 0; c < 5; c++) {
-        const py = getTerrainHeight(soilWallX, 0) + 0.95 + r * 1.65;
+        const fp = facePoint(0.34 + r * 0.32);
         const pz = -4.2 + c * 2.1;
-        const px = soilWallX - r * 0.72;
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.75, 10), matPipe);
-        pipe.rotation.z = Math.PI * 0.5 + 0.1; pipe.position.set(px + 0.2, py, pz);
-        const pFlange = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 6, 10), matSteelDark);
-        pFlange.rotation.y = Math.PI * 0.5; pFlange.position.set(px + 0.05, py + 0.02, pz);
-        // Arcing translucent water stream weeping out of pipe!
+        const px = fp.x + 0.18, py = fp.y;
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.8, 10), matPipe);
+        pipe.rotation.z = Math.PI * 0.5 + 0.32; pipe.position.set(px + 0.18, py - 0.05, pz); pipe.castShadow = true;
+        const pFlange = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.032, 6, 12), matSteelDark);
+        pFlange.rotation.y = Math.PI * 0.5; pFlange.rotation.x = 0.3; pFlange.position.set(px, py, pz);
+        const tipX = px + 0.52, tipY = py - 0.18;
         const sCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(px + 0.55, py - 0.04, pz),
-          new THREE.Vector3(px + 1.05, py - 0.28, pz),
-          new THREE.Vector3(px + 1.38, getTerrainHeight(soilWallX, 0) - 0.02, pz)
+          new THREE.Vector3(tipX, tipY, pz),
+          new THREE.Vector3(tipX + 0.42, tipY - 0.55, pz),
+          new THREE.Vector3(faceToe.x + 0.4, faceToe.y + 0.16, pz)
         ]);
-        const sMesh = new THREE.Mesh(new THREE.TubeGeometry(sCurve, 12, 0.038, 6, false), matWater);
+        const sMesh = new THREE.Mesh(new THREE.TubeGeometry(sCurve, 14, 0.04, 6, false), matWater);
         sMesh.visible = false;
-        drainPipeGroup.add(pipe, pFlange, sMesh);
-        weepStreams.push(sMesh);
+        const splash = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), matFoam);
+        splash.scale.set(1.3, 0.45, 1.3);
+        splash.position.set(faceToe.x + 0.4, faceToe.y + 0.16, pz);
+        splash.visible = false;
+        drainPipeGroup.add(pipe, pFlange, sMesh, splash);
+        weepStreams.push(sMesh, splash);
       }
     }
     drainPipeGroup.visible = false;
     scene.add(drainPipeGroup);
 
-    // Saturated mudslide mass (`mudslideGroup` — Cues 16-17)
+    // Saturated mudslide mass (`mudslideGroup` — Cues 16-17): elongated tongue of wet soil + debris
     const mudslideGroup = new THREE.Group();
     const mudLobes = [];
-    for (let i = 0; i < 14; i++) {
-      const mGeo = new THREE.DodecahedronGeometry(1.75 + hash2(i, 401) * 1.1, 1);
+    for (let i = 0; i < 16; i++) {
+      const mGeo = new THREE.SphereGeometry(1.0, 18, 12);
       const ml = new THREE.Mesh(mGeo, matWetMud);
-      ml.scale.set(1.4, 0.65 + hash2(i, 403) * 0.35, 1.3);
-      ml.position.set(-10.5 + (hash2(i, 405) - 0.5) * 4.5, getTerrainHeight(-10.5, 0) + 0.8 + hash2(i, 407) * 1.2, -4.6 + (i / 13) * 9.2);
+      const row = i % 4, col = Math.floor(i / 4);
+      ml.scale.set(2.6 + hash2(i, 401) * 1.0, 0.36 + hash2(i, 403) * 0.2, 1.3 + hash2(i, 409) * 0.6);
+      ml.rotation.z = -DIMS.slopeAngle;
+      ml.position.set(-11.6 + col * 1.55 + (hash2(i, 405) - 0.5) * 0.8,
+        getTerrainHeight(-11.6 + col * 1.55, 0) + 0.42 + (row === 1 || row === 2 ? 0.34 : 0),
+        -4.4 + row * 2.15 + (hash2(i, 407) - 0.5) * 0.9);
       ml.castShadow = true; ml.receiveShadow = true;
       mudslideGroup.add(ml); mudLobes.push({ m: ml, base: ml.position.clone(), idx: i });
+    }
+    // Debris rocks + snapped pine trunks riding the slide front
+    for (let i = 0; i < 10; i++) {
+      const deb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26 + hash2(i, 411) * 0.22, 0), rockMat);
+      const dx = -10.8 + hash2(i, 413) * 4.6, dz = -4.6 + hash2(i, 415) * 7.6;
+      deb.position.set(dx, getTerrainHeight(dx, dz) + 0.72, dz);
+      deb.rotation.set(hash2(i, 417) * 3, hash2(i, 419) * 3, 0);
+      deb.castShadow = true;
+      mudslideGroup.add(deb); mudLobes.push({ m: deb, base: deb.position.clone(), idx: 20 + i });
+    }
+    for (let i = 0; i < 3; i++) {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 3.4, 8), matBark);
+      const tx2 = -10.2 + i * 1.7, tz2 = -3.2 + i * 2.6;
+      trunk.position.set(tx2, getTerrainHeight(tx2, tz2) + 0.85, tz2);
+      trunk.rotation.set(0.4, hash2(i, 421) * 2, Math.PI * 0.5 - DIMS.slopeAngle);
+      trunk.castShadow = true;
+      mudslideGroup.add(trunk); mudLobes.push({ m: trunk, base: trunk.position.clone(), idx: 40 + i });
     }
     mudslideGroup.visible = false;
     scene.add(mudslideGroup);
@@ -1561,8 +1796,7 @@
       const f = i / (totalSteps - 1);
       const sx = THREE.MathUtils.lerp(stairBotX, stairTopX, f);
       const sy = THREE.MathUtils.lerp(stairBotY, stairTopY - 0.12, f);
-      // Slight gentle zigzag lateral shift so staircase feels dramatically architectural!
-      const sz = stairZ + (f < 0.33 ? 0.55 : f < 0.66 ? -0.15 : -0.65);
+      const sz = stairZ;
       _dm.position.set(sx, sy, sz); _dm.scale.set(1, 1, 1); _dm.rotation.set(0, 0, 0);
       _dm.updateMatrix();
       stairStepsInst.setMatrixAt(i, _dm.matrix);
@@ -1575,24 +1809,48 @@
     [-0.56, 0.56].forEach(off => {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(stLen, 0.07, 0.07), matSteelDark);
       rail.position.set((stairTopX + stairBotX) * 0.5, (stairTopY + stairBotY) * 0.5 + 0.92, stairZ + off);
-      rail.rotation.z = -stAng;
-      staircaseGroup.add(rail);
+      rail.rotation.z = -stAng; rail.castShadow = true;
+      const midRail = new THREE.Mesh(new THREE.BoxGeometry(stLen, 0.05, 0.05), matSteel);
+      midRail.position.set((stairTopX + stairBotX) * 0.5, (stairTopY + stairBotY) * 0.5 + 0.5, stairZ + off);
+      midRail.rotation.z = -stAng;
+      const stringer = new THREE.Mesh(new THREE.BoxGeometry(stLen, 0.34, 0.09), matSteelDark);
+      stringer.position.set((stairTopX + stairBotX) * 0.5, (stairTopY + stairBotY) * 0.5 - 0.24, stairZ + off * 0.88);
+      stringer.rotation.z = -stAng; stringer.castShadow = true;
+      staircaseGroup.add(rail, midRail, stringer);
     });
-    for (let k = 0; k <= 8; k++) {
-      const p = stairPts[Math.min(stairPts.length - 1, Math.round((k / 8) * (stairPts.length - 1)))];
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.05, 0.07), matSteelDark);
-      post.position.set(p.x, p.y + 0.45, p.z + 0.56);
-      const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, Math.max(0.4, p.y - getTerrainHeight(p.x, p.z) + 0.3), 8), matConcreteDark);
-      pier.position.set(p.x, (p.y + getTerrainHeight(p.x, p.z)) * 0.5, p.z);
-      staircaseGroup.add(post, pier);
+    for (let k = 0; k <= 10; k++) {
+      const p = stairPts[Math.min(stairPts.length - 1, Math.round((k / 10) * (stairPts.length - 1)))];
+      [-0.56, 0.56].forEach(off => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.0, 0.07), matSteelDark);
+        post.position.set(p.x, p.y + 0.48, p.z + off);
+        staircaseGroup.add(post);
+      });
+      if (k % 2 === 0) {
+        const gY2 = getTerrainHeight(p.x, p.z);
+        const pierH = Math.max(0.35, p.y - 0.35 - gY2 + 0.3);
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(0.34, pierH, 1.25), matConcrete);
+        pier.position.set(p.x, p.y - 0.35 - pierH * 0.5 + 0.3, p.z);
+        pier.castShadow = true; pier.receiveShadow = true;
+        const pierFoot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.28, 1.5), matConcreteDark);
+        pierFoot.position.set(p.x, gY2 + 0.05, p.z);
+        staircaseGroup.add(pier, pierFoot);
+      }
     }
+    // Top landing tying stair into the side deck + bottom arrival pad
+    const stairTopLanding = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.2, 2.1), matDeck);
+    stairTopLanding.position.set(stairTopX + 0.15, stairTopY - 0.1, stairZ - 0.75);
+    stairTopLanding.castShadow = true; stairTopLanding.receiveShadow = true;
+    const stairBotPad = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.35, 2.2), matConcrete);
+    stairBotPad.position.set(stairBotX + 0.9, getTerrainHeight(stairBotX + 0.9, stairZ) + 0.1, stairZ);
+    stairBotPad.receiveShadow = true;
+    staircaseGroup.add(stairTopLanding, stairBotPad);
     staircaseGroup.visible = false;
     scene.add(staircaseGroup);
 
     // ============ INCLINED LIFT / FUNICULAR (`inclinedLiftGroup`, `liftCabin`, `liftRails`, `winchDrum`, `cablePulley`) ============
     const inclinedLiftGroup = new THREE.Group();
     const liftZ = 4.65;
-    const liftTopX = 1.65, liftTopY = DIMS.floorY;
+    const liftTopX = 2.75, liftTopY = DIMS.floorY - 0.52;
     const liftBotX = 12.6, liftBotY = getTerrainHeight(liftBotX, liftZ) + 0.15;
     const liftDX = liftBotX - liftTopX, liftDY = liftTopY - liftBotY;
     const liftLen = Math.hypot(liftDX, liftDY);
@@ -1611,12 +1869,24 @@
       const gY = getTerrainHeight(rx, liftZ);
       const ph = Math.max(0.45, ry - gY + 0.25);
       const pier = new THREE.Mesh(new THREE.BoxGeometry(0.42, ph, 1.3), matConcrete);
-      pier.position.set(rx, ry - ph * 0.5, liftZ); pier.castShadow = true;
-      liftRails.add(pier);
+      pier.position.set(rx, ry - ph * 0.5, liftZ); pier.castShadow = true; pier.receiveShadow = true;
+      const pierFoot = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.3, 1.65), matConcreteDark);
+      pierFoot.position.set(rx, gY + 0.04, liftZ);
+      const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 1.35), matSteelDark);
+      crossBeam.position.set(rx, ry + 0.02, liftZ);
+      liftRails.add(pier, pierFoot, crossBeam);
+    }
+    // Sleepers tying the two rails together along the slope
+    for (let k = 0; k <= 14; k++) {
+      const f = k / 14, rx = THREE.MathUtils.lerp(liftBotX, liftTopX, f);
+      const ry = THREE.MathUtils.lerp(liftBotY, liftTopY, f) - 0.27;
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 1.25), matTrim);
+      tie.position.set(rx, ry, liftZ); tie.rotation.z = -liftSlopeAng;
+      liftRails.add(tie);
     }
     // Bottom boarding pad
     const botPad = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.45, 2.4), matConcreteDark);
-    botPad.position.set(liftBotX + 0.8, liftBotY - 0.22, liftZ);
+    botPad.position.set(liftBotX + 0.8, liftBotY - 0.05, liftZ); botPad.receiveShadow = true;
     liftRails.add(botPad);
     inclinedLiftGroup.add(liftRails);
 
@@ -1631,24 +1901,27 @@
       w.position.set(wx * Math.cos(liftSlopeAng), -wx * Math.sin(liftSlopeAng) - 0.14, wz);
       liftCabin.add(w); liftWheels.push(w);
     });
-    const cabBase = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.16, DIMS.liftW), matSteelDark); cabBase.position.y = 0.34;
-    const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.14, DIMS.liftW + 0.08), matTrim); cabRoof.position.y = 0.34 + DIMS.liftH; cabRoof.castShadow = true;
+    const cabBase = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.16, DIMS.liftW), matSteelDark); cabBase.position.y = 0.42;
+    const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.14, DIMS.liftW + 0.08), matTrim); cabRoof.position.y = 0.42 + DIMS.liftH; cabRoof.castShadow = true;
     // Frame corner posts + panoramic clear glass walls
     [[-0.62, -0.55], [-0.62, 0.55], [0.62, -0.55], [0.62, 0.55]].forEach(([px, pz]) => {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, DIMS.liftH, 0.08), matRigYellow);
-      p.position.set(px, 0.34 + DIMS.liftH * 0.5, pz); liftCabin.add(p);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, DIMS.liftH, 0.08), matSteelDark);
+      p.position.set(px, 0.42 + DIMS.liftH * 0.5, pz); p.castShadow = true; liftCabin.add(p);
     });
     const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.24, DIMS.liftH - 0.12, DIMS.liftW - 0.1), matGlass);
-    cabGlass.position.y = 0.34 + DIMS.liftH * 0.5;
+    cabGlass.position.y = 0.42 + DIMS.liftH * 0.5;
     const cabLed = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.4), new THREE.MeshBasicMaterial({ color: '#ffefc2' }));
-    cabLed.position.y = 0.34 + DIMS.liftH - 0.1;
+    cabLed.position.y = 0.42 + DIMS.liftH - 0.1;
     liftCabin.add(bogieFrame, cabBase, cabRoof, cabGlass, cabLed);
     inclinedLiftGroup.add(liftCabin);
 
     // Upper winch drum & pulley (`winchDrum`, `cablePulley`) + taut traction cable
     const winchStand = new THREE.Group();
-    winchStand.position.set(liftTopX - 1.15, liftTopY + 0.35, liftZ);
-    const wFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.05, 1.1), matSteelDark); wFrame.castShadow = true;
+    winchStand.position.set(liftTopX - 1.35, DIMS.floorY + 0.42, liftZ);
+    const wFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 1.1), matSteelDark); wFrame.castShadow = true;
+    const wMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.62, 12), matRigYellow);
+    wMotor.rotation.x = Math.PI * 0.5; wMotor.position.set(-0.1, -0.05, 0.78); wMotor.castShadow = true;
+    winchStand.add(wMotor);
     const winchDrum = new THREE.Group(); winchDrum.position.set(-0.15, 0.25, 0);
     const drumCore = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.72, 16), matGalv); drumCore.rotation.x = Math.PI * 0.5;
     const drumFlangeL = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 16), matRigYellow); drumFlangeL.rotation.x = Math.PI * 0.5; drumFlangeL.position.z = -0.36;
@@ -1682,11 +1955,19 @@
 
     // Runoff sheet planes (Cues 6-7)
     const runoffGroup = new THREE.Group();
+    const runoffMat = matWater.clone(); runoffMat.opacity = 0.42; runoffMat.color = new THREE.Color('#7fc4e8');
     for (let i = 0; i < 4; i++) {
-      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(16.0, 2.2), matWater);
-      sheet.position.set(-2.5, getTerrainHeight(-2.5, -3.5 + i * 2.3) + 0.14, -3.5 + i * 2.3);
-      sheet.rotation.order = 'YXZ'; sheet.rotation.z = -DIMS.slopeAngle; sheet.rotation.x = -Math.PI * 0.5;
+      const sheetGeo = new THREE.PlaneGeometry(12.5, 1.35, 24, 1);
+      sheetGeo.rotateX(-Math.PI * 0.5);
+      const sheet = new THREE.Mesh(sheetGeo, runoffMat);
+      sheet.position.set(-3.4, getTerrainHeight(-3.4, -4.4 + i * 2.9) + 0.13, -4.4 + i * 2.9);
+      sheet.rotation.z = -DIMS.slopeAngle;
       runoffGroup.add(sheet);
+      // Foam leading edge riding the sheet downhill
+      const foamEdge = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 1.3), matFoam);
+      foamEdge.position.set(2.2, getTerrainHeight(2.2, -4.4 + i * 2.9) + 0.2, -4.4 + i * 2.9);
+      foamEdge.rotation.z = -DIMS.slopeAngle;
+      runoffGroup.add(foamEdge);
     }
     runoffGroup.visible = false;
     scene.add(runoffGroup);
@@ -1767,10 +2048,10 @@
           pz = st.sz + Math.sin(seed * 5) * ph * 1.4;
           sc = 0.55 * (1 - ph * 0.7);
         } else if (mode === 'spray') {
-          px = originX + ph * 1.8;
+          px = originX - ph * 1.7;
           py = originY + (hash2(i, 707) - 0.5) * spreadX * ph;
           pz = originZ + (hash2(i, 709) - 0.5) * spreadZ * ph;
-          sc = 0.65 * (0.4 + ph * 1.1);
+          sc = 0.34 * (0.4 + ph * 0.9);
         }
         _dm.position.set(px, py, pz); _dm.scale.setScalar(sc); _dm.rotation.set(t * 3 + i, t * 2, i);
         _dm.updateMatrix(); ptInst.setMatrixAt(i, _dm.matrix);
@@ -1791,12 +2072,13 @@
       // Reset transient visibilities each frame cleanly before applying current stage state
       barePad.visible = false; crackGroup.visible = false; stiltGroup.visible = false; craneArmsGroup.visible = false;
       levelGroup.visible = false; rainLines.visible = false; runoffGroup.visible = false; interceptorChannelGroup.visible = false;
-      steppedDrainGroup.visible = false; divertArrow.visible = false; creepPinGroup.visible = false;
+      steppedDrainGroup.visible = false; divertArrow.visible = false; interceptorChannelGroup.scale.set(1, 1, 1); runoffGroup.position.x = 0; runoffGroup.scale.set(1, 1, 1); creepPinGroup.visible = false;
       boredPileGroup.visible = false; reinforcementCage.visible = false; drillRigGroup.visible = false;
       mudslideGroup.visible = false; soilNailGroup.visible = false; shotcreteFaceGroup.visible = false;
       drainPipeGroup.visible = false; staircaseGroup.visible = false; inclinedLiftGroup.visible = false;
       groceryBagGroup.visible = false; setParticles(t, 'off', 0, 0, 0, 0, 0, '#fff');
       ownerGroup.visible = false;
+      sprayArm.visible = false; sprayHose.visible = false; sprayPump.visible = false; wireMesh.visible = true;
       const { legL, legR, armL, armR, ownerBody } = ownerGroup.userData;
       legL.rotation.set(0, 0, 0); legR.rotation.set(0, 0, 0); armL.rotation.set(0, 0, 0); armR.rotation.set(0, 0, 0);
       ownerBody.rotation.set(0, 0, 0); ownerBody.position.set(0, 0, 0);
@@ -1807,15 +2089,18 @@
       skyUniforms.uTime.value = t;
       let stormLevel = 0.0;
       let creepAmt = 0.0;
-      let wtY = -4.8; // deep inside rock normally
+      let wtY = -3.4; // deep inside rock normally
       let layer1XRay = 0.0;
 
       // Reset house default resting level on slope pads
       houseGroup.position.set(0, DIMS.floorY, 0); houseGroup.rotation.set(0, 0, 0);
       stiltGroup.position.set(0, 0, 0); stiltGroup.rotation.set(0, 0, 0);
-      stiltCols.forEach(s => { s.unit.rotation.z = 0; s.crackRing.visible = false; });
+      stiltCols.forEach(s => { s.unit.rotation.z = 0; s.unit.scale.set(1, 1, 1); s.unit.position.set(s.sx, DIMS.floorY - 0.3, s.sz); s.shaft.scale.y = 1; s.shaft.position.y = -s.baseH * 0.5; s.topPlate.position.y = -0.02; s.footing.rotation.z = 0; s.apron.rotation.z = -DIMS.slopeAngle; s.crackRing.visible = false; });
       setTurfErosion(0.0);
-      waterTableMesh.visible = (cueNum >= 14 && cueNum <= 20) || cueNum === 25;
+      waterTableMesh.visible = (cueNum >= 14 && cueNum <= 20);
+      deckPostsGroup.visible = cueNum <= 3;
+      junction.visible = cueNum >= 9;
+      boreholeTube.visible = cueNum === 15; boreholeRim.visible = cueNum === 15; pourColumn.visible = cueNum === 15;
 
       // Default camera target (calculated for 9:16 vertical fov=42 -> visWidth = 0.432*D)
       let camPos = new THREE.Vector3(19, 10.5, 29);
@@ -1826,8 +2111,8 @@
         houseGroup.position.set(0, getTerrainHeight(0, 0) + 0.15, 0);
         ownerGroup.visible = true; ownerGroup.position.set(4.1, houseGroup.position.y + 0.0, 1.3); ownerGroup.rotation.y = Math.PI * 0.48;
         armR.rotation.z = -0.18; armL.rotation.z = 0.18;
-        camPos.lerpVectors(new THREE.Vector3(-12.5, 9.2, 24.5), new THREE.Vector3(14.5, 7.6, 26.5), pe);
-        camLook.set(6.5, 1.2, -1.0);
+        camPos.lerpVectors(new THREE.Vector3(13.5, 7.0, 26.5), new THREE.Vector3(16.5, 5.8, 24.5), pe);
+        camLook.set(1.2, 1.4, -0.5);
       } else if (cueNum === 2) {
         barePad.visible = true; crackGroup.visible = true;
         crackSegs.forEach((cm, ci) => { cm.scale.set(0.3 + pe * 2.1, 1, 1); });
@@ -1836,16 +2121,16 @@
         ownerGroup.visible = true; ownerGroup.position.set(houseGroup.position.x + 4.1, houseGroup.position.y - 0.72, 1.0); ownerGroup.rotation.y = Math.PI * 0.5; ownerGroup.rotation.z = -pe * 0.19;
         armL.rotation.x = -0.95; armR.rotation.x = -0.95; // grips deck rail!
         setParticles(t, 'slide', -3.0, 1.2, 0, 2.0, 7.5, '#7c5838');
-        camPos.lerpVectors(new THREE.Vector3(12, 8.2, 24), new THREE.Vector3(9, 6.2, 21), pe);
-        camLook.set(-0.2, 1.5, 0);
+        camPos.lerpVectors(new THREE.Vector3(11.5, 6.4, 24.5), new THREE.Vector3(9.5, 5.2, 22), pe);
+        camLook.set(0.2, 1.3, 0);
       } else if (cueNum === 3) {
         barePad.visible = true; crackGroup.visible = true;
         const slideX = 0.85 + pe * 11.2;
         houseGroup.position.set(slideX, getTerrainHeight(slideX, 0) + 0.08, 0);
         houseGroup.rotation.z = -0.19 - pe * 0.24;
         setParticles(t, 'slide', slideX - 2.0, 0, 0, 8.0, 8.5, '#9b8367');
-        camPos.lerpVectors(new THREE.Vector3(12, 6.5, 25), new THREE.Vector3(16.5, 2.8, 29), pe);
-        camLook.set(slideX * 0.72, getTerrainHeight(slideX * 0.72, 0) + 1.2, 0);
+        camPos.lerpVectors(new THREE.Vector3(12.5, 5.0, 25), new THREE.Vector3(18.5, 0.5, 27), pe);
+        camLook.set(slideX * 0.78, getTerrainHeight(slideX * 0.78, 0) + 1.4, 0);
       }
 
       // === STAGE B (Cues 4-8): Concrete Stilts, Rain, Scour & Giant Slide ===
@@ -1853,56 +2138,68 @@
         stiltGroup.visible = true; craneArmsGroup.visible = true;
         const liftH = THREE.MathUtils.lerp(0.15, DIMS.floorY, pe);
         houseGroup.position.set(0, liftH, 0);
-        stiltCols.forEach(s => { s.unit.scale.set(1, 0.2 + pe * 0.8, 1); });
-        camPos.lerpVectors(new THREE.Vector3(13, 6.5, 26), new THREE.Vector3(7.5, 5.2, 23), pe);
-        camLook.set(0.2, 1.6, 0);
+        const stiltGrow = Math.max(0.04, smoothP(p, 0.3, 0.92));
+        stiltCols.forEach(s => {
+          s.shaft.scale.y = stiltGrow;
+          s.shaft.position.y = -s.baseH + s.baseH * stiltGrow * 0.5;
+          s.topPlate.position.y = -s.baseH + s.baseH * stiltGrow - 0.02;
+        });
+        craneArmsGroup.userData.jackPosts.forEach(j => {
+          const ramTop = liftH - 0.35;
+          j.ram.scale.y = Math.max(0.08, ramTop - (j.gY + 1.1));
+          j.saddle.position.set(j.jx, ramTop + 0.04, j.jz);
+        });
+        camPos.lerpVectors(new THREE.Vector3(12.5, 6.2, 25.5), new THREE.Vector3(9.0, 5.4, 23.5), pe);
+        camLook.set(0.4, 1.7, 0);
       } else if (cueNum === 5) {
         stiltGroup.visible = true; levelGroup.visible = true;
         const tilt = (1 - pe) * -0.14;
         houseGroup.rotation.z = tilt; levelGroup.rotation.z = tilt;
-        lvlBubble.position.x = (1 - pe) * 0.28; // bubble centers perfectly!
-        camPos.lerpVectors(new THREE.Vector3(3.0, 3.2, 21.5), new THREE.Vector3(0.5, 2.8, 19.5), pe);
-        camLook.set(0.8, 0.8, 1.0);
+        lvlBubble.position.x = (1 - pe) * 0.1; // bubble centers perfectly!
+        camPos.lerpVectors(new THREE.Vector3(7.5, 4.2, 20.5), new THREE.Vector3(5.5, 3.6, 18.5), pe);
+        camLook.set(0.2, 1.1, 1.6);
       } else if (cueNum === 6) {
         stiltGroup.visible = true; rainLines.visible = true; runoffGroup.visible = true; stormLevel = 0.85;
-        camPos.lerpVectors(new THREE.Vector3(11.5, 11.5, 27), new THREE.Vector3(7.5, 8.2, 24), pe);
-        camLook.set(-1.5, 2.0, 0);
+        runoffGroup.position.x = 0; runoffGroup.scale.set(1, 1, 1);
+        camPos.lerpVectors(new THREE.Vector3(10.5, 8.6, 26), new THREE.Vector3(7.5, 6.8, 23.5), pe);
+        camLook.set(-1.8, 1.9, 0);
       } else if (cueNum === 7) {
         stiltGroup.visible = true; rainLines.visible = true; runoffGroup.visible = true; stormLevel = 0.9;
         setTurfErosion(pe);
         houseGroup.position.y = DIMS.floorY + Math.sin(t * 28) * 0.045 * pe;
         houseGroup.rotation.z = Math.sin(t * 19) * 0.025 * pe;
         setParticles(t, 'splash', 0, 0, 0, 2, 2, '#694e34');
-        camPos.lerpVectors(new THREE.Vector3(7.0, 2.8, 18.5), new THREE.Vector3(5.2, 2.0, 16.5), pe);
-        camLook.set(1.8, -0.8, 2.5);
+        runoffGroup.position.x = 0; runoffGroup.scale.set(1, 1, 1);
+        camPos.lerpVectors(new THREE.Vector3(8.5, 3.4, 19), new THREE.Vector3(6.8, 2.6, 17), pe);
+        camLook.set(1.6, -0.5, 2.4);
       } else if (cueNum === 8) {
         stiltGroup.visible = true; rainLines.visible = true; stormLevel = 0.95; setTurfErosion(1.0);
         const sX = pe * 9.5;
         const dropY = DIMS.floorY - getTerrainHeight(0, 0) + getTerrainHeight(sX, 0) - pe * 0.9;
         houseGroup.position.set(sX, dropY, 0); houseGroup.rotation.z = -pe * 0.28;
-        stiltGroup.position.set(sX, getTerrainHeight(sX, 0) - pe * 0.9, 0); stiltGroup.rotation.z = -pe * 0.28;
+        stiltGroup.position.set(sX - Math.sin(pe * 0.28) * DIMS.floorY, dropY - Math.cos(pe * 0.28) * DIMS.floorY, 0); stiltGroup.rotation.z = -pe * 0.28;
         setParticles(t, 'slide', sX, 0, 0, 7.5, 8.5, '#59422b');
-        camPos.lerpVectors(new THREE.Vector3(11.5, 5.5, 26), new THREE.Vector3(16.5, 2.5, 29), pe);
-        camLook.set(sX * 0.72, getTerrainHeight(sX * 0.72, 0) + 1.0, 0);
+        camPos.lerpVectors(new THREE.Vector3(11.5, 5.5, 26), new THREE.Vector3(17.5, 1.5, 27.5), pe);
+        camLook.set(sX * 0.78, getTerrainHeight(sX * 0.78, 0) + 1.4, 0);
       }
 
       // === STAGE C (Cues 9-11): Interceptor & Stepped Drain ===
       else if (cueNum === 9) {
-        stiltGroup.visible = true; interceptorChannelGroup.visible = true; divertArrow.visible = true; rainLines.visible = true; stormLevel = 0.55;
-        interceptorChannelGroup.scale.set(1, 0.1 + pe * 0.9, pe);
-        divertArrow.userData.updateFlow(t, 0.85);
-        camPos.lerpVectors(new THREE.Vector3(-4.5, 11.5, 22.5), new THREE.Vector3(-12.5, 11.0, 14.5), pe);
-        camLook.set(-5.2, 3.2, -0.5);
+        stiltGroup.visible = true; interceptorChannelGroup.visible = true; rainLines.visible = true; stormLevel = 0.55;
+        runoffGroup.visible = true; runoffGroup.position.x = -4.6; runoffGroup.scale.set(0.52, 1, 1);
+        interceptorChannelGroup.scale.set(1, 0.15 + pe * 0.85, 1);
+        camPos.lerpVectors(new THREE.Vector3(0.5, 9.6, 24), new THREE.Vector3(-3.5, 8.8, 21.5), pe);
+        camLook.set(-4.6, 3.4, -0.8);
       } else if (cueNum === 10) {
         stiltGroup.visible = true; interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; rainLines.visible = true; stormLevel = 0.45;
         stepFoamMeshes.forEach(sf => { sf.mesh.scale.y = 0.4 + Math.sin(t * 14 + sf.idx) * 0.18 * sf.amt; });
-        camPos.lerpVectors(new THREE.Vector3(-10.5, 9.8, -19.5), new THREE.Vector3(4.5, 7.8, -23.5), pe);
-        camLook.set(-0.5, 1.5, -5.8);
+        camPos.lerpVectors(new THREE.Vector3(-8.5, 10.5, -18), new THREE.Vector3(2.5, 8.0, -19.5), pe);
+        camLook.set(0.8, 0.4, -6.0);
       } else if (cueNum === 11) {
         stiltGroup.visible = true; interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; stormLevel = 0.18;
         stepFoamMeshes.forEach(sf => { sf.mesh.scale.y = Math.max(0.18, (0.55 * sf.amt) + Math.sin(t * 10 + sf.idx) * 0.1 * sf.amt); });
-        camPos.lerpVectors(new THREE.Vector3(-2.5, 6.2, -17.5), new THREE.Vector3(11.5, 1.4, -18.5), pe);
-        camLook.set(THREE.MathUtils.lerp(-2.0, 7.5, pe), THREE.MathUtils.lerp(1.5, -4.0, pe), -6.1);
+        camPos.lerpVectors(new THREE.Vector3(-3.5, 7.0, -16.5), new THREE.Vector3(10.5, 0.5, -16.5), pe);
+        camLook.set(THREE.MathUtils.lerp(-2.5, 8.0, pe), THREE.MathUtils.lerp(2.2, -3.6, pe), -6.1);
       }
 
       // === STAGE D (Cues 12-15): Creep, Bending Stilts & Bored Piles ===
@@ -1910,28 +2207,28 @@
         stiltGroup.visible = true; interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; creepPinGroup.visible = true;
         creepAmt = pe;
         creepPinGroup.position.x = pe * 1.35; creepPinGroup.position.y = -pe * 0.72;
-        camPos.lerpVectors(new THREE.Vector3(8.5, 5.2, 27), new THREE.Vector3(4.5, 4.2, 24), pe);
-        camLook.set(-0.5, 1.2, 2.0);
+        camPos.lerpVectors(new THREE.Vector3(9.5, 6.4, 26), new THREE.Vector3(6.5, 5.4, 24), pe);
+        camLook.set(-0.5, 1.3, 1.2);
       } else if (cueNum === 13) {
         stiltGroup.visible = true; interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; creepPinGroup.visible = true;
         creepAmt = 1.0;
         creepPinGroup.position.set(1.35, -0.72, 0);
-        stiltCols.forEach(s => { s.unit.rotation.z = -pe * 0.25; s.crackRing.visible = pe > 0.35; });
+        stiltCols.forEach(s => { s.unit.rotation.z = -pe * 0.25; s.footing.rotation.z = pe * 0.25; s.apron.rotation.z = -DIMS.slopeAngle + pe * 0.25; s.crackRing.visible = pe > 0.35; });
         houseGroup.position.x = pe * 0.6; houseGroup.rotation.z = -pe * 0.08;
-        setParticles(t, 'splash', 0, 0, 0, 1.2, 1.2, '#b0b3b0');
-        camPos.lerpVectors(new THREE.Vector3(5.8, 3.0, 18.0), new THREE.Vector3(3.5, 2.4, 15.8), pe);
-        camLook.set(1.5, 0.2, 2.6);
+        setParticles(t, 'splash', 0, 0, 0, 0.8, 0.8, '#8a6a4a');
+        camPos.lerpVectors(new THREE.Vector3(8.0, 3.8, 19), new THREE.Vector3(6.2, 3.0, 17), pe);
+        camLook.set(1.4, 0.1, 2.4);
       } else if (cueNum === 14) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; drillRigGroup.visible = true; boredPileGroup.visible = true;
         const rigX = THREE.MathUtils.lerp(-8.0, 1.4, pe);
         drillRigGroup.position.set(rigX, getTerrainHeight(rigX, DIMS.cutZ - 1.2), DIMS.cutZ - 1.2);
         drillRigGroup.userData.augerGroup.rotation.y = t * 8;
         boredPiles.forEach((bp, bi) => { bp.unit.visible = bi > 3 || pe > 0.7; });
-        camPos.lerpVectors(new THREE.Vector3(10.5, 6.2, 24), new THREE.Vector3(7.5, 4.2, 22), pe);
-        camLook.set(1.0, 1.4, 3.0);
+        camPos.lerpVectors(new THREE.Vector3(12.5, 7.6, 27), new THREE.Vector3(9.5, 6.2, 25), pe);
+        camLook.set(0.2, 2.2, 2.2);
       } else if (cueNum === 15) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true; drillRigGroup.visible = true; reinforcementCage.visible = true;
-        layer1XRay = 0.78; wtY = -5.8;
+        layer1XRay = 0.55; wtY = -3.4;
         drillRigGroup.position.set(1.4, getTerrainHeight(1.4, DIMS.cutZ - 1.2), DIMS.cutZ - 1.2);
         const drillDepth = smoothP(p, 0.0, 0.45);
         drillRigGroup.userData.augerGroup.rotation.y = t * 14;
@@ -1941,57 +2238,74 @@
         reinforcementCage.position.y = THREE.MathUtils.lerp(DIMS.floorY + 3.0, DIMS.floorY - 0.3, cageDrop);
         const pour = smoothP(p, 0.7, 1.0);
         boredPiles[2].shaft.scale.y = Math.max(0.05, pour);
-        camPos.lerpVectors(new THREE.Vector3(6.5, 1.0, 26.5), new THREE.Vector3(3.5, -2.2, 25.0), pe);
-        camLook.set(1.2, -3.0, 3.5);
+        pourColumn.scale.y = Math.max(0.05, pour * 10.2);
+        drillRigGroup.userData.rotaryHead.position.y = 2.1 - drillDepth * 1.5;
+        camPos.lerpVectors(new THREE.Vector3(8.5, 2.6, 26.5), new THREE.Vector3(6.0, 0.6, 24.5), pe);
+        camLook.set(1.6, -2.2, 3.8);
       }
 
       // === STAGE E (Cues 16-20): Saturated Landslide, Soil Nails, Shotcrete & Drains ===
       else if (cueNum === 16) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
         rainLines.visible = true; stormLevel = 0.96; mudslideGroup.visible = true;
-        layer1XRay = 0.52; wtY = THREE.MathUtils.lerp(-5.2, -0.3, pe); // groundwater shoots upward!
-        mudLobes.forEach(ml => { ml.m.position.copy(ml.base); ml.m.scale.set(1.3, 0.45 + pe * 0.35, 1.2); });
-        camPos.lerpVectors(new THREE.Vector3(1.0, 6.2, 28.5), new THREE.Vector3(-4.5, 5.2, 26.5), pe);
-        camLook.set(-4.5, 1.2, 1.5);
+        layer1XRay = 0.34; wtY = THREE.MathUtils.lerp(-2.6, -0.15, pe); // groundwater shoots upward!
+        mudLobes.forEach(ml => { ml.m.position.copy(ml.base); ml.m.position.y = ml.base.y + pe * 0.22; });
+        camPos.lerpVectors(new THREE.Vector3(5.5, 7.6, 27.5), new THREE.Vector3(0.5, 6.6, 25.5), pe);
+        camLook.set(-4.8, 2.8, 0.5);
       } else if (cueNum === 17) {
         steppedDrainGroup.visible = true; boredPileGroup.visible = true; rainLines.visible = true; stormLevel = 0.92;
-        mudslideGroup.visible = true; wtY = -0.3;
+        mudslideGroup.visible = true; wtY = -0.15;
         mudLobes.forEach(ml => {
           const rush = easeIO(Math.min(1, p * 1.15));
-          ml.m.position.x = ml.base.x + rush * 8.2;
-          ml.m.position.y = ml.base.y - rush * 4.4 + (ml.idx % 3) * 0.55;
+          ml.m.position.x = ml.base.x + rush * 7.4;
+          ml.m.position.y = ml.base.y - rush * 4.05 + (ml.idx % 3) * 0.3;
         });
         setParticles(t, 'slide', -4.5 + pe * 3.0, 4.0, 0, 5.5, 9.0, '#3e2918');
-        camPos.lerpVectors(new THREE.Vector3(4.5, 7.2, 27.5), new THREE.Vector3(11.0, 5.4, 24.5), pe);
-        camLook.set(-2.0, 3.0, 0);
+        camPos.lerpVectors(new THREE.Vector3(7.5, 7.4, 27), new THREE.Vector3(11.5, 5.6, 25), pe);
+        camLook.set(-1.8, 2.8, 0);
       } else if (cueNum === 18) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
-        soilNailGroup.visible = true; layer1XRay = 0.58; wtY = -1.6;
+        soilNailGroup.visible = true; layer1XRay = 0.42; wtY = -1.9;
         nailBars.forEach((nb, ni) => {
           const np = smoothP(p, (ni / nailBars.length) * 0.72, (ni / nailBars.length) * 0.72 + 0.25);
-          nb.barUnit.scale.set(Math.max(0.01, np), 1, 1);
+          const out = (1 - easeIO(np)) * 2.1;
+          nb.barUnit.position.set(nb.head.x - nailDir.x * out, nb.head.y - nailDir.y * out, nb.head.z);
           nb.plate.visible = np > 0.85; nb.nut.visible = np > 0.92;
         });
-        camPos.lerpVectors(new THREE.Vector3(0.5, 7.2, 24.5), new THREE.Vector3(-4.5, 6.2, 20.5), pe);
-        camLook.set(-8.2, 5.0, 0.5);
+        camPos.lerpVectors(new THREE.Vector3(3.5, 8.2, 23.5), new THREE.Vector3(-0.5, 7.2, 21), pe);
+        camLook.set(-7.9, 5.3, 0);
       } else if (cueNum === 19) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
         soilNailGroup.visible = true; shotcreteFaceGroup.visible = true; drainPipeGroup.visible = true;
+        nailBars.forEach(nb => { nb.barUnit.position.copy(nb.head); nb.plate.visible = true; nb.nut.visible = true; });
         shotFace.scale.z = Math.max(0.08, smoothP(p, 0.0, 0.75));
-        sprayArm.position.set(soilWallX + 0.9, getTerrainHeight(soilWallX, 0) + 2.0 + Math.sin(t * 5) * 1.4, -4.5 + smoothP(p, 0, 0.75) * 9.0);
+        wireMesh.visible = p < 0.8;
+        const sprayZ = -4.5 + smoothP(p, 0, 0.75) * 9.0;
+        const sprayY = 5.5 + Math.sin(t * 5) * 1.5;
+        sprayArm.position.set(faceToe.x + 2.3, sprayY, sprayZ);
         sprayArm.visible = p < 0.78;
-        if (p < 0.78) setParticles(t, 'spray', soilWallX + 0.3, sprayArm.position.y, sprayArm.position.z, 2.2, 2.2, '#b9c0bc');
-        drainPipeGroup.scale.setScalar(smoothP(p, 0.65, 1.0));
-        camPos.lerpVectors(new THREE.Vector3(2.8, 7.5, 22.0), new THREE.Vector3(1.5, 6.8, 20.0), pe);
-        camLook.set(-7.2, 5.2, 0.0);
+        sprayPump.visible = p < 0.85;
+        const hoseFrom = new THREE.Vector3(faceToe.x + 1.15, faceToe.y + 0.7, 3.4);
+        const hoseTo = sprayArm.position.clone();
+        const hoseDir = hoseTo.clone().sub(hoseFrom);
+        sprayHose.visible = p < 0.78;
+        sprayHose.scale.y = hoseDir.length();
+        sprayHose.position.copy(hoseFrom).addScaledVector(hoseDir, 0.5);
+        sprayHose.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hoseDir.normalize());
+        if (p < 0.78) setParticles(t, 'spray', sprayArm.position.x - 0.3, sprayY, sprayZ, 2.0, 2.0, '#c3c9c4');
+        drainPipeGroup.visible = p > 0.6;
+        camPos.lerpVectors(new THREE.Vector3(2.5, 8.0, 22.5), new THREE.Vector3(0.5, 7.2, 20.5), pe);
+        camLook.set(-7.7, 5.2, 0.0);
       } else if (cueNum === 20) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
         soilNailGroup.visible = true; shotcreteFaceGroup.visible = true; drainPipeGroup.visible = true;
-        sprayArm.visible = false; rainLines.visible = true; stormLevel = 0.35;
-        layer1XRay = 0.42; wtY = THREE.MathUtils.lerp(-0.9, -4.8, pe); // water table DRAINS DOWN!
+        sprayArm.visible = false; sprayHose.visible = false; sprayPump.visible = false; wireMesh.visible = false;
+        nailBars.forEach(nb => { nb.barUnit.position.copy(nb.head); });
+        rainLines.visible = true; stormLevel = 0.35;
+        layer1XRay = 0.3; wtY = THREE.MathUtils.lerp(-0.6, -3.2, pe); // water table DRAINS DOWN!
         weepStreams.forEach(s => { s.visible = true; });
-        camPos.lerpVectors(new THREE.Vector3(2.5, 6.2, 21.0), new THREE.Vector3(-1.2, 5.8, 17.5), pe);
-        camLook.set(-6.8, 4.6, 0.5);
+        camPos.lerpVectors(new THREE.Vector3(1.5, 7.4, 21.5), new THREE.Vector3(-1.5, 6.6, 19), pe);
+        camLook.set(-7.4, 4.9, 0.3);
       }
 
       // === STAGE F (Cues 21-22): Extremely Long Grocery Staircase & Foot Slip ===
@@ -1999,15 +2313,15 @@
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
         soilNailGroup.visible = true; shotcreteFaceGroup.visible = true; drainPipeGroup.visible = true;
         sprayArm.visible = false; staircaseGroup.visible = true; ownerGroup.visible = true; groceryBagGroup.visible = true;
-        const walkStep = Math.min(stairPts.length - 1, Math.floor(pe * 18));
+        const walkStep = Math.min(stairPts.length - 1, Math.floor(4 + pe * 26));
         const op = stairPts[walkStep];
         ownerGroup.position.set(op.x, op.y + 0.05, op.z); ownerGroup.rotation.y = -Math.PI * 0.5;
         legL.rotation.x = Math.sin(t * 6.5) * 0.42; legR.rotation.x = -Math.sin(t * 6.5) * 0.42;
         armL.rotation.x = -0.35; armR.rotation.x = -0.35;
         bagL.position.set(op.x, op.y + 0.85, op.z - 0.34);
         bagR.position.set(op.x, op.y + 0.85, op.z + 0.34);
-        camPos.lerpVectors(new THREE.Vector3(16.5, -1.5, 19.5), new THREE.Vector3(14.5, 2.5, 22.5), pe);
-        camLook.set(6.8, -1.2, 5.8);
+        camPos.lerpVectors(new THREE.Vector3(18.5, 1.5, 23.5), new THREE.Vector3(16.0, 4.0, 24.5), pe);
+        camLook.set(6.4, -1.0, 4.6);
       } else if (cueNum === 22) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
         soilNailGroup.visible = true; shotcreteFaceGroup.visible = true; drainPipeGroup.visible = true;
@@ -2023,8 +2337,8 @@
         // Right bag tumbles down the steel staircase steps!
         const tumX = op.x + slipP * 4.8, tumY = op.y + 0.85 - slipP * 3.1 + Math.abs(Math.sin(slipP * Math.PI * 5)) * 0.32;
         bagR.position.set(tumX, tumY, op.z + 0.38); bagR.rotation.z = -slipP * 11.0;
-        camPos.lerpVectors(new THREE.Vector3(13.5, 2.2, 16.5), new THREE.Vector3(14.5, 1.0, 17.5), pe);
-        camLook.set(op.x + 1.2, op.y + 0.4, op.z);
+        camPos.lerpVectors(new THREE.Vector3(op.x + 7.5, op.y + 3.6, op.z + 11.5), new THREE.Vector3(op.x + 8.5, op.y + 2.8, op.z + 12.5), pe);
+        camLook.set(op.x + 0.8, op.y + 0.3, op.z);
       }
 
       // === STAGE G (Cues 23-26): Inclined Lift, Finished House & Comment Hold ===
@@ -2034,11 +2348,11 @@
         sprayArm.visible = false; staircaseGroup.visible = true; inclinedLiftGroup.visible = true;
         liftRails.scale.set(1, 1, 1);
         const dropCabin = smoothP(p, 0.35, 0.95);
-        const cx = liftBotX, cy = THREE.MathUtils.lerp(liftBotY + 3.2, liftBotY + 0.08, easeIO(dropCabin));
+        const cx = liftBotX, cy = THREE.MathUtils.lerp(liftBotY + 3.0, liftBotY + 0.3, easeIO(dropCabin));
         liftCabin.position.set(cx, cy, liftZ);
         cableLine.visible = false;
-        camPos.lerpVectors(new THREE.Vector3(17.5, 1.8, 22.0), new THREE.Vector3(14.0, 4.2, 23.0), pe);
-        camLook.set(7.2, -1.0, 5.0);
+        camPos.lerpVectors(new THREE.Vector3(20.5, 2.5, 17.5), new THREE.Vector3(17.5, 5.0, 18.5), pe);
+        camLook.set(7.0, -0.8, 4.8);
       } else if (cueNum === 24) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
         soilNailGroup.visible = true; shotcreteFaceGroup.visible = true; drainPipeGroup.visible = true;
@@ -2046,38 +2360,41 @@
         ownerGroup.visible = true; groceryBagGroup.visible = true;
         const ride = easeIO(p);
         const cx = THREE.MathUtils.lerp(liftBotX, liftTopX, ride);
-        const cy = THREE.MathUtils.lerp(liftBotY + 0.08, liftTopY - 0.34, ride);
+        const cy = THREE.MathUtils.lerp(liftBotY, liftTopY, ride) + 0.3;
         liftCabin.position.set(cx, cy, liftZ);
         liftWheels.forEach(w => { w.rotation.z = ride * 24; });
         winchDrum.rotation.z = ride * 22; cablePulley.rotation.z = ride * 28;
-        const cLen = Math.hypot(cx - (liftTopX - 0.3), cy - (liftTopY + 0.3));
-        cableLine.visible = true; cableLine.scale.set(1, Math.max(0.1, cLen), 1);
-        cableLine.position.set((cx + liftTopX - 0.3) * 0.5, (cy + liftTopY + 0.3) * 0.5, liftZ);
-        ownerGroup.position.set(cx, cy + 0.44, liftZ); ownerGroup.rotation.y = -Math.PI * 0.5;
-        bagL.position.set(cx, cy + 1.15, liftZ - 0.28); bagR.position.set(cx, cy + 1.15, liftZ + 0.28);
-        camPos.lerpVectors(new THREE.Vector3(14.2, 0.8, 19.5), new THREE.Vector3(8.5, 5.2, 18.5), pe);
-        camLook.set(cx - 0.4, cy + 1.2, liftZ);
+        const cableFrom = new THREE.Vector3(liftTopX - 0.5, DIMS.floorY + 0.62, liftZ);
+        const cableTo = new THREE.Vector3(cx - 0.72, cy + 0.55, liftZ);
+        const cableDir = cableTo.clone().sub(cableFrom);
+        cableLine.visible = true; cableLine.scale.set(1, Math.max(0.1, cableDir.length()), 1);
+        cableLine.position.copy(cableFrom).addScaledVector(cableDir, 0.5);
+        cableLine.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cableDir.normalize());
+        ownerGroup.position.set(cx, cy + 0.52, liftZ); ownerGroup.rotation.y = -Math.PI * 0.5;
+        bagL.position.set(cx, cy + 1.22, liftZ - 0.28); bagR.position.set(cx, cy + 1.22, liftZ + 0.28);
+        camPos.lerpVectors(new THREE.Vector3(19.5, 1.2, 16.5), new THREE.Vector3(12.5, 6.4, 16.0), pe);
+        camLook.set(THREE.MathUtils.lerp(cx, 2.2, pe * 0.45), cy + 1.1, liftZ);
       } else if (cueNum === 25) {
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
         soilNailGroup.visible = true; shotcreteFaceGroup.visible = true; drainPipeGroup.visible = true;
         sprayArm.visible = false; staircaseGroup.visible = true; inclinedLiftGroup.visible = true;
         weepStreams.forEach(s => { s.visible = true; });
-        liftCabin.position.set(liftTopX, liftTopY - 0.34, liftZ); cableLine.visible = false;
+        liftCabin.position.set(liftTopX, liftTopY + 0.3, liftZ); cableLine.visible = false;
         ownerGroup.visible = true; ownerGroup.position.set(4.1, DIMS.floorY, 1.3); ownerGroup.rotation.y = Math.PI * 0.45;
         armL.rotation.z = 2.65 + Math.sin(t * 7) * 0.12; armR.rotation.z = -2.65 - Math.sin(t * 7) * 0.12; // celebrating!
-        camPos.lerpVectors(new THREE.Vector3(13.5, 6.5, 24.5), new THREE.Vector3(18.0, 9.2, 29.0), pe);
-        camLook.set(0.0, 2.2, 0.0);
+        camPos.lerpVectors(new THREE.Vector3(14.5, 7.0, 26), new THREE.Vector3(17.5, 8.6, 28.5), pe);
+        camLook.set(0.2, 1.9, 0.0);
       } else {
         // Cue 26: Final hero hold + wave matching opening valley view!
         interceptorChannelGroup.visible = true; steppedDrainGroup.visible = true; boredPileGroup.visible = true;
         soilNailGroup.visible = true; shotcreteFaceGroup.visible = true; drainPipeGroup.visible = true;
         sprayArm.visible = false; staircaseGroup.visible = true; inclinedLiftGroup.visible = true;
         weepStreams.forEach(s => { s.visible = true; });
-        liftCabin.position.set(liftTopX, liftTopY - 0.34, liftZ); cableLine.visible = false;
+        liftCabin.position.set(liftTopX, liftTopY + 0.3, liftZ); cableLine.visible = false;
         ownerGroup.visible = true; ownerGroup.position.set(4.1, DIMS.floorY, 1.3); ownerGroup.rotation.y = Math.PI * 0.42;
         armR.rotation.z = -2.5 + Math.sin(t * 8.5) * 0.28; // warm wave!
-        camPos.lerpVectors(new THREE.Vector3(18.0, 9.2, 29.0), new THREE.Vector3(19.2, 9.6, 30.2), pe);
-        camLook.set(0.0, 2.2, 0.0);
+        camPos.lerpVectors(new THREE.Vector3(17.5, 8.6, 28.5), new THREE.Vector3(18.6, 9.0, 29.6), pe);
+        camLook.set(0.2, 1.9, 0.0);
       }
 
       // Apply soil creep tilt to uphill pines (Cues 12-13)
@@ -2101,7 +2418,7 @@
       waterTableMesh.position.y = wtY;
       skyUniforms.uStorm.value = THREE.MathUtils.lerp(skyUniforms.uStorm.value, stormLevel, 0.08);
       sunLight.intensity = THREE.MathUtils.lerp(2.65, 1.05, skyUniforms.uStorm.value);
-      hemiLight.intensity = THREE.MathUtils.lerp(0.95, 0.65, skyUniforms.uStorm.value);
+      hemiLight.intensity = THREE.MathUtils.lerp(1.02, 0.72, skyUniforms.uStorm.value);
       scene.fog.color.set('#9fc4df').lerp(new THREE.Color('#647482'), skyUniforms.uStorm.value);
 
       if (!controls.enabled) {
