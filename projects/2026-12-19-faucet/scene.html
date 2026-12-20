@@ -530,20 +530,26 @@
     }
 
     const pbrWallTile = makePBR(256, (a, h, s) => {
-      a.fillStyle = '#53626a'; a.fillRect(0,0,s,s);
+      a.fillStyle = '#33565c'; a.fillRect(0,0,s,s);
       h.fillStyle = '#303030'; h.fillRect(0,0,s,s);
       const rows = 8, cols = 4, rh = s/rows, cw = s/cols;
       for (let r = 0; r < rows; r++) {
         const off = (r % 2) * cw * 0.5;
         for (let c = -1; c <= cols; c++) {
-          const v = 228 + Math.round((hash2(r, c)-0.5)*16);
+          const v = 216 + Math.round((hash2(r, c)-0.5)*30);
+          const accent = hash2(r*7+1, c*3+2) > 0.93;
           const gr = a.createLinearGradient(0, r*rh, 0, (r+1)*rh);
-          gr.addColorStop(0, `rgb(${v-6},${v-2},${v-5})`);
-          gr.addColorStop(0.5, `rgb(${v+4},${v+6},${v+2})`);
-          gr.addColorStop(1, `rgb(${v-12},${v-7},${v-9})`);
+          if (accent) { gr.addColorStop(0, '#3d8a96'); gr.addColorStop(0.5, '#4da3b0'); gr.addColorStop(1, '#2e6d78'); }
+          else {
+            gr.addColorStop(0, `rgb(${v-14},${v-4},${v-12})`);
+            gr.addColorStop(0.5, `rgb(${v+2},${v+8},${v-2})`);
+            gr.addColorStop(1, `rgb(${v-22},${v-12},${v-20})`);
+          }
           a.fillStyle = gr; a.fillRect(c*cw+off+2, r*rh+2, cw-4, rh-4);
           h.fillStyle = `rgb(${215+Math.round(hash2(r+3,c)*25)},215,215)`;
           h.fillRect(c*cw+off+2, r*rh+2, cw-4, rh-4);
+          for (let k=0;k<14;k++){ a.fillStyle='rgba(70,100,105,0.16)'; a.fillRect(c*cw+off+4+hash2(r*13+k,c*7)*(cw-8), r*rh+3+hash2(c*17+k,r*5)*(rh-6), 2, 1.4); }
+          a.fillStyle='rgba(255,255,255,0.35)'; a.fillRect(c*cw+off+2, r*rh+2, cw-4, 2);
         }
       }
     }, 2, 2, 2.2, [0.16, 0.72]);
@@ -951,25 +957,59 @@
     });
     scene.add(forestGroup);
 
-    // Instanced textured grass tufts & wildflowers framing path + spring
+    // Instanced grass blade tufts (bilah rumput bengkok, BUKAN cone) + wildflowers framing path + spring
     {
-      const tuftGeo = new THREE.ConeGeometry(0.06, 0.24, 5); tuftGeo.translate(0, 0.12, 0);
-      const tuftMat = new THREE.MeshStandardMaterial({ color: '#4d7a3d', roughness: 0.92 });
-      const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, 180);
+      const bladePos = [], bladeIdx = [];
+      for (let b = 0; b < 9; b++) {
+        const ang = (b / 9) * Math.PI * 2 + hash2(b, 31) * 0.7;
+        const lean = 0.10 + hash2(b, 32) * 0.16, hgt = 0.15 + hash2(b, 33) * 0.14, wid = 0.016;
+        const dx = Math.cos(ang), dz = Math.sin(ang), px = -dz * wid, pz = dx * wid;
+        const base = bladePos.length / 3;
+        bladePos.push(-px, 0, -pz, px, 0, pz,
+          dx * lean * 0.45 - px * 0.55, hgt * 0.55, dz * lean * 0.45 - pz * 0.55,
+          dx * lean * 0.45 + px * 0.55, hgt * 0.55, dz * lean * 0.45 + pz * 0.55,
+          dx * lean, hgt, dz * lean);
+        bladeIdx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2, base + 2, base + 3, base + 4);
+      }
+      const tuftGeo = new THREE.BufferGeometry();
+      tuftGeo.setAttribute('position', new THREE.Float32BufferAttribute(bladePos, 3));
+      tuftGeo.setIndex(bladeIdx); tuftGeo.computeVertexNormals();
+      const tuftMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, side: THREE.DoubleSide });
+      const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, 320);
       const dummy = new THREE.Object3D();
-      for (let i = 0; i < 180; i++) {
+      const tuftCol = new THREE.Color();
+      for (let i = 0; i < 320; i++) {
         const u = hash2(i, 11), sideSign = i % 2 === 0 ? 1 : -1;
         const p = pathCurve.getPointAt(u), tan = pathCurve.getTangentAt(u);
         const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
-        const dist = 0.62 + hash2(i, 13) * 3.8;
+        const dist = 0.60 + hash2(i, 13) * 4.2;
         const x = p.x + side.x * sideSign * dist, z = p.z + side.z * sideSign * dist;
-        dummy.position.set(x, getTerrainHeight(x, z) - 0.02, z);
-        dummy.rotation.set((hash2(i,14)-0.5)*0.3, hash2(i,15)*Math.PI*2, (hash2(i,16)-0.5)*0.3);
-        const s = 0.7 + hash2(i, 17) * 0.95;
-        dummy.scale.set(s, s * 1.15, s);
+        dummy.position.set(x, getTerrainHeight(x, z) - 0.01, z);
+        dummy.rotation.set(0, hash2(i, 15) * Math.PI * 2, 0);
+        const s = 0.42 + hash2(i, 17) * 0.5;
+        const inHouse = Math.abs(x) < 1.75 && z > -2.0;
+        dummy.scale.set(inHouse ? 0 : s, inHouse ? 0 : s * (0.85 + hash2(i, 18) * 0.55), inHouse ? 0 : s);
         dummy.updateMatrix(); tufts.setMatrixAt(i, dummy.matrix);
+        tuftCol.setHSL(0.29 + hash2(i, 19) * 0.06, 0.55, 0.17 + hash2(i, 20) * 0.13);
+        tufts.setColorAt(i, tuftCol);
       }
       scene.add(tufts);
+      const flowerGeo = new THREE.SphereGeometry(0.028, 8, 6);
+      const flowers = new THREE.InstancedMesh(flowerGeo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 }), 90);
+      for (let i = 0; i < 90; i++) {
+        const u = hash2(i, 41), sideSign = i % 2 === 0 ? 1 : -1;
+        const p = pathCurve.getPointAt(u), tan = pathCurve.getTangentAt(u);
+        const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const dist = 0.70 + hash2(i, 43) * 3.4;
+        const x = p.x + side.x * sideSign * dist, z = p.z + side.z * sideSign * dist;
+        dummy.position.set(x, getTerrainHeight(x, z) + 0.13 + hash2(i, 44) * 0.08, z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar((Math.abs(x) < 1.75 && z > -2.0) ? 0 : 0.45 + hash2(i, 45) * 0.5);
+        dummy.updateMatrix(); flowers.setMatrixAt(i, dummy.matrix);
+        tuftCol.set(['#e8c84a', '#e87a9d', '#f2f0e6', '#b48ce0'][i % 4]);
+        flowers.setColorAt(i, tuftCol);
+      }
+      scene.add(flowers);
     }
 
     // === SPRING GROUP (Mossy cliff rocks, stone pool, animated waterfall sheet, mist) ===
@@ -1187,6 +1227,61 @@
     thermGroup.visible = false;
     bathroomGroup.add(thermGroup);
 
+
+    // Properti kamar mandi rich: keset, duckboard kayu, ember+gayung, tanaman, rak botol, handuk bergaris
+    {
+      const mat1 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.016, 0.42), new THREE.MeshStandardMaterial({ color: '#2e7d8c', roughness: 0.95 }));
+      mat1.position.set(0.30, 0.010, 0.06); mat1.receiveShadow = true; bathroomGroup.add(mat1);
+      [-0.14, 0, 0.14].forEach(dz => {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.004, 0.045), new THREE.MeshStandardMaterial({ color: '#e8dfc8', roughness: 0.95 }));
+        stripe.position.set(0.30, 0.020, 0.06 + dz); bathroomGroup.add(stripe);
+      });
+      for (let i = 0; i < 6; i++) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.022, 0.055), matWood);
+        slat.position.set(0.30, 0.014, -0.52 + i * 0.075); slat.castShadow = true; slat.receiveShadow = true; bathroomGroup.add(slat);
+      }
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.24, 18, 1, true),
+        new THREE.MeshStandardMaterial({ color: '#c94f38', roughness: 0.5, side: THREE.DoubleSide }));
+      bucket.position.set(-0.78, 0.12, -0.92); bucket.castShadow = true; bathroomGroup.add(bucket);
+      const bucketWater = new THREE.Mesh(new THREE.CircleGeometry(0.128, 18),
+        new THREE.MeshPhysicalMaterial({ color: '#45a8d8', roughness: 0.06, clearcoat: 1.0 }));
+      bucketWater.rotation.x = -Math.PI * 0.5; bucketWater.position.set(-0.78, 0.20, -0.92); bathroomGroup.add(bucketWater);
+      const ladle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), matColdPipe);
+      ladle.position.set(-0.70, 0.24, -0.86); bathroomGroup.add(ladle);
+      const ladleHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.20, 8), matWood);
+      ladleHandle.position.set(-0.62, 0.30, -0.80); ladleHandle.rotation.z = 0.9; bathroomGroup.add(ladleHandle);
+      const bigPot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.10, 0.24, 16), new THREE.MeshStandardMaterial({ color: '#a85a38', roughness: 0.85 }));
+      bigPot.position.set(-0.94, 0.12, -0.58); bigPot.castShadow = true; bathroomGroup.add(bigPot);
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.075, 7, 5), i % 2 ? matPineMid : matPineDark);
+        leaf.scale.set(0.42, 2.1, 0.20);
+        leaf.position.set(-0.94 + Math.cos(a) * 0.06, 0.44 + (i % 3) * 0.06, -0.58 + Math.sin(a) * 0.06);
+        leaf.rotation.set(Math.sin(a) * 0.55, a, -Math.cos(a) * 0.55); leaf.castShadow = true; bathroomGroup.add(leaf);
+      }
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.025, 0.13), matWood);
+      shelf.position.set(0.72, 2.30, -1.06); shelf.castShadow = true; bathroomGroup.add(shelf);
+      [['#3d8bc2', 0.56, 0.17], ['#e0a83c', 0.68, 0.13], ['#7db35a', 0.79, 0.19], ['#c95a7d', 0.89, 0.12]].forEach(([col, bx, bh]) => {
+        const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.034, bh, 12),
+          new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.18, clearcoat: 0.8 }));
+        bottle.position.set(bx, 2.312 + bh * 0.5, -1.06); bottle.castShadow = true; bathroomGroup.add(bottle);
+        const capB = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 10), matTrimDark);
+        capB.position.set(bx, 2.327 + bh, -1.06); bathroomGroup.add(capB);
+      });
+      const towelRail = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.40, 10), matChrome);
+      towelRail.rotation.z = Math.PI * 0.5; towelRail.position.set(0.78, 1.52, -1.09); bathroomGroup.add(towelRail);
+      const towelMain = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.52, 0.028), new THREE.MeshStandardMaterial({ color: '#e9e2d2', roughness: 0.97 }));
+      towelMain.position.set(0.78, 1.25, -1.08); towelMain.castShadow = true; bathroomGroup.add(towelMain);
+      [-0.16, -0.05, 0.08].forEach(dy => {
+        const ts = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.035, 0.006), new THREE.MeshStandardMaterial({ color: '#2e7d8c', roughness: 0.95 }));
+        ts.position.set(0.78, 1.25 + dy, -1.062); bathroomGroup.add(ts);
+      });
+      const baseboard = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.09, 0.025), matTrimDark);
+      baseboard.position.set(0, 0.045, -1.125); bathroomGroup.add(baseboard);
+      const accentTrim = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.035, 0.02), new THREE.MeshStandardMaterial({ color: '#2e7d8c', roughness: 0.35 }));
+      accentTrim.position.set(0, 2.14, -1.13); bathroomGroup.add(accentTrim);
+    }
+
     // Cottage exterior roof + front wall (visible in outdoor Stages A/B wide shots, hidden when camera enters cutaway)
     const cottageExtGroup = new THREE.Group();
     {
@@ -1206,6 +1301,46 @@
       // Stone chimney
       const chim = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.35, 0.42), matRock);
       chim.position.set(-0.68, 3.25, -0.55); chim.castShadow = true; cottageExtGroup.add(chim);
+
+      // Detail eksterior: batten siding, jendela depan + shutter + flower box, fondasi batu, lampu porch
+      for (let i = 0; i < 9; i++) {
+        const batten = new THREE.Mesh(new THREE.BoxGeometry(0.045, 2.68, 0.03), matTrimDark);
+        batten.position.set(-1.05 + i * 0.26, 1.34, 1.29); cottageExtGroup.add(batten);
+      }
+      const found = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.34, 2.54), matRock);
+      found.position.set(0, -0.10, 0); cottageExtGroup.add(found);
+      const fwFrame = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.86, 0.07), matWood);
+      fwFrame.position.set(-0.58, 1.68, 1.29); cottageExtGroup.add(fwFrame);
+      const fwGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.74),
+        new THREE.MeshPhysicalMaterial({ color: '#bfe0ee', roughness: 0.08, metalness: 0.25, emissive: '#5a7d8c', emissiveIntensity: 0.35 }));
+      fwGlass.position.set(-0.58, 1.68, 1.33); cottageExtGroup.add(fwGlass);
+      const fwMullV = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.74, 0.03), matWood);
+      fwMullV.position.set(-0.58, 1.68, 1.335); cottageExtGroup.add(fwMullV);
+      const fwMullH = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.035, 0.03), matWood);
+      fwMullH.position.set(-0.58, 1.68, 1.335); cottageExtGroup.add(fwMullH);
+      [-1.06, -0.10].forEach(sx => {
+        const shutter = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.86, 0.035),
+          new THREE.MeshStandardMaterial({ color: '#38604e', roughness: 0.8 }));
+        shutter.position.set(sx, 1.68, 1.30); shutter.castShadow = true; cottageExtGroup.add(shutter);
+        for (let k = 0; k < 5; k++) {
+          const slatS = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.03, 0.012), matTrimDark);
+          slatS.position.set(sx, 1.38 + k * 0.15, 1.322); cottageExtGroup.add(slatS);
+        }
+      });
+      const flowerBox = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.14, 0.18), matWood);
+      flowerBox.position.set(-0.58, 1.16, 1.34); cottageExtGroup.add(flowerBox);
+      for (let i = 0; i < 7; i++) {
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6),
+          new THREE.MeshStandardMaterial({ color: ['#d84f6a', '#e8a13c', '#c95a9d'][i % 3], roughness: 0.7 }));
+        fl.position.set(-0.88 + i * 0.10, 1.27, 1.36); cottageExtGroup.add(fl);
+        const lf = new THREE.Mesh(new THREE.SphereGeometry(0.05, 7, 5), matPineMid);
+        lf.scale.set(1, 0.6, 0.7); lf.position.set(-0.88 + i * 0.10, 1.22, 1.33); cottageExtGroup.add(lf);
+      }
+      const porchLamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8),
+        new THREE.MeshStandardMaterial({ color: '#ffe2a8', emissive: '#ffb84d', emissiveIntensity: 1.6, roughness: 0.4 }));
+      porchLamp.position.set(0.78, 2.18, 1.34); cottageExtGroup.add(porchLamp);
+      const porchCap = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.07, 10), matTrimDark);
+      porchCap.position.set(0.78, 2.27, 1.34); cottageExtGroup.add(porchCap);
     }
     bathroomGroup.add(cottageExtGroup);
 
@@ -1240,16 +1375,23 @@
       sShape.quadraticCurveTo(0.048, 0.145, 0.052, 0.09);
       sShape.quadraticCurveTo(0.056, -0.02, 0.042, -0.13);
       sShape.quadraticCurveTo(0.0, -0.148, -0.042, -0.13);
-      const sole = new THREE.Mesh(new THREE.ExtrudeGeometry(sShape, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2 }),
-        new THREE.MeshStandardMaterial({ color: '#f0ece1', roughness: 0.76 }));
+      const sole = new THREE.Mesh(new THREE.ExtrudeGeometry(sShape, { depth: 0.016, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2 }),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.72 }));
       sole.rotation.x = -Math.PI * 0.5; sole.castShadow = true; g.add(sole);
-      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.014, 10, 18, Math.PI),
-        new THREE.MeshStandardMaterial({ color: col, roughness: 0.62 }));
-      strap.position.set(0, 0.016, 0.02); strap.scale.set(1.06, 0.92, 1.8); strap.castShadow = true; g.add(strap);
+      const insole = new THREE.Mesh(new THREE.ExtrudeGeometry(sShape, { depth: 0.004, bevelEnabled: false }),
+        new THREE.MeshStandardMaterial({ color: '#f2e8d8', roughness: 0.85 }));
+      insole.rotation.x = -Math.PI * 0.5; insole.position.y = 0.017; insole.scale.set(0.92, 1, 0.94); g.add(insole);
+      const strapMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 });
+      const strap1 = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.0105, 10, 20, Math.PI), strapMat);
+      strap1.position.set(0, 0.018, 0.045); strap1.castShadow = true; g.add(strap1);
+      const strap2 = new THREE.Mesh(new THREE.TorusGeometry(0.040, 0.0095, 10, 20, Math.PI), strapMat);
+      strap2.position.set(0, 0.018, -0.015); strap2.castShadow = true; g.add(strap2);
+      const toePost = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.035, 8), strapMat);
+      toePost.position.set(0, 0.032, 0.095); toePost.rotation.x = 0.5; g.add(toePost);
       return g;
     }
     const sandalL = makeSandal('#e06743'); sandalL.position.set(0.04, 0.02, 0.12); sandalL.rotation.y = 0.45; sandalsGroup.add(sandalL);
-    const sandalR = makeSandal('#2c8cb8'); sandalR.position.set(0.46, 0.02, 0.28); sandalR.rotation.y = -0.7; sandalsGroup.add(sandalR);
+    const sandalR = makeSandal('#e06743'); sandalR.position.set(0.46, 0.02, 0.28); sandalR.rotation.y = -0.7; sandalsGroup.add(sandalR);
     scene.add(sandalsGroup);
 
     // === MIKE GROUP (1.72m tall ONE unified solid smooth human figure — ZERO segmented fingers/hands!) ===
@@ -1356,17 +1498,160 @@
     mikeBodyPivot.add(mikeTowel);
     scene.add(mikeGroup);
 
+    // === AIR MEMBASAHI TUBUH (rivulet permukaan + splash titik kena + tetes siku/dagu) ===
+    // Air TIDAK pernah menembus torso/kaki: jet berhenti di kepala/bahu, lalu rivulet
+    // mengalir turun mengikuti permukaan kulit/baju, runoff hanya di LUAR siluet badan.
+    const rivMat = new THREE.MeshPhysicalMaterial({ color: '#2b8fc7', roughness: 0.05, metalness: 0.0, transparent: true, opacity: 0.0, clearcoat: 1.0 });
+    const rivFrontGroup = new THREE.Group(); rivFrontGroup.name = 'rivuletFront';
+    const rivAllGroup = new THREE.Group(); rivAllGroup.name = 'rivuletAll';
+    const runoffGroup = new THREE.Group(); runoffGroup.name = 'runoffOutsideSilhouette';
+    const rivPathsFront = [], rivPathsAll = [];
+    const torsoRx = (y) => THREE.MathUtils.lerp(0.178, 0.215, smooth01((y - 0.88) / 0.5));
+    const torsoRz = (y) => THREE.MathUtils.lerp(0.132, 0.158, smooth01((y - 0.88) / 0.5));
+    const makeRivulet = (theta, yTop, yBot, group, paths, wob) => {
+      const pts = [];
+      const steps = 9;
+      for (let i = 0; i <= steps; i++) {
+        const f = i / steps, y = THREE.MathUtils.lerp(yTop, yBot, f);
+        const th = theta + Math.sin(f * 5.2 + wob) * 0.07;
+        let rx, rz;
+        if (y > 1.42) { const dy = (y - 1.56) / 0.143; const rr = Math.sqrt(Math.max(0.12, 1 - dy * dy)); rx = 0.128 * rr; rz = 0.132 * rr; }
+        else if (y > 0.86) { rx = torsoRx(y); rz = torsoRz(y); }
+        else { rx = 0.185; rz = 0.145; }
+        pts.push(new THREE.Vector3(Math.sin(th) * (rx + 0.004), y, Math.cos(th) * (rz + 0.004)));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.0028, 6, false), rivMat);
+      group.add(tube); paths.push(curve);
+    };
+    // Depan (cue7: kepala+depan basah, punggung kering): theta 0 = depan (+z)
+    [-0.85, -0.5, -0.18, 0.15, 0.48, 0.82].forEach((th, i) => makeRivulet(th, 1.66, 0.70, rivFrontGroup, rivPathsFront, i * 1.7));
+    [-0.35, 0.05, 0.4].forEach((th, i) => makeRivulet(th, 1.70, 1.44, rivFrontGroup, rivPathsFront, 3 + i));
+    // Seluruh badan (cue8+): sisi + punggung + kaki
+    [-2.6, -2.1, -1.55, -1.15, 1.15, 1.55, 2.1, 2.6, 3.1].forEach((th, i) => makeRivulet(th, 1.64, 0.70, rivAllGroup, rivPathsAll, i * 2.3));
+    [-0.55, 0.0, 0.55, 2.7, -2.7].forEach((th, i) => makeRivulet(th, 1.70, 1.42, rivAllGroup, rivPathsAll, 7 + i));
+    // Rivulet kaki (depan+samping celana ke mata kaki, di permukaan kaki)
+    [[-0.105, 0.35], [0.105, -0.3], [-0.105, 2.8], [0.105, -2.8]].forEach(([lx, th], i) => {
+      const pts = [];
+      for (let k = 0; k <= 6; k++) {
+        const f = k / 6, y = THREE.MathUtils.lerp(0.72, 0.10, f);
+        pts.push(new THREE.Vector3(lx + Math.sin(th) * 0.072, y, Math.cos(th) * 0.072));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      rivAllGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.003, 6, false), rivMat));
+      rivPathsAll.push(curve);
+    });
+    // Runoff di luar siluet: dari bahu/siku/hem celana jatuh ke lantai TANPA menembus badan
+    [[-0.245, 0.06, 1.34], [0.245, 0.06, 1.34], [-0.13, 0.185, 0.68], [0.13, 0.185, 0.68], [-0.20, -0.14, 0.70], [0.20, -0.14, 0.70]].forEach(([x, z, yTop], i) => {
+      const pts = [];
+      for (let k = 0; k <= 8; k++) {
+        const f = k / 8;
+        pts.push(new THREE.Vector3(x + Math.sin(f * 7 + i * 2) * 0.006, THREE.MathUtils.lerp(yTop, 0.025, f), z + Math.cos(f * 6 + i) * 0.005));
+      }
+      runoffGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0032, 6, false), rivMat));
+    });
+    // Genangan tipis di kaki saat shower (air sampai lantai lewat runoff, bukan menembus)
+    const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.34, 26),
+      new THREE.MeshPhysicalMaterial({ color: '#3d9fd6', roughness: 0.05, transparent: true, opacity: 0.5, clearcoat: 1.0 }));
+    puddle.rotation.x = -Math.PI * 0.5; puddle.position.set(0, 0.006, 0.02); puddle.scale.set(1.15, 0.9, 1);
+    runoffGroup.add(puddle);
+    rivFrontGroup.visible = false; rivAllGroup.visible = false; runoffGroup.visible = false;
+    mikeBodyPivot.add(rivFrontGroup, rivAllGroup, runoffGroup);
+    // Manik air mengalir turun di rivulet + tetes jatuh dari dagu/siku (di luar badan)
+    const flowBeadMat = new THREE.MeshPhysicalMaterial({ color: '#7fd0f7', roughness: 0.04, transparent: true, opacity: 0.92, clearcoat: 1.0 });
+    const flowBeads = [];
+    for (let i = 0; i < 42; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.0058, 8, 6), flowBeadMat);
+      b.scale.set(0.8, 1.45, 0.8); b.visible = false; mikeBodyPivot.add(b);
+      flowBeads.push({ m: b, off: (i * 0.618) % 1, spd: 0.55 + (i % 5) * 0.13 });
+    }
+    const bodyDrips = [];
+    [[0, 1.43, 0.185], [-0.255, 0.86, 0.09], [0.255, 0.86, 0.09], [-0.13, 0.66, 0.19], [0.13, 0.66, 0.19]].forEach(([x, y, z], i) => {
+      const d = new THREE.Mesh(new THREE.SphereGeometry(0.0068, 8, 6), flowBeadMat);
+      d.scale.set(0.82, 1.35, 0.82); d.visible = false; mikeBodyPivot.add(d);
+      bodyDrips.push({ m: d, x, y, z, off: i / 5 });
+    });
+    const colShirtDry = new THREE.Color('#397ea8'), colShirtWet = new THREE.Color('#17445f');
+    const colShortDry = new THREE.Color('#d8663d'), colShortWet = new THREE.Color('#8f3d20');
+    // level 0 kering | 1 depan basah punggung kering (cue7) | 2 seluruh badan basah (cue8+)
+    const applyWetLook = (level) => {
+      rivFrontGroup.visible = level >= 1;
+      rivAllGroup.visible = level >= 2;
+      runoffGroup.visible = level >= 2;
+      rivMat.opacity = level === 0 ? 0.0 : 0.58;
+      mikeWetFrontMat.opacity = level === 1 ? 0.88 : (level >= 2 ? 0.4 : 0.0);
+      if (level === 0) {
+        mikeHairMat.color.set('#3a271a'); mikeHairMat.roughness = 0.74;
+        mikeShirtMat.color.copy(colShirtDry); mikeShirtMat.roughness = 0.85;
+        mikeShortMat.color.copy(colShortDry); mikeShortMat.roughness = 0.82;
+        mikeSkinMat.roughness = 0.62;
+      } else if (level === 1) {
+        mikeHairMat.color.set('#1c120c'); mikeHairMat.roughness = 0.10;
+        mikeShirtMat.color.copy(colShirtDry); mikeShirtMat.roughness = 0.85;
+        mikeShortMat.color.copy(colShortDry); mikeShortMat.roughness = 0.82;
+        mikeSkinMat.roughness = 0.30;
+      } else {
+        mikeHairMat.color.set('#1c120c'); mikeHairMat.roughness = 0.10;
+        mikeShirtMat.color.copy(colShirtWet); mikeShirtMat.roughness = 0.16;
+        mikeShortMat.color.copy(colShortWet); mikeShortMat.roughness = 0.28;
+        mikeSkinMat.roughness = 0.22;
+      }
+    };
+    const updateBodyWater = (t, level) => {
+      const paths = level >= 2 ? rivPathsFront.concat(rivPathsAll) : rivPathsFront;
+      flowBeads.forEach((b, i) => {
+        if (level === 0 || paths.length === 0) { b.m.visible = false; return; }
+        b.m.visible = true;
+        const curve = paths[i % paths.length];
+        const u = (t * b.spd + b.off) % 1.0;
+        b.m.position.copy(curve.getPointAt(u));
+      });
+      bodyDrips.forEach((d) => {
+        if (level === 0) { d.m.visible = false; return; }
+        const dp = (t * 0.9 + d.off) % 1.0;
+        d.m.visible = dp < 0.82;
+        d.m.position.set(d.x, d.y - dp * dp * (d.y - 0.03), d.z);
+      });
+    };
+
+    // === HELPER PIPA ORTOGONAL NYAMBUNG (dia 0,02m = r 0,01; elbow sphere di tiap belokan) ===
+    const makePipeRun = (points, mat, r = 0.01) => {
+      const g = new THREE.Group();
+      const V = points.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+      for (let i = 0; i < V.length - 1; i++) {
+        const a = V[i], b = V[i + 1], dir = b.clone().sub(a), len = dir.length();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len + r * 0.9, 12), mat);
+        cyl.position.copy(a).add(b).multiplyScalar(0.5);
+        cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        cyl.castShadow = true; g.add(cyl);
+      }
+      for (let i = 1; i < V.length - 1; i++) {
+        const el = new THREE.Mesh(new THREE.SphereGeometry(r * 1.48, 12, 10), mat);
+        el.position.copy(V[i]); el.castShadow = true; g.add(el);
+      }
+      return g;
+    };
+    const makeHexNut = (x, y, z, axis, mat) => {
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.0175, 0.0175, 0.026, 6), mat);
+      nut.position.set(x, y, z);
+      if (axis === 'z') nut.rotation.x = Math.PI * 0.5;
+      if (axis === 'x') nut.rotation.z = Math.PI * 0.5;
+      nut.castShadow = true;
+      return nut;
+    };
+
     // === SUPPLY PIPE GROUP (galvanized 0.02m dia + flange collars + stanchions!) ===
     const pipeGroup = new THREE.Group();
     const pipePts = [
-      new THREE.Vector3(-2.15, 0.62, -19.2),
-      new THREE.Vector3(-1.45, 0.62, -17.2),
+      new THREE.Vector3(-2.18, 0.47, -19.45),
+      new THREE.Vector3(-1.55, 0.60, -17.4),
       new THREE.Vector3(-0.35, 0.56, -14.2),
       new THREE.Vector3(-1.25, 0.52, -9.8),
       new THREE.Vector3(0.75, 0.52, -5.2),
-      new THREE.Vector3(0.30, 0.52, -1.8),
-      new THREE.Vector3(0.30, 1.98, -1.25),
-      new THREE.Vector3(0.30, 1.98, -0.92)
+      new THREE.Vector3(0.30, 0.52, -2.1),
+      new THREE.Vector3(0.30, 0.52, -1.40),
+      new THREE.Vector3(0.30, 1.98, -1.40),
+      new THREE.Vector3(0.30, 1.98, -1.08)
     ];
     const mainPipeCurve = new THREE.CatmullRomCurve3(pipePts, false, 'catmullrom', 0.15);
     const pipeSegs = 24;
@@ -1375,31 +1660,57 @@
       const subPts = [];
       for (let j = 0; j <= 6; j++) subPts.push(mainPipeCurve.getPointAt((i + j/6) / pipeSegs));
       const sg = new THREE.Group();
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(subPts), 8, DIMS.pipeDia * 1.15, 10, false), matGalv);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(subPts), 8, DIMS.pipeDia * 0.5, 10, false), matGalv);
       tube.castShadow = true; sg.add(tube);
       if (i % 2 === 0 && i > 0) {
         const pt = subPts[0], tan = mainPipeCurve.getTangentAt(i / pipeSegs).normalize();
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.045, 12), matGalv);
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0155, 0.032, 12), matGalv);
         collar.position.copy(pt); collar.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), tan);
         sg.add(collar);
         // Stanchion post grounded to terrain
         if (pt.z < -1.6) {
           const gy = getTerrainHeight(pt.x, pt.z);
           const ph = Math.max(0.08, pt.y - gy);
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, ph, 8), matWood);
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, ph, 8), matWood);
           post.position.set(pt.x, gy + ph * 0.5, pt.z); post.castShadow = true; sg.add(post);
         }
       }
       pipeGroup.add(sg); pipeSegMeshes.push(sg);
     }
     // Open pipe end inside bathroom (used Cues 3–4 before faucet installs!)
-    const openPipeStub = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 14), matGalv);
-    openPipeStub.rotation.x = Math.PI * 0.5; openPipeStub.position.set(0.30, 1.98, -0.84);
+    const openPipeStub = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.20, 14), matGalv);
+    openPipeStub.rotation.x = Math.PI * 0.5; openPipeStub.position.set(0.30, 1.98, -0.87);
     pipeGroup.add(openPipeStub);
-    const openPipeElbow = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 10), matGalv);
+    const openPipeElbow = new THREE.Mesh(new THREE.SphereGeometry(0.0148, 12, 10), matGalv);
     openPipeElbow.position.set(0.30, 1.98, -0.77); pipeGroup.add(openPipeElbow);
-    const openPipeDown = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.06, 14), matGalv);
-    openPipeDown.position.set(0.30, 1.95, -0.77); pipeGroup.add(openPipeDown);
+    const openPipeDown = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.075, 14), matGalv);
+    openPipeDown.position.set(0.30, 1.945, -0.77); pipeGroup.add(openPipeDown);
+    // Intake terendam di kolam mata air (pipa mulai DI DALAM air, bukan melayang)
+    const intakeBell = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.034, 0.09, 14, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#7d8894', metalness: 0.75, roughness: 0.45, side: THREE.DoubleSide }));
+    intakeBell.position.set(-2.18, 0.44, -19.45); pipeGroup.add(intakeBell);
+    const intakeScreen = new THREE.Mesh(new THREE.CircleGeometry(0.032, 14),
+      new THREE.MeshStandardMaterial({ color: '#3a444d', metalness: 0.6, roughness: 0.6 }));
+    intakeScreen.rotation.x = Math.PI * 0.5; intakeScreen.position.set(-2.18, 0.40, -19.45); pipeGroup.add(intakeScreen);
+    // Elbow/joint fisik di tiap titik belok pipa utama
+    const pipeJointMeshes = [];
+    pipePts.slice(1, -1).forEach(pt => {
+      const joint = new THREE.Mesh(new THREE.SphereGeometry(0.0148, 12, 10), matGalv);
+      joint.position.copy(pt); joint.castShadow = true; pipeGroup.add(joint); pipeJointMeshes.push(joint);
+    });
+    // Kepala bangun cue3: collar oranye di ujung segmen yang sedang dipasang (tanpa scale dari origin!)
+    const pipeBuildHead = new THREE.Group();
+    const buildCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.055, 14),
+      new THREE.MeshStandardMaterial({ color: '#e86a2a', metalness: 0.35, roughness: 0.4, emissive: '#7a2e08', emissiveIntensity: 0.55 }));
+    pipeBuildHead.add(buildCollar);
+    const buildRing = new THREE.Mesh(new THREE.TorusGeometry(0.023, 0.005, 8, 18),
+      new THREE.MeshBasicMaterial({ color: '#ffd9a8' }));
+    buildRing.rotation.x = Math.PI * 0.5; pipeBuildHead.add(buildRing);
+    pipeBuildHead.visible = false; scene.add(pipeBuildHead);
+    // Pulsa air biru mengalir di dalam pipa yang sudah terpasang
+    const pipePulse = new THREE.Mesh(new THREE.SphereGeometry(0.0135, 10, 8),
+      new THREE.MeshBasicMaterial({ color: '#4fc3f7', transparent: true, opacity: 0.9 }));
+    pipePulse.visible = false; scene.add(pipePulse);
     scene.add(pipeGroup);
 
     // === VALVE ASSEMBLY ORIGIN (1:1 real meters: 0.18m tall, 0.22m spout reach!) ===
@@ -1457,8 +1768,9 @@
     const screwFaucetGroup = new THREE.Group();
     screwFaucetGroup.position.copy(VALVE_ORIGIN);
     // Rear inlet flange mounting to galvanized pipe
-    const sfInlet = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.09, 16), matChrome);
-    sfInlet.rotation.x = Math.PI * 0.5; sfInlet.position.set(0, 0, -0.09); screwFaucetGroup.add(sfInlet);
+    const sfInlet = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.13, 14), matChrome);
+    sfInlet.rotation.x = Math.PI * 0.5; sfInlet.position.set(0, 0, -0.075); screwFaucetGroup.add(sfInlet);
+    const sfInletNut = makeHexNut(0, 0, -0.115, 'z', matBrass); screwFaucetGroup.add(sfInletNut);
     // Cutaway chrome body (open front-right so brass helix & rubber seal read in 1 second!)
     const sfBody = createCutawayBody(0.036, 0.026, 0.098, Math.PI * 0.28, Math.PI * 1.15, matChromeCut);
     screwFaucetGroup.add(sfBody);
@@ -1577,22 +1889,11 @@
     const dialNeedle = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.042, 0.004), new THREE.MeshBasicMaterial({ color: '#dc2626' }));
     dialNeedle.geometry.translate(0, 0.018, 0);
     dialNeedle.position.set(0, 0.68, 0.233); heaterGroup.add(dialNeedle);
-    // Red hot supply pipe rising up to valve height + blue cold branch entering tank
-    const hotPipePts = [
-      new THREE.Vector3(-0.08, 0.92, -0.02),
-      new THREE.Vector3(-0.18, 1.38, -0.22),
-      new THREE.Vector3(-0.56, 1.56, -0.18),
-      new THREE.Vector3(-0.62, 1.98, 0.06)
-    ];
-    const hotSupplyPipe = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hotPipePts), 24, 0.013, 10, false), matHotPipe);
-    heaterGroup.add(hotSupplyPipe);
-    const coldFeedPts = [
-      new THREE.Vector3(-0.46, 1.32, -0.36),
-      new THREE.Vector3(-0.16, 1.24, -0.12),
-      new THREE.Vector3(0.08, 0.92, -0.02)
-    ];
-    const coldFeedPipe = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coldFeedPts), 16, 0.013, 10, false), matColdPipe);
-    heaterGroup.add(coldFeedPipe);
+    // Pipa panas/dingin heater = manifold ortogonal nyambung (lihat manifoldCommon di bawah)
+    const heaterHotNipple = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.07, 12), matHotPipe);
+    heaterHotNipple.position.set(-0.08, 0.92, -0.06); heaterGroup.add(heaterHotNipple);
+    const heaterColdNipple = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.07, 12), matColdPipe);
+    heaterColdNipple.position.set(0.08, 0.92, -0.06); heaterGroup.add(heaterColdNipple);
     heaterGroup.visible = false;
     scene.add(heaterGroup);
 
@@ -1600,23 +1901,30 @@
     const dualFaucetsGroup = new THREE.Group(); dualFaucetsGroup.position.copy(VALVE_ORIGIN);
     function makeSideFaucet(isHot) {
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.030, 0.088, 18), matChrome);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.032, 0.092, 18), matChrome);
       g.add(body);
-      const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.14, 12), isHot ? matHotPipe : matColdPipe);
+      const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.16, 12), isHot ? matHotPipe : matColdPipe);
       riser.rotation.x = Math.PI * 0.5; riser.position.set(0, 0, -0.08); g.add(riser);
+      const riserElbow = new THREE.Mesh(new THREE.SphereGeometry(0.0148, 12, 10), isHot ? matHotPipe : matColdPipe);
+      riserElbow.position.set(0, 0, -0.145); g.add(riserElbow);
+      const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.006, 16), isHot ? matHotPipe : matColdPipe);
+      badge.rotation.x = Math.PI * 0.5; badge.position.set(0, 0.012, 0.031); g.add(badge);
+      const badgeBar = new THREE.Mesh(new THREE.BoxGeometry(isHot ? 0.016 : 0.005, isHot ? 0.005 : 0.016, 0.003),
+        new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+      badgeBar.position.set(0, 0.012, 0.035); g.add(badgeBar);
       const handle = new THREE.Group(); handle.position.y = 0.062;
-      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.082, 10), matChrome); b1.rotation.z = Math.PI * 0.5; handle.add(b1);
-      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.082, 10), matChrome); b2.rotation.x = Math.PI * 0.5; handle.add(b2);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.014, 14), isHot ? matHotPipe : matColdPipe);
+      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.108, 10), matChrome); b1.rotation.z = Math.PI * 0.5; handle.add(b1);
+      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.108, 10), matChrome); b2.rotation.x = Math.PI * 0.5; handle.add(b2);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.016, 14), isHot ? matHotPipe : matColdPipe);
       cap.position.y = 0.008; handle.add(cap);
       g.add(handle); g.userData.handle = handle;
       return g;
     }
-    const hotFaucetGroup = makeSideFaucet(true); hotFaucetGroup.name = 'hotFaucetGroup'; hotFaucetGroup.position.set(-0.14, 0, 0);
-    const coldFaucetGroup = makeSideFaucet(false); coldFaucetGroup.name = 'coldFaucetGroup'; coldFaucetGroup.position.set(0.14, 0, 0);
+    const hotFaucetGroup = makeSideFaucet(true); hotFaucetGroup.name = 'hotFaucetGroup'; hotFaucetGroup.position.set(-0.16, 0, 0);
+    const coldFaucetGroup = makeSideFaucet(false); coldFaucetGroup.name = 'coldFaucetGroup'; coldFaucetGroup.position.set(0.16, 0, 0);
     dualFaucetsGroup.add(hotFaucetGroup, coldFaucetGroup);
     // Chrome crossbar joining hot+cold into central spout
-    const teeBar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.30, 14), matChrome);
+    const teeBar = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.36, 14), matChrome);
     teeBar.rotation.z = Math.PI * 0.5; teeBar.position.set(0, -0.025, 0.02); dualFaucetsGroup.add(teeBar);
     const dualSpout = new THREE.Mesh(new THREE.TubeGeometry(sfSpoutCurve, 18, 0.014, 12, false), matChrome);
     dualFaucetsGroup.add(dualSpout);
@@ -1626,10 +1934,18 @@
     // === 5. BALL MIXER GROUP (Cues 12–14: 0.035m REAL pierced hollowBall + wearing rubberSeals!) ===
     const ballMixerGroup = new THREE.Group(); ballMixerGroup.position.copy(VALVE_ORIGIN);
     // Hot (red) and Cold (blue) lower inlets entering bottom of mixer
-    const bmHotPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.14, 12), matHotPipe);
-    bmHotPipe.position.set(-0.022, -0.088, -0.008); bmHotPipe.rotation.z = -0.22; ballMixerGroup.add(bmHotPipe);
-    const bmColdPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.14, 12), matColdPipe);
-    bmColdPipe.position.set(0.022, -0.088, -0.008); bmColdPipe.rotation.z = 0.22; ballMixerGroup.add(bmColdPipe);
+    const bmHotPipe = new THREE.Group();
+    bmHotPipe.add(makePipeRun([[-0.022, -0.16, 0], [-0.022, -0.028, 0]], matHotPipe));
+    bmHotPipe.add(makeHexNut(-0.022, -0.055, 0, 'y', matBrass));
+    const bmHotElbow = new THREE.Mesh(new THREE.SphereGeometry(0.0148, 12, 10), matHotPipe);
+    bmHotElbow.position.set(-0.022, -0.16, 0); bmHotPipe.add(bmHotElbow);
+    ballMixerGroup.add(bmHotPipe);
+    const bmColdPipe = new THREE.Group();
+    bmColdPipe.add(makePipeRun([[0.022, -0.16, 0], [0.022, -0.028, 0]], matColdPipe));
+    bmColdPipe.add(makeHexNut(0.022, -0.055, 0, 'y', matBrass));
+    const bmColdElbow = new THREE.Mesh(new THREE.SphereGeometry(0.0148, 12, 10), matColdPipe);
+    bmColdElbow.position.set(0.022, -0.16, 0); bmColdPipe.add(bmColdElbow);
+    ballMixerGroup.add(bmColdPipe);
     // Cutaway chrome housing + transparent outer shell
     const bmBody = createCutawayBody(0.042, 0.032, 0.095, Math.PI * 0.28, Math.PI * 1.15, matChromeCut);
     ballMixerGroup.add(bmBody);
@@ -1673,10 +1989,10 @@
     // Single lever handle stem attached to top of hollow ball
     const bmStem = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.068, 12), matChrome);
     bmStem.position.y = 0.044; ballPivot.add(bmStem);
-    const bmLeverBlade = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.011, 0.14), matChrome);
-    bmLeverBlade.position.set(0, 0.080, 0.056); ballPivot.add(bmLeverBlade);
-    const bmBadgeH = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.003, 0.014), matHotPipe); bmBadgeH.position.set(-0.006, 0.086, 0.012); ballPivot.add(bmBadgeH);
-    const bmBadgeC = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.003, 0.014), matColdPipe); bmBadgeC.position.set(0.006, 0.086, 0.012); ballPivot.add(bmBadgeC);
+    const bmLeverBlade = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.012, 0.150), matChrome);
+    bmLeverBlade.position.set(0, 0.082, 0.058); bmLeverBlade.castShadow = true; ballPivot.add(bmLeverBlade);
+    const bmBadgeH = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.005, 0.022), matHotPipe); bmBadgeH.position.set(-0.009, 0.090, 0.014); ballPivot.add(bmBadgeH);
+    const bmBadgeC = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.005, 0.022), matColdPipe); bmBadgeC.position.set(0.009, 0.090, 0.014); ballPivot.add(bmBadgeC);
     ballMixerGroup.add(ballPivot);
 
     // Rubber wear flecks shedding in Cue 14
@@ -1752,10 +2068,10 @@
     ccStem.position.y = 0.014; ccLeverPivot.add(ccStem);
     const ccCap = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.028, 0.022, 20), matChrome);
     ccCap.position.y = 0.034; ccLeverPivot.add(ccCap);
-    const ccBlade = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.011, 0.145), matChrome);
-    ccBlade.position.set(0, 0.046, 0.062); ccLeverPivot.add(ccBlade);
-    const ccTipH = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.003, 0.012), matHotPipe); ccTipH.position.set(-0.006, 0.052, 0.016); ccLeverPivot.add(ccTipH);
-    const ccTipC = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.003, 0.012), matColdPipe); ccTipC.position.set(0.006, 0.052, 0.016); ccLeverPivot.add(ccTipC);
+    const ccBlade = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.012, 0.155), matChrome);
+    ccBlade.position.set(0, 0.048, 0.060); ccBlade.castShadow = true; ccLeverPivot.add(ccBlade);
+    const ccTipH = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.005, 0.024), matHotPipe); ccTipH.position.set(-0.010, 0.056, 0.018); ccLeverPivot.add(ccTipH);
+    const ccTipC = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.005, 0.024), matColdPipe); ccTipC.position.set(0.010, 0.056, 0.018); ccLeverPivot.add(ccTipC);
     ceramicCartridgeGroup.add(ccLeverPivot);
 
     // 3D graphic flow arrow for Cue 17 hole reveal
@@ -1766,6 +2082,44 @@
     holeArrow.visible = false; ceramicCartridgeGroup.add(holeArrow);
     ceramicCartridgeGroup.visible = false;
     scene.add(ceramicCartridgeGroup);
+
+
+    // === MANIFOLD PIPA PANAS/DINGIN NYAMBUNG FISIK (semua dia 0,02m, r 0,01) ===
+    // Dingin: pipa utama masuk dinding (0.30,1.98,-1.08) -> header biru ke kanan ->
+    // turun di x=0.92 -> masuk heater atas (0.84,0.92,-0.90). Cabang dingin ke keran.
+    // Panas: keluar heater (0.68,0.92,-0.90) -> naik -> header merah y=1.82 z=-1.01 ->
+    // cabang ke keran panas / inlet bawah mixer. Tidak ada diagonal, tidak ada melayang.
+    const manifoldCommon = new THREE.Group(); manifoldCommon.name = 'manifoldCommon';
+    manifoldCommon.add(makePipeRun([[0.30, 1.98, -1.08], [0.92, 1.98, -1.08], [0.92, 1.08, -1.08], [0.92, 1.08, -0.90], [0.84, 1.08, -0.90], [0.84, 0.90, -0.90]], matColdPipe));
+    manifoldCommon.add(makePipeRun([[0.68, 0.90, -0.90], [0.68, 1.82, -0.90], [0.68, 1.82, -1.01], [0.14, 1.82, -1.01]], matHotPipe));
+    manifoldCommon.add(makeHexNut(0.84, 0.98, -0.90, 'y', matBrass));
+    manifoldCommon.add(makeHexNut(0.68, 0.98, -0.90, 'y', matBrass));
+    manifoldCommon.add(makeHexNut(0.30, 1.98, -1.08, 'x', matGalv));
+    // Flensa penetrasi dinding tempat pipa utama masuk kamar mandi
+    const wallFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.018, 18), matChrome);
+    wallFlange.rotation.x = Math.PI * 0.5; wallFlange.position.set(0.30, 1.98, -1.13);
+    manifoldCommon.add(wallFlange);
+    manifoldCommon.visible = false; scene.add(manifoldCommon);
+    // Cabang keran ganda cue10-11: panas kiri (x 0.14) naik+ke depan, dingin kanan (x 0.46) ke depan
+    const manifoldDual = new THREE.Group(); manifoldDual.name = 'manifoldDual';
+    manifoldDual.add(makePipeRun([[0.14, 1.82, -1.01], [0.14, 1.98, -1.01], [0.14, 1.98, -0.86]], matHotPipe));
+    manifoldDual.add(makePipeRun([[0.46, 1.98, -1.08], [0.46, 1.98, -0.86]], matColdPipe));
+    manifoldDual.add(makeHexNut(0.14, 1.98, -0.90, 'z', matBrass));
+    manifoldDual.add(makeHexNut(0.46, 1.98, -0.90, 'z', matBrass));
+    manifoldDual.visible = false; scene.add(manifoldDual);
+    // Cabang mixer cue12-17: panas tee header merah ke depan lalu naik inlet bawah kiri bola/disc;
+    // dingin turun dari header biru (z -1.08, terpisah 7cm dari header merah saat menyilang) lalu ke depan.
+    const manifoldMixer = new THREE.Group(); manifoldMixer.name = 'manifoldMixer';
+    manifoldMixer.add(makePipeRun([[0.278, 1.82, -1.01], [0.278, 1.82, -0.78]], matHotPipe));
+    manifoldMixer.add(makePipeRun([[0.322, 1.98, -1.08], [0.322, 1.82, -1.08], [0.322, 1.82, -0.78]], matColdPipe));
+    manifoldMixer.visible = false; scene.add(manifoldMixer);
+    // Ekstensi pipa utama ke keran batang cue3-9 (dilepas saat manifold dipasang cue10+)
+    const pipeExtension = new THREE.Group(); pipeExtension.name = 'pipeExtension';
+    pipeExtension.add(makePipeRun([[0.30, 1.98, -1.10], [0.30, 1.98, -0.84]], matGalv));
+    const extFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.018, 18), matChrome);
+    extFlange.rotation.x = Math.PI * 0.5; extFlange.position.set(0.30, 1.98, -1.13);
+    pipeExtension.add(extFlange);
+    pipeExtension.visible = false; scene.add(pipeExtension);
 
     // === SHARED DYNAMIC WATER STREAMS, 19 SHOWER JETS, DRIPS, STEAM & COLD MIST ===
     const streamMat = new THREE.ShaderMaterial({
@@ -1784,22 +2138,30 @@
     const mainStream = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.013, 1.94, 14, 1, false), streamMat);
     mainStream.position.set(0.30, 0.96, -0.56); mainStream.visible = false; scene.add(mainStream);
 
-    // 19 parabolic shower jets radiating from perforated can holes!
+    // 19 shower jets BERHENTI di permukaan kepala/bahu Mike (tidak menembus badan ke lantai);
+    // kelanjutan air = rivulet permukaan + runoff luar siluet + genangan di kaki.
     const jetsGroup = new THREE.Group();
     const jetMeshes = [];
+    const jetEnds = [];
     perfOffsets.forEach(([px, pz], idx) => {
-      const r = Math.hypot(px, pz);
+      const r0 = Math.hypot(px, pz);
       const ang = Math.atan2(pz, px);
-      const spread = r < 0.005 ? 0.0 : (r < 0.025 ? 0.16 : 0.34);
+      const isCenter = r0 < 0.005, isInner = r0 < 0.025;
+      const drop = isCenter ? 0.105 : (isInner ? 0.125 : 0.42);
+      const endRad = isCenter ? 0.0 : (isInner ? 0.095 : 0.205);
       const pts = [];
       for (let s = 0; s <= 10; s++) {
-        const t = s / 10;
-        const y = -t * 1.82;
-        const rad = spread * t;
-        pts.push(new THREE.Vector3(px + Math.cos(ang)*rad, y, pz + Math.sin(ang)*rad));
+        const f = s / 10;
+        const rad = r0 + (endRad - r0) * Math.pow(f, 0.72);
+        pts.push(new THREE.Vector3(Math.cos(ang) * rad, -drop * f, Math.sin(ang) * rad));
       }
-      const jm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.0038, 6, false), streamMat);
+      const jm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.0034, 6, false), streamMat);
       jetsGroup.add(jm); jetMeshes.push(jm);
+      jetEnds.push(pts[10].clone());
+      const splashCap = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6),
+        new THREE.MeshPhysicalMaterial({ color: '#a8dcf7', roughness: 0.05, transparent: true, opacity: 0.85, clearcoat: 1.0 }));
+      splashCap.scale.set(1.5, 0.45, 1.5); splashCap.position.copy(pts[10]);
+      jetsGroup.add(splashCap);
     });
     jetsGroup.position.set(VALVE_ORIGIN.x, VALVE_ORIGIN.y - 0.166, VALVE_ORIGIN.z + 0.220);
     jetsGroup.visible = false; scene.add(jetsGroup);
@@ -1822,6 +2184,26 @@
       const sf = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), steamMat);
       sf.visible = false; scene.add(sf); steamPuffs.push({ m: sf, off: i/12, ang: hash2(i,9)*Math.PI*2 });
     }
+
+    // Splash di titik kena kepala/bahu (bukan garis menembus badan)
+    const showerSplash = (t, mode = 'jets') => {
+      splashDrops.forEach((d, i) => {
+        d.m.visible = true;
+        const dp = (t * 2.8 + d.off) % 1.0;
+        if (mode === 'head') {
+          const rr = 0.03 + dp * 0.17;
+          d.m.position.set(0.30 + Math.cos(d.ang) * rr, 1.715 + Math.sin(dp * Math.PI) * 0.055 - dp * dp * 0.30, -0.55 + Math.sin(d.ang) * rr);
+        } else {
+          const end = jetEnds[i % jetEnds.length];
+          const out = Math.hypot(end.x, end.z) > 0.01 ? Math.atan2(end.z, end.x) : d.ang;
+          d.m.position.set(
+            jetsGroup.position.x + end.x + Math.cos(out) * dp * 0.07,
+            jetsGroup.position.y + end.y + Math.sin(dp * Math.PI) * 0.035 - dp * dp * 0.16,
+            jetsGroup.position.z + end.z + Math.sin(out) * dp * 0.07);
+        }
+        d.m.scale.setScalar(0.55 + dp * 0.5);
+      });
+    };
 
     // === 4. DETERMINISTIC CINEMA DIRECTOR (6 VISUAL STAGES A–F, ALL 17 CUES!) ===
     let simTime = 0, isPlaying = true, playbackSpeed = 1.0, isExportLocked = false, manualXRay = null;
@@ -1873,8 +2255,26 @@
       splashDrops.forEach(d => d.m.visible = false);
       steamPuffs.forEach(s => s.m.visible = false);
       wearFlecks.forEach(f => f.m.visible = false);
-      mikeGroup.visible = true; mikeTowel.visible = false; mikeWetFrontMat.opacity = 0.0;
-      mikeHairMat.color.set('#3a271a'); mikeHairMat.roughness = 0.74;
+      mikeGroup.visible = true; mikeTowel.visible = false;
+      applyWetLook(0); updateBodyWater(t, 0);
+      manifoldCommon.visible = false; manifoldDual.visible = false; manifoldMixer.visible = false;
+      pipeExtension.visible = false; pipeBuildHead.visible = false; pipePulse.visible = false;
+      pipeJointMeshes.forEach(j => j.visible = true);
+      mainStream.scale.set(1, 1, 1);
+      screwFaucetGroup.position.copy(VALVE_ORIGIN);
+      ceramicCartridgeGroup.position.copy(VALVE_ORIGIN);
+      perforatedCanGroup.position.set(VALVE_ORIGIN.x, VALVE_ORIGIN.y - 0.068, VALVE_ORIGIN.z + 0.220);
+      heaterGroup.position.set(0.76, 0, -0.84);
+      threadedStem.position.set(0, 0.026, 0); threadedStem.rotation.set(0, 0, 0);
+      rubberTip.scale.set(1, 1, 1);
+      ballPivot.rotation.set(0, 0, 0);
+      leverDiscPivot.position.set(0, 0, 0); leverDiscPivot.rotation.set(0, 0, 0);
+      ccLeverPivot.rotation.set(0, 0, 0);
+      discMixBeam.visible = true; discMixBeam.scale.set(1, 1, 1);
+      dialNeedle.rotation.z = 0;
+      hotFaucetGroup.userData.handle.rotation.y = 0;
+      coldFaucetGroup.userData.handle.rotation.y = 0;
+      frostGroup.scale.setScalar(1);
       mikeSkinMat.color.copy(colNormal);
       mikeBodyPivot.position.set(0, 0, 0); mikeBodyPivot.rotation.set(0, 0, 0);
       mikeHeadGroup.position.set(0, 1.56, 0); mikeHeadGroup.rotation.set(0, 0, 0);
@@ -1890,7 +2290,6 @@
       streamMat.uniforms.uAlpha.value = 0.78;
       ccOuterSolid.visible = true;
       ccOuterSolid.material.opacity = 0.24;
-      leverDiscPivot.position.y = 0;
 
       // Default camera variables
       let camPos = new THREE.Vector3(2.2, 5.2, 10.6);
@@ -1940,7 +2339,7 @@
           if (p < 0.36) {
             mikeGroup.position.set(-2.2, getTerrainHeight(-2.2, -19.2), -19.2);
             mikeGroup.rotation.y = 0.2;
-            mikeHairMat.color.set('#1f150f'); mikeHairMat.roughness = 0.14;
+            applyWetLook(2); updateBodyWater(t, 2);
             mikeArmL.rotation.z = -0.5; mikeArmR.rotation.z = 0.5;
             mikeBodyPivot.position.y = Math.sin(t * 5) * 0.02;
             camPos = lerpV([1.2, 2.2, -13.0], [1.4, 2.4, -12.5], p / 0.36);
@@ -1965,6 +2364,7 @@
             mikeBodyPivot.rotation.x = 0.24; // slumped forward
             mikeHeadGroup.rotation.x = 0.25;
             mikeTowel.visible = true;
+            applyWetLook(1); updateBodyWater(t, 1);
             browL.rotation.z = 0.28; browR.rotation.z = -0.28;
             camPos = lerpV([2.4, 3.2, -5.0], [3.6, 4.4, 7.5], smooth01(dp));
             camLook = lerpV([-1.8, 1.6, -15.5], [-1.0, 1.9, -12.0], smooth01(dp));
@@ -1975,26 +2375,57 @@
       // ================= STAGE B: Cues 3–4 (Pipe Run + Bathroom Flood & Floating Sandals) =================
       else if (t < 30.6) {
         showFP(72);
-        openPipeStub.visible = true; openPipeElbow.visible = true; openPipeDown.visible = true;
+        if (t >= 22.8) { openPipeStub.visible = true; openPipeElbow.visible = true; openPipeDown.visible = true; pipeExtension.visible = true; }
         if (t < 22.8) {
-          // Cue 3: Galvanized pipe builds segment by segment from spring to bathroom cutaway!
+          // Cue 3: pipa dipasang segmen demi segmen NYAMBUNG dari intake mata air sampai
+          // menembus dinding kamar mandi; kamera mengikuti kepala bangun (dinding tidak mendominasi).
           const p = (t - 15.6) / 7.2;
-          const built = Math.floor(smooth01(p * 1.15) * pipeSegs);
-          pipeSegMeshes.forEach((sg, i) => {
-            sg.visible = i <= built;
-            const sc = i === built ? THREE.MathUtils.clamp(p * pipeSegs * 1.15 - i, 0.1, 1.0) : 1.0;
-            sg.scale.setScalar(sc);
-          });
-          cottageExtGroup.visible = p < 0.68;
-          mikeGroup.position.set(p < 0.68 ? -1.4 : -0.35, 0, p < 0.68 ? -2.0 : -0.15);
-          mikeGroup.rotation.y = p < 0.68 ? 2.6 : 0.9;
-          mikeArmR.rotation.x = -0.8;
-          if (p < 0.62) {
-            camPos = lerpV([7.6, 4.8, 5.6], [4.2, 3.0, 3.8], p / 0.62);
-            camLook = lerpV([-1.0, 1.5, -10.5], [-0.2, 1.3, -2.5], p / 0.62);
+          const builtFrac = smooth01(Math.min(1, p * 1.38));
+          const built = Math.floor(builtFrac * pipeSegs);
+          pipeSegMeshes.forEach((sg, i) => { sg.visible = i <= built; sg.scale.setScalar(1); });
+          pipeJointMeshes.forEach((j, i) => { j.visible = builtFrac >= (i + 1) / (pipePts.length - 1) - 0.04; });
+          pipeExtension.visible = p > 0.80;
+          openPipeStub.visible = p > 0.80; openPipeElbow.visible = p > 0.80; openPipeDown.visible = p > 0.80;
+          const headPt = mainPipeCurve.getPointAt(Math.max(0.001, builtFrac));
+          const headTan = mainPipeCurve.getTangentAt(Math.max(0.001, builtFrac)).normalize();
+          pipeBuildHead.visible = p < 0.86;
+          pipeBuildHead.position.copy(headPt);
+          pipeBuildHead.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), headTan);
+          pipePulse.visible = p > 0.12 && p < 0.97;
+          const pulseU = ((t * 0.22) % 1.0) * Math.max(0.05, builtFrac);
+          pipePulse.position.copy(mainPipeCurve.getPointAt(pulseU));
+          if (p < 0.60) {
+            cottageExtGroup.visible = true;
+            const mx = headPt.x - 0.62, mz = headPt.z - 0.28;
+            mikeGroup.position.set(mx, getTerrainHeight(mx, mz), mz);
+            mikeGroup.rotation.y = Math.atan2(headPt.x - mx, headPt.z - mz);
+            mikeArmR.rotation.x = -0.95; mikeArmL.rotation.x = -0.35;
+            camPos = headPt.clone().add(new THREE.Vector3(2.65, 1.25, 2.05));
+            camLook = headPt.clone().add(new THREE.Vector3(-0.22, 0.28, -0.25));
+            if (p < 0.18) {
+              const q = smooth01(p / 0.18);
+              camPos.lerpVectors(new THREE.Vector3(1.55, 2.65, -15.7), camPos, q);
+              camLook.lerpVectors(new THREE.Vector3(-2.15, 1.25, -19.9), camLook, q);
+            }
+          } else if (p < 0.82) {
+            // Eksterior belakang rumah: riser vertikal + pipa masuk dinding terlihat utuh
+            cottageExtGroup.visible = true;
+            const q = smooth01((p - 0.60) / 0.22);
+            mikeGroup.position.set(-0.55, 0, -2.05); mikeGroup.rotation.y = 0.55;
+            mikeArmR.rotation.x = -1.05;
+            camPos = lerpV([-3.85, 2.75, -5.35], [-3.35, 2.50, -4.75], q);
+            camLook = lerpV([0.02, 1.10, -1.55], [0.16, 1.28, -1.48], q);
           } else {
-            camPos = lerpV([2.8, 2.2, 2.8], [2.4, 2.0, 2.6], (p-0.62)/0.38);
-            camLook = new THREE.Vector3(0.1, 1.25, -0.6);
+            cottageExtGroup.visible = false;
+            const q = smooth01((p - 0.80) / 0.20);
+            mikeGroup.position.set(-0.16, 0, -0.24); mikeGroup.rotation.y = 0.85;
+            mikeArmR.rotation.x = -1.15;
+            camPos = lerpV([2.85, 2.20, 3.15], [2.55, 1.98, 2.90], q);
+            camLook = lerpV([0.02, 1.30, -0.65], [0.18, 1.50, -0.72], q);
+            if (p > 0.90) {
+              mainStream.visible = true;
+              mainStream.position.set(0.30, 0.96, -0.77); mainStream.scale.set(0.8, 1.0, 0.8);
+            }
           }
         } else {
           // Cue 4: Nonstop floodwater pours, floor fills, sandals float & bob, Mike alarmed!
@@ -2016,15 +2447,15 @@
           mikeGroup.position.set(-0.22, 0, -0.22); mikeGroup.rotation.y = 0.8;
           mikeArmL.rotation.z = -0.65 - Math.sin(t*6)*0.15; mikeArmR.rotation.z = 0.65 + Math.sin(t*6)*0.15;
           browL.rotation.z = 0.35; browR.rotation.z = -0.35;
-          camPos = lerpV([2.4, 1.35, 3.0], [2.15, 1.12, 2.55], p);
-          camLook = lerpV([0.15, 0.72, -0.40], [0.18, 0.45, -0.10], p);
+          camPos = lerpV([2.60, 1.70, 3.20], [2.38, 1.48, 2.88], p);
+          camLook = lerpV([0.10, 0.92, -0.48], [0.14, 0.72, -0.30], p);
         }
       }
 
       // ================= STAGE C: Cues 5–8 (Screw Faucet, Seal Stop, Narrow Stream, Perforated Can) =================
       else if (t < 64.6) {
         pipeSegMeshes.forEach(sg => { sg.visible = true; sg.scale.setScalar(1); });
-        screwFaucetGroup.visible = true;
+        screwFaucetGroup.visible = true; pipeExtension.visible = true;
         if (t < 41.0) {
           // Cue 5: Screw faucet installs at pipe end; close cutaway on brass helix stem + rubber tip + seatHole!
           const p = (t - 30.6) / 10.4;
@@ -2035,8 +2466,8 @@
           mainStream.visible = true; mainStream.position.set(0.30, 0.96, -0.56); mainStream.scale.set(0.9, 1.0, 0.9);
           mikeGroup.visible = false;
           scriptX1 = 0.35;
-          camPos = lerpV([0.98, 2.06, -0.16], [0.84, 2.02, -0.26], smooth01(p));
-          camLook = new THREE.Vector3(0.30, 1.98, -0.71);
+          camPos = lerpV([0.86, 2.10, -0.20], [0.76, 2.06, -0.30], smooth01(p));
+          camLook = new THREE.Vector3(0.30, 1.98, -0.72);
           minDist = 0.36;
         } else if (t < 49.6) {
           // Cue 6: Turning lowers threadedStem -> rubberTip compresses onto seatHole -> stream stops -> last drip!
@@ -2055,23 +2486,19 @@
           }
           mikeGroup.visible = false;
           scriptX1 = 0.4;
-          camPos = lerpV([0.84, 2.02, -0.26], [0.76, 1.99, -0.34], p);
+          camPos = lerpV([0.76, 2.06, -0.30], [0.70, 2.03, -0.36], p);
           camLook = new THREE.Vector3(0.30, 1.97, -0.72);
           minDist = 0.36;
         } else if (t < 56.8) {
-          // Cue 7: One narrow stream soaks Mike's head & wet front, while his back stays visibly dry!
+          // Cue 7: satu jalur air kena kepala, rivulet depan; punggung kering saat berputar.
           const p = (t - 49.6) / 7.2;
           threadedStem.position.y = 0.026;
-          mainStream.visible = true; mainStream.position.set(0.30, 1.79, -0.56); mainStream.scale.set(0.75, 0.14, 0.75);
-          mikeGroup.position.set(0.30, 0, -0.55); mikeGroup.rotation.y = Math.PI * (0.28 + p * 0.65); // turn to reveal DRY back!
-          mikeHairMat.color.set('#1f150f'); mikeHairMat.roughness = 0.10;
-          mikeWetFrontMat.opacity = 0.85;
-          splashDrops.forEach(d => {
-            d.m.visible = true; const dp = (t * 2.6 + d.off) % 1.0;
-            d.m.position.set(0.30 + Math.cos(d.ang)*dp*0.18, 1.66 - dp*dp*0.65, -0.55 + Math.sin(d.ang)*dp*0.18);
-          });
-          camPos = lerpV([1.95, 1.48, 2.25], [1.75, 1.56, 2.05], p);
-          camLook = new THREE.Vector3(0.28, 1.15, -0.52);
+          mainStream.visible = true; mainStream.position.set(0.30, 1.816, -0.56); mainStream.scale.set(0.72, 0.104, 0.72);
+          mikeGroup.position.set(0.30, 0, -0.55); mikeGroup.rotation.y = THREE.MathUtils.lerp(0.15, 3.0, smooth01(p));
+          applyWetLook(1); updateBodyWater(t, 1);
+          showerSplash(t, 'head');
+          camPos = lerpV([1.95, 1.58, 2.20], [1.80, 1.62, 2.05], p);
+          camLook = new THREE.Vector3(0.28, 1.20, -0.52);
         } else {
           // Cue 8: Perforated tin can slides up over spout -> 19 sparkling jets soak Mike head to toe!
           const p = (t - 56.8) / 7.8;
@@ -2079,13 +2506,13 @@
           perforatedCanGroup.visible = true;
           const fit = smooth01(p * 3.8);
           perforatedCanGroup.position.y = THREE.MathUtils.lerp(VALVE_ORIGIN.y - 0.24, VALVE_ORIGIN.y - 0.068, fit);
-          if (fit > 0.85) jetsGroup.visible = true; else { mainStream.visible = true; mainStream.position.set(0.30, 0.96, -0.56); }
+          if (fit > 0.85) jetsGroup.visible = true; else { mainStream.visible = true; mainStream.position.set(0.30, 1.816, -0.56); mainStream.scale.set(0.8, 0.104, 0.8); }
           mikeGroup.position.set(0.30, 0, -0.55); mikeGroup.rotation.y = 0.25 + Math.sin(t*1.6)*0.18;
-          mikeHairMat.color.set('#1f150f'); mikeHairMat.roughness = 0.12;
-          mikeWetFrontMat.opacity = 0.65;
+          applyWetLook(2); updateBodyWater(t, 2);
+          if (fit > 0.85) showerSplash(t, 'jets');
           mikeArmL.rotation.z = -0.35; mikeArmR.rotation.z = 0.35;
-          camPos = lerpV([1.95, 1.38, 2.40], [1.85, 1.32, 2.28], p);
-          camLook = new THREE.Vector3(0.28, 1.06, -0.52);
+          camPos = lerpV([2.10, 1.48, 2.60], [1.98, 1.42, 2.45], p);
+          camLook = new THREE.Vector3(0.28, 1.04, -0.52);
         }
       }
 
@@ -2096,7 +2523,8 @@
         jetsGroup.visible = true;
         if (t < 71.2) {
           // Cue 9: Icy mountain water, frost crystals, Mike hugging self, teeth chattering!
-          screwFaucetGroup.visible = true; threadedStem.position.y = 0.028;
+          screwFaucetGroup.visible = true; threadedStem.position.y = 0.028; pipeExtension.visible = true;
+          applyWetLook(2); updateBodyWater(t, 2); showerSplash(t, 'jets');
           const p = (t - 64.6) / 6.6;
           frostGroup.visible = true; frostGroup.scale.setScalar(0.3 + smooth01(p * 1.4) * 0.85);
           streamMat.uniforms.uColor.value.copy(colWIce);
@@ -2113,7 +2541,7 @@
           camPos = lerpV([1.65, 1.50, 1.95], [1.28, 1.52, 1.45], p);
           camLook = new THREE.Vector3(0.30, 1.24, -0.55);
         } else if (t < 79.0) {
-          // Cue 10: Heater tank + red pipe installs + dual side-by-side hot & cold faucets!
+          // Cue 10: heater + pipa kedua + keran panas (kiri) & dingin (kanan) jelas dalam frame.
           const p = (t - 71.2) / 7.8;
           heaterGroup.visible = true;
           const drop = 1.0 - smooth01(p * 3.2);
@@ -2121,14 +2549,32 @@
           heaterGlowLight.intensity = 1.6;
           dialNeedle.rotation.z = -1.2 + smooth01(p) * 1.6;
           dualFaucetsGroup.visible = true;
-          mikeGroup.position.set(-0.22, 0, -0.15); mikeGroup.rotation.y = 0.85;
-          camPos = lerpV([2.65, 1.72, 2.55], [2.42, 1.62, 2.25], p);
-          camLook = new THREE.Vector3(0.32, 1.24, -0.78);
+          manifoldCommon.visible = p > 0.18; manifoldDual.visible = p > 0.18;
+          const stepIn = smooth01((p - 0.62) / 0.30);
+          jetsGroup.visible = stepIn > 0.55;
+          mikeGroup.position.set(THREE.MathUtils.lerp(-0.16, 0.30, stepIn), 0, THREE.MathUtils.lerp(-0.28, -0.55, stepIn));
+          mikeGroup.rotation.y = THREE.MathUtils.lerp(0.95, 0.20, stepIn);
+          mikeArmR.rotation.x = stepIn < 0.5 ? -0.85 : -0.15;
+          if (stepIn > 0.55) { applyWetLook(2); updateBodyWater(t, 2); showerSplash(t, 'jets'); }
+          if (p < 0.55) {
+            camPos = lerpV([3.18, 1.90, 3.42], [2.95, 1.80, 3.18], p / 0.55);
+            camLook = lerpV([0.14, 1.22, -0.70], [0.20, 1.26, -0.70], p / 0.55);
+          } else if (p < 0.78) {
+            const q = smooth01((p - 0.55) / 0.23);
+            camPos = lerpV([2.95, 1.80, 3.18], [1.38, 2.06, 0.92], q);
+            camLook = lerpV([0.20, 1.26, -0.70], [0.30, 1.86, -0.86], q);
+          } else {
+            const q = smooth01((p - 0.78) / 0.22);
+            camPos = lerpV([1.38, 2.06, 0.92], [2.95, 1.78, 3.18], q);
+            camLook = lerpV([0.30, 1.86, -0.86], [0.20, 1.18, -0.68], q);
+          }
         } else {
           // Cue 11: Adjusting temperature hard! Too hot (boiled-shrimp red + steam) -> too cold (shivering again)!
           heaterGroup.visible = true; heaterGroup.position.set(0.76, 0, -0.84);
           heaterGlowLight.intensity = 2.0;
           dualFaucetsGroup.visible = true; thermGroup.visible = true;
+          manifoldCommon.visible = true; manifoldDual.visible = true;
+          applyWetLook(2); updateBodyWater(t, 2); showerSplash(t, 'jets');
           const p = (t - 79.0) / 7.8;
           const swing = Math.sin(p * Math.PI * 3.0); // +hot, -cold, +hot
           const isHot = swing >= 0;
@@ -2155,8 +2601,8 @@
               s.m.scale.setScalar(0.55 + sp*1.1);
             });
           }
-          camPos = lerpV([2.15, 1.48, 2.38], [2.00, 1.44, 2.22], p);
-          camLook = new THREE.Vector3(0.36, 1.18, -0.58);
+          camPos = lerpV([2.28, 1.56, 2.55], [2.14, 1.50, 2.38], p);
+          camLook = new THREE.Vector3(0.34, 1.16, -0.60);
         }
       }
 
@@ -2164,6 +2610,7 @@
       else if (t < 111.0) {
         pipeSegMeshes.forEach(sg => { sg.visible = true; sg.scale.setScalar(1); });
         ballMixerGroup.visible = true; heaterGroup.visible = true; heaterGroup.position.set(0.76, 0, -0.84);
+        manifoldCommon.visible = true; manifoldMixer.visible = true;
         sealMatHot.color.set('#1f2226'); sealMatCold.color.set('#1f2226');
         sealHot.userData.ring.scale.set(1,1,1); sealCold.userData.ring.scale.set(1,1,1);
         mikeGroup.visible = false;
@@ -2175,8 +2622,13 @@
           ballMixCoreMat.color.copy(colWWarm);
           mainStream.visible = true; mainStream.position.set(0.30, 0.96, -0.56);
           streamMat.uniforms.uColor.value.copy(colWWarm);
-          camPos = lerpV([0.96, 2.04, -0.22], [0.84, 2.02, -0.28], p);
-          camLook = new THREE.Vector3(0.30, 1.98, -0.71);
+          if (p < 0.38) {
+            camPos = lerpV([1.42, 1.98, 0.72], [1.05, 2.02, 0.18], p / 0.38);
+            camLook = lerpV([0.34, 1.80, -0.86], [0.30, 1.92, -0.78], p / 0.38);
+          } else {
+            camPos = lerpV([1.05, 2.02, 0.18], [0.70, 2.04, -0.30], (p - 0.38) / 0.62);
+            camLook = new THREE.Vector3(0.30, 1.94, -0.74);
+          }
         } else if (t < 103.8) {
           // Cue 13: Ball turns LEFT (more hot red), RIGHT (more cold blue), CENTER (warm + gentle steam!)
           const p = (t - 94.6) / 9.2;
@@ -2196,8 +2648,8 @@
               s.m.scale.setScalar(0.25 + sp*0.45);
             });
           }
-          camPos = lerpV([0.84, 2.02, -0.28], [0.92, 2.06, -0.18], p);
-          camLook = new THREE.Vector3(0.30, 1.97, -0.70);
+          camPos = lerpV([0.72, 2.06, -0.26], [0.66, 2.03, -0.33], p);
+          camLook = new THREE.Vector3(0.30, 1.94, -0.73);
         } else {
           // Cue 14: Repeated lever shifts visibly grind rubber seals thinner & frayed -> persistent drip!
           const p = (t - 103.8) / 7.2;
@@ -2220,8 +2672,8 @@
             singleDrip.visible = true;
             singleDrip.position.set(0.30, 1.915 - dp*dp*0.72, -0.56);
           }
-          camPos = lerpV([0.82, 2.01, -0.32], [0.76, 1.98, -0.36], p);
-          camLook = new THREE.Vector3(0.30, 1.96, -0.71);
+          camPos = lerpV([0.76, 2.03, -0.24], [0.72, 2.00, -0.29], p);
+          camLook = new THREE.Vector3(0.27, 1.92, -0.70);
         }
       }
 
@@ -2229,6 +2681,7 @@
       else {
         pipeSegMeshes.forEach(sg => { sg.visible = true; sg.scale.setScalar(1); });
         ceramicCartridgeGroup.visible = true; heaterGroup.visible = true; heaterGroup.position.set(0.76, 0, -0.84);
+        manifoldCommon.visible = true; manifoldMixer.visible = true;
         discCoreGlow.intensity = 0.85;
         if (t < 120.8) {
           // Cue 15: Ball cartridge swaps out -> two glossy white perforated ceramic discs, drip stops!
@@ -2243,8 +2696,8 @@
           discMixBeam.visible = p < 0.72;
           scriptX1 = 0.35;
           mikeGroup.visible = false;
-          camPos = lerpV([0.88, 2.18, -0.26], [0.72, 2.12, -0.36], p);
-          camLook = new THREE.Vector3(0.30, 1.99, -0.74);
+          camPos = lerpV([0.66, 2.26, -0.26], [0.59, 2.22, -0.33], p);
+          camLook = new THREE.Vector3(0.30, 1.97, -0.75);
           minDist = 0.38;
         } else if (t < 128.0) {
           // Cue 16: Finished lever faucet lifts -> water flows, left hot, right cold! Mike showering happily!
@@ -2260,11 +2713,17 @@
           const hotAmt = THREE.MathUtils.clamp(0.5 + turn * 0.75, 0, 1);
           streamMat.uniforms.uColor.value.lerpColors(colWIce, colWHot, hotAmt);
           discMixBeamMat.color.lerpColors(colWIce, colWHot, hotAmt);
-          mainStream.visible = lift > 0.08; mainStream.position.set(0.30, 0.96, -0.56);
+          mainStream.visible = lift > 0.08; mainStream.position.set(0.30, 1.816, -0.56); mainStream.scale.set(0.85, 0.104, 0.85);
           mikeGroup.position.set(0.30, 0, -0.55); mikeGroup.rotation.y = 0.2;
           mikeArmL.rotation.z = -0.3; mikeArmR.rotation.z = 0.3;
-          camPos = lerpV([1.45, 1.88, 1.55], [1.92, 1.48, 2.25], p);
-          camLook = lerpV([0.30, 1.72, -0.65], [0.28, 1.24, -0.55], p);
+          if (lift > 0.08) { applyWetLook(2); updateBodyWater(t, 2); showerSplash(t, 'head'); }
+          if (p < 0.48) {
+            camPos = lerpV([1.00, 2.08, 0.40], [0.92, 2.04, 0.30], p / 0.48);
+            camLook = new THREE.Vector3(0.30, 1.88, -0.70);
+          } else {
+            camPos = lerpV([0.92, 2.04, 0.30], [1.98, 1.52, 2.38], (p - 0.48) / 0.52);
+            camLook = lerpV([0.30, 1.88, -0.70], [0.28, 1.22, -0.55], (p - 0.48) / 0.52);
+          }
         } else {
           // Cue 17: PAYOFF! Macro close on ceramic disc water hole opening & closing -> pullback showing whole faucet, spring through window, Mike relaxed!
           const p = (t - 128.0) / 7.2;
@@ -2281,18 +2740,18 @@
             holeArrow.visible = true; holeArrow.userData.updateFlow(t, 1.1);
             mikeGroup.visible = false;
             scriptX1 = 0.35;
-            camPos = lerpV([0.68, 2.12, -0.38], [0.64, 2.10, -0.40], hp);
-            camLook = new THREE.Vector3(0.30, 1.99, -0.76);
+            camPos = lerpV([0.62, 2.18, -0.34], [0.59, 2.15, -0.38], hp);
+            camLook = new THREE.Vector3(0.30, 1.98, -0.75);
             minDist = 0.36;
           } else {
             const bp = smooth01((p - 0.52) / 0.48);
             leverDiscPivot.position.set(0, 0, 0);
             ccOuterSolid.material.opacity = 0.72;
-            mikeGroup.position.set(0.56, 0, -0.36); mikeGroup.rotation.y = -0.35;
+            mikeGroup.position.set(0.02, 0, -0.40); mikeGroup.rotation.y = 0.30;
             mikeArmL.rotation.z = -0.18; mikeArmR.rotation.z = 0.18;
-            // Aligned sightline right through framed window (-0.36, 1.60, -1.20) to mountain spring waterfall!
-            camPos = lerpV([0.85, 2.02, -0.10], [0.18, 1.62, 1.95], bp);
-            camLook = lerpV([0.30, 1.98, -0.75], [-0.04, 1.56, -0.95], bp);
+            applyWetLook(1); updateBodyWater(t, 1);
+            camPos = lerpV([0.85, 2.02, -0.10], [1.85, 1.58, 2.42], bp);
+            camLook = lerpV([0.30, 1.98, -0.75], [0.16, 1.28, -0.62], bp);
           }
         }
       }

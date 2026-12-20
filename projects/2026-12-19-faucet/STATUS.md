@@ -47,3 +47,51 @@ persis ke kamera Gemini asli; caption/alur tidak diubah fix lokal.
   dan caption sudah persis transcript Damar; grafis belum rich merata di semua cue.
 - VO manual Damar, render manual Damar. Agen tidak dispatch GitHub Actions, tidak
   upload, tidak generate VO. Konten lain tidak disentuh.
+
+## Perbaikan langsung HTML tanpa regenerate (2026-12-20, patch bedah)
+Script: `patch-mike-fix.py` + `patch-mike-fix2.py` + `patch-mike-fix3.py` di folder konten
+(`~/workspace/grasfam-faucet-content/`), diterapkan identik ke `scene.html` lab +
+`gemini-result-mike.html` + `pkg/scene.html` (md5 sama). Caption/lirik/timing 17 cue
+135,2s TIDAK diubah (diff caption identik), elevenLabsText/ttsText kosong 17/17,
+tag SFX pendek di caption tetap. node --check modul lolos.
+
+1. Pipa nyambung fisik ujung-ke-ujung, semua dia 0,02m (sebelumnya pipa utama dia
+   0,046m, segmen cue3 di-scale dari origin dunia sehingga putus, pipa heater diagonal
+   + cold-feed melayang di dinding): intake terendam di kolam mata air -> pipa utama
+   elbow/joint tiap belokan -> riser vertikal belakang rumah -> menembus dinding
+   (flensa) -> ekstensi ke keran batang berulir (cue3-9) / manifold ortogonal
+   cue10-17: header biru dingin ke heater, header merah panas dari heater, cabang
+   keran ganda panas kiri/dingin kanan, cabang inlet bawah bola/disc vertikal.
+   Cue3 kamera tracking kepala bangun + Mike di seberang pipa, fase eksterior
+   belakang rumah, lalu interior; dinding flat tidak lagi mendominasi.
+2. Air membasahi tubuh, bukan menembus: 19 jet kaleng berhenti di kepala/bahu,
+   splash di titik kena, rivulet + manik air mengalir turun mengikuti permukaan
+   kulit/baju/kaki, runoff hanya di luar siluet + genangan di kaki, tetes dari
+   dagu/siku/hem celana, rambut/baju/celana basah gelap glossy. Cue7 satu jalur
+   kena kepala, rivulet depan, punggung kering saat berputar; cue8-11/16 seluruh
+   badan. Stream cue7/16 berhenti di kepala. Tidak ada garis air menembus
+   torso/kaki ke lantai.
+3. Grafis sinkron: cue10 Mike utuh dalam frame + push-in keran panas/dingin +
+   Mike masuk shower; cue16 fase tuas dekat (kiri panas kanan dingin) lalu
+   pull-back shower, keran tidak tertutup kepala; cue4 sandal sepasang normal
+   mengambang; rumput cone -> bilah rumput + bunga (tidak masuk rumah); tile
+   dinding grout teal + aksen + properti kamar mandi (keset, duckboard, ember,
+   rak botol, handuk bergaris, tanaman); eksterior cottage batten/jendela/
+   shutter/flower box; bola/disc cue12-15 kamera lebih dekat, tuas + badge
+   merah/biru terbaca, pipa merah/biru rapi ortogonal tidak lagi diagonal raksasa.
+   Aksi sinkron caption dicek per cue (batang turun karet nutup lubang air
+   berhenti cue6, tuas kiri panas/kanan dingin cue13/16, karet menipis + netes
+   cue14, disc keramik cue15, payoff lubang cue17).
+
+QC studio sandbox: 17 cue midpoint 1080x1920 di folder konten
+`studio-shots-mike-fix/` (+ contact-sheet.png, before-after.png vs
+`studio-shots-mike-before/`), readout total 02:15. Menu 3.1 Lirik VO Timeline:
+pill 17x "VO" saja tanpa fitted/amber, input start persis window transcript
+(0.0 ... 128.0, end hanya cue terakhir 135.2); VO Damar belum di VM, verifikasi
+nol pill amber final wajib setelah VO masuk.
+Kelemahan tersisa jujur: bola/disc dia 0,035m 1:1 tetap kecil (terbaca di
+close-up, bukan besar); dinding eksterior belakang cue3 masih cenderung polos
+stucco pada fase singkat; rivulet terlihat sebagai garis biru teratur di baju;
+Mike cue5-6/12-15 tidak tampil (close-up mekanisme, sesuai aksi caption);
+grafis belum rich merata sempurna di semua cue. VO manual Damar, render manual
+Damar; agen tidak dispatch GitHub Actions, tidak upload, tidak generate VO.
