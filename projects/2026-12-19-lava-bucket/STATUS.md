@@ -1,0 +1,75 @@
+# #9 lava-bucket — Why Scientists Scoop Lava Into a Bucket
+
+## Produksi sejak awal alur persis referensi 2026-12-20
+Sumber: Grasfam eS1ro5Fth3U, transkrip id-orig eS1ro5Fth3U.id-orig.vtt.
+Aturan: alur sama 100% urutannya dengan referensi, beda hanya grafis buatan
+sendiri; kalimat Inggris tulisan sendiri mengikuti makna tiap beat sedekat
+mungkin, bukan salinan/terjemahan kata per kata. Detail audit per cue:
+audit-alur-referensi.md di folder konten grasfam-lava-bucket-content.
+
+Deviasi naskah lama (11 cue, 127 kata, 68,4s) per cue:
+- Cue1 lama langsung payoff menyendok ke ember; sengaja mendekati lava cuma
+  buat mengambil sedikit hilang.
+- Cue2 lama suit/gloves/shield "not optional"; baju tahan api + sarung
+  tangan tebal + pelindung muka terkompres.
+- Cue3 lama menambah "steel bucket/drenched" yang tidak di referensi.
+- Cue4 lama peneliti + mau tahu magma baru naik ATAU ENGGAK terkompres,
+  sisi "atau enggak" hilang.
+- Cue5 lama cara mengukur kadar magnesium hilang.
+- Cue6 lama kristal karangan agen; referensi beku sebelum kadar magnesium
+  berubah, sebab langsung disiram hilang.
+- Cue7 lama payoff early warning dibocorkan di tengah; cuma demi sepotong
+  lava beku + cara ini kepakai waktu letusan hilang/terbalik.
+- Cue9 lama peneliti langsung ambil sampel pertama terkompres.
+- Cue10 lama sampel berikutnya naik + magma panas cair + belum sebulan
+  fountain 80m digabung terkompres.
+- Cue11 lama letusan tidak bisa dicegah hilang total; payoff sepotong lava
+  beku di ember terkompres.
+Naskah lama tidak dipakai apa adanya.
+
+Perbaikan: naskah baru 21 cue 233 kata mengikuti beat referensi persis
+urutannya (sengaja dekat lava Kilauea -> cuma ambil sedikit panas >1.100 ->
+baju tahan api sarung tangan tebal pelindung muka -> lava meleleh ke ember
+langsung siram air -> peneliti mau tahu magma baru naik atau enggak ->
+kadar magnesium diukur, makin tinggi makin panas makin baru -> langsung
+siram biar beku sebelum kadar berubah -> kelihatan nekat demi sepotong lava
+beku, cara kepakai letusan 2018 -> lava keluar tengah perumahan -> sampel
+pertama langsung, magnesium rendah magma lama puluhan tahun -> sampel
+berikutnya terus naik, magma baru panas cair naik -> belum sebulan sembur
+80m, ~700 rumah hancur -> letusan tidak bisa dicegah, magma baru ketahuan
+duluan dari lava beku di ember).
+- Durasi 68,4s (11 cue lama) -> 152,8s, window kata/1,6 + 0,3s jeda bulat
+  ke atas 0,2s.
+- Scene digenerate sejak awal brief alur persis: Gemini ahsiap480 Plus
+  Helium Sangat menyeluruh (menu Helium -> Tingkat penalaran -> Sangat
+  menyeluruh, screenshot Helium Tinggi), baris pertama persis
+  (send result as file .html), type camofox-agent --trace, kirim tombol
+  "Kirim pesan". Error Gemini 2x, attempt 3 berhasil, tidak turun Menengah.
+  124524 byte, node --check modul lolos (2.580 newline, bukan HTML satu
+  baris). Fix lokal: shader magma `n` dipakai di definisinya sendiri
+  diperbaiki mekanis (n0), shader error hilang di QC ulang cue5/6/15-21.
+  Console masih ada warning NaN PlaneGeometry berulang, frame tetap render.
+- Caption = lirik + tag SFX bracket pendek (3 tag/cue, maks 2 kata/tag)
+  21/21, elevenLabsText/ttsText kosong 21/21.
+- Rasio 1:1 meter di DIMS scene: scientist 1,75m, bucket 0,35x0,30m,
+  scoop 1,20m, channel 1,20m, sample 0,18m, jug 0,40m, rumah 5,0x7,0m
+  door 2,0m, road 6,0m, fountain 80m. Peneliti satu model utuh padat dalam
+  baju tahan api, sarung tangan mitten membulat tanpa jari terpisah, tanpa
+  tangan/jari segmented.
+- QC studio sandbox 21 frame midpoint cue studio-shots-flow/ (readout
+  02:32) + menu 3.1 pill VO saja 21/21, input start persis window baru
+  end 152,8. VO Damar belum masuk VM, verifikasi akhir nol pill amber
+  setelah VO masuk.
+- Lemah jujur: baju peneliti berusuk seperti Michelin/astronaut, cue2
+  peneliti kepotong tepi atas, cue4/9/10/21 bucket close-up kebesaran
+  memenuhi frame (rasio visual macro belum ketat), tanah cokelat flat
+  berstrip cue1/5, cue6/17 kolom magma krem seperti pilar lilin di strata
+  merah flat, cue7/8/16 disc magnesium seperti pizza merah kubus putih +
+  cone hijau segitiga, cue11 gelap kosong peneliti kecil, cue12/13
+  perumahan gelap rumah kecil, cue15 strata merah gelap magma lama nyaris
+  tak terbaca, cue18/20 fountain jet krem kurus rumah sangat kecil di kaki
+  (rasio 80m vs 5m benar tapi rumah tak terbaca), cue19 lava seperti slab
+  atap oranye. Grafis belum rich merata semua elemen, tapi alur/beat
+  terbaca dan manusia utuh tanpa segmented.
+- VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
+  tidak upload, tidak generate VO.
