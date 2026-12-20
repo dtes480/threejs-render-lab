@@ -1,0 +1,95 @@
+# #11 elevator — Why Elevators Almost Never Fall
+
+## Produksi sejak awal alur persis referensi 2026-12-20
+Sumber: transkrip Xu3mZPe68ao.id-orig.vtt di folder konten (tugas
+menyebut TikTok @cinemarecap, Damar: tetap ATM #11; file transkrip
+yang tersedia dan diaudit adalah Xu3mZPe68ao.id-orig.vtt).
+Aturan: alur sama 100% urutannya dengan referensi, beda hanya grafis
+buatan sendiri; kalimat Inggris tulisan sendiri mengikuti makna tiap
+beat sedekat mungkin, bukan salinan/terjemahan kata per kata. Detail
+audit per cue: audit-alur-referensi.md di folder konten
+grasfam-elevator-content.
+
+Deviasi naskah lama (11 cue, 130 kata, 69,6s) per cue:
+naskah lama (11 cue, 130 kata, 69,6s) per cue
+- Cue1 lama langsung payoff lantai 30 kabel putus kabin diam; bayangin
+  kamu di lift + tiba-tiba sebagai hook bertahap hilang, joke malu
+  sudah teriak duluan + tawa hilang total.
+- Cue2 lama 4-8 kabel + satu kuat digabung; beat bukan satu kabel
+  tersendiri dan putus satu sisanya santai megang hilang.
+- Cue3 lama matikan listrik + pegas jepit rem + listrik buka rem
+  digabung payoff-first; iseng lagi, jatuh enggak juga, rem langsung
+  ngunci mau kabur ke mana + tawa hilang.
+- Cue4 lama potong semua kabel jatuh sebentar dekat, tapi masih belum
+  puas sebagai eskalasi hilang.
+- Cue5 lama governor kabel sendiri + 15% ngunci digabung; ikut jalan
+  sama kabin dan kelewat cepat bertahap terkompres.
+- Cue6 lama kabel terkunci narik baji rel berhenti tanpa listrik
+  digabung; rem pengaman di bawah kabin, baji jepit rel kiri-kanan,
+  tanpa nunggu teknisi sebagai beat tersendiri hilang.
+- Cue7 lama 1854 Otis kapak turun sedikit digabung; bukan teknologi
+  baru, naik lift buatannya, di depan orang banyak, penonton
+  jantungan + tawa hilang.
+- Cue8 lama lift kosong naik counterweight lebih berat digabung; yang
+  lucu lebih gampang naik daripada jatuh, sengaja dibikin, kalau rem
+  gagal melayang ke atas bertahap terkompres.
+- Cue9 lama 1945 pesawat putus governor+kabin digabung; pernah ada
+  yang beneran jatuh? pernah, sebagai pertanyaan transisi hilang,
+  nabrak Empire State Building terkompres.
+- Cue10 lama jatuh 75 lantai operator selamat dekat.
+- Cue11 lama payoff lapisan kebanyakan tanpa listrik diganti generik
+  thirty floors up; enggak digantung satu tali doang bertahap dan
+  CTA pernah terjebak di lift tulis komentar hilang total.
+Naskah lama tidak dipakai apa adanya.
+
+Perbaikan: naskah baru 30 cue 300 kata mengikuti beat referensi persis
+urutannya (bayangin lantai 30 tali putus -> film terjun bebas teriak
+-> aslinya diam malu teriak duluan -> tali 4-8 bukan satu -> satu
+tali kuat nahan kabin -> putus satu sisanya santai -> iseng matikan
+listrik jatuh enggak -> rem pegas, listrik membuka rem -> listrik
+mati rem ngunci mau kabur ke mana -> belum puas putus semua tali ->
+jatuh cuma sebentar -> governor tali sendiri ikut kabin -> 15%
+kelewat cepat governor ngunci -> narik rem pengaman bawah kabin ->
+baji jepit rel kiri-kanan berhenti -> tanpa listrik tanpa teknisi ->
+1854 Otis naik lift buatannya -> kapak di depan orang banyak ->
+turun sedikit penonton jantungan -> lift kosong lebih gampang naik
+-> counterweight sengaja lebih berat -> rem gagal melayang ke atas
+-> pernah jatuh 1945 pesawat nabrak Empire State -> motong tali
+governor lalu kabin -> rem pengaman gagal jatuh 75 lantai ->
+operator selamat -> berlapis kebanyakan tanpa listrik -> pernah
+terjebak tulis komentar).
+- Durasi 69,6s (11 cue lama) -> 198,0s, window kata/1,6 + 0,3s jeda
+  bulat ke atas 0,2s per cue.
+- Scene generate Gemini ahsiap480 Plus Helium Sangat menyeluruh,
+  baris pertama persis (send result as file .html), type
+  camofox-agent --trace, kirim persis "Kirim pesan", menu
+  Helium -> Tingkat penalaran -> Sangat menyeluruh. Error Gemini
+  4x, attempt 5 berhasil, tidak turun Menengah. Hasil 99.616 char
+  wrapper Python html=r'''...''' di-unwrap lokal jadi 98.240 byte,
+  fix lokal kamera shaft/governor/brake/Otis lebih dekat dan cue15
+  keluar geometri, node --check modul lolos.
+- Caption text = lirik + tag SFX bracket pendek maks ~4 kata 30/30,
+  elevenLabsText/ttsText kosong 30/30 (map rawCues), sfxCues tag sama.
+- Rasio DIMS 1:1 meter: passenger 1,75m satu model utuh mitten tanpa
+  jari segmented, cabin 1,60x2,30x1,40m, door 0,90x2,10m, floor
+  3,20m, shaft 2,20x2,00m, cable dia 0,013m, counterweight
+  0,80x2,40m, sheave dia 0,65m, motor 0,90m, brake dia 0,45m,
+  governor dia 0,35m, rail 0,09m, wedge 0,12m, buffer 0,60m, Otis
+  platform 1,80x1,20m.
+- QC studio sandbox: 30 frame midpoint cue studio-shots-flow/
+  (readout 03:18, caption sinkron) + menu-3.1-lirik-vo.png: pill VO
+  saja 30/30, input start persis window baru, end terakhir 198,0.
+  VO Damar belum masuk VM, verifikasi akhir nol pill amber/fitted
+  wajib setelah VO masuk.
+- Kelemahan jujur: slab lantai kabin dominan dan passenger tampak
+  separuh tenggelam di beberapa cue shaft, latar shaft biru gelap
+  flat, counterweight slab perak/emas kebesaran cue21-23, brake disc
+  macro cue4/8/9, governor cue13/14 gelap kosong kotak oranye kecil,
+  cue15/16 kotak cokelat macro baji/rel tak terbaca, Otis cue18
+  tampak belakang platform kayu abstrak, cue20 lengan mitten besar
+  kepotong, cue29 separuh atas hitam, tower cue24/25 terbaca tapi
+  pesawat tak terlihat di midpoint. Rich/1:1 belum lolos penuh di
+  semua elemen; diterima apa adanya untuk render/VO manual Damar,
+  bukan diklaim rich penuh.
+- VO + render manual Damar. Tanpa dispatch GitHub Actions, tanpa
+  upload, tanpa generate VO. Konten lain tidak disentuh.

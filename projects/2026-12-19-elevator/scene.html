@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Why Elevators Almost Never Fall</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #090e16;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    #app-shell {
+      position: relative; width: 100%; height: 100%;
+      overflow: hidden; background: #162133;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    #physics-hud {
+      display: none !important;
+      position: absolute; top: 12%; right: 6%; z-index: 22; pointer-events: none;
+      background: rgba(18,25,38,.72); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.2); border-radius: 11px;
+      padding: 7px 11px; color: #f1f5f9; font-size: 10.5px; line-height: 1.42;
+      font-variant-numeric: tabular-nums; min-width: 132px;
+    }
+    .phys-row { display: flex; justify-content: space-between; gap: 10px; }
+    .phys-label { color: #cbd5e1; font-weight: 500; }
+    .phys-val { font-weight: 700; color: #7dd3fc; }
+    .phys-val.ok { color: #86efac; }
+    .phys-val.warn { color: #fde68a; }
+    .phys-val.crit { color: #fca5a5; }
+    #flash-overlay {
+      position: absolute; inset: 0; background: #eef6ff;
+      opacity: 0; pointer-events: none; z-index: 18;
+    }
+    #callouts-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 25; overflow: hidden;
+      display: none !important;
+    }
+    #caption-bar {
+      position: absolute; left: 5%; right: 5%; bottom: 16%; z-index: 26;
+      pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    #lower-third {
+      padding: 2px 10px; border-radius: 999px;
+      background: rgba(12,18,29,.62); color: #fde68a;
+      font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      border: 1px solid rgba(253,230,138,.28);
+    }
+    #caption-text {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(16,22,34,.72) 0%, rgba(10,14,22,.84) 100%);
+      backdrop-filter: blur(12px) saturate(130%); -webkit-backdrop-filter: blur(12px) saturate(130%);
+      color: #f8fafc; font-size: 12.5px; line-height: 1.4; font-weight: 600; letter-spacing: .01em;
+      padding: 8px 13px; border-radius: 13px;
+      border: 1px solid rgba(255,255,255,.16); text-align: center;
+      box-shadow: 0 8px 22px rgba(8,12,20,.34);
+    }
+    .cap-accent { color: #fde68a; font-weight: 700; }
+    .cap-sfx { color: #38bdf8; font-weight: 700; font-style: italic; }
+    #watermark-pill {
+      margin-top: 2px; padding: 2px 9px; border-radius: 999px;
+      background: rgba(12,16,24,.58); color: rgba(241,245,249,.88);
+      font-size: 9px; font-weight: 600; letter-spacing: .02em;
+      border: 1px solid rgba(255,255,255,.14); pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <canvas id="gl-canvas"></canvas>
+    <div id="flash-overlay"></div>
+    <div id="physics-hud">
+      <div class="phys-row"><span id="lbl-m1" class="phys-label">Metric1:</span><span id="ph-m1" class="phys-val">0.0</span></div>
+      <div class="phys-row"><span id="lbl-m2" class="phys-label">Metric2:</span><span id="ph-m2" class="phys-val">0.0</span></div>
+      <div class="phys-row"><span id="lbl-m3" class="phys-label">Metric3:</span><span id="ph-m3" class="phys-val">0 RPM</span></div>
+      <div class="phys-row"><span id="lbl-out" class="phys-label">Output:</span><span id="ph-out" class="phys-val ok">0.00 kW</span></div>
+    </div>
+    <div id="callouts-layer"></div>
+    <div id="caption-bar">
+      <div id="lower-third">Why Elevators Almost Never Fall</div>
+      <div id="caption-text"></div>
+      <div id="watermark-pill">@wildwarningnew</div>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const TOTAL_DURATION = 198.0;
+    const rawCues = [
+      [0.0, 'curious', 'Imagine riding an elevator at floor thirty, when something snaps above. [cable snapping] [metal creaking] [cabin humming]'],
+      [7.2, 'dramatic', 'Its cable breaks; movies show screaming free fall downward. [cable whipping] [wind rushing] [distant screaming]'],
+      [13.2, 'playful', 'Reality? Cabin stays put, leaving you embarrassed for screaming first. [cabin creaking] [awkward silence] [cables humming]'],
+      [19.8, 'serious', 'Elevators usually hang from four to eight cables, never one. [cables humming] [sheave turning] [motor humming]'],
+      [26.4, 'serious', 'Even one cable alone can usually hold the whole cabin. [steel straining] [cable creaking] [cabin humming]'],
+      [33.0, 'calm', 'Snap one cable; the remaining cables calmly keep holding it. [cable snapping] [metal pinging] [cables creaking]'],
+      [39.6, 'playful', 'Still playful? Cut all power; surely it falls now, right? [switch clicking] [power humming] [lights buzzing]'],
+      [46.2, 'serious', 'Nope. Springs clamp the motor brake shut by default always. [springs clamping] [brake squealing] [metal thudding]'],
+      [52.8, 'curious', 'Electricity normally works to hold that brake open instead. [electromagnet humming] [calipers clicking] [motor turning]'],
+      [58.8, 'playful', 'Power dies, brake locks instantly; where could it run anyway? [power cutting] [brake clamping] [cabin thudding]'],
+      [65.4, 'dramatic', 'Still unsatisfied? Cut every hoist cable at once together now. [cables severing] [metal snapping] [wind rushing]'],
+      [72.0, 'dramatic', 'Now cabin truly falls, but only for a brief moment. [cabin whooshing] [rails screeching] [wind rushing]'],
+      [78.6, 'curious', 'A governor rides along, using its own separate cable loop. [governor spinning] [cable humming] [flyweights whirring]'],
+      [85.2, 'dramatic', 'Falling roughly fifteen percent too fast makes governor lock tight. [governor whirring] [jaw clamping] [metal clicking]'],
+      [91.8, 'serious', 'Its locked cable yanks safety gear beneath the cabin floor. [cable yanking] [linkage clanking] [metal rattling]'],
+      [98.4, 'dramatic', 'Steel wedges bite both guide rails; cabin stops right there. [wedges biting] [rails screeching] [sparks crackling]'],
+      [105.0, 'calm', 'No electricity needed, and no waiting for a technician either. [metal settling] [cabin creaking] [quiet humming]'],
+      [111.6, 'curious', 'This is hardly new: eighteen fifty-four, Elisha Otis demonstrated it. [crowd murmuring] [wood creaking] [hall echoing]'],
+      [118.8, 'dramatic', 'He rode his platform, then axed its rope before crowds. [axe chopping] [rope snapping] [crowd gasping]'],
+      [125.4, 'playful', 'Platform dropped slightly while watching spectators nearly had heart attacks. [platform thudding] [crowd gasping] [rope creaking]'],
+      [132.0, 'playful', 'Funny twist: empty elevators rise more easily than fall downward. [cables humming] [counterweight sliding] [cabin rising]'],
+      [138.6, 'serious', 'Their counterweight is deliberately heavier than the empty cabin itself. [plates clanking] [cables creaking] [sheave turning]'],
+      [145.2, 'curious', 'If brakes failed, cabin would tend floating upward slowly instead. [brake releasing] [cabin rising] [cables humming]'],
+      [151.8, 'serious', 'Has one truly fallen before? Yes, in nineteen forty-five. [city ambience] [wind blowing] [distant traffic]'],
+      [158.4, 'dramatic', 'A plane struck the Empire State Building hard that year. [plane roaring] [building rumbling] [debris falling]'],
+      [165.0, 'dramatic', 'It severed governor cable first, then the cabin cables too. [cables severing] [metal snapping] [linkage rattling]'],
+      [171.6, 'dramatic', 'Safety gear could not work; elevator fell seventy-five floors. [cabin whooshing] [markers ticking] [wind rushing]'],
+      [178.2, 'calm', 'Yet somehow, its operator survived that terrifying fall below alive. [buffers compressing] [metal groaning] [doors opening]'],
+      [184.8, 'calm', 'So layers guard you, mostly without needing electricity at all. [mechanisms clicking] [brake clamping] [cables humming]'],
+      [191.4, 'playful', 'Ever been trapped inside an elevator? Tell us comments below. [cabin humming] [doors chiming] [cables creaking]']
+    ];
+    const fmtT = s => {
+      const m = Math.floor(s / 60), r = Math.floor(s % 60);
+      return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+    };
+    const captions = rawCues.map((c, i) => {
+      const o = { time: c[0], state: c[1], text: c[2], elevenLabsText: '', ttsText: '' };
+      if (i === rawCues.length - 1) o.end = 198.0;
+      return o;
+    });
+    const sfxCues = [];
+    rawCues.forEach(c => {
+      const tags = c[2].match(/\[[^\]]+\]/g) || [];
+      tags.forEach(tag => sfxCues.push({ time: c[0], sfx: tag }));
+    });
+    const sceneLabels = [
+      'Hook: Floor 30 Snap','Movie Free Fall','Reality: Still Cabin','Six Hoist Cables','One Cable Holds',
+      'Snap One Cable','Cut All Power','Springs Clamp Brake','Electromagnet Holds Open','Power Dies Brake Locks',
+      'Cut Every Cable','Brief Free Fall','Overspeed Governor','15% Overspeed Lock','Safety Linkage Yanks',
+      'Steel Wedges Bite','No Electricity Needed','1854 Elisha Otis','Axe Cuts Rope','Slight Drop Crowd Gasps',
+      'Empty Cabin Rises','Heavier Counterweight','Brake Fail Float Up','1945 Skyscraper','Plane Strikes Tower',
+      'Governor Cable Severed','75-Floor Fall','Operator Survives Pit','Safety Layers Highlight','Loop: Floor 30 Calm'
+    ];
+    const CONTENT_DATA = {
+      meta: {
+        totalDuration: TOTAL_DURATION,
+        title: 'Why Elevators Almost Never Fall',
+        watermark: '@wildwarningnew'
+      },
+      scenes: rawCues.map((c, i) => ({ time: c[0], label: `${fmtT(c[0])} — ${i + 1}. ${sceneLabels[i]}` })),
+      sfxCues,
+      captions,
+      fullVoiceoverScript: ''
+    };
+    CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+
+    const DIMS = {
+      passH: 1.75, cabW: 1.60, cabH: 2.30, cabD: 1.40,
+      doorW: 0.90, doorH: 2.10, floorH: 3.20,
+      shaftW: 2.20, shaftD: 2.00, cableD: 0.013,
+      cwW: 0.80, cwH: 2.40, cwD: 0.18,
+      sheaveD: 0.65, motorL: 0.90, motorD: 0.50,
+      brakeD: 0.45, govD: 0.35, railW: 0.09,
+      wedgeS: 0.12, bufH: 0.60,
+      otisW: 1.80, otisD: 1.20, axeL: 0.80,
+      towerFloorH: 3.20, xrayTriggerRadius: 0.01
+    };
+
+    const shell = document.getElementById('app-shell');
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.16;
+    renderer.localClippingEnabled = false;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#182436');
+    scene.fog = new THREE.FogExp2('#1c2a40', 0.012);
+
+    const camera = new THREE.PerspectiveCamera(42, 9 / 16, 0.05, 320);
+    camera.position.set(0.5, 2.35, 8.6);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enabled = false;
+    controls.enableDamping = true;
+
+    function heightCanvasToNormalAndAOTextures(heightCanvas, strength = 2.2, repeatX = 1, repeatY = 1) {
+      const w = heightCanvas.width, h = heightCanvas.height;
+      const src = heightCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const nC = document.createElement('canvas'); nC.width = w; nC.height = h;
+      const nCtx = nC.getContext('2d'); const nImg = nCtx.createImageData(w, h);
+      const aC = document.createElement('canvas'); aC.width = w; aC.height = h;
+      const aCtx = aC.getContext('2d'); const aImg = aCtx.createImageData(w, h);
+      const sp = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = sp(x-1,y-1), t = sp(x,y-1), tr = sp(x+1,y-1);
+          const l = sp(x-1,y), c = sp(x,y), r = sp(x+1,y);
+          const bl = sp(x-1,y+1), b = sp(x,y+1), br = sp(x+1,y+1);
+          let nx = -((tr + 2*r + br) - (tl + 2*l + bl)) * strength;
+          let ny = -((bl + 2*b + br) - (tl + 2*t + tr)) * strength;
+          let nz = 1.0; const inv = 1 / Math.hypot(nx, ny, nz);
+          nx *= inv; ny *= inv; nz *= inv;
+          const i = (y * w + x) * 4;
+          nImg.data[i] = Math.round((nx*0.5+0.5)*255);
+          nImg.data[i+1] = Math.round((ny*0.5+0.5)*255);
+          nImg.data[i+2] = Math.round((nz*0.5+0.5)*255);
+          nImg.data[i+3] = 255;
+          const avg = (tl+t+tr+l+r+bl+b+br)/8;
+          const ao = Math.round(THREE.MathUtils.clamp(1 - Math.max(0, avg - c)*2.4, 0.42, 1)*255);
+          aImg.data[i] = aImg.data[i+1] = aImg.data[i+2] = ao; aImg.data[i+3] = 255;
+        }
+      }
+      nCtx.putImageData(nImg, 0, 0); aCtx.putImageData(aImg, 0, 0);
+      const normalMap = new THREE.CanvasTexture(nC), aoMap = new THREE.CanvasTexture(aC);
+      [normalMap, aoMap].forEach(tex => {
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.anisotropy = 8; tex.needsUpdate = true;
+      });
+      return { normalMap, aoMap };
+    }
+
+    const blockerMeshes = [], layer1XRayMaterials = [], layer2XRayMaterials = [];
+    function getTerrainHeight() { return -8.0; }
+    function registerXRayMaterial(mat, layer = 1, rimHex = '#38bdf8') {
+      const uniforms = { uXRayFactor: { value: 0 }, uXRayRimColor: { value: new THREE.Color(rimHex) } };
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uXRayFactor = uniforms.uXRayFactor;
+        shader.uniforms.uXRayRimColor = uniforms.uXRayRimColor;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float uXRayFactor;\nuniform vec3 uXRayRimColor;')
+          .replace('#include <dithering_fragment>', 'if(uXRayFactor>0.01){vec3 vd=normalize(vViewPosition);float f=pow(1.0-abs(dot(normalize(vNormal),vd)),2.2);gl_FragColor.rgb=mix(gl_FragColor.rgb,uXRayRimColor*(0.4+f*1.4),uXRayFactor*(0.35+f*0.65));gl_FragColor.a=mix(gl_FragColor.a,clamp(0.1+f*0.6,0.1,0.8),uXRayFactor);} #include <dithering_fragment>');
+      };
+      const entry = { mat, uniforms, baseOpacity: mat.opacity !== undefined ? mat.opacity : 1 };
+      (layer === 1 ? layer1XRayMaterials : layer2XRayMaterials).push(entry);
+      return mat;
+    }
+    function applyXRayState(l1, l2 = 0) {
+      [[layer1XRayMaterials, l1], [layer2XRayMaterials, l2]].forEach(([arr, rf]) => {
+        const f = THREE.MathUtils.clamp(rf, 0, 1);
+        for (let i = 0; i < arr.length; i++) {
+          arr[i].uniforms.uXRayFactor.value = f;
+          arr[i].mat.transparent = f > 0.01 || arr[i].baseOpacity < 1;
+          arr[i].mat.depthWrite = f < 0.08 && arr[i].baseOpacity >= 0.99;
+        }
+      });
+    }
+    function createExplainerArrow() { return new THREE.Group(); }
+    function enforceCameraClearance(p) { return p; }
+
+    // Procedural PBR canvas texture suite (low repeat 1-3, crisp formwork/grain/braids)
+    const seeded = (s => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646)(4219);
+    function mkTex(w, h, fn, rx = 1, ry = 1, ns = 2.0, makeN = true) {
+      const a = document.createElement('canvas'); a.width = w; a.height = h;
+      const hc = document.createElement('canvas'); hc.width = w; hc.height = h;
+      const ctx = a.getContext('2d'), hctx = hc.getContext('2d');
+      fn(ctx, hctx, w, h);
+      const map = new THREE.CanvasTexture(a);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(rx, ry); map.anisotropy = 8;
+      if (!makeN) return { map };
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, ns, rx, ry);
+      return { map, normalMap, aoMap };
+    }
+    function mkFloorLabel(num) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+      const g = c.getContext('2d');
+      g.fillStyle = '#181c24'; g.fillRect(0, 0, 128, 64);
+      g.strokeStyle = '#c89e4e'; g.lineWidth = 4; g.strokeRect(4, 4, 120, 56);
+      g.fillStyle = '#ffbe4f'; g.font = 'bold 38px monospace';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(num), 64, 34);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    // Concrete formwork walls (low repeat so never speckled wallpaper)
+    const concTex = mkTex(256, 256, (c, h, w, H) => {
+      c.fillStyle = '#737673'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#808080'; h.fillRect(0, 0, w, H);
+      for (let i = 0; i < 4; i++) {
+        const y = i * 64;
+        const v = 104 + Math.floor((seeded() - 0.5) * 14);
+        c.fillStyle = `rgb(${v},${v+1},${v-1})`; c.fillRect(0, y, w, 63);
+        c.fillStyle = 'rgba(42,44,42,.45)'; c.fillRect(0, y, w, 2);
+        h.fillStyle = '#383838'; h.fillRect(0, y, w, 2);
+        for (let k = 0; k < 2; k++) {
+          const x = 64 + k * 128;
+          c.fillStyle = 'rgba(38,40,38,.5)';
+          c.beginPath(); c.arc(x, y + 32, 4, 0, 6.28); c.fill();
+          h.fillStyle = '#202020'; h.beginPath(); h.arc(x, y + 32, 4, 0, 6.28); h.fill();
+        }
+      }
+      for (let i = 0; i < 90; i++) {
+        const x = seeded() * w, y = seeded() * H, r = 6 + seeded() * 20;
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, seeded() > 0.5 ? 'rgba(92,94,88,.14)' : 'rgba(54,56,52,.13)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      // Vertical rebar/stain streaks
+      for (let i = 0; i < 16; i++) {
+        const x = seeded() * w;
+        c.fillStyle = 'rgba(65,58,48,.12)'; c.fillRect(x, 0, 2 + seeded() * 4, H);
+      }
+    }, 1, 2, 1.8);
+
+    // Brushed stainless steel (doors, trim)
+    const ssTex = mkTex(256, 256, (c, h, w, H) => {
+      const gr = c.createLinearGradient(0, 0, w, H);
+      gr.addColorStop(0, '#c7cfd6'); gr.addColorStop(0.5, '#aeb8c2'); gr.addColorStop(1, '#c3cbd3');
+      c.fillStyle = gr; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#808080'; h.fillRect(0, 0, w, H);
+      for (let i = 0; i < 240; i++) {
+        const x = seeded() * w, a = 0.06 + seeded() * 0.1;
+        c.fillStyle = seeded() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(60,70,82,${a})`;
+        c.fillRect(x, 0, 1, H);
+        const hv = 110 + Math.floor(seeded() * 36);
+        h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(x, 0, 1, H);
+      }
+    }, 1, 1, 0.9);
+
+    // Walnut wood veneer panels (cabin interior)
+    const woodTex = mkTex(256, 256, (c, h, w, H) => {
+      c.fillStyle = '#6f4629'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#808080'; h.fillRect(0, 0, w, H);
+      for (let x = 0; x < w; x += 2) {
+        const wave = Math.sin(x * 0.09) * 10 + Math.cos(x * 0.23) * 5;
+        const r = THREE.MathUtils.clamp(108 + wave + (seeded() - 0.5) * 12, 72, 138);
+        c.fillStyle = `rgb(${r|0},${(r*0.63)|0},${(r*0.36)|0})`; c.fillRect(x, 0, 2, H);
+        const hv = 115 + (wave * 2) | 0;
+        h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(x, 0, 2, H);
+      }
+      [64, 128, 192].forEach(px => {
+        c.fillStyle = 'rgba(32,18,8,.55)'; c.fillRect(px, 0, 2, H);
+        h.fillStyle = '#202020'; h.fillRect(px, 0, 2, H);
+      });
+    }, 1, 1, 1.4);
+
+    // Oak plank floor (1854 Otis hall & platform)
+    const oakTex = mkTex(256, 256, (c, h, w, H) => {
+      c.fillStyle = '#8a6239'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#808080'; h.fillRect(0, 0, w, H);
+      for (let i = 0; i < 6; i++) {
+        const y = i * (H / 6);
+        const shade = 0.88 + seeded() * 0.22;
+        c.fillStyle = `rgb(${(138*shade)|0},${(96*shade)|0},${(56*shade)|0})`;
+        c.fillRect(0, y, w, H / 6 - 2);
+        c.fillStyle = 'rgba(38,24,10,.6)'; c.fillRect(0, y, w, 2);
+        h.fillStyle = '#282828'; h.fillRect(0, y, w, 2);
+        for (let s = 0; s < 16; s++) {
+          const sy = y + 3 + seeded() * (H / 6 - 6);
+          c.fillStyle = 'rgba(70,42,20,.25)'; c.fillRect(0, sy, w, 1.2);
+        }
+        [14, w - 14].forEach(nx => {
+          c.fillStyle = '#2a2118'; c.beginPath(); c.arc(nx, y + H / 12, 2.5, 0, 6.28); c.fill();
+        });
+      }
+    }, 2, 2, 1.8);
+
+    // Cabin marble tile floor
+    const tileTex = mkTex(256, 256, (c, h, w, H) => {
+      c.fillStyle = '#2d3238'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#404040'; h.fillRect(0, 0, w, H);
+      const n = 4, s = w / n;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const dark = (x + y) % 2 === 0;
+        c.fillStyle = dark ? '#343a42' : '#d7d2c6';
+        c.fillRect(x * s + 3, y * s + 3, s - 6, s - 6);
+        h.fillStyle = '#d0d0d0'; h.fillRect(x * s + 3, y * s + 3, s - 6, s - 6);
+        for (let v = 0; v < 4; v++) {
+          c.strokeStyle = dark ? 'rgba(200,205,212,.14)' : 'rgba(90,85,78,.14)';
+          c.lineWidth = 1.5; c.beginPath();
+          c.moveTo(x*s + seeded()*s, y*s + 4);
+          c.quadraticCurveTo(x*s + seeded()*s, y*s + s*0.5, x*s + seeded()*s, y*s + s - 4);
+          c.stroke();
+        }
+      }
+    }, 1, 1, 1.6);
+
+    // Braided steel cable strands
+    const cableTex = mkTex(128, 256, (c, h, w, H) => {
+      c.fillStyle = '#454d57'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#303030'; h.fillRect(0, 0, w, H);
+      c.lineWidth = 11; h.lineWidth = 11;
+      for (let i = -8; i < 20; i++) {
+        const y0 = i * 24;
+        c.strokeStyle = i % 2 === 0 ? '#909aa6' : '#6a7480';
+        c.beginPath(); c.moveTo(-20, y0); c.lineTo(w + 20, y0 + 96); c.stroke();
+        h.strokeStyle = i % 2 === 0 ? '#e0e0e0' : '#969696';
+        h.beginPath(); h.moveTo(-20, y0); h.lineTo(w + 20, y0 + 96); h.stroke();
+      }
+    }, 1, 3, 3.0);
+
+    // Hemp rope texture (Otis 1854)
+    const ropeTex = mkTex(128, 256, (c, h, w, H) => {
+      c.fillStyle = '#8b7148'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#404040'; h.fillRect(0, 0, w, H);
+      c.lineWidth = 15; h.lineWidth = 15;
+      for (let i = -8; i < 20; i++) {
+        const y0 = i * 24;
+        c.strokeStyle = i % 2 === 0 ? '#c3a46c' : '#a0824f';
+        c.beginPath(); c.moveTo(-16, y0); c.lineTo(w + 16, y0 + 84); c.stroke();
+        h.strokeStyle = '#d8d8d8';
+        h.beginPath(); h.moveTo(-16, y0); h.lineTo(w + 16, y0 + 84); h.stroke();
+      }
+    }, 1, 3, 2.8);
+
+    // Machined brake disc radial grooves
+    const discTex = mkTex(256, 256, (c, h, w, H) => {
+      c.fillStyle = '#9aa3ad'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#888888'; h.fillRect(0, 0, w, H);
+      for (let r = 18; r < 126; r += 3) {
+        c.strokeStyle = r % 6 === 0 ? 'rgba(240,245,250,.22)' : 'rgba(55,62,72,.28)';
+        c.lineWidth = 1.2; c.beginPath(); c.arc(128, 128, r, 0, 6.28); c.stroke();
+        h.strokeStyle = r % 6 === 0 ? '#aaaaaa' : '#646464';
+        h.beginPath(); h.arc(128, 128, r, 0, 6.28); h.stroke();
+      }
+      // Ventilation hole rings
+      for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 6;
+        [76, 98].forEach(rad => {
+          const px = 128 + Math.cos(a + (rad > 80 ? 0.14 : 0)) * rad;
+          const py = 128 + Math.sin(a + (rad > 80 ? 0.14 : 0)) * rad;
+          c.fillStyle = '#252a30'; c.beginPath(); c.arc(px, py, 4.5, 0, 6.28); c.fill();
+          h.fillStyle = '#101010'; h.beginPath(); h.arc(px, py, 4.5, 0, 6.28); h.fill();
+        });
+      }
+    }, 1, 1, 2.0);
+
+    // Cast iron stipple (motor, sheave, calipers)
+    const ironTex = mkTex(128, 128, (c, h, w, H) => {
+      c.fillStyle = '#363d46'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#808080'; h.fillRect(0, 0, w, H);
+      for (let i = 0; i < 420; i++) {
+        const x = seeded() * w, y = seeded() * H, r = 1 + seeded() * 2.5;
+        const v = 50 + Math.floor(seeded() * 28);
+        c.fillStyle = `rgb(${v},${v+5},${v+10})`; c.fillRect(x, y, r, r);
+        const hv = 100 + Math.floor(seeded() * 55);
+        h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(x, y, r, r);
+      }
+    }, 2, 2, 1.4);
+
+    // Limestone Art-Deco facade (1945 tower)
+    const stoneTex = mkTex(256, 256, (c, h, w, H) => {
+      c.fillStyle = '#aea596'; c.fillRect(0, 0, w, H);
+      h.fillStyle = '#909090'; h.fillRect(0, 0, w, H);
+      for (let x = 0; x < 8; x++) {
+        const px = x * 32;
+        c.fillStyle = x % 2 === 0 ? '#b7aea0' : '#9f9687';
+        c.fillRect(px, 0, 12, H);
+        h.fillStyle = '#b4b4b4'; h.fillRect(px, 0, 12, H);
+        // Window columns
+        for (let y = 0; y < 8; y++) {
+          const py = y * 32 + 5;
+          const lit = seeded() > 0.72;
+          c.fillStyle = lit ? '#d9be83' : '#2f3a47';
+          c.fillRect(px + 14, py, 14, 22);
+          c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(px + 14, py, 14, 4);
+          h.fillStyle = '#282828'; h.fillRect(px + 14, py, 14, 22);
+        }
+      }
+    }, 1, 2, 2.0);
+
+    // Shared PBR materials library
+    const M = {
+      conc: new THREE.MeshStandardMaterial({ map: concTex.map, normalMap: concTex.normalMap, aoMap: concTex.aoMap, roughness: 0.90, metalness: 0.04 }),
+      concDark: new THREE.MeshStandardMaterial({ map: concTex.map, normalMap: concTex.normalMap, color: '#585c5b', roughness: 0.92, metalness: 0.04 }),
+      slab: new THREE.MeshStandardMaterial({ map: concTex.map, normalMap: concTex.normalMap, color: '#6b6f6d', roughness: 0.88, metalness: 0.06 }),
+      ss: new THREE.MeshStandardMaterial({ map: ssTex.map, normalMap: ssTex.normalMap, roughness: 0.28, metalness: 0.86 }),
+      ssTrim: new THREE.MeshStandardMaterial({ color: '#d0d7de', roughness: 0.22, metalness: 0.92 }),
+      wood: new THREE.MeshStandardMaterial({ map: woodTex.map, normalMap: woodTex.normalMap, roughness: 0.56, metalness: 0.04 }),
+      oak: new THREE.MeshStandardMaterial({ map: oakTex.map, normalMap: oakTex.normalMap, roughness: 0.72, metalness: 0.03 }),
+      tile: new THREE.MeshStandardMaterial({ map: tileTex.map, normalMap: tileTex.normalMap, roughness: 0.34, metalness: 0.08 }),
+      cable: new THREE.MeshStandardMaterial({ map: cableTex.map, normalMap: cableTex.normalMap, roughness: 0.34, metalness: 0.88, color: '#aeb7c2' }),
+      cableHi: new THREE.MeshStandardMaterial({ map: cableTex.map, normalMap: cableTex.normalMap, roughness: 0.24, metalness: 0.90, color: '#ffe5a0', emissive: '#e6901c', emissiveIntensity: 0.55 }),
+      govCable: new THREE.MeshStandardMaterial({ map: cableTex.map, normalMap: cableTex.normalMap, roughness: 0.30, metalness: 0.88, color: '#e2c26b' }),
+      rope: new THREE.MeshStandardMaterial({ map: ropeTex.map, normalMap: ropeTex.normalMap, roughness: 0.90, metalness: 0.02 }),
+      iron: new THREE.MeshStandardMaterial({ map: ironTex.map, normalMap: ironTex.normalMap, roughness: 0.46, metalness: 0.72 }),
+      ironBlue: new THREE.MeshStandardMaterial({ map: ironTex.map, normalMap: ironTex.normalMap, color: '#39556e', roughness: 0.44, metalness: 0.55 }),
+      disc: new THREE.MeshStandardMaterial({ map: discTex.map, normalMap: discTex.normalMap, roughness: 0.25, metalness: 0.90 }),
+      rail: new THREE.MeshStandardMaterial({ map: ssTex.map, normalMap: ssTex.normalMap, color: '#9ca5ae', roughness: 0.30, metalness: 0.88 }),
+      railDark: new THREE.MeshStandardMaterial({ color: '#454c55', roughness: 0.58, metalness: 0.68 }),
+      caliper: new THREE.MeshStandardMaterial({ color: '#d85020', roughness: 0.38, metalness: 0.45 }),
+      wedge: new THREE.MeshStandardMaterial({ color: '#d2dae2', roughness: 0.26, metalness: 0.92 }),
+      copper: new THREE.MeshStandardMaterial({ color: '#c8733c', roughness: 0.30, metalness: 0.88 }),
+      brass: new THREE.MeshStandardMaterial({ color: '#cfa54a', roughness: 0.26, metalness: 0.90 }),
+      yellow: new THREE.MeshStandardMaterial({ color: '#dfb132', roughness: 0.44, metalness: 0.30 }),
+      rubber: new THREE.MeshStandardMaterial({ color: '#1c2026', roughness: 0.88, metalness: 0.05 }),
+      stone: new THREE.MeshStandardMaterial({ map: stoneTex.map, normalMap: stoneTex.normalMap, roughness: 0.84, metalness: 0.06 }),
+      city: new THREE.MeshStandardMaterial({ color: '#48505c', roughness: 0.86, metalness: 0.08 }),
+      velvet: new THREE.MeshStandardMaterial({ color: '#7a222b', roughness: 0.88, metalness: 0.02 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: '#cbe3f5', roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.24, depthWrite: false }),
+      ledWarm: new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffcf80', emissiveIntensity: 1.5, roughness: 0.2 }),
+      ledRed: new THREE.MeshStandardMaterial({ color: '#ff6450', emissive: '#ff2b15', emissiveIntensity: 1.6, roughness: 0.2 }),
+      ledGrn: new THREE.MeshStandardMaterial({ color: '#64f59a', emissive: '#18cc62', emissiveIntensity: 1.6, roughness: 0.2 }),
+      spark: new THREE.MeshBasicMaterial({ color: '#ffd27a' }),
+      dust: new THREE.MeshBasicMaterial({ color: '#d8d2c6', transparent: true, opacity: 0.38, depthWrite: false })
+    };
+
+    // GLSL Gradient Sky Dome
+    const skyUni = {
+      uTop: { value: new THREE.Color('#0c1729') },
+      uBot: { value: new THREE.Color('#273b59') },
+      uHor: { value: new THREE.Color('#3b5575') }
+    };
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(220, 24, 16),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false, uniforms: skyUni,
+        vertexShader: 'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+        fragmentShader: 'varying vec3 vP;uniform vec3 uTop,uBot,uHor;void main(){float h=normalize(vP).y;vec3 c=mix(uHor,uTop,smoothstep(0.0,0.65,max(h,0.0)));c=mix(c,uBot,smoothstep(0.0,-0.4,min(h,0.0)));gl_FragColor=vec4(c,1.0);}'
+      })
+    );
+    scene.add(skyDome);
+
+    // 4-point cinema lighting + warm shaft & cabin practical lights
+    const hemi = new THREE.HemisphereLight('#b9d6f7', '#3a342e', 0.92);
+    scene.add(hemi);
+    const keyLight = new THREE.DirectionalLight('#fff2dc', 2.05);
+    keyLight.position.set(5.5, 9.5, 8.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1; keyLight.shadow.camera.far = 36;
+    keyLight.shadow.camera.left = -8; keyLight.shadow.camera.right = 8;
+    keyLight.shadow.camera.top = 12; keyLight.shadow.camera.bottom = -12;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+    scene.add(keyLight.target);
+    const rimLight = new THREE.DirectionalLight('#8ac4ff', 1.25);
+    rimLight.position.set(-5.0, 6.0, -4.5);
+    scene.add(rimLight);
+    const fillLight = new THREE.DirectionalLight('#ffcaa0', 0.45);
+    fillLight.position.set(-4.0, 1.0, 6.0);
+    scene.add(fillLight);
+
+    const shaftLightTop = new THREE.PointLight('#ffdca8', 11.0, 11, 1.6);
+    shaftLightTop.position.set(-0.1, 6.1, 0.85);
+    scene.add(shaftLightTop);
+    const shaftLightMid = new THREE.PointLight('#ffd6a0', 7.5, 9, 1.7);
+    shaftLightMid.position.set(0.25, 2.8, 1.45);
+    scene.add(shaftLightMid);
+    const otisLight = new THREE.PointLight('#ffe2aa', 28.0, 22, 1.4);
+    otisLight.position.set(28, 6.2, 4.5);
+    scene.add(otisLight);
+
+    // Helper: quick mesh creator with shadow flags
+    const box = (w, h, d, m, x=0, y=0, z=0, cs=true, rs=true) => {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      o.position.set(x, y, z); o.castShadow = cs; o.receiveShadow = rs; return o;
+    };
+    const cyl = (rt, rb, h, seg, m, x=0, y=0, z=0, cs=true) => {
+      const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+      o.position.set(x, y, z); o.castShadow = cs; o.receiveShadow = true; return o;
+    };
+    function mkHelix(r, len, turns, tubeR, mat) {
+      const pts = [];
+      const n = turns * 12;
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, a = u * turns * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * r, (u - 0.5) * len, Math.sin(a) * r));
+      }
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, tubeR, 8, false), mat);
+      m.castShadow = true; return m;
+    }
+
+    // ============ UNIFIED HUMAN BUILDER (ONE continuous solid silhouette, mitten hands, NO stick limbs) ============
+    function makeFaceTex() {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#e6b896'; g.fillRect(0, 0, 128, 128);
+      g.fillStyle = '#241c18';
+      g.beginPath(); g.ellipse(46, 56, 5, 6, 0, 0, 6.28); g.fill();
+      g.beginPath(); g.ellipse(82, 56, 5, 6, 0, 0, 6.28); g.fill();
+      g.strokeStyle = '#3a2a1e'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(35, 44); g.quadraticCurveTo(46, 40, 56, 44); g.stroke();
+      g.beginPath(); g.moveTo(72, 44); g.quadraticCurveTo(82, 40, 93, 44); g.stroke();
+      g.strokeStyle = '#9e624d'; g.lineWidth = 3.5;
+      g.beginPath(); g.arc(64, 80, 12, 0.2, Math.PI - 0.2); g.stroke();
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+    const faceTexShared = makeFaceTex();
+
+    function makeHuman({ coat = '#2f5d7c', pants = '#2c3138', skin = '#e6b896', hair = '#3d2b1f', hat = null, beard = false, scale = 1, showFace = true } = {}) {
+      const grp = new THREE.Group();
+      const cMat = new THREE.MeshStandardMaterial({ color: coat, roughness: 0.80, metalness: 0.04 });
+      const pMat = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.85, metalness: 0.03 });
+      const sMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.62, metalness: 0.02 });
+      const hMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.82, metalness: 0.02 });
+      const bMat = new THREE.MeshStandardMaterial({ color: '#242220', roughness: 0.72, metalness: 0.08 });
+
+      // Thick unified torso + pelvis + neck profile via LatheGeometry (0.82 -> 1.48 m)
+      const tPts = [
+        new THREE.Vector2(0.001, 0.78), new THREE.Vector2(0.145, 0.80),
+        new THREE.Vector2(0.155, 0.90), new THREE.Vector2(0.148, 1.06),
+        new THREE.Vector2(0.175, 1.24), new THREE.Vector2(0.205, 1.37),
+        new THREE.Vector2(0.160, 1.44), new THREE.Vector2(0.080, 1.47),
+        new THREE.Vector2(0.001, 1.48)
+      ];
+      const torso = new THREE.Mesh(new THREE.LatheGeometry(tPts, 20), cMat);
+      torso.scale.set(1.06, 1.0, 0.72);
+      torso.castShadow = torso.receiveShadow = true;
+      grp.add(torso);
+
+      // Smooth blended neck + head (crown at 1.75 m)
+      const headG = new THREE.Group(); headG.position.set(0, 1.45, 0);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.12, 16), sMat);
+      neck.position.y = 0.04; headG.add(neck);
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 18), showFace ? new THREE.MeshStandardMaterial({ map: faceTexShared, roughness: 0.62 }) : sMat);
+      skull.scale.set(0.92, 1.06, 0.96);
+      skull.position.y = 0.165; skull.rotation.y = -Math.PI * 0.5;
+      skull.castShadow = true; headG.add(skull);
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.124, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hMat);
+      hairCap.scale.set(0.95, 1.04, 1.02); hairCap.position.set(0, 0.175, -0.008); hairCap.rotation.x = -0.22;
+      headG.add(hairCap);
+      if (beard) {
+        const bd = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52), hMat);
+        bd.position.set(0, 0.135, 0.025); bd.scale.set(0.88, 1.02, 0.88); headG.add(bd);
+      }
+      if (hat === 'top') {
+        const brim = cyl(0.165, 0.165, 0.018, 18, bMat, 0, 0.25, 0);
+        const crown = cyl(0.112, 0.105, 0.18, 18, bMat, 0, 0.34, 0);
+        headG.add(brim, crown);
+      } else if (hat === 'cap') {
+        const crown = cyl(0.125, 0.122, 0.08, 18, cMat, 0, 0.245, 0);
+        const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.016, 14, 1, false, -0.9, 1.8), bMat);
+        visor.position.set(0, 0.215, 0.055); headG.add(crown, visor);
+      }
+      grp.add(headG);
+
+      // Helper for smooth thick tapered limb (deeply overlapping shoulder/hip)
+      function mkArm(side) {
+        const ag = new THREE.Group(); ag.position.set(side * 0.195, 1.35, 0);
+        const sh = new THREE.Mesh(new THREE.SphereGeometry(0.080, 14, 12), cMat); sh.castShadow = true; ag.add(sh);
+        const up = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.30, 14), cMat); up.position.y = -0.15; up.castShadow = true; ag.add(up);
+        const el = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), cMat); el.position.y = -0.29; ag.add(el);
+        const fa = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.044, 0.27, 14), cMat); fa.position.set(0, -0.42, 0.02); fa.rotation.x = -0.14; fa.castShadow = true; ag.add(fa);
+        // Smooth rounded mitten hand merged seamlessly into wrist (NO fingers!)
+        const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.049, 14, 12), sMat);
+        mitten.scale.set(0.86, 1.15, 0.68); mitten.position.set(0, -0.57, 0.04); mitten.castShadow = true; ag.add(mitten);
+        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), sMat);
+        thumb.position.set(-side * 0.032, -0.545, 0.055); ag.add(thumb);
+        return ag;
+      }
+      function mkLeg(side) {
+        const lg = new THREE.Group(); lg.position.set(side * 0.095, 0.85, 0);
+        const hip = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), pMat); hip.castShadow = true; lg.add(hip);
+        const th = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.070, 0.42, 14), pMat); th.position.y = -0.21; th.castShadow = true; lg.add(th);
+        const kn = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), pMat); kn.position.y = -0.42; lg.add(kn);
+        const cf = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.050, 0.39, 14), pMat); cf.position.y = -0.61; cf.castShadow = true; lg.add(cf);
+        const boot = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), bMat);
+        boot.scale.set(0.95, 0.64, 1.55); boot.position.set(0, -0.806, 0.045); boot.castShadow = true; lg.add(boot);
+        return lg;
+      }
+      const armL = mkArm(-1), armR = mkArm(1), legL = mkLeg(-1), legR = mkLeg(1);
+      grp.add(armL, armR, legL, legR);
+      if (scale !== 1) grp.scale.setScalar(scale);
+      return { grp, head: headG, armL, armR, legL, legR, torso };
+    }
+
+    // ============ MAIN DIORAMA GROUPS (EXACT NAMED PART GROUPS) ============
+    const shaftGroup = new THREE.Group();
+    const railsGroup = new THREE.Group();
+    const cabinGroup = new THREE.Group();
+    const hoistCablesGroup = new THREE.Group();
+    const machineGroup = new THREE.Group();
+    const counterweightGroup = new THREE.Group();
+    const governorGroup = new THREE.Group();
+    const safetyGearGroup = new THREE.Group();
+    const otisGroup = new THREE.Group();
+    const towerGroup = new THREE.Group();
+    scene.add(shaftGroup, railsGroup, machineGroup, counterweightGroup, governorGroup, cabinGroup, hoistCablesGroup, otisGroup, towerGroup);
+
+    // Key 1:1 coordinate anchors
+    const CAB_X = -0.15;      // cabin [-0.95, +0.65] (width 1.60)
+    const L_RAIL_X = -1.01;   // left T-rail blade tip
+    const R_RAIL_X = 0.67;    // right T-rail blade tip
+    const CW_X = 0.96;        // counterweight center [+0.87, +1.05]
+    const SHEAVE_X = 0.175;   // left tangent = 0.175-0.325 = -0.15 (CAB_X!), right tangent = +0.50
+    const SHEAVE_Y = 5.18;
+    const DEF_X = 0.76, DEF_Y = 4.78, DEF_R = 0.20; // right tangent = 0.76+0.20 = 0.96 (CW_X!)
+    const GOV_X = -0.98, GOV_Y = 5.15, GOV_Z = 0.35;
+    const PIT_Y = -7.40;
+    const CABLE_ZS = [-0.10, -0.06, -0.02, 0.02, 0.06, 0.10];
+
+    // ---- 1. SHAFT GROUP (concreteWalls, floorSlabs, landingDoors, pitBuffers) ----
+    const concreteWalls = new THREE.Group();
+    const floorSlabs = new THREE.Group();
+    const landingDoors = new THREE.Group();
+    const pitBuffers = new THREE.Group();
+    shaftGroup.add(concreteWalls, floorSlabs, landingDoors, pitBuffers);
+
+    const wallBack = box(2.56, 15.6, 0.22, M.conc, 0, -0.2, -1.11, false, true);
+    const wallLeft = box(0.22, 15.6, 2.24, M.concDark, -1.21, -0.2, 0, true, true);
+    const wallRight = box(0.22, 15.6, 2.24, M.concDark, 1.21, -0.2, 0, true, true);
+    concreteWalls.add(wallBack, wallLeft, wallRight);
+    // Steel stanchion divider between cabin right rail and counterweight
+    const dividerBeam = box(0.08, 13.8, 0.14, M.railDark, 0.79, -0.6, 0, true, true);
+    concreteWalls.add(dividerBeam);
+    // Machine room walls & ceiling deck above y=4.55
+    const mrDeckL = box(0.95, 0.24, 2.28, M.slab, -0.68, 4.48, 0, true, true);
+    const mrDeckR = box(0.55, 0.24, 2.28, M.slab, 0.96, 4.48, 0, true, true);
+    const mrDeckB = box(2.60, 0.24, 0.96, M.slab, 0, 4.48, -0.68, true, true);
+    const mrBack = box(2.80, 2.50, 0.22, M.conc, 0, 5.75, -1.24, false, true);
+    const mrSideL = box(0.20, 2.50, 2.40, M.concDark, -1.30, 5.75, -0.05, true, true);
+    const mrSideR = box(0.20, 2.50, 2.40, M.concDark, 1.30, 5.75, -0.05, true, true);
+    const mrRoof = box(2.90, 0.24, 2.50, M.slab, 0, 6.98, -0.05, true, true);
+    concreteWalls.add(mrDeckL, mrDeckR, mrDeckB, mrBack, mrSideL, mrSideR, mrRoof);
+    // Pit concrete floor
+    concreteWalls.add(box(2.70, 0.40, 2.50, M.concDark, 0, PIT_Y - 0.20, 0, false, true));
+    // Floor slab ledges + glowing numbered floor markers (Floor 28, 29, 30, 31)
+    const floorMarkerGroup = new THREE.Group();
+    floorSlabs.add(floorMarkerGroup);
+    const slabDefs = [[-6.4, 28], [-3.2, 29], [0.0, 30], [3.2, 31]];
+    slabDefs.forEach(([fy, num]) => {
+      floorSlabs.add(box(2.68, 0.24, 0.65, M.slab, 0, fy - 0.12, -1.30, true, true));
+      floorSlabs.add(box(0.32, 0.24, 2.15, M.slab, -1.22, fy - 0.12, 0, false, true));
+      floorSlabs.add(box(0.32, 0.24, 2.15, M.slab, 1.22, fy - 0.12, 0, false, true));
+      // Brushed stainless landing door frame on back wall (-Z)
+      const frame = box(DIMS.doorW + 0.14, DIMS.doorH + 0.10, 0.06, M.ssTrim, CAB_X, fy + DIMS.doorH/2, -0.99, false, true);
+      landingDoors.add(frame);
+      const dL = box(DIMS.doorW/2 - 0.01, DIMS.doorH, 0.03, M.ss, CAB_X - DIMS.doorW/4, fy + DIMS.doorH/2, -0.96, false, true);
+      const dR = box(DIMS.doorW/2 - 0.01, DIMS.doorH, 0.03, M.ss, CAB_X + DIMS.doorW/4, fy + DIMS.doorH/2, -0.96, false, true);
+      landingDoors.add(dL, dR);
+      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.14), new THREE.MeshBasicMaterial({ map: mkFloorLabel(num) }));
+      lbl.position.set(CAB_X, fy + DIMS.doorH + 0.16, -0.95);
+      floorMarkerGroup.add(lbl);
+    });
+    // Scrolling rush markers for Movie Fall (Cue 2) and 75-floor fall (Cue 27)
+    const rushMarkers = new THREE.Group(); rushMarkers.visible = false;
+    for (let i = 0; i < 16; i++) {
+      const mSlab = box(2.50, 0.18, 0.35, M.slab, 0, -14 + i * 3.2, -0.92, false, true);
+      const mStrip = box(0.22, 0.08, 0.06, M.ledWarm, -0.96, -13.1 + i * 3.2, -0.95, false, false);
+      rushMarkers.add(mSlab, mStrip);
+    }
+    shaftGroup.add(rushMarkers);
+
+    // Pit Buffers (0.60 m tall twin hydraulic/coil oil buffers at y = PIT_Y)
+    const bufSprings = [], bufCaps = [];
+    [CAB_X - 0.38, CAB_X + 0.38].forEach(bx => {
+      pitBuffers.add(box(0.26, 0.06, 0.26, M.iron, bx, PIT_Y + 0.03, 0));
+      pitBuffers.add(cyl(0.065, 0.075, 0.34, 14, M.yellow, bx, PIT_Y + 0.23, 0));
+      const sp = mkHelix(0.082, 0.44, 6, 0.014, M.iron);
+      sp.position.set(bx, PIT_Y + 0.30, 0); pitBuffers.add(sp); bufSprings.push(sp);
+      const cap = cyl(0.095, 0.095, 0.07, 16, M.rubber, bx, PIT_Y + 0.565, 0);
+      pitBuffers.add(cap); bufCaps.push(cap);
+    });
+    // Counterweight buffer
+    pitBuffers.add(cyl(0.055, 0.065, 0.46, 12, M.yellow, CW_X, PIT_Y + 0.23, 0));
+    pitBuffers.add(cyl(0.08, 0.08, 0.06, 14, M.rubber, CW_X, PIT_Y + 0.49, 0));
+    // Shaft caged warm work lights
+    [3.8, 0.8, -2.5, -5.8].forEach(ly => {
+      shaftGroup.add(box(0.14, 0.22, 0.08, M.iron, -1.04, ly, 0.65));
+      shaftGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M.ledWarm)).position?.set(-1.01, ly, 0.67);
+    });
+    // Machine room wall power disconnect box + pivoting red switch handle
+    const swBox = box(0.30, 0.44, 0.14, M.ironBlue, 1.06, 5.25, 0.48);
+    const swLed = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), M.ledGrn.clone());
+    swLed.position.set(1.06, 5.38, 0.56);
+    const swLeverPivot = new THREE.Group(); swLeverPivot.position.set(0.92, 5.26, 0.50);
+    swLeverPivot.add(cyl(0.015, 0.015, 0.22, 10, M.ssTrim, -0.05, 0.08, 0));
+    const swKnob = cyl(0.024, 0.024, 0.09, 10, M.caliper, -0.05, 0.20, 0);
+    swKnob.rotation.z = Math.PI / 2; swLeverPivot.add(swKnob);
+    machineGroup.add(swBox, swLed, swLeverPivot);
+    // Governor tension pulley in pit
+    const pitGovPulley = cyl(0.12, 0.12, 0.04, 18, M.iron, GOV_X - 0.03, PIT_Y + 0.45, GOV_Z);
+    pitGovPulley.rotation.z = Math.PI / 2; shaftGroup.add(pitGovPulley);
+    shaftGroup.add(box(0.08, 0.42, 0.22, M.railDark, GOV_X - 0.08, PIT_Y + 0.24, GOV_Z));
+
+    // ---- 2. RAILS GROUP (leftTRail, rightTRail, brackets, CW rails) ----
+    const leftTRail = new THREE.Group(), rightTRail = new THREE.Group(), brackets = new THREE.Group();
+    railsGroup.add(leftTRail, rightTRail, brackets);
+    const tShape = new THREE.Shape();
+    tShape.moveTo(-0.045, 0); tShape.lineTo(0.045, 0); tShape.lineTo(0.045, 0.018);
+    tShape.lineTo(0.012, 0.018); tShape.lineTo(0.012, 0.09); tShape.lineTo(-0.012, 0.09);
+    tShape.lineTo(-0.012, 0.018); tShape.lineTo(-0.045, 0.018); tShape.closePath();
+    const tGeo = new THREE.ExtrudeGeometry(tShape, { depth: 12.2, bevelEnabled: false });
+    const lrMesh = new THREE.Mesh(tGeo, M.rail);
+    lrMesh.rotation.x = -Math.PI / 2; lrMesh.rotation.z = -Math.PI / 2;
+    lrMesh.position.set(-1.10, PIT_Y + 0.05, 0); lrMesh.castShadow = lrMesh.receiveShadow = true;
+    leftTRail.add(lrMesh);
+    const rrMesh = new THREE.Mesh(tGeo, M.rail);
+    rrMesh.rotation.x = -Math.PI / 2; rrMesh.rotation.z = Math.PI / 2;
+    rrMesh.position.set(0.76, PIT_Y + 0.05, 0); rrMesh.castShadow = rrMesh.receiveShadow = true;
+    rightTRail.add(rrMesh);
+    // Rail brackets spaced vertically (instanced-look crisp steel clips)
+    const brGeo = new THREE.BoxGeometry(0.14, 0.08, 0.22);
+    for (let by = -6.0; by <= 4.0; by += 2.0) {
+      const b1 = new THREE.Mesh(brGeo, M.railDark); b1.position.set(-1.05, by, 0); brackets.add(b1);
+      const b2 = new THREE.Mesh(brGeo, M.railDark); b2.position.set(0.75, by, 0); brackets.add(b2);
+    }
+    // Slender counterweight guide rails along Z ends
+    [ -0.42, 0.42 ].forEach(cz => {
+      railsGroup.add(box(0.04, 12.1, 0.04, M.railDark, CW_X, -1.30, cz));
+    });
+
+    // ---- 3. CABIN GROUP (cabinFrame, doors, doorOperator, floorIndicator, guideShoes, safetyGearHousing) ----
+    const cabinFrame = new THREE.Group(), cabDoors = new THREE.Group(), doorOperator = new THREE.Group();
+    const floorIndicator = new THREE.Group(), guideShoes = new THREE.Group(), safetyGearHousing = new THREE.Group();
+    cabinGroup.add(cabinFrame, cabDoors, doorOperator, floorIndicator, guideShoes, safetyGearHousing);
+    cabinGroup.position.set(CAB_X, 0, 0);
+
+    // Rich walnut & brass interior with cutaway open +Z side so viewer sees cleanly inside
+    cabinFrame.add(box(DIMS.cabW, 0.14, DIMS.cabD, M.iron, 0, -0.07, 0)); // steel chassis floor
+    cabinFrame.add(box(DIMS.cabW - 0.08, 0.03, DIMS.cabD - 0.06, M.tile, 0, 0.015, 0, false, true)); // marble floor
+    // Left, right, rear walnut walls with brass rails
+    cabinFrame.add(box(0.06, DIMS.cabH, DIMS.cabD, M.wood, -0.77, DIMS.cabH/2, 0));
+    cabinFrame.add(box(0.06, DIMS.cabH, DIMS.cabD, M.wood, 0.77, DIMS.cabH/2, 0));
+    // Rear wall framed around door opening (0.90 x 2.10)
+    cabinFrame.add(box(0.35, DIMS.cabH, 0.06, M.wood, -0.625, DIMS.cabH/2, -0.67));
+    cabinFrame.add(box(0.35, DIMS.cabH, 0.06, M.wood, 0.625, DIMS.cabH/2, -0.67));
+    cabinFrame.add(box(0.90, 0.22, 0.06, M.wood, 0, 2.19, -0.67));
+    // Brushed stainless front cutaway trim frame (no wall blocking passenger!)
+    cabinFrame.add(box(0.05, DIMS.cabH, 0.05, M.ssTrim, -0.775, DIMS.cabH/2, 0.68));
+    cabinFrame.add(box(0.05, DIMS.cabH, 0.05, M.ssTrim, 0.775, DIMS.cabH/2, 0.68));
+    cabinFrame.add(box(DIMS.cabW, 0.08, 0.08, M.ssTrim, 0, DIMS.cabH - 0.02, 0.68));
+    // Ceiling + recessed LED strip panels
+    cabinFrame.add(box(DIMS.cabW, 0.08, DIMS.cabD, M.ss, 0, DIMS.cabH + 0.04, 0));
+    const cabLedMat = M.ledWarm.clone();
+    const cabLed1 = box(0.45, 0.02, 0.90, cabLedMat, -0.34, DIMS.cabH - 0.01, 0, false, false);
+    const cabLed2 = box(0.45, 0.02, 0.90, cabLedMat, 0.34, DIMS.cabH - 0.01, 0, false, false);
+    cabinFrame.add(cabLed1, cabLed2);
+    const cabLight = new THREE.PointLight('#ffe0ac', 5.2, 4.2, 1.8);
+    cabLight.position.set(0, 2.08, 0.05); cabinGroup.add(cabLight);
+    // Brass handrails inside left/right walls + cop button panel
+    cabinFrame.add(cyl(0.018, 0.018, 1.05, 12, M.brass, -0.70, 0.94, 0)).rotation?.set(Math.PI/2, 0, 0);
+    cabinFrame.add(box(0.018, 0.018, 1.05, M.brass, 0.70, 0.94, 0));
+    cabinFrame.add(box(0.04, 0.68, 0.14, M.ssTrim, 0.73, 1.24, 0.42));
+    // Crosshead steel hoist beam + hitch socket plate on cabin roof
+    cabinFrame.add(box(DIMS.cabW + 0.16, 0.18, 0.24, M.iron, 0, DIMS.cabH + 0.18, 0));
+    cabinFrame.add(box(0.20, 0.12, 0.32, M.brass, 0, DIMS.cabH + 0.30, 0)); // cable hitch block
+    // Sliding brushed stainless doors on rear (-Z) opening
+    const cabDoorL = box(DIMS.doorW/2 - 0.008, DIMS.doorH, 0.035, M.ss, -DIMS.doorW/4, DIMS.doorH/2, -0.64);
+    const cabDoorR = box(DIMS.doorW/2 - 0.008, DIMS.doorH, 0.035, M.ss, DIMS.doorW/4, DIMS.doorH/2, -0.64);
+    cabDoors.add(cabDoorL, cabDoorR);
+    // Door operator belt/motor bar above doors
+    doorOperator.add(box(1.10, 0.10, 0.12, M.iron, 0, DIMS.cabH + 0.14, -0.60));
+    doorOperator.add(cyl(0.045, 0.045, 0.18, 12, M.copper, -0.38, DIMS.cabH + 0.14, -0.58));
+    // Glowing "30" floor indicator on top front trim AND rear transom
+    const indTex30 = mkFloorLabel(30);
+    const indFront = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.15), new THREE.MeshBasicMaterial({ map: indTex30 }));
+    indFront.position.set(0, DIMS.cabH - 0.02, 0.725);
+    const indBack = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.13), new THREE.MeshBasicMaterial({ map: indTex30 }));
+    indBack.position.set(0, 2.18, -0.635);
+    floorIndicator.add(indFront, indBack);
+    // Guide shoes top & bottom straddling T-rails
+    [-0.84, 0.84].forEach(sx => [0.05, DIMS.cabH + 0.12].forEach(sy => {
+      guideShoes.add(box(0.11, 0.16, 0.14, M.yellow, sx, sy, 0));
+    }));
+
+    // ---- 4. SAFETY GEAR GROUP (linkage, wedges, railBrackets) mounted beneath cabin ----
+    cabinGroup.add(safetyGearGroup);
+    safetyGearGroup.position.set(0, -0.14, 0);
+    const sgBracketL = box(0.22, 0.24, 0.28, M.iron, -0.84, -0.02, 0);
+    const sgBracketR = box(0.22, 0.24, 0.28, M.iron, 0.84, -0.02, 0);
+    safetyGearHousing.add(sgBracketL, sgBracketR);
+    // Horizontal steel safety plank channel beam & lift rod linkage
+    const sgBar = box(1.86, 0.06, 0.10, M.iron, 0, -0.04, 0.09);
+    const sgRodPivot = new THREE.Group(); sgRodPivot.position.set(-0.78, 0.02, 0.175);
+    const sgLever = box(0.28, 0.04, 0.04, M.caliper, -0.10, 0, 0);
+    const sgRodAcross = box(1.66, 0.032, 0.032, M.brass, 0.82, 0.01, -0.04);
+    sgRodPivot.add(sgLever, sgRodAcross);
+    safetyGearGroup.add(sgBar, sgRodPivot);
+    // Four serrated steel wedges (0.12 m tall tapered prisms) clamping left & right T-rails!
+    const wGeo = new THREE.ConeGeometry(0.055, DIMS.wedgeS, 4);
+    wGeo.rotateY(Math.PI / 4);
+    const wedges = [];
+    [[-0.86 - 0.055, -1], [-0.86 + 0.055, 1], [0.86 - 0.055, -1], [0.86 + 0.055, 1]].forEach(([wx, dir]) => {
+      const wm = new THREE.Mesh(wGeo, M.wedge);
+      wm.position.set(wx, -0.10, 0); wm.scale.set(0.65, 1.0, 1.15);
+      wm.castShadow = true; safetyGearGroup.add(wm);
+      wedges.push({ m: wm, bx: wx, dir });
+    });
+
+    // ---- 5. COUNTERWEIGHT GROUP (stackedPlates, frame, guideShoes) ----
+    counterweightGroup.position.set(CW_X, 2.20, 0);
+    const cwFrame = new THREE.Group(); counterweightGroup.add(cwFrame);
+    cwFrame.add(box(DIMS.cwD, 0.10, DIMS.cwW + 0.06, M.yellow, 0, DIMS.cwH/2, 0));
+    cwFrame.add(box(DIMS.cwD, 0.10, DIMS.cwW + 0.06, M.yellow, 0, -DIMS.cwH/2, 0));
+    cwFrame.add(box(DIMS.cwD, DIMS.cwH, 0.05, M.yellow, 0, 0, -DIMS.cwW/2));
+    cwFrame.add(box(DIMS.cwD, DIMS.cwH, 0.05, M.yellow, 0, 0, DIMS.cwW/2));
+    cwFrame.add(box(0.14, 0.10, 0.30, M.brass, 0, DIMS.cwH/2 + 0.09, 0)); // CW cable hitch
+    // Instanced 14 stacked cast-iron weight plates
+    const plateCount = 14;
+    const plateMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(DIMS.cwD - 0.02, 0.135, DIMS.cwW - 0.06), M.iron, plateCount);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < plateCount; i++) {
+      dummy.position.set(0, -1.04 + i * 0.156, 0);
+      dummy.updateMatrix(); plateMesh.setMatrixAt(i, dummy.matrix);
+    }
+    plateMesh.castShadow = plateMesh.receiveShadow = true;
+    counterweightGroup.add(plateMesh);
+    [-0.41, 0.41].forEach(cz => [-DIMS.cwH/2 + 0.08, DIMS.cwH/2 - 0.08].forEach(cy => {
+      counterweightGroup.add(box(0.09, 0.10, 0.07, M.ironBlue, 0, cy, cz));
+    }));
+
+    // ---- 6. MACHINE GROUP (motor, tractionSheave, grooves, deflector, brakeDisc, brakeCalipers, brakeSprings) ----
+    machineGroup.position.set(SHEAVE_X, SHEAVE_Y, 0);
+    // Steel bedplate anchored to machine room concrete deck
+    machineGroup.add(box(1.18, 0.14, 1.38, M.ironBlue, 0.14, -0.58, -0.32));
+    machineGroup.add(box(0.16, 0.44, 0.24, M.ironBlue, -0.32, -0.32, 0.05));
+    machineGroup.add(box(0.16, 0.44, 0.24, M.ironBlue, 0.32, -0.32, 0.05));
+    // Grooved Traction Sheave (D = 0.65 m, axis along Z!)
+    const sheaveGroup = new THREE.Group(); machineGroup.add(sheaveGroup);
+    const sheaveRim = cyl(DIMS.sheaveD/2, DIMS.sheaveD/2, 0.28, 36, M.iron, 0, 0, 0);
+    sheaveRim.rotation.x = Math.PI / 2; sheaveGroup.add(sheaveRim);
+    // 6 machined perimeter grooves + flanges
+    for (let i = -3; i <= 3; i++) {
+      const gr = new THREE.Mesh(new THREE.TorusGeometry(DIMS.sheaveD/2 + 0.005, 0.009, 8, 36), M.ssTrim);
+      gr.position.z = i * 0.04; sheaveGroup.add(gr);
+    }
+    // 6 spokes visible on front face of sheave
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      const spk = box(0.05, DIMS.sheaveD * 0.88, 0.05, M.ironBlue, 0, 0, 0.13);
+      spk.rotation.z = a; sheaveGroup.add(spk);
+    }
+    // Center shaft protruding forward for brake disc & rearward into motor
+    const mainShaft = cyl(0.055, 0.055, 1.40, 18, M.ss, 0, 0, -0.34);
+    mainShaft.rotation.x = Math.PI / 2; machineGroup.add(mainShaft);
+    // Ribbed Cast-Iron Motor behind sheave (motorL = 0.90 m, z = -0.22..-1.12)
+    const motorHousing = cyl(DIMS.motorD/2, DIMS.motorD/2, DIMS.motorL, 24, M.ironBlue, 0, 0, -0.66);
+    motorHousing.rotation.x = Math.PI / 2; machineGroup.add(motorHousing);
+    for (let i = 0; i < 10; i++) {
+      const fin = cyl(DIMS.motorD/2 + 0.032, DIMS.motorD/2 + 0.032, 0.025, 24, M.iron, 0, 0, -0.30 - i * 0.075);
+      fin.rotation.x = Math.PI / 2; machineGroup.add(fin);
+    }
+    machineGroup.add(box(0.22, 0.16, 0.24, M.iron, 0.22, 0.26, -0.65)); // terminal box
+    // Deflector Sheave (D = 0.40 m, routes cables smoothly to CW_X = 0.96)
+    const defGroup = new THREE.Group(); defGroup.position.set(DEF_X - SHEAVE_X, DEF_Y - SHEAVE_Y, 0);
+    const defWheel = cyl(DEF_R, DEF_R, 0.26, 28, M.iron, 0, 0, 0);
+    defWheel.rotation.x = Math.PI / 2; defGroup.add(defWheel);
+    for (let i = -3; i <= 3; i++) {
+      const g = new THREE.Mesh(new THREE.TorusGeometry(DEF_R + 0.004, 0.007, 6, 28), M.ssTrim);
+      g.position.z = i * 0.04; defGroup.add(g);
+    }
+    machineGroup.add(defGroup);
+    // Front Brake Disc (D = 0.45 m, coaxial at z = +0.23, framing outer grooved sheave!)
+    const brakeDiscGroup = new THREE.Group(); brakeDiscGroup.position.set(0, 0, 0.23);
+    const discMesh = cyl(DIMS.brakeD/2, DIMS.brakeD/2, 0.036, 36, M.disc, 0, 0, 0);
+    discMesh.rotation.x = Math.PI / 2; brakeDiscGroup.add(discMesh);
+    const hubCap = cyl(0.085, 0.085, 0.06, 18, M.brass, 0, 0, 0.02);
+    hubCap.rotation.x = Math.PI / 2; brakeDiscGroup.add(hubCap);
+    machineGroup.add(brakeDiscGroup);
+    // Twin Spring-Applied Electrically-Released Brake Calipers + Coil Springs + Copper Solenoids
+    const calL = new THREE.Group(), calR = new THREE.Group();
+    const sprL = mkHelix(0.038, 0.16, 6, 0.009, M.brass); sprL.rotation.z = Math.PI / 2;
+    const sprR = mkHelix(0.038, 0.16, 6, 0.009, M.brass); sprR.rotation.z = Math.PI / 2;
+    calL.position.set(-0.245, 0, 0.23);
+    calL.add(box(0.09, 0.24, 0.11, M.caliper, 0, 0, 0));
+    calL.add(box(0.03, 0.16, 0.08, M.rubber, 0.055, 0, 0)); // friction pad
+    sprL.position.set(-0.125, 0.05, 0); calL.add(sprL);
+    const solL = cyl(0.048, 0.048, 0.11, 16, M.copper, -0.11, -0.06, 0); solL.rotation.z = Math.PI / 2; calL.add(solL);
+    calR.position.set(0.245, 0, 0.23);
+    calR.add(box(0.09, 0.24, 0.11, M.caliper, 0, 0, 0));
+    calR.add(box(0.03, 0.16, 0.08, M.rubber, -0.055, 0, 0));
+    sprR.position.set(0.125, 0.05, 0); calR.add(sprR);
+    const solR = cyl(0.048, 0.048, 0.11, 16, M.copper, 0.11, -0.06, 0); solR.rotation.z = Math.PI / 2; calR.add(solR);
+    // Rigid outer caliper backing frame holding springs
+    machineGroup.add(box(0.04, 0.28, 0.14, M.iron, -0.45, 0, 0.23));
+    machineGroup.add(box(0.04, 0.28, 0.14, M.iron, 0.45, 0, 0.23));
+    machineGroup.add(calL, calR);
+    // Copper solenoid energize glow ring
+    const magGlowMat = new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.0 });
+    const magRingL = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.01, 8, 20), magGlowMat);
+    magRingL.rotation.y = Math.PI/2; magRingL.position.set(-0.34, -0.06, 0.23);
+    const magRingR = magRingL.clone(); magRingR.position.x = 0.34;
+    machineGroup.add(magRingL, magRingR);
+
+    // ---- 7. GOVERNOR GROUP (flyweights, lockingJaw, governorCableLoop) ----
+    governorGroup.position.set(GOV_X, GOV_Y, GOV_Z);
+    const govWheel = new THREE.Group(); governorGroup.add(govWheel);
+    const govRim = cyl(DIMS.govD/2, DIMS.govD/2, 0.055, 28, M.iron, 0, 0, 0);
+    govRim.rotation.z = Math.PI / 2; govWheel.add(govRim);
+    const govHub = cyl(0.045, 0.045, 0.085, 14, M.brass, 0, 0, 0);
+    govHub.rotation.z = Math.PI / 2; govWheel.add(govHub);
+    // Twin radial brass flyweights swinging outward on overspeed
+    const flyL = new THREE.Group(), flyR = new THREE.Group();
+    const fBlockL = box(0.036, 0.085, 0.055, M.brass, 0.038, 0.085, 0);
+    const fBlockR = box(0.036, 0.085, 0.055, M.brass, 0.038, -0.085, 0);
+    flyL.add(fBlockL); flyR.add(fBlockR);
+    govWheel.add(flyL, flyR);
+    // Fixed pedestal + serrated red locking jaw clamping front drop rope
+    governorGroup.add(box(0.08, 0.56, 0.28, M.ironBlue, -0.07, -0.34, 0));
+    const govJaw = new THREE.Group(); govJaw.position.set(0.02, -0.06, 0.23);
+    govJaw.add(box(0.07, 0.11, 0.07, M.caliper, 0, 0, 0));
+    governorGroup.add(govJaw);
+    // Governor cable loop (separate world-space cables along left rail gap)
+    const govCabFront = cyl(0.0048, 0.0048, 12.1, 8, M.govCable, GOV_X, -0.95, GOV_Z + DIMS.govD/2);
+    const govCabBack = cyl(0.0048, 0.0048, 12.1, 8, M.govCable, GOV_X, -0.95, GOV_Z - DIMS.govD/2);
+    const govCabSeveredTop = cyl(0.0048, 0.0048, 2.2, 8, M.govCable, GOV_X, 4.10, GOV_Z + DIMS.govD/2);
+    govCabSeveredTop.visible = false;
+    hoistCablesGroup.add(govCabFront, govCabBack, govCabSeveredTop);
+
+    // ---- 8. HOIST CABLES GROUP (6 braided 0.013 m cables + sockets + snap halves) ----
+    const cables = [];
+    const rCab = DIMS.cableD / 2;
+    const cabGeoUnit = new THREE.CylinderGeometry(rCab, rCab, 1, 8);
+    CABLE_ZS.forEach((cz, idx) => {
+      const grp = new THREE.Group();
+      const leftDrop = new THREE.Mesh(cabGeoUnit, M.cable);
+      const rightDrop = new THREE.Mesh(cabGeoUnit, M.cable);
+      const diagLen = Math.hypot(DEF_X - (SHEAVE_X + DIMS.sheaveD/2), DEF_Y - SHEAVE_Y);
+      const diagBridge = cyl(rCab, rCab, diagLen, 8, M.cable,
+        (SHEAVE_X + DIMS.sheaveD/2 + DEF_X + 0.04) * 0.5, (SHEAVE_Y + DEF_Y) * 0.5 + 0.14, cz);
+      diagBridge.rotation.z = Math.atan2(DEF_X - (SHEAVE_X + DIMS.sheaveD/2), SHEAVE_Y - DEF_Y) + Math.PI * 0.5;
+      // Snapped upper/lower segments (hidden until snap cues)
+      const snapTop = new THREE.Mesh(cabGeoUnit, M.cable); snapTop.visible = false;
+      const snapBot = new THREE.Mesh(cabGeoUnit, M.cable); snapBot.visible = false;
+      const sock = cyl(0.014, 0.010, 0.07, 8, M.brass, CAB_X, 2.66, cz);
+      grp.add(leftDrop, rightDrop, diagBridge, snapTop, snapBot, sock);
+      hoistCablesGroup.add(grp);
+      cables.push({ idx, cz, leftDrop, rightDrop, diagBridge, snapTop, snapBot, sock });
+    });
+
+    // ---- Sparks & Dust Particle Systems (instanced small crisp points, never blob smoke!) ----
+    const sparkN = 64, sparkGeo = new THREE.BoxGeometry(0.018, 0.018, 0.055);
+    const sparks = new THREE.InstancedMesh(sparkGeo, M.spark, sparkN);
+    sparks.frustumCulled = false; sparks.visible = false; scene.add(sparks);
+    const spSeed = Array.from({ length: sparkN }, (_, i) => ({
+      a: (i * 2.3999) % 6.283, s: 0.6 + (i % 7) * 0.28, vy: 0.4 + ((i * 17) % 11) * 0.12
+    }));
+    function updateSparks(cx, cy, cz, t, active, spread = 1.0) {
+      sparks.visible = active; if (!active) return;
+      for (let i = 0; i < sparkN; i++) {
+        const p = (t * 2.4 + i / sparkN) % 1.0, sd = spSeed[i];
+        const r = sd.s * p * 0.55 * spread;
+        dummy.position.set(cx + Math.cos(sd.a) * r, cy + sd.vy * p * 0.35 - 1.3 * p * p * 0.45, cz + Math.sin(sd.a) * r);
+        dummy.rotation.set(p * 8, sd.a, 0);
+        const sc = (1 - p) * 1.1; dummy.scale.set(sc, sc, sc);
+        dummy.updateMatrix(); sparks.setMatrixAt(i, dummy.matrix);
+      }
+      sparks.instanceMatrix.needsUpdate = true;
+    }
+
+    const dustN = 32, dustMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.045, 0), M.dust, dustN);
+    dustMesh.frustumCulled = false; dustMesh.visible = false; scene.add(dustMesh);
+    function updateDust(cx, cy, cz, t, active, spread = 1.0) {
+      dustMesh.visible = active; if (!active) return;
+      for (let i = 0; i < dustN; i++) {
+        const a = (i / dustN) * 6.283 + t * 0.2;
+        const r = (0.25 + (i % 5) * 0.18) * spread * (0.4 + t * 0.25);
+        dummy.position.set(cx + Math.cos(a) * r, cy + ((t * 0.5 + i * 0.13) % 0.9), cz + Math.sin(a) * r);
+        const sc = 0.6 + (i % 4) * 0.3; dummy.scale.setScalar(sc);
+        dummy.updateMatrix(); dustMesh.setMatrixAt(i, dummy.matrix);
+      }
+      dustMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // ---- HUMAN CHARACTERS ----
+    const passenger = makeHuman({ coat: '#2b617d', pants: '#272c35', hair: '#3d281c' });
+    passenger.grp.position.set(-0.08, 0.03, 0.10);
+    cabinGroup.add(passenger.grp);
+
+    const operator = makeHuman({ coat: '#233248', pants: '#1f242c', hair: '#2a221c', hat: 'cap' });
+    operator.grp.position.set(-0.18, 0.03, -0.05);
+    operator.grp.visible = false;
+    cabinGroup.add(operator.grp);
+
+    // ---- 9. OTIS 1854 EXHIBITION HALL (x = 28) ----
+    otisGroup.position.set(28, 0, 0);
+    otisGroup.add(box(14, 0.20, 12, M.oak, 0, -0.10, 0, false, true)); // planked hall floor
+    otisGroup.add(box(14, 9.5, 0.30, M.stone, 0, 4.75, -5.2, false, true)); // back hall stone wall
+    // Draped crimson banner + arched cast-iron Crystal Palace ribs
+    otisGroup.add(box(4.8, 1.35, 0.08, M.velvet, 0, 5.65, -4.95));
+    for (let ax = -4.2; ax <= 4.2; ax += 2.8) {
+      otisGroup.add(box(0.24, 7.6, 0.24, M.ironBlue, ax, 3.8, -4.6));
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.11, 8, 20, Math.PI), M.ironBlue);
+      arch.position.set(ax * 0.65, 5.8, -3.2); otisGroup.add(arch);
+    }
+    // Tall timber hoist gantry frame + sawtooth ratchet guide racks!
+    [-1.02, 1.02].forEach(gx => {
+      otisGroup.add(box(0.18, 5.2, 0.22, M.wood, gx, 2.6, 0));
+      for (let ry = 0.4; ry <= 4.6; ry += 0.22) {
+        const tooth = box(0.08, 0.09, 0.09, M.iron, gx + (gx < 0 ? 0.11 : -0.11), ry, 0);
+        tooth.rotation.z = gx < 0 ? -0.35 : 0.35; otisGroup.add(tooth);
+      }
+    });
+    otisGroup.add(box(2.55, 0.26, 0.32, M.wood, 0, 5.20, 0)); // top beam
+    otisGroup.add(box(2.80, 0.18, 1.80, M.oak, 0, 0.09, 0)); // raised stage base
+    // Otis platform (1.80 x 1.20 m) with oak planks, corner brackets, leaf-spring ratchet pawls & Otis figure
+    const otisPlat = new THREE.Group(); otisPlat.position.set(0, 1.85, 0);
+    otisPlat.add(box(DIMS.otisW, 0.12, DIMS.otisD, M.oak, 0, -0.06, 0));
+    otisPlat.add(box(0.08, 2.35, 0.08, M.iron, -0.88, 1.15, 0));
+    otisPlat.add(box(0.08, 2.35, 0.08, M.iron, 0.88, 1.15, 0));
+    otisPlat.add(box(1.88, 0.10, 0.10, M.iron, 0, 2.32, 0));
+    // Leaf spring + safety ratchet pawls
+    const otisSpring = box(0.75, 0.05, 0.09, M.brass, 0, 2.40, 0);
+    const pawlL = box(0.24, 0.05, 0.08, M.caliper, -0.82, 2.32, 0);
+    const pawlR = box(0.24, 0.05, 0.08, M.caliper, 0.82, 2.32, 0);
+    otisPlat.add(otisSpring, pawlL, pawlR);
+    const otisFig = makeHuman({ coat: '#2b2826', pants: '#23201e', hair: '#4a433d', hat: 'top', beard: true });
+    otisFig.grp.position.set(0.05, 0.0, 0.05); otisPlat.add(otisFig.grp);
+    otisGroup.add(otisPlat);
+    // Braided hemp rope + swinging stage axe rig (0.80 m hickory handle)
+    const otisRopeTop = cyl(0.022, 0.022, 0.90, 10, M.rope, 0, 4.75, 0);
+    const otisRopeBot = cyl(0.022, 0.022, 0.95, 10, M.rope, 0, 3.85, 0);
+    otisGroup.add(otisRopeTop, otisRopeBot);
+    const axeRig = new THREE.Group(); axeRig.position.set(0.68, 4.55, 0.12);
+    axeRig.add(cyl(0.024, 0.024, DIMS.axeL, 10, M.oak, 0, -DIMS.axeL/2, 0));
+    axeRig.add(box(0.22, 0.16, 0.04, M.ss, -0.09, -DIMS.axeL + 0.08, 0));
+    otisGroup.add(axeRig);
+    // 10 unified Victorian spectator figures around the platform
+    const crowdFigs = [];
+    const cCoats = ['#4a3531','#314252','#5c4832','#3b473a','#61343e'];
+    for (let i = 0; i < 10; i++) {
+      const a = Math.PI * 0.14 + (i / 9) * Math.PI * 0.72;
+      const r = i % 2 === 0 ? 2.55 : 3.25;
+      const cf = makeHuman({ coat: cCoats[i % 5], pants: '#272624', hat: i % 3 === 0 ? 'top' : null, showFace: false, scale: 0.94 + (i % 3) * 0.04 });
+      cf.grp.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.78 + 0.55);
+      cf.grp.lookAt(28, 0, 0);
+      otisGroup.add(cf.grp); crowdFigs.push(cf);
+    }
+
+    // ---- 10. 1945 SKYSCRAPER EXTERIOR & PERIOD AIRCRAFT (x = -28, respectful distant shot) ----
+    towerGroup.position.set(-28, 0, 0);
+    // Iconic tiered Art-Deco limestone massing (real-scale floor bands 3.20 m)
+    towerGroup.add(box(14.5, 42, 11.5, M.stone, 0, 12, 0));
+    towerGroup.add(box(10.8, 22, 9.0, M.stone, 0, 42, 0));
+    towerGroup.add(box(7.2, 10, 6.2, M.stone, 0, 56, 0));
+    towerGroup.add(cyl(0.55, 1.85, 14, 16, M.ss, 0, 67, 0)); // spire mast
+    // Lit cutaway elevator core slot visible on front facade
+    towerGroup.add(box(1.15, 36, 0.35, new THREE.MeshBasicMaterial({ color: '#1b222e' }), 0, 22, 5.65));
+    const towerCabDot = box(0.70, 0.95, 0.25, M.ledWarm, 0, 34, 5.75);
+    towerGroup.add(towerCabDot);
+    // Surrounding lower Manhattan skyline silhouettes
+    [[-16,0,-10,9,24],[-11,0,6,7,14],[15,0,-6,8,28],[12,0,8,6,12],[-22,0,2,8,18],[22,0,-12,10,20]].forEach(([bx,by,bz,bw,bh]) => {
+      towerGroup.add(box(bw, bh, bw * 0.8, M.city, bx, bh/2 - 9, bz, false, false));
+    });
+    // Distant stylized 1945 twin-engine period aircraft silhouette
+    const planeGrp = new THREE.Group();
+    planeGrp.add(cyl(0.28, 0.18, 2.8, 12, M.ss, 0, 0, 0)).rotation?.set(0, 0, Math.PI/2);
+    const fuse = cyl(0.24, 0.30, 3.0, 12, M.ironBlue, 0, 0, 0); fuse.rotation.z = Math.PI/2; planeGrp.add(fuse);
+    planeGrp.add(box(0.85, 0.10, 4.4, M.ss, 0.15, 0.08, 0)); // wings
+    planeGrp.add(box(0.55, 0.08, 1.6, M.ironBlue, -1.25, 0.18, 0)); // tailplane
+    planeGrp.add(box(0.55, 0.65, 0.08, M.ironBlue, -1.30, 0.44, -0.65)); // twin fin
+    planeGrp.add(box(0.55, 0.65, 0.08, M.ironBlue, -1.30, 0.44, 0.65));
+    planeGrp.add(cyl(0.18, 0.16, 0.6, 10, M.iron, 0.4, 0, -0.95)).rotation?.set(0,0,Math.PI/2);
+    towerGroup.add(planeGrp);
+
+    // Layer highlight emissive overlay meshes (Cue 29 — NO arrows, NO pills!)
+    const hiCables = new THREE.MeshStandardMaterial({ color: '#ffd978', emissive: '#ffaa22', emissiveIntensity: 0, transparent: true, opacity: 0.45 });
+
+    // ============ HELPER: SYNC HOIST CABLES TO CABIN Y & CW Y ============
+    function syncCables(cabY, cwY, snappedIdxSet = new Set(), snapDropT = 0, hiOneIdx = -1, allGlow = false) {
+      const cabTopY = cabY + DIMS.cabH + 0.30;
+      const cwTopY = cwY + DIMS.cwH/2 + 0.10;
+      cables.forEach(c => {
+        const isSnapped = snappedIdxSet.has(c.idx);
+        const mat = allGlow ? M.cableHi : (hiOneIdx >= 0 ? (c.idx === hiOneIdx ? M.cableHi : M.cable) : M.cable);
+        c.leftDrop.material = mat; c.rightDrop.material = mat; c.diagBridge.material = mat;
+        c.leftDrop.visible = !isSnapped; c.rightDrop.visible = !isSnapped; c.diagBridge.visible = !isSnapped;
+        c.snapTop.visible = isSnapped; c.snapBot.visible = isSnapped;
+        if (!isSnapped) {
+          const lLen = Math.max(0.1, SHEAVE_Y - cabTopY);
+          c.leftDrop.scale.set(1, lLen, 1);
+          c.leftDrop.position.set(CAB_X, cabTopY + lLen/2, c.cz);
+          const rLen = Math.max(0.1, DEF_Y - cwTopY);
+          c.rightDrop.scale.set(1, rLen, 1);
+          c.rightDrop.position.set(CW_X, cwTopY + rLen/2, c.cz);
+          c.sock.position.set(CAB_X, cabTopY, c.cz);
+        } else {
+          // Top stub recoiling slightly upward + lower whip recoiling on cabin hitch
+          const topLen = Math.max(0.15, 1.35 - snapDropT * 0.15);
+          c.snapTop.scale.set(1, topLen, 1);
+          c.snapTop.position.set(CAB_X + Math.sin(snapDropT * 9 + c.idx) * 0.08, SHEAVE_Y - topLen/2, c.cz);
+          c.snapTop.rotation.z = Math.sin(snapDropT * 10 + c.idx) * 0.22;
+          const botLen = Math.max(0.2, 0.95);
+          c.snapBot.scale.set(1, botLen, 1);
+          c.snapBot.position.set(CAB_X + Math.sin(snapDropT * 8 + c.idx) * 0.14, cabTopY + botLen/2, c.cz);
+          c.snapBot.rotation.z = -Math.sin(snapDropT * 7 + c.idx) * 0.35;
+          c.sock.position.set(CAB_X, cabTopY, c.cz);
+        }
+      });
+    }
+
+    function resetHumanPose(h) {
+      h.head.rotation.set(0, 0, 0);
+      h.torso.rotation.set(0, 0, 0);
+      h.armL.rotation.set(0, 0, 0.08);
+      h.armR.rotation.set(0, 0, -0.08);
+      h.legL.rotation.set(0, 0, 0);
+      h.legR.rotation.set(0, 0, 0);
+    }
+
+    function setCabinLights(on) {
+      cabLedMat.emissiveIntensity = on ? 1.5 : 0.08;
+      cabLight.intensity = on ? 5.2 : 0.35;
+      shaftLightTop.intensity = on ? 11.0 : 2.8;
+      shaftLightMid.intensity = on ? 7.5 : 1.6;
+    }
+
+    function setDoorOpen(frac) {
+      const off = DIMS.doorW / 4 + frac * 0.38;
+      cabDoorL.position.x = -off; cabDoorR.position.x = off;
+    }
+
+    function setBrakeClamp(clamped01, energized) {
+      // clamped01=1 means calipers tightly pressed onto disc rim (±0.232), 0 means pulled open (±0.285)
+      const px = THREE.MathUtils.lerp(0.295, 0.230, clamped01);
+      calL.position.x = -px; calR.position.x = px;
+      const sx = THREE.MathUtils.lerp(0.75, 1.0, clamped01);
+      sprL.scale.set(1, sx, 1); sprR.scale.set(1, sx, 1);
+      magGlowMat.opacity = energized ? 0.85 : 0.0;
+      swLed.material = energized ? M.ledGrn : M.ledRed;
+      swLeverPivot.rotation.z = energized ? 0.0 : -0.78;
+    }
+
+    function setWedgesBite(b01) {
+      wedges.forEach(w => {
+        w.m.position.y = THREE.MathUtils.lerp(-0.10, 0.03, b01);
+        w.m.position.x = w.bx + w.dir * b01 * 0.016;
+      });
+      sgRodPivot.rotation.z = -b01 * 0.42;
+    }
+
+    function setBuffersCompress(c01) {
+      bufSprings.forEach(sp => {
+        sp.scale.y = THREE.MathUtils.lerp(1.0, 0.50, c01);
+        sp.position.y = PIT_Y + THREE.MathUtils.lerp(0.30, 0.17, c01);
+      });
+      bufCaps.forEach(cp => {
+        cp.position.y = PIT_Y + THREE.MathUtils.lerp(0.565, 0.31, c01);
+      });
+    }
+
+    // ============ 4. DETERMINISTIC 6-STAGE / 30-CUE CINEMA DIRECTOR ============
+    let simTime = 0, isPlaying = true, playbackSpeed = 1.0, isExportLocked = false, manualXRay = null;
+    let latestTelemetry = { m1: 0, m2: 0, rpm: 0, out: 0 };
+    const hudEl = document.getElementById('physics-hud');
+    const capBarEl = document.getElementById('caption-bar');
+    const capTextEl = document.getElementById('caption-text');
+    const wmEl = document.getElementById('watermark-pill');
+    const flashEl = document.getElementById('flash-overlay');
+
+    function renderFormattedCaption(text) {
+      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      capTextEl.innerHTML = escaped
+        .replace(/(\[[^\]]+\])/g, '<span class="cap-sfx">$1</span>')
+        .replace(/(\b\d+(?:,\d+)*(?:\.\d+)?\s*(?:kW|MW|Hz|RPM|°C|bar|kPa|m\/s|m|V|A|%))/g, '<span class="cap-accent">$1</span>');
+    }
+
+    const easeIO = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const easeOut = x => 1 - Math.pow(1 - THREE.MathUtils.clamp(x, 0, 1), 3);
+
+    function findCueIdx(t) {
+      let idx = 0;
+      for (let i = 0; i < rawCues.length; i++) if (t >= rawCues[i][0]) idx = i;
+      return idx;
+    }
+
+    const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+
+    function updateDirector(t) {
+      const idx = findCueIdx(t);
+      const t0 = rawCues[idx][0];
+      const t1 = idx < rawCues.length - 1 ? rawCues[idx + 1][0] : TOTAL_DURATION;
+      const p = THREE.MathUtils.clamp((t - t0) / Math.max(0.001, t1 - t0), 0, 1);
+      const ep = easeIO(p);
+
+      renderFormattedCaption(CONTENT_DATA.captions[idx]?.text || '');
+
+      // Default reset state across shared groups
+      shaftGroup.visible = true; railsGroup.visible = true; machineGroup.visible = true;
+      cabinGroup.visible = true; hoistCablesGroup.visible = true; counterweightGroup.visible = true;
+      governorGroup.visible = true; otisGroup.visible = false; towerGroup.visible = false;
+      rushMarkers.visible = false; floorMarkerGroup.visible = true;
+      govCabFront.visible = true; govCabBack.visible = true; govCabSeveredTop.visible = false;
+      passenger.grp.visible = true; passenger.grp.position.set(-0.08, 0.03, 0.10);
+      operator.grp.visible = false;
+      resetHumanPose(passenger); resetHumanPose(operator);
+      setCabinLights(true); setDoorOpen(0); setBrakeClamp(1, false); setWedgesBite(0); setBuffersCompress(0);
+      flashEl.style.opacity = 0;
+      skyUni.uTop.value.set('#0c1729'); skyUni.uHor.value.set('#365273'); skyUni.uBot.value.set('#1f3149');
+      scene.fog.color.set('#1c2a40'); scene.fog.density = 0.012;
+      keyLight.position.set(5.5, 9.5, 8.5); keyLight.color.set('#fff2dc'); keyLight.intensity = 2.05;
+      keyLight.target.position.set(0, 1.5, 0); keyLight.target.updateMatrixWorld();
+      flyL.rotation.z = 0; flyR.rotation.z = 0; govJaw.position.x = 0.02;
+      let cabY = 0, cwY = 2.15, roll = 0, snapped = new Set(), snapT = 0, hiOne = -1, allGlow = false;
+      let spActive = false, spPos = [0,0,0], spSpr = 1, duActive = false, duPos = [0,0,0];
+
+      // ---- 6 STAGES WITH SUB-ACTIONS PER CUE ----
+      if (idx <= 2) {
+        // STAGE A: Floor 30 snap -> Movie free fall -> Reality embarrassed
+        if (idx === 0) {
+          // Cue 1 HOOK (exact opening frame: passenger inside floor 30 cabin, shaft cutaway, cables, CW, rails, 1 cable beginning to snap!)
+          cabY = 0; cwY = 2.15;
+          passenger.head.rotation.x = -0.35 * easeOut(p * 1.4);
+          passenger.armL.rotation.x = -0.45 * easeOut(p);
+          passenger.armR.rotation.x = -0.35 * easeOut(p);
+          if (p > 0.35) { snapped.add(0); snapT = (p - 0.35) * 1.6; spActive = true; spPos = [CAB_X, 3.55, CABLE_ZS[0]]; }
+          camPos.set(THREE.MathUtils.lerp(0.45, 0.35, ep), THREE.MathUtils.lerp(2.40, 2.55, ep), THREE.MathUtils.lerp(6.4, 5.9, ep));
+          camLook.set(0.0, 2.25, 0);
+        } else if (idx === 1) {
+          // Cue 2: Movie-style fantasy plunging past floor markers, screaming pose
+          snapped.add(0); snapped.add(1); snapped.add(2); snapT = 1.2 + p;
+          rushMarkers.visible = true; rushMarkers.position.y = (p * 18.0) % 6.4;
+          floorMarkerGroup.visible = false;
+          cabY = -0.35 - Math.sin(p * 16) * 0.06; cwY = 2.6 + p * 0.9;
+          passenger.armL.rotation.x = -2.45; passenger.armR.rotation.x = -2.45;
+          passenger.armL.rotation.z = 0.28; passenger.armR.rotation.z = -0.28;
+          passenger.head.rotation.x = -0.42;
+          skyUni.uTop.value.set('#2c0e14'); skyUni.uHor.value.set('#682520');
+          scene.fog.color.set('#381418'); keyLight.color.set('#ff9977');
+          flashEl.style.opacity = Math.max(0, Math.sin(p * Math.PI) * 0.14);
+          roll = Math.sin(p * 3.14) * 0.09;
+          camPos.set(0.28 + Math.sin(p * 24) * 0.04, 1.30, 5.4);
+          camLook.set(CAB_X, 1.15, 0);
+        } else {
+          // Cue 3: Reality! Cabin dead still at Floor 30, sheepish passenger, doors closed
+          cabY = 0; cwY = 2.15; snapped.add(0); snapT = 0.8;
+          passenger.head.rotation.y = Math.sin(p * 6) * 0.22;
+          passenger.armL.rotation.x = -0.55; passenger.armL.rotation.z = -0.18;
+          passenger.armR.rotation.z = -0.12;
+          camPos.set(0.42, 1.95, 5.6);
+          camLook.set(0.0, 1.85, 0);
+        }
+      } else if (idx <= 9) {
+        // STAGE B: Many cables -> one holds -> snap one -> power cut -> springs clamp brake -> electromagnet opens -> lock
+        if (idx === 3) {
+          // Cue 4: Machine room, 6 braided cables over grooved traction sheave + CW
+          sheaveGroup.rotation.z = -p * 1.4; brakeDiscGroup.rotation.z = -p * 1.4;
+          setBrakeClamp(0, true);
+          camPos.set(0.70, 5.30, 3.65); camLook.set(0.26, 4.98, 0.0);
+        } else if (idx === 4) {
+          // Cue 5: Highlight 1 cable holding cabin alone
+          hiOne = 2; cabY = 0; cwY = 2.15;
+          camPos.set(0.32, 3.20, 5.6); camLook.set(CAB_X + 0.08, 2.75, 0);
+        } else if (idx === 5) {
+          // Cue 6: Snap one cable, rest hold calmly
+          if (p > 0.2) { snapped.add(1); snapT = (p - 0.2) * 1.8; spActive = true; spPos = [CAB_X, 3.6, CABLE_ZS[1]]; }
+          cabY = p > 0.2 ? -0.05 * Math.sin(Math.min(1, (p - 0.2) * 3.5) * Math.PI) * Math.exp(-(p - 0.2) * 4) : 0;
+          passenger.armR.rotation.x = -0.25;
+          camPos.set(0.38, 2.75, 6.0); camLook.set(0.0, 2.35, 0);
+        } else if (idx === 6) {
+          // Cue 7: Cut power switch, cabin lights die, passenger waits
+          const off = p > 0.28;
+          setBrakeClamp(1, !off); setCabinLights(!off);
+          passenger.head.rotation.x = off ? -0.25 : 0;
+          passenger.armL.rotation.x = off ? -0.45 : 0;
+          camPos.set(THREE.MathUtils.lerp(1.30, 0.45, ep), THREE.MathUtils.lerp(5.20, 2.15, ep), THREE.MathUtils.lerp(3.4, 6.0, ep));
+          camLook.set(THREE.MathUtils.lerp(0.85, 0.0, ep), THREE.MathUtils.lerp(5.15, 1.95, ep), 0.1);
+        } else if (idx === 7) {
+          // Cue 8: Brake close-up! Springs clamp calipers shut dead
+          const cl = easeOut(THREE.MathUtils.clamp((p - 0.15) * 3.0, 0, 1));
+          setBrakeClamp(cl, p < 0.15);
+          if (p > 0.2 && p < 0.45) { spActive = true; spPos = [SHEAVE_X, SHEAVE_Y, 0.24]; spSpr = 0.55; }
+          camPos.set(0.45, 5.24, 3.6); camLook.set(SHEAVE_X, SHEAVE_Y, 0.18);
+        } else if (idx === 8) {
+          // Cue 9: Power returns, electromagnet pulls calipers open, disc spins!
+          const op = easeIO(THREE.MathUtils.clamp((p - 0.12) * 2.5, 0, 1));
+          setBrakeClamp(1 - op, p > 0.1);
+          const spin = Math.max(0, p - 0.22) * 4.5;
+          sheaveGroup.rotation.z = -spin; brakeDiscGroup.rotation.z = -spin;
+          camPos.set(0.32, 5.22, 3.6); camLook.set(SHEAVE_X, SHEAVE_Y, 0.18);
+        } else {
+          // Cue 10: Power dies again, brake slams shut, cabin frozen, passenger shrugs
+          const dead = p > 0.25;
+          setBrakeClamp(dead ? 1 : 0, !dead); setCabinLights(!dead);
+          passenger.armL.rotation.z = 0.48; passenger.armR.rotation.z = -0.48;
+          passenger.armL.rotation.x = -0.55; passenger.armR.rotation.x = -0.55;
+          camPos.set(THREE.MathUtils.lerp(0.35, 0.40, ep), THREE.MathUtils.lerp(5.10, 1.95, ep), THREE.MathUtils.lerp(3.6, 5.8, ep));
+          camLook.set(THREE.MathUtils.lerp(SHEAVE_X, 0.0, ep), THREE.MathUtils.lerp(SHEAVE_Y, 1.95, ep), 0.1);
+        }
+      } else if (idx <= 16) {
+        // STAGE C: Cut all cables -> brief fall -> governor spins/locks -> linkage yanks -> wedges bite -> dark calm
+        if (idx === 10) {
+          // Cue 11: Cut all 6 hoist cables together!
+          if (p > 0.2) { [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = (p - 0.2) * 1.9; spActive = true; spPos = [CAB_X, 3.85, 0]; }
+          cabY = p > 0.3 ? -Math.pow((p - 0.3) * 1.1, 2) * 0.9 : 0;
+          passenger.armL.rotation.x = -1.6 * p; passenger.armR.rotation.x = -1.6 * p;
+          camPos.set(0.35, 2.65, 6.2); camLook.set(0.0, 2.25, 0);
+        } else if (idx === 11) {
+          // Cue 12: Cabin truly drops briefly past markers
+          [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = 1.6 + p;
+          cabY = -0.65 - easeIO(p) * 1.65; cwY = 2.15;
+          passenger.armL.rotation.x = -1.8; passenger.armR.rotation.x = -1.8;
+          camPos.set(0.35, cabY + 1.35, 5.8); camLook.set(CAB_X, cabY + 1.0, 0);
+        } else if (idx === 12) {
+          // Cue 13: Overspeed governor close-up spinning on its own cable loop
+          [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.3;
+          govWheel.rotation.x = t * 9.0;
+          flyL.rotation.z = 0.14; flyR.rotation.z = -0.14;
+          camPos.set(0.02, GOV_Y + 0.04, GOV_Z + 2.3); camLook.set(GOV_X, GOV_Y, GOV_Z);
+        } else if (idx === 13) {
+          // Cue 14: 15% overspeed! Flyweights fling out, locking jaw slams shut on cable!
+          [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.3;
+          const locked = p > 0.52;
+          govWheel.rotation.x = locked ? 18.0 : t * 18.0;
+          const swing = easeOut(Math.min(1, p * 2.0));
+          flyL.rotation.z = swing * 0.65; flyR.rotation.z = -swing * 0.65;
+          govJaw.position.x = locked ? -0.025 : 0.035;
+          if (locked && p < 0.72) { spActive = true; spPos = [GOV_X, GOV_Y - 0.06, GOV_Z + 0.18]; spSpr = 0.45; }
+          camPos.set(0.0, GOV_Y + 0.02, GOV_Z + 2.2); camLook.set(GOV_X, GOV_Y - 0.02, GOV_Z + 0.05);
+        } else if (idx === 14) {
+          // Cue 15: Locked governor cable yanks safety gear lever under cabin floor
+          [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.30 - p * 0.35;
+          setWedgesBite(easeOut(p * 1.1));
+          camPos.set(0.1, cabY + 0.35, 3.6); camLook.set(-0.5, cabY - 0.1, 0.06);
+        } else if (idx === 15) {
+          // Cue 16: Steel wedges bite BOTH T-rails with bright sparks, cabin brakes to halt!
+          [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.65 - easeOut(p) * 0.25;
+          setWedgesBite(1.0);
+          if (p < 0.75) { spActive = true; spPos = [L_RAIL_X, cabY - 0.14, 0]; spSpr = 0.85; }
+          camPos.set(0.18, cabY + 0.18, 4.15); camLook.set(CAB_X, cabY + 0.12, 0);
+        } else {
+          // Cue 17: Dark shaft, NO electricity, held securely by steel wedges alone, calm passenger
+          [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.90;
+          setWedgesBite(1.0); setCabinLights(false);
+          passenger.armL.rotation.x = -0.15; passenger.head.rotation.y = Math.sin(p * 2.5) * 0.18;
+          camPos.set(0.42, cabY + 1.15, 5.20); camLook.set(CAB_X, cabY + 0.85, 0);
+        }
+      } else if (idx <= 19) {
+        // STAGE D: 1854 Elisha Otis Exhibition Hall
+        shaftGroup.visible = railsGroup.visible = machineGroup.visible = false;
+        cabinGroup.visible = hoistCablesGroup.visible = counterweightGroup.visible = governorGroup.visible = false;
+        otisGroup.visible = true;
+        skyUni.uTop.value.set('#332c24'); skyUni.uHor.value.set('#967a54'); skyUni.uBot.value.set('#4d3c28');
+        scene.fog.color.set('#5a4835'); scene.fog.density = 0.015;
+        keyLight.position.set(34, 12, 9); keyLight.color.set('#ffdfad'); keyLight.intensity = 2.15;
+        keyLight.target.position.set(28, 2.0, 0); keyLight.target.updateMatrixWorld();
+        resetHumanPose(otisFig);
+        crowdFigs.forEach(cf => resetHumanPose(cf));
+        if (idx === 17) {
+          // Cue 18: Establishing 1854 hall, Otis riding platform before crowd
+          otisPlat.position.y = 1.85 + ep * 0.55;
+          otisRopeBot.visible = true; otisRopeBot.position.y = otisPlat.position.y + 3.30; otisRopeBot.scale.y = 0.9;
+          otisRopeTop.visible = true; axeRig.rotation.z = -0.25;
+          otisFig.armR.rotation.x = -0.85;
+          camPos.set(28.5, 2.55, 6.8); camLook.set(28.0, 2.10, 0);
+        } else if (idx === 18) {
+          // Cue 19: Axe swings cleanly, rope snaps, platform starts drop
+          const cut = p > 0.45;
+          otisPlat.position.y = cut ? 2.40 - Math.pow((p - 0.45) * 1.6, 2) * 0.25 : 2.40;
+          axeRig.rotation.z = cut ? 0.65 : THREE.MathUtils.lerp(-0.95, 0.65, easeIO(p / 0.45));
+          otisRopeTop.scale.y = 0.72; otisRopeBot.visible = !cut;
+          if (cut) { otisSpring.scale.y = 1.0; pawlL.rotation.z = 0.28; pawlR.rotation.z = -0.28; }
+          otisFig.armL.rotation.x = -0.5; otisFig.armR.rotation.x = -0.5;
+          crowdFigs.forEach((cf, k) => { cf.armL.rotation.x = cut ? -1.4 : -0.1; cf.head.rotation.x = -0.3; });
+          camPos.set(28.7, 3.05, 6.2); camLook.set(28.0, 2.85, 0);
+        } else {
+          // Cue 20: Platform drops slightly then catches! Crowd gasps clutching chests
+          otisPlat.position.y = 2.12;
+          otisRopeBot.visible = false; otisSpring.position.y = 2.34;
+          pawlL.rotation.z = 0.42; pawlR.rotation.z = -0.42;
+          otisFig.armL.rotation.x = -0.9; otisFig.armR.rotation.z = -0.35;
+          crowdFigs.forEach(cf => {
+            cf.armL.rotation.x = -1.05; cf.armR.rotation.x = -1.05;
+            cf.armL.rotation.z = -0.25; cf.armR.rotation.z = 0.25;
+            cf.head.rotation.x = -0.25;
+          });
+          camPos.set(29.0, 2.15, 6.4); camLook.set(28.0, 1.85, 0.35);
+        }
+      } else if (idx <= 22) {
+        // STAGE E: Empty cabin rises -> Counterweight deliberately heavier -> Float upward on brake fail
+        passenger.grp.visible = false; // EMPTY cabin!
+        setBrakeClamp(0, false);
+        if (idx === 20) {
+          cabY = -0.6 + ep * 1.45; cwY = 2.8 - ep * 1.45;
+          sheaveGroup.rotation.z = -ep * 3.5; brakeDiscGroup.rotation.z = -ep * 3.5;
+          camPos.set(0.45, 2.15, 6.2); camLook.set(0.10, 1.95, 0);
+        } else if (idx === 21) {
+          // Balance framing: heavy stacked counterweight plates sinking while empty cabin rises
+          cabY = 0.85 + Math.sin(p * 3.14) * 0.55; cwY = 1.35 - Math.sin(p * 3.14) * 0.55;
+          camPos.set(0.65, 2.25, 6.0); camLook.set(0.28, 1.85, 0);
+        } else {
+          // Brake released on empty cabin -> floats upward calmly toward top!
+          cabY = -0.3 + ep * 2.05; cwY = 2.4 - ep * 2.05;
+          sheaveGroup.rotation.z = -ep * 4.5; brakeDiscGroup.rotation.z = -ep * 4.5;
+          camPos.set(0.48, 2.55, 6.2); camLook.set(0.05, 2.25, 0);
+        }
+      } else {
+        // STAGE F: 1945 Skyscraper -> Plane strike -> Severed governor & hoist cables -> 75-floor fall -> Survivor -> Layers -> Loop!
+        if (idx === 23) {
+          // Cue 24: 1945 Art-Deco tower exterior cutaway
+          shaftGroup.visible = railsGroup.visible = machineGroup.visible = false;
+          cabinGroup.visible = hoistCablesGroup.visible = counterweightGroup.visible = governorGroup.visible = false;
+          towerGroup.visible = true; planeGrp.visible = false;
+          skyUni.uTop.value.set('#283447'); skyUni.uHor.value.set('#808892'); skyUni.uBot.value.set('#404652');
+          scene.fog.color.set('#69717c'); scene.fog.density = 0.008;
+          keyLight.position.set(-14, 52, 34); keyLight.target.position.set(-28, 28, 0); keyLight.target.updateMatrixWorld();
+          towerCabDot.position.y = 36 - p * 4;
+          camPos.set(-14, 34, 62); camLook.set(-28, 28, 0);
+        } else if (idx === 24) {
+          // Cue 25: Distant period aircraft silhouette approaching tower respectfully
+          shaftGroup.visible = railsGroup.visible = machineGroup.visible = false;
+          cabinGroup.visible = hoistCablesGroup.visible = counterweightGroup.visible = governorGroup.visible = false;
+          towerGroup.visible = true; planeGrp.visible = true;
+          skyUni.uTop.value.set('#2a3140'); skyUni.uHor.value.set('#847b78'); skyUni.uBot.value.set('#48464c');
+          scene.fog.color.set('#6f6d73'); scene.fog.density = 0.009;
+          keyLight.position.set(-14, 52, 34); keyLight.target.position.set(-28, 36, 0); keyLight.target.updateMatrixWorld();
+          const hit = p > 0.72;
+          planeGrp.position.set(THREE.MathUtils.lerp(-28, -2.5, Math.min(1, p / 0.72)), 40, hit ? 0 : 12 - p * 12);
+          planeGrp.rotation.y = 0.35; planeGrp.visible = !hit;
+          if (hit) { duActive = true; duPos = [-28, 40, 4.5]; flashEl.style.opacity = Math.max(0, 0.25 - (p - 0.72) * 0.9); }
+          camPos.set(-12, 42, 68); camLook.set(-28, 34, 0);
+        } else if (idx === 25) {
+          // Cue 26: Inside shaft — governor cable severed FIRST, then cabin cables sever!
+          passenger.grp.visible = false; operator.grp.visible = true;
+          govCabFront.visible = false; govCabSeveredTop.visible = p > 0.12;
+          govCabSeveredTop.rotation.z = p > 0.12 ? Math.sin(p * 18) * 0.18 : 0;
+          if (p > 0.48) { [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = (p - 0.48) * 2.0; spActive = true; spPos = [CAB_X, 3.6, 0]; }
+          setWedgesBite(0);
+          camPos.set(0.35, 3.05, 6.0); camLook.set(-0.08, 2.75, 0);
+        } else if (idx === 26) {
+          // Cue 27: Rapid 75-floor fall inside shaft past rushing floor slabs!
+          passenger.grp.visible = false; operator.grp.visible = true;
+          govCabFront.visible = false; [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = 2.0 + p;
+          rushMarkers.visible = true; rushMarkers.position.y = (p * 32.0) % 6.4;
+          floorMarkerGroup.visible = false;
+          cabY = -0.5 - p * 4.5;
+          operator.armL.rotation.x = -1.6; operator.armR.rotation.x = -1.6;
+          camPos.set(0.32, cabY + 1.25, 5.8); camLook.set(CAB_X, cabY + 0.95, 0);
+        } else if (idx === 27) {
+          // Cue 28: Cabin rests compressed in pit buffer springs! Operator steps out alive!
+          passenger.grp.visible = false; operator.grp.visible = true;
+          govCabFront.visible = false; [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = 3.0;
+          const comp = Math.exp(-p * 3.5) * 0.18 + 0.80;
+          cabY = PIT_Y + 0.56 - comp * 0.18;
+          setBuffersCompress(comp);
+          const openF = easeOut(THREE.MathUtils.clamp((p - 0.2) * 1.8, 0, 1));
+          setDoorOpen(openF);
+          operator.grp.position.set(CAB_X + 0.18, 0.03, 0.12 + openF * 0.55);
+          operator.armR.rotation.x = -0.45 * openF;
+          duActive = true; duPos = [CAB_X, PIT_Y + 0.35, 0.35];
+          camPos.set(0.55, PIT_Y + 1.45, 5.10); camLook.set(CAB_X, PIT_Y + 1.05, 0);
+        } else if (idx === 28) {
+          // Cue 29: Safety layers highlight cleanly in sequence: cables -> brake -> governor -> wedges!
+          cabY = 0; cwY = 2.15;
+          setWedgesBite(p > 0.72 ? 1.0 : 0.0);
+          setBrakeClamp(p > 0.24 ? 1.0 : 0.0, p <= 0.24 || p > 0.50);
+          allGlow = p < 0.26;
+          if (p >= 0.26 && p < 0.52) { magGlowMat.opacity = 0.9; camPos.set(0.45, 5.20, 3.8); camLook.set(SHEAVE_X, SHEAVE_Y, 0.15); }
+          else if (p >= 0.52 && p < 0.74) { govWheel.rotation.x = t * 6.0; flyL.rotation.z = 0.5; flyR.rotation.z = -0.5; camPos.set(0.05, GOV_Y, GOV_Z + 2.3); camLook.set(GOV_X, GOV_Y, GOV_Z); }
+          else if (p >= 0.74) { camPos.set(0.28, 0.35, 4.9); camLook.set(CAB_X, 0.20, 0); }
+          else { camPos.set(0.45, 2.55, 6.2); camLook.set(0.0, 2.30, 0); }
+        } else {
+          // Cue 30 PAYOFF LOOP: exact same framing as Frame 1, calm, passenger waves mitten hand!
+          cabY = 0; cwY = 2.15;
+          passenger.armR.rotation.z = -2.45;
+          passenger.armR.rotation.x = Math.sin(p * 12) * 0.22;
+          passenger.head.rotation.z = 0.06;
+          camPos.set(0.45, 2.40, 6.3); camLook.set(0.0, 2.25, 0);
+        }
+      }
+
+      cabinGroup.position.y = cabY;
+      counterweightGroup.position.y = cwY;
+      syncCables(cabY, cwY, snapped, snapT, hiOne, allGlow);
+      updateSparks(spPos[0], spPos[1], spPos[2], t, spActive, spSpr);
+      updateDust(duPos[0], duPos[1], duPos[2], p, duActive, idx === 24 ? 3.5 : 1.0);
+
+      if (!controls.enabled) {
+        camera.position.copy(camPos);
+        camera.up.set(Math.sin(roll), Math.cos(roll), 0);
+        camera.lookAt(camLook);
+      } else {
+        controls.update();
+      }
+      applyXRayState(manualXRay !== null ? manualXRay : 0, 0);
+    }
+
+    function handleResize() {
+      if (isExportLocked) return;
+      const rect = shell.getBoundingClientRect();
+      const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    const STUDIO_SANDBOX = {
+      getMetadata: () => ({
+        ...CONTENT_DATA.meta,
+        scenes: CONTENT_DATA.scenes,
+        captions: CONTENT_DATA.captions,
+        sfxCues: CONTENT_DATA.sfxCues,
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+      }),
+      getContent: () => structuredClone(CONTENT_DATA),
+      setContent(patch = {}) {
+        if (patch.meta) Object.assign(CONTENT_DATA.meta, patch.meta);
+        if (Array.isArray(patch.scenes)) CONTENT_DATA.scenes = patch.scenes;
+        if (Array.isArray(patch.captions)) {
+          CONTENT_DATA.captions = patch.captions;
+          CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+        }
+        if (Array.isArray(patch.sfxCues)) CONTENT_DATA.sfxCues = patch.sfxCues;
+        updateDirector(simTime); renderer.render(scene, camera);
+      },
+      getState: () => ({ time: simTime, duration: TOTAL_DURATION, isPlaying, playbackSpeed, orbitMode: controls.enabled, telemetry: latestTelemetry }),
+      play: () => { isPlaying = true; },
+      pause: () => { isPlaying = false; },
+      seek: (sec) => { simTime = Math.max(0, Math.min(TOTAL_DURATION, sec)); updateDirector(simTime); renderer.render(scene, camera); },
+      stepFrame: (sec) => { isPlaying = false; simTime = Math.max(0, Math.min(TOTAL_DURATION, sec)); updateDirector(simTime); renderer.render(scene, camera); },
+      setSpeed: (spd) => { playbackSpeed = spd; },
+      setOrbit: (val) => { controls.enabled = Boolean(val); },
+      setXRay: (val) => { manualXRay = val === null ? null : THREE.MathUtils.clamp(Number(val), 0, 1); updateDirector(simTime); renderer.render(scene, camera); },
+      setAudio: () => {},
+      setOverlays(opts = {}) {
+        if (typeof opts.telemetry === 'boolean' && hudEl) hudEl.style.display = opts.telemetry ? '' : 'none';
+        if (typeof opts.captions === 'boolean' && capBarEl) capBarEl.style.display = opts.captions ? '' : 'none';
+        if (typeof opts.watermarkText === 'string' && wmEl) wmEl.textContent = opts.watermarkText;
+        if (typeof opts.watermark === 'boolean' && wmEl) wmEl.style.display = opts.watermark ? 'inline-block' : 'none';
+      },
+      setExportResolution(w = 1080, h = 1920) {
+        isExportLocked = true; renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+      },
+      restorePreviewResolution() { isExportLocked = false; handleResize(); },
+      three: { THREE, scene, camera, renderer, controls, canvas }
+    };
+
+    window.STUDIO_SANDBOX = STUDIO_SANDBOX;
+    window.CONTENT_DATA = CONTENT_DATA;
+    if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {
+      __studio.registerSandbox(STUDIO_SANDBOX);
+    }
+
+    let lastNow = performance.now(), lastRenderedSimTime = -1;
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      const studioPlaying = typeof __studio !== 'undefined' && typeof __studio.isPlaying === 'function' ? __studio.isPlaying() : isPlaying;
+      if (typeof __studio !== 'undefined' && typeof __studio.getTime === 'function') {
+        simTime = __studio.getTime();
+      } else if (isPlaying) {
+        simTime = (simTime + dt * playbackSpeed) % TOTAL_DURATION;
+      }
+      if (studioPlaying || controls.enabled || simTime !== lastRenderedSimTime) {
+        lastRenderedSimTime = simTime;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

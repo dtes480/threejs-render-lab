@@ -1,0 +1,10 @@
+{
+ "title": "Why Elevators Almost Never Fall",
+ "durationSec": 198.0,
+ "cueCount": 30,
+ "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md 300 kata, caption scene persis kata per kata + tag SFX bracket pendek di caption text 30/30, elevenLabsText/ttsText kosong 30/30; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
+ "lyricSafeLimit": "produksi alur persis referensi 2026-12-20: 30 cue 300 kata, window kata/1.6 + 0.3s jeda bulat ke atas 0.2s, durasi 69.6s -> 198.0s",
+ "sceneSource": "gemini-result-flow.html (Gemini ahsiap480 Plus Helium Sangat menyeluruh, baris pertama (send result as file .html), alur persis referensi Xu3mZPe68ao.id-orig.vtt, error 4x attempt 5 berhasil, unwrap wrapper Python + fix kamera lokal, 98230 byte, node --check lolos)",
+ "scale": "1:1 meter DIMS: passenger 1.75m, cabin 1.60x2.30x1.40m, door 0.90x2.10m, floor 3.20m, shaft 2.20x2.00m, cable dia 0.013m, counterweight 0.80x2.40m, sheave dia 0.65m, motor 0.90m, brake dia 0.45m, governor dia 0.35m, rail 0.09m, wedge 0.12m, buffer 0.60m, Otis platform 1.80x1.20m; passenger satu model utuh mitten tanpa jari segmented"
+}
