@@ -35,3 +35,21 @@ Rencana 2,0 kata/detik terbukti masih terlalu cepat untuk VO manual Damar: conto
 | 10 | 14 | 14.6 | 126.4–141.0 | 0.96 |
 | 11 | 14 | 14.6 | 141.0–155.6 | 0.96 |
 | Total | 149 | 155.6 | 0.0–155.6 | 0.96 |
+
+## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
+Data test ElevenLabs studio #3: cue1 13 kata VO 8,1s, cue2 14 kata VO 8,3s (~1,6-1,7 kata/detik); window kata/1,0+0,6 menyisakan gap kosong 5,5s. Window baru = kata/1,6 + 0,3s jeda, bulat ke atas 0,2s. Durasi 155.6s -> 98.2s. Lirik final tidak diubah.
+
+| Cue | Kata | Window (s) | Start-End (s) |
+|---|---|---|---|
+| 1 | 13 | 8.6 | 0.0-8.6 |
+| 2 | 14 | 9.2 | 8.6-17.8 |
+| 3 | 14 | 9.2 | 17.8-27.0 |
+| 4 | 13 | 8.6 | 27.0-35.6 |
+| 5 | 14 | 9.2 | 35.6-44.8 |
+| 6 | 13 | 8.6 | 44.8-53.4 |
+| 7 | 14 | 9.2 | 53.4-62.6 |
+| 8 | 13 | 8.6 | 62.6-71.2 |
+| 9 | 13 | 8.6 | 71.2-79.8 |
+| 10 | 14 | 9.2 | 79.8-89.0 |
+| 11 | 14 | 9.2 | 89.0-98.2 |
+| Total | 149 | 98.2 | 0.0-98.2 |

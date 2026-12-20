@@ -10,3 +10,10 @@
 - Cek menu 3.1 Lirik VO Timeline: screenshot `studio-shots-retimed/menu-3.1-lirik-vo.png` di folder produksi; input start/end cue di 3.1 persis window baru di atas, pill cue hanya "VO" (tidak ada fitted/amber). Catatan jujur: VO Damar tidak ada di VM, jadi pill fitted tidak akan muncul di QC lokal — verifikasi akhir wajib setelah VO Damar masuk: nol pill amber (percepatan >1,15x), idealnya rate 1,00x tanpa fitted. Pill amber = gagal QC.
 - VO: digenerate MANUAL oleh Damar via ElevenLabs/Gemini dari lirik final `script.md`. Agen tidak generate VO.
 - Render: oleh Damar sendiri. JANGAN dispatch GitHub Actions, jangan upload YT/FB/Gofile tanpa perintah Damar.
+
+## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
+- Data test ElevenLabs langsung studio #3: cue1 13 kata VO 8,1s (window lama 13,6s, gap kosong 5,5s), cue2 14 kata VO 8,3s, laju terukur ~1,6-1,7 kata/detik. Window lama kata/1,0+0,6 terlalu panjang; animasi mengikuti konteks cue jadi tidak salah, yang salah window.
+- Durasi 155,6s -> 98,2s. Window tiap cue = kata lirik/1,6 + 0,3s jeda, bulat ke atas 0,2s (angka dihitung kata ucapannya; P-trap = 2 kata ucap). Window: [8.6, 9.2, 9.2, 8.6, 9.2, 8.6, 9.2, 8.6, 8.6, 9.2, 9.2]. Start: 0.0, 8.6, 17.8, 27.0, 35.6, 44.8, 53.4, 62.6, 71.2, 79.8, 89.0, end 98.2. Lirik final tidak diubah, caption = lirik + tag SFX bracket pendek 11/11, elevenLabsText/ttsText kosong (koreksi 07:23 tetap).
+- Timeline animasi di-warp piecewise-linear per cue mengikuti window baru (captions/scenes/sfxCues/TOTAL_DURATION konsisten, node --check modul lolos), aksi tetap sinkron konteks cue-nya.
+- QC ulang studio sandbox: frame midpoint cue 1/4/8/11 + screenshot menu 3.1 di folder produksi `studio-shots-retime16/` (readout total 01:38), input start/end 3.1 = window baru, pill VO saja tanpa fitted/amber di QC lokal; caption sinkron. Verifikasi akhir nol pill amber setelah VO Damar masuk.
+- VO manual Damar, render manual Damar. Agen tidak dispatch Actions, tidak upload.
