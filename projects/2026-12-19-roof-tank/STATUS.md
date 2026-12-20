@@ -1,6 +1,6 @@
 # #2 roof-tank — Your Roof Tank Is Stored Pressure
 
-- Durasi: 153.6 detik, 11 cue (retime VO asli 2026-12-19 23:30 WIB, dari 78.2 detik).
+- Durasi FINAL: 175,6 detik, 25 cue (audit alur 2026-12-20, lihat bagian bawah). Riwayat lama: 153.6 detik 11 cue retime VO asli, lalu 96,8s retime 1,6 kata/detik.
 - Alasan retime: rencana 2,0 kata/detik masih terlalu cepat untuk VO manual Damar (~1,05 kata/detik; contoh #4 cue2: 13 kata VO asli 12,4 detik dipaksa window 7s = pill amber 1,75x di menu 3.1). Data VO per cue tidak ada di VM, dipakai laju konservatif window = kata/1,0 + 0,6 detik jeda, bulat ke atas 0,2 detik. Lirik tidak dipotong lagi, VO tidak dipercepat (atempo 1,00x).
 - Window per cue (detik): [14.6, 14.6, 14.6, 10.6, 14.6, 14.6, 13.6, 13.6, 14.6, 13.6, 14.6]. Start cue: 0.0, 14.6, 29.2, 43.8, 54.4, 69.0, 83.6, 97.2, 110.8, 125.4, 139.0, end 153.6.
 - Lirik final di `script.md`; caption di `scene.html` terverifikasi persis kata per kata dengan script.md (11/11 cue), node --check modul lolos, timing scenes/sfxCues/captions/warp konsisten.
@@ -17,3 +17,98 @@
 - Timeline animasi di-warp piecewise-linear per cue mengikuti window baru (captions/scenes/sfxCues/TOTAL_DURATION konsisten, node --check modul lolos), aksi tetap sinkron konteks cue-nya.
 - QC ulang studio sandbox: frame midpoint cue 1/4/8/11 + screenshot menu 3.1 di folder produksi `studio-shots-retime16/` (readout total 01:36), input start/end 3.1 = window baru, pill VO saja tanpa fitted/amber di QC lokal; caption sinkron. Verifikasi akhir nol pill amber setelah VO Damar masuk.
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions, tidak upload.
+
+## Audit alur 2026-12-20 (perintah Damar 08:11 WIB, dilanjutkan setelah tahan 10:32)
+
+Alur wajib sama 100% urutannya dengan referensi Grasfam ILVjz87Bb7M, beda hanya
+grafis buatan sendiri. Detail audit lengkap di folder produksi
+`grasfam-roof-tank-content/AUDIT-ALUR.md`.
+
+### Deviasi naskah lama (11 cue, 96,8s) vs referensi
+Urutan besar lama tidak terbalik, tapi 11 cue mengompres ~25 beat referensi:
+1. Hook atap+pompa ada, pertanyaan "kenapa tidak di bawah saja" hilang;
+   visual lama payoff-first (tangki glowing, shower kencang) menyimpang.
+2. Tandon tanah sejajar keran netes sesuai, tapi tanpa beat tanya dulu.
+3. Tidak ada dorongan, pompa nyala tiap keran: sesuai.
+4. Listrik mati air ikut mati: sesuai.
+5. Naikin ke atap pompa sekali + gravitasi ambil alih: dua beat referensi
+   (pompa sekali ngisi; air turun sendiri beratnya mendorong) terkompres satu.
+6. Berat mendorong + tiap meter 0,1 bar terkompres, eskalasi tinggi hilang.
+7. Blackout ngalir sampai tandon kosong: sesuai.
+8. Shower lantai 2 lemah + 1 m di bawah: pertanyaan "kok masih lemah" dan
+   penjelasan jarak yang dihitung terkompres satu cue.
+9. Menara 7 m + pipa diperlebar: trik 1 dan trik 2 dicampur; 3 m keran biasa
+   hilang, konteks anjuran pabrik 7 m shower hilang, analogi jalan sempit
+   antre hilang, 3/4 -> 2 inci hilang, lubang keluar tandon diperbesar
+   hilang, pipa besar sampai dekat keran cabang 3/4 hilang.
+10. Luruskan belokan + vent gelembung: trik 3 dan trik 4 dicampur; siku
+    ngerem air hilang, sependek-selurus mungkin hilang, sambungan T dekat
+    tandon hilang, pipa tegak terbuka lebih tinggi dari tandon hilang.
+11. Payoff stored pressure sesuai arah, tapi trik 5 pompa pendorong (masih
+    kurang/tidak bisa ditinggiin, di pipa turun, nyala sendiri tiap keran)
+    hilang total dan CTA "keran mana paling lemah di rumahmu" hilang total.
+
+### Perbaikan
+- Naskah baru `script.md` 25 cue, 266 kata, mengikuti beat referensi satu per
+  satu dalam urutan persis (hook atap -> kenapa tidak di bawah -> netes
+  sejajar -> pompa tiap keran -> listrik mati air mati -> pompa sekali ngisi
+  -> berat mendorong -> makin tinggi +0,1 bar/m -> blackout sampai kosong ->
+  shower lantai 2 lemah -> jarak 1 m -> trik 1 menara 3 m -> anjuran pabrik
+  7 m shower -> trik 2 pipa sempit jalan sempit -> 3/4 ke 2 inci + lubang
+  keluar diperbesar -> pipa besar dekat keran cabang 3/4 -> trik 3 kurangi
+  belokan siku ngerem -> sependek-selurus mungkin -> trik 4 vent gelembung ->
+  T dekat tandon pipa tegak terbuka di atas tandon -> udara keluar lancar ->
+  trik 5 booster -> nyala sendiri tiap keran -> payoff stored push -> CTA
+  keran terlemah), kalimat Inggris tulisan sendiri.
+- Durasi 96,8s -> 175,6s, window kata/1,6 + 0,3s jeda bulat ke atas 0,2s.
+  Start: 0.0, 8.6, 14.6, 20.6, 27.2, 33.2, 40.4, 47.0, 56.2, 62.8, 68.2,
+  75.4, 84.0, 90.0, 96.0, 106.4, 115.6, 121.6, 127.6, 134.2, 142.0, 147.4,
+  154.0, 161.2, 169.0, end 175.6 (end eksplisit hanya cue 25).
+- Scene DI-REGENERATE (urutan visual lama menyimpang): Gemini ahsiap480 Plus,
+  Helium Sangat menyeluruh, baris pertama prompt persis
+  `(send result as file .html)`, type via camofox-agent --trace, kirim
+  "Kirim pesan", prompt 41.267 char terkirim utuh, chat
+  https://gemini.google.com/app/2c073721f2fdaeef. Hasil
+  `gemini-result-flow.html` 122.046 char setelah unwrap mekanis wrapper
+  python dari Gemini (isi HTML tidak diubah), node --check modul lolos.
+  Generate selesai sebelum perintah tahan 10:32; QC/commit dilanjutkan atas
+  instruksi lanjut, scene yang ada dinilai layak pakai (tidak regenerate lagi).
+- Caption = lirik + tag SFX bracket pendek 25/25 persis script.md,
+  elevenLabsText/ttsText kosong 25/25, TOTAL_DURATION 175.6.
+- Preset lower-third = "Your Roof Tank Is Stored Pressure", watermark
+  @wildwarningnew.
+
+### QC studio sandbox
+- 25 frame midpoint semua cue di folder produksi `studio-shots-flow/`
+  (cue01-08 dari sesi sebelum tahan, cue09-25 + menu 3.1 dilanjutkan sesi ini,
+  readout total 02:55, scene mounted, preset diterapkan). Caption karaoke
+  sinkron cue di tiap frame (mis. cue09 "TAPS FLOW UNTIL", cue11 label
+  "1.0 m", cue12 "3.0 m", cue13 "7.0 m", cue14 label 3/4 inci, cue15 label
+  2 inci, cue22 "TRICK FIVE: BOOSTER", cue25 "AT YOUR").
+- Rasio 1:1 terbaca: tandon biru ~1 m terhadap rumah 2 lantai, menara 3 m
+  dan 7 m bertingkat nyata, pipa 2 inci jelas lebih lebar dari 3/4 inci.
+  Rich: rumah cutaway (genteng, bata, kamar mandi ubin + shower, dapur,
+  tangga, sofa), tandon bertekstur, halaman + jalan batu.
+- Menu 3.1 Lirik VO Timeline (`studio-shots-flow/menu-3.1-lirik-vo.png`):
+  pill 25/25 hanya "VO" (nol fitted/amber di QC lokal), input start persis
+  window baru, end kosong kecuali cue 25 = 175.6, mode caption dengan tag
+  SFX bracket pendek terparse. VO Damar tidak ada di VM, verifikasi akhir
+  nol pill amber wajib setelah VO masuk (amber = percepatan >1,15x = gagal).
+
+### Kelemahan jujur
+- Gunung latar cone hijau flat dan pohon kartun di hampir semua frame lebar;
+  rumput foreground noisy, band tanah bawah frame lebar cue1/7/9/24/25.
+- Crane kuning cue2/6 dominan dan kaku; keran netes + pompa cue3/4 tidak
+  terbaca (tandon tanah dominan, dapur jauh).
+- Cue9 blackout aliran keran/shower tidak jelas; cue10 shower lemah hanya
+  tetes merah kecil, cermin hitam polos, tandon kepotong atas frame.
+- Label pipa cue14/15 kepotong tepi frame ("3/4\" (19", "2\" (50"), dinding
+  cutaway cue14/15/17/18 tekstur noisy dan separuh atas kosong; cabang 3/4
+  cue16 tidak terbaca.
+- Gelembung cue19, pipa vent tegak cue20, dan udara keluar cue21 tidak
+  terbaca jelas (pipa putih melengkung dominan).
+- Booster cue22/23 kecil melayang di dinding kanan, papan "ROOF LIMIT"
+  kepotong atas; CTA cue25 tanpa penanda keran terlemah khusus.
+- Tidak ada manusia di frame (narasi tidak menyiratkan orang tertentu).
+- VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
+  tidak upload, tidak generate VO.

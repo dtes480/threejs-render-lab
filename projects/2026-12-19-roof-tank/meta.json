@@ -1,9 +1,9 @@
 {
  "title": "Your Roof Tank Is Stored Pressure",
- "durationSec": 96.8,
- "cueCount": 11,
+ "durationSec": 175.6,
+ "cueCount": 25,
  "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
- "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md, caption scene persis kata per kata; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
- "lyricSafeLimit": "retime 2026-12-20 07:33 WIB: window kata/1.6 + 0.3s jeda bulat ke atas 0.2s (test ElevenLabs studio #3 cue1 13 kata VO 8.1s, cue2 14 kata VO 8.3s), durasi 153.6s -> 96.8s, lirik tidak diubah, warp piecewise per cue",
- "sceneSource": "gemini-result-retimed.html"
+ "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md, caption scene persis kata per kata + tag SFX bracket pendek di caption text 25/25, elevenLabsText/ttsText kosong 25/25; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
+ "lyricSafeLimit": "audit alur 2026-12-20: 25 cue 266 kata, window kata/1.6 + 0.3s jeda bulat ke atas 0.2s, durasi 96.8s -> 175.6s",
+ "sceneSource": "gemini-result-flow.html (regenerate Gemini ahsiap480 Plus Helium Sangat menyeluruh, baris pertama (send result as file .html), alur persis referensi ILVjz87Bb7M)"
 }

@@ -1,55 +1,61 @@
 # Your Roof Tank Is Stored Pressure
-Source: Grasfam https://www.youtube.com/shorts/ILVjz87Bb7M "Kok tandon air selalu di atap?" id-orig transcript downloaded 2026-12-19. ATM beat-per-beat own English words.
-VO: digenerate MANUAL oleh Damar via ElevenLabs/Gemini dari lirik final di bawah. Agen tidak generate VO. VO tidak boleh dipercepat (atempo 1,00x); window cue mengikuti durasi VO asli.
+Source: Grasfam https://www.youtube.com/shorts/ILVjz87Bb7M "Kok tandon air selalu di atap?" id-orig transcript ILVjz87Bb7M.id-orig.vtt.
+Audit alur Damar 2026-12-20 08:11 WIB: alur WAJIB sama 100% urutannya dengan referensi, beda hanya grafis buatan sendiri. Naskah di bawah mengikuti beat referensi satu per satu dalam urutan persis (hampir semua rumah tandon di atap padahal dipompa naik dulu -> kenapa tidak di bawah saja -> tandon tanah sejajar keran cuma netes -> tidak ada dorongan pompa nyala tiap keran -> listrik mati air ikut mati -> naikin ke atap pompa sekali ngisi -> air turun sendiri beratnya mendorong -> makin tinggi makin kuat tiap 1 m +0,1 bar -> listrik mati air ngalir sampai tandon kosong -> shower lantai 2 kok lemah -> jarak tandon-keran yang dihitung, shower cuma 1 m di bawah dorongan kecil -> trik 1 menara, keran biasa minimal sekitar 3 m di atas keran tertinggi -> shower anjuran pabrik tandon 7 m -> trik 2 pipa kecil kayak jalan sempit air antre -> pipa induk 3/4 inci diganti 2 inci lubang keluar tandon diperbesar -> pipa besar sampai dekat keran baru cabang 3/4 inci ke tiap keran -> trik 3 kurangi belokan, tiap siku ngerem air -> jalur sependek dan selurus mungkin -> trik 4 buang udara kejebak, gelembung nyumbat tersendat -> sambungan T dekat tandon pipa tegak ujung terbuka lebih tinggi dari tandon -> udara keluar air lancar lagi -> sudah semua masih kurang/tandon tidak bisa ditinggiin trik 5 pompa pendorong di pipa turun -> nyala sendiri tiap keran dibuka -> tandon atap bukan soal tempat, nyimpen dorongan seisi rumah -> di rumah kamu air paling lemah di keran mana tulis komentar), kalimat Inggris tulisan sendiri, bukan salinan/terjemahan kata per kata transkrip.
+VO: digenerate MANUAL oleh Damar via ElevenLabs/Gemini dari lirik final di bawah. Agen tidak generate VO. Window cue = kata/1,6 + 0,3s jeda bulat ke atas 0,2s (koreksi Damar 2026-12-20 07:33-07:37 WIB). SFX: elevenLabsText/ttsText kosong, tag bracket pendek maks ~4 kata di dalam caption text bersama lirik.
 
-## Naskah baru — batas aman lirik VO (Damar 2026-12-19 22:33 WIB)
-Aturan: tiap cue maks 2,0 kata/detik terencana (plafon 2,2), cue ideal 10–14 kata, maks mutlak 16. Window cue = kata/2,0 + 0,4 detik jeda, dibulatkan KE ATAS ke 0,2 detik terdekat. Angka dihitung kata ucapannya. Atempo target 1,00x, maks 1,05x. Tetap 11 cue, tidak ada cue dipecah; beat/fakta kunci/mekanisme dipertahankan. Cue yang teksnya dipotong/diubah: 1, 2, 3, 5, 6, 8, 9.
-Audit: kata total 177 -> 147, cue maks 20 -> 14 kata, durasi 73.0s -> 78.2s.
-1. Almost every house puts its water tank on the roof, despite the pumping work.
-2. Put the tank on the ground, level with the tap, and get a drip.
-3. No push means the pump must wake every single time you turn a tap.
-4. Then the power dies, and your water dies with it.
-5. Lift it to the roof instead: pump fills it once, then gravity takes over.
-6. Its weight shoves water downhill: each extra meter adds a tenth of a bar.
-7. Even in a blackout, taps keep flowing until that roof tank runs dry.
-8. But the upstairs shower stays weak, sitting just one meter below the tank.
-9. Raise it on a tower, seven meters above the shower, and widen the pipe.
-10. Straighten the bends, vent the trapped air bubble, and the flow stops stuttering.
-11. That roof tank was never storage. It is stored pressure for the whole house.
-
-## Retime VO asli (Damar 2026-12-19 23:30 WIB)
-Rencana 2,0 kata/detik terbukti masih terlalu cepat untuk VO manual Damar: contoh #4 cue2, 13 kata VO asli 12,4 detik (~1,05 kata/detik), dipaksa window 7s = pill amber 1,75x di menu 3.1 Lirik VO Timeline. Data VO per cue tidak ada di VM, jadi dipakai laju konservatif turunan titik data itu: window baru = kata/1,0 + 0,6 detik jeda, dibulatkan ke atas ke 0,2 detik. Lirik TIDAK dipotong lagi dan VO TIDAK dipercepat; window mengikuti VO. Durasi 78.2s -> 153.6s. Scene di-retime piecewise-linear per cue di `gemini-result-retimed.html` (backup versi 2,0 kata/detik: `gemini-result-retimed-2wps.html`). Verifikasi akhir wajib setelah VO Damar masuk: menu 3.1 nol pill amber (percepatan >1,15x), idealnya rate 1,00x tanpa fitted.
+## Naskah final audit alur (25 cue, 175.6s)
+1. Almost every house puts its tank on the roof, despite pumping uphill first. [pump motor humming] [water rushing upward]
+2. Why not just leave it down on the ground? [tank lowering creak] [metal clunk]
+3. Level with the tap, it only drips when opened. [tap clicking] [slow dripping]
+4. No push inside means the pump runs for every tap. [pump starting] [pipes vibrating] [pump stopping]
+5. Then power dies, and the water dies with it. [power cut clunk] [single drip]
+6. Lift it to the roof, and the pump fills it once. [crane creaking] [tank filling] [pump stopping]
+7. Then water flows down alone, pushed by its own weight. [water flowing down] [gentle splashing]
+8. Higher means stronger: each metre adds about a tenth of a bar. [gauge ticking] [pressure rising]
+9. In a blackout, taps flow until the tank runs empty. [steady water flowing] [shower spraying]
+10. But why is the upstairs shower still weak? [weak shower trickling] [droplets pattering]
+11. Distance counts: it sits one metre below, so push stays tiny. [weak trickling] [water dripping]
+12. Trick one: for ordinary taps, tower it three metres above the highest. [steel clanking] [water spraying]
+13. With a shower, one manufacturer recommends seven metres up. [steel creaking] [shower spraying strongly]
+14. Trick two: narrow pipes are narrow roads; water queues. [water gurgling slowly] [droplets bumping]
+15. Swap the usual three-quarter-inch main for two-inch, enlarging the tank outlet. [pipe clanking] [water surging]
+16. Run the wide pipe near each tap, then branch three-quarter-inch. [water rushing] [valve clicking]
+17. Trick three: fewer bends; every elbow brakes the water. [water slowing] [pipe clanking]
+18. Keep the route as short and straight as possible. [water flowing fast] [gentle splashing]
+19. Trick four: vent trapped air; bubbles block and stutter flow. [bubbles gurgling] [tap sputtering]
+20. Add a T near the outlet, open pipe rising above the tank. [fitting clicking] [pipe sliding]
+21. Air escapes there, and flow turns smooth again. [air escaping] [smooth water flowing]
+22. Still weak, or cannot raise it? Trick five: booster pump. [pump installing clunk] [motor humming]
+23. On the down-pipe, it starts itself whenever a tap opens. [tap clicking] [booster pump starting]
+24. It is not about place; it stores push for the whole house. [water flowing] [shower spraying]
+25. Which tap is weakest at your home? Tell us below. [tap dripping] [water splashing]
 
 ## Timing
-| Cue | Kata | Window (s) | Start–End (s) | Kata/detik |
-|---|---|---|---|---|
-| 1 | 14 | 14.6 | 0.0–14.6 | 0.96 |
-| 2 | 14 | 14.6 | 14.6–29.2 | 0.96 |
-| 3 | 14 | 14.6 | 29.2–43.8 | 0.96 |
-| 4 | 10 | 10.6 | 43.8–54.4 | 0.94 |
-| 5 | 14 | 14.6 | 54.4–69.0 | 0.96 |
-| 6 | 14 | 14.6 | 69.0–83.6 | 0.96 |
-| 7 | 13 | 13.6 | 83.6–97.2 | 0.96 |
-| 8 | 13 | 13.6 | 97.2–110.8 | 0.96 |
-| 9 | 14 | 14.6 | 110.8–125.4 | 0.96 |
-| 10 | 13 | 13.6 | 125.4–139.0 | 0.96 |
-| 11 | 14 | 14.6 | 139.0–153.6 | 0.96 |
-| Total | 147 | 153.6 | 0.0–153.6 | 0.96 |
-
-## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
-Data test ElevenLabs studio #3: cue1 13 kata VO 8,1s, cue2 14 kata VO 8,3s (~1,6-1,7 kata/detik); window kata/1,0+0,6 menyisakan gap kosong 5,5s. Window baru = kata/1,6 + 0,3s jeda, bulat ke atas 0,2s. Durasi 153.6s -> 96.8s. Lirik final tidak diubah.
-
 | Cue | Kata | Window (s) | Start-End (s) |
 |---|---|---|---|
-| 1 | 14 | 9.2 | 0.0-9.2 |
-| 2 | 14 | 9.2 | 9.2-18.4 |
-| 3 | 14 | 9.2 | 18.4-27.6 |
-| 4 | 10 | 6.6 | 27.6-34.2 |
-| 5 | 14 | 9.2 | 34.2-43.4 |
-| 6 | 14 | 9.2 | 43.4-52.6 |
-| 7 | 13 | 8.6 | 52.6-61.2 |
-| 8 | 13 | 8.6 | 61.2-69.8 |
-| 9 | 14 | 9.2 | 69.8-79.0 |
-| 10 | 13 | 8.6 | 79.0-87.6 |
-| 11 | 14 | 9.2 | 87.6-96.8 |
-| Total | 147 | 96.8 | 0.0-96.8 |
+| 1 | 13 | 8.6 | 0.0-8.6 |
+| 2 | 9 | 6.0 | 8.6-14.6 |
+| 3 | 9 | 6.0 | 14.6-20.6 |
+| 4 | 10 | 6.6 | 20.6-27.2 |
+| 5 | 9 | 6.0 | 27.2-33.2 |
+| 6 | 11 | 7.2 | 33.2-40.4 |
+| 7 | 10 | 6.6 | 40.4-47.0 |
+| 8 | 14 | 9.2 | 47.0-56.2 |
+| 9 | 10 | 6.6 | 56.2-62.8 |
+| 10 | 8 | 5.4 | 62.8-68.2 |
+| 11 | 11 | 7.2 | 68.2-75.4 |
+| 12 | 13 | 8.6 | 75.4-84.0 |
+| 13 | 9 | 6.0 | 84.0-90.0 |
+| 14 | 9 | 6.0 | 90.0-96.0 |
+| 15 | 16 | 10.4 | 96.0-106.4 |
+| 16 | 14 | 9.2 | 106.4-115.6 |
+| 17 | 9 | 6.0 | 115.6-121.6 |
+| 18 | 9 | 6.0 | 121.6-127.6 |
+| 19 | 10 | 6.6 | 127.6-134.2 |
+| 20 | 12 | 7.8 | 134.2-142.0 |
+| 21 | 8 | 5.4 | 142.0-147.4 |
+| 22 | 10 | 6.6 | 147.4-154.0 |
+| 23 | 11 | 7.2 | 154.0-161.2 |
+| 24 | 12 | 7.8 | 161.2-169.0 |
+| 25 | 10 | 6.6 | 169.0-175.6 |
+| Total | 266 | 175.6 | 0.0-175.6 |
