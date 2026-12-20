@@ -1,1 +1,11 @@
-{"cueCount":11,"durationSec":136.6,"scale":"1:1 meter: wastafel 0.55m, toilet 0.70m, grate drain 0.10m, pipa trap dia 0.04m, waste pipe dia 0.075m, vent dia 0.05m, gelas 0.09x0.12m","sceneSource":"Gemini ahsiap480 Plus Helium Sangat menyeluruh, prompt baris pertama (send result as file .html)","sfx":"elevenLabsText/ttsText/sfxCues hanya tag bracket pendek terparse, mis. [brush scrubbing] [drain gurgling]; caption text lirik tanpa bracket","status":"scene siap - render manual oleh Damar, jangan dispatch GitHub Actions","timing":"window kata/1.0 + 0.6s jeda mengikuti laju VO asli Damar, VO tidak dipercepat","title":"A Glass of Water Blocks the Sewer","vo":"manual oleh Damar (ElevenLabs/Gemini), lirik final script.md 130 kata, caption scene persis kata per kata 11/11"}
+{
+ "cueCount": 11,
+ "durationSec": 85.2,
+ "scale": "1:1 meter: wastafel 0.55m, toilet 0.70m, grate drain 0.10m, pipa trap dia 0.04m, waste pipe dia 0.075m, vent dia 0.05m, gelas 0.09x0.12m",
+ "sceneSource": "Gemini ahsiap480 Plus Helium Sangat menyeluruh, prompt baris pertama (send result as file .html)",
+ "sfx": "koreksi Damar 2026-12-20 07:23 WIB: elevenLabsText/ttsText kosong 11/11, tag SFX bracket pendek di dalam caption text bersama lirik, studio menyembunyikan tag dari caption layar; sfxCues tag pendek yang sama",
+ "status": "scene siap - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "timing": "retime 2026-12-20 07:33 WIB: window kata/1.6 + 0.3s jeda bulat ke atas 0.2s (test ElevenLabs studio #3 cue1 13 kata VO 8.1s, cue2 14 kata VO 8.3s), durasi 136.6s -> 85.2s, lirik tidak diubah, warp piecewise per cue",
+ "title": "A Glass of Water Blocks the Sewer",
+ "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md 130 kata, caption scene persis kata per kata 11/11"
+}
