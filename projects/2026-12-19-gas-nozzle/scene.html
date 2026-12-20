@@ -200,6 +200,7 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     // 1. METADATA, NARRATIVE CHAPTERS, EMOTION STATE, SFX CUES & LOCKED CAPTIONS
     const TOTAL_DURATION = 142.2;
@@ -325,6 +326,10 @@
     renderer.localClippingEnabled = false;
 
     const scene = new THREE.Scene();
+    { const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.42;
+      scene.fog = new THREE.Fog('#c8d8d2', 26, 95); }
     scene.background = new THREE.Color('#8cbcd4');
     scene.fog = new THREE.FogExp2('#c2d3d9', 0.0175);
 
@@ -406,9 +411,9 @@
       a.fillStyle = '#9aa0a2'; a.fillRect(0, 0, s, s);
       h.fillStyle = '#808080'; h.fillRect(0, 0, s, s);
       for (let i = 0; i < 4200; i++) {
-        const x = seededNoise(i) * s, y = seededNoise(i + 9) * s, v = 115 + seededNoise(i + 23) * 65;
+        const x = seededNoise(i) * s, y = seededNoise(i + 9) * s, v = 138 + seededNoise(i + 23) * 34;
         a.fillStyle = `rgb(${v},${v + 2},${v + 1})`; a.fillRect(x, y, 2, 2);
-        const hv = 95 + seededNoise(i + 37) * 70;
+        const hv = 112 + seededNoise(i + 37) * 34;
         h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(x, y, 2, 2);
       }
       // Slab joints
@@ -432,19 +437,22 @@
       const g = a.createRadialGradient(s * 0.65, s * 0.35, 3, s * 0.65, s * 0.35, 42);
       g.addColorStop(0, 'rgba(38,34,26,0.34)'); g.addColorStop(1, 'rgba(38,34,26,0)');
       a.fillStyle = g; a.fillRect(0, 0, s, s);
-    }, 2.4, 4, 3);
+    }, 1.5, 7, 5);
 
-    const aluTex = makeTexPair(128, (a, h, s) => {
-      a.fillStyle = '#c5cbd1'; a.fillRect(0, 0, s, s);
+    const aluTex = makeTexPair(256, (a, h, s) => {
+      a.fillStyle = '#b9c0c7'; a.fillRect(0, 0, s, s);
       h.fillStyle = '#808080'; h.fillRect(0, 0, s, s);
-      for (let i = 0; i < 3200; i++) {
-        const x = seededNoise(i * 3) * s, y = seededNoise(i * 7) * s;
-        const v = 175 + seededNoise(i * 11) * 48;
-        a.fillStyle = `rgb(${v},${v + 2},${v + 5})`; a.fillRect(x, y, 2, 2);
-        const hv = 100 + seededNoise(i * 17) * 55;
-        h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(x, y, 1.5, 1.5);
+      for (let y = 0; y < s; y++) {
+        const v = 178 + Math.sin(y * 0.55) * 7 + (seededNoise(y * 7) - 0.5) * 10;
+        a.fillStyle = `rgb(${v},${v + 3},${v + 7})`; a.fillRect(0, y, s, 1);
+        const hv = 124 + (seededNoise(y * 13) - 0.5) * 14;
+        h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(0, y, s, 1);
       }
-    }, 1.8, 2, 2);
+      for (let i = 0; i < 260; i++) {
+        const x = seededNoise(i * 3) * s, y = seededNoise(i * 7) * s;
+        a.fillStyle = 'rgba(90,100,108,0.10)'; a.fillRect(x, y, 14 + seededNoise(i) * 30, 1);
+      }
+    }, 0.55, 2, 2);
 
     const steelTex = makeTexPair(128, (a, h, s) => {
       a.fillStyle = '#7c858e'; a.fillRect(0, 0, s, s);
@@ -479,15 +487,36 @@
       }
     }, 2.6, 3, 18);
 
-    const woodTex = makeTexPair(128, (a, h, s) => {
+    const woodTex = makeTexPair(256, (a, h, s) => {
       a.fillStyle = '#7a5233'; a.fillRect(0, 0, s, s);
       h.fillStyle = '#808080'; h.fillRect(0, 0, s, s);
-      for (let x = 0; x < s; x += 2) {
-        const g = Math.sin(x * 0.14) * 14 + seededNoise(x * 5) * 12;
-        a.fillStyle = `rgb(${112 + g},${76 + g * 0.7},${44 + g * 0.5})`; a.fillRect(x, 0, 2, s);
-        const hv = 128 + g * 2; h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(x, 0, 2, s);
+      const plankH = s / 4;
+      for (let p = 0; p < 4; p++) {
+        const tone = (seededNoise(p * 17 + 3) - 0.5) * 22;
+        for (let y = 0; y < plankH; y++) {
+          const g = Math.sin((y + p * 31) * 0.35) * 9 + (seededNoise((p * plankH + y) * 5) - 0.5) * 13;
+          a.fillStyle = `rgb(${100 + tone + g},${67 + tone * 0.7 + g * 0.7},${40 + tone * 0.5 + g * 0.5})`;
+          a.fillRect(0, p * plankH + y, s, 1);
+          const hv = 128 + g * 1.6; h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(0, p * plankH + y, s, 1);
+        }
+        // serat memanjang + mata kayu
+        for (let i = 0; i < 26; i++) {
+          const gy = p * plankH + seededNoise(p * 91 + i * 7) * plankH;
+          a.strokeStyle = `rgba(70,42,22,${0.12 + seededNoise(i + p) * 0.16})`; a.lineWidth = 1;
+          a.beginPath(); a.moveTo(0, gy);
+          a.bezierCurveTo(s * 0.3, gy + (seededNoise(i * 3) - 0.5) * 5, s * 0.7, gy + (seededNoise(i * 5) - 0.5) * 5, s, gy);
+          a.stroke();
+        }
+        const kx = seededNoise(p * 41 + 8) * s, ky = p * plankH + plankH * (0.3 + seededNoise(p * 7) * 0.4);
+        for (let rr = 7; rr > 0; rr -= 2) {
+          a.strokeStyle = 'rgba(62,36,18,0.5)'; a.beginPath();
+          a.ellipse(kx, ky, rr * 1.7, rr, 0, 0, 6.28); a.stroke();
+        }
+        a.fillStyle = 'rgba(38,22,12,0.85)'; a.fillRect(0, p * plankH, s, 2.5);
+        h.fillStyle = '#2a2a2a'; h.fillRect(0, p * plankH, s, 2.5);
+        a.fillStyle = 'rgba(255,220,170,0.20)'; a.fillRect(0, p * plankH + 2.5, s, 1.5);
       }
-    }, 2.0, 2, 2);
+    }, 1.6, 3, 2);
 
     const roofTex = makeTexPair(128, (a, h, s) => {
       for (let x = 0; x < s; x++) {
@@ -533,13 +562,12 @@
     }, 3.2, 2, 1);
 
     const paintRedTex = makeTexPair(128, (a, h, s) => {
-      a.fillStyle = '#b42a22'; a.fillRect(0, 0, s, s);
-      a.fillStyle = '#f3e5c0'; a.fillRect(0, s * 0.44, s, s * 0.08);
-      a.fillStyle = '#20262b'; a.fillRect(0, s * 0.41, s, s * 0.025);
-      a.fillRect(0, s * 0.525, s, s * 0.025);
+      const grd = a.createLinearGradient(0, 0, 0, s);
+      grd.addColorStop(0, '#c23327'); grd.addColorStop(0.55, '#a9241c'); grd.addColorStop(1, '#8c1d16');
+      a.fillStyle = grd; a.fillRect(0, 0, s, s);
       h.fillStyle = '#808080'; h.fillRect(0, 0, s, s);
       for (let i = 0; i < 600; i++) {
-        a.fillStyle = 'rgba(255,215,190,0.08)';
+        a.fillStyle = 'rgba(255,215,190,0.04)';
         a.fillRect(seededNoise(i * 2) * s, seededNoise(i * 3) * s, 1, 1);
       }
     }, 0.4, 1, 1);
@@ -550,9 +578,9 @@
       const cx = signCanvas.getContext('2d');
       cx.fillStyle = '#1f3b44'; cx.fillRect(0, 0, 512, 128);
       cx.strokeStyle = '#e7b45a'; cx.lineWidth = 8; cx.strokeRect(10, 10, 492, 108);
-      cx.fillStyle = '#f8e6bd'; cx.font = 'bold 46px Georgia, serif'; cx.textAlign = 'center';
+      cx.fillStyle = '#f8e6bd'; cx.font = 'bold 37px Georgia, serif'; cx.textAlign = 'center';
       cx.fillText('ROADSIDE FUEL STALL', 256, 78);
-      cx.fillStyle = '#d88b3a'; cx.font = 'bold 18px sans-serif';
+      cx.fillStyle = '#d88b3a'; cx.font = 'bold 16px sans-serif';
       cx.fillText('JAMES MOTORCYCLE SERVICE', 256, 104);
     }
     const signTex = new THREE.CanvasTexture(signCanvas); signTex.colorSpace = THREE.SRGBColorSpace;
@@ -637,27 +665,30 @@
     const mSoil = new THREE.MeshStandardMaterial({ map: soilTex.map, normalMap: soilTex.normalMap, aoMap: soilTex.aoMap, roughness: 0.96, metalness: 0.02 });
     const mAlu = new THREE.MeshStandardMaterial({ map: aluTex.map, normalMap: aluTex.normalMap, aoMap: aluTex.aoMap, roughness: 0.36, metalness: 0.72 });
     const mAluCover = registerXRayMaterial(new THREE.MeshStandardMaterial({ map: aluTex.map, normalMap: aluTex.normalMap, roughness: 0.34, metalness: 0.72 }), 1, '#58d0f2');
-    const mSteel = new THREE.MeshStandardMaterial({ map: steelTex.map, normalMap: steelTex.normalMap, roughness: 0.32, metalness: 0.85 });
-    const mSpoutFront = registerXRayMaterial(new THREE.MeshStandardMaterial({ color: '#6b757f', map: steelTex.map, normalMap: steelTex.normalMap, roughness: 0.30, metalness: 0.86 }), 1, '#68dcf8');
+    const mSteel = new THREE.MeshStandardMaterial({ color: '#8b959e', normalMap: steelTex.normalMap, roughness: 0.34, metalness: 0.82 });
+    const mSpoutFront = registerXRayMaterial(new THREE.MeshStandardMaterial({ color: '#98a2ab', normalMap: steelTex.normalMap, roughness: 0.30, metalness: 0.86 }), 1, '#68dcf8');
     const mBrass = new THREE.MeshStandardMaterial({ color: '#cfa047', roughness: 0.28, metalness: 0.86 });
-    const mChrome = new THREE.MeshStandardMaterial({ color: '#e6eaee', roughness: 0.14, metalness: 0.95 });
+    const mChrome = new THREE.MeshStandardMaterial({ color: '#dfe6ec', roughness: 0.18, metalness: 0.9 });
+    const mTire = new THREE.MeshStandardMaterial({ color: '#191b1d', roughness: 0.94, metalness: 0.0 });
+    const mTankBackX = registerXRayMaterial(new THREE.MeshPhysicalMaterial({ map: paintRedTex.map, roughness: 0.18, metalness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.25 }), 2, '#f7c56b');
     const mDarkMetal = new THREE.MeshStandardMaterial({ color: '#2b3138', roughness: 0.45, metalness: 0.72 });
     const mGrip = new THREE.MeshStandardMaterial({ map: gripTex.map, normalMap: gripTex.normalMap, roughness: 0.88, metalness: 0.05 });
     const mBraidHose = new THREE.MeshStandardMaterial({ map: braidTex.map, normalMap: braidTex.normalMap, roughness: 0.78, metalness: 0.08 });
     const mWood = new THREE.MeshStandardMaterial({ map: woodTex.map, normalMap: woodTex.normalMap, roughness: 0.86, metalness: 0.03 });
     const mRoof = new THREE.MeshStandardMaterial({ map: roofTex.map, normalMap: roofTex.normalMap, roughness: 0.62, metalness: 0.45 });
     const mRedPaint = new THREE.MeshPhysicalMaterial({ map: paintRedTex.map, roughness: 0.16, metalness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.22 });
-    const mPumpTeal = new THREE.MeshStandardMaterial({ color: '#216873', normalMap: aluTex.normalMap, roughness: 0.34, metalness: 0.42 });
+    const mPumpTeal = new THREE.MeshStandardMaterial({ color: '#216873', roughness: 0.32, metalness: 0.25 });
     const mPumpCream = new THREE.MeshStandardMaterial({ color: '#e8dec4', roughness: 0.45, metalness: 0.15 });
     const mTankFrontX = registerXRayMaterial(new THREE.MeshPhysicalMaterial({ map: paintRedTex.map, roughness: 0.18, metalness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.25 }), 2, '#f7c56b');
     const mLeather = new THREE.MeshStandardMaterial({ color: '#3d2718', roughness: 0.58, metalness: 0.04 });
-    const mGlass = new THREE.MeshPhysicalMaterial({ color: '#d9ecec', roughness: 0.06, metalness: 0.0, transparent: true, opacity: 0.24, depthWrite: false });
-    const mFuel = new THREE.MeshStandardMaterial({ color: '#e89217', emissive: '#b85c06', emissiveIntensity: 0.42, roughness: 0.12, metalness: 0.08, transparent: true, opacity: 0.78 });
-    const mFuelGlow = new THREE.MeshStandardMaterial({ color: '#d97a10', emissive: '#6e3402', emissiveIntensity: 0.38, roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.86 });
-    const mRubber = new THREE.MeshStandardMaterial({ color: '#1a8b87', roughness: 0.62, metalness: 0.08, emissive: '#093836', emissiveIntensity: 0.28, side: THREE.DoubleSide });
-    const mAirPath = new THREE.MeshStandardMaterial({ color: '#5be0ff', emissive: '#26b8eb', emissiveIntensity: 0.9, roughness: 0.2, transparent: true, opacity: 0.62, depthWrite: false });
+    const mGlass = new THREE.MeshPhysicalMaterial({ color: '#e8f4f2', roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.30, depthWrite: false });
+    const mFuel = new THREE.MeshStandardMaterial({ color: '#e8890f', emissive: '#a85a06', emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.92 });
+    const mFuelGlow = new THREE.MeshStandardMaterial({ color: '#dd7d10', emissive: '#7a3c04', emissiveIntensity: 0.45, roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.94 });
+    const mRubber = new THREE.MeshStandardMaterial({ color: '#14a39b', roughness: 0.55, metalness: 0.05, emissive: '#0a4a46', emissiveIntensity: 0.55, side: THREE.DoubleSide });
+    const mAirPath = new THREE.MeshStandardMaterial({ color: '#5be0ff', emissive: '#26b8eb', emissiveIntensity: 1.25, roughness: 0.2, transparent: true, opacity: 0.82, depthWrite: false });
     const mRigMetal = new THREE.MeshStandardMaterial({ color: '#515e6b', roughness: 0.35, metalness: 0.78 });
     const mRigAccent = new THREE.MeshStandardMaterial({ color: '#d47c2a', roughness: 0.38, metalness: 0.45 });
+    const mStream = new THREE.MeshStandardMaterial({ color: '#f59a1a', emissive: '#9a5204', emissiveIntensity: 0.65, roughness: 0.08, transparent: true, opacity: 0.96 });
 
     // 3E. SKY DOME SHADER (WARM LATE-AFTERNOON TO COOL TEAL WITH LAYERED CLOUDS)
     const skyGeo = new THREE.SphereGeometry(120, 32, 20);
@@ -696,7 +727,9 @@
     scene.add(skyDome);
 
     // 3F. LIGHTING (WARM LATE-AFTERNOON SUN + COOL TEAL RIM + LOCAL CANOPY & CUTAWAY LIGHTS)
-    const hemiLight = new THREE.HemisphereLight('#89c6df', '#6d553a', 0.88);
+    const hemiLight = new THREE.HemisphereLight('#9fd0e4', '#7a5f42', 1.05);
+    const fillLight = new THREE.DirectionalLight('#fff1dd', 0.60);
+    fillLight.position.set(2.5, 3.2, 6.5); scene.add(fillLight);
     scene.add(hemiLight);
 
     const sunLight = new THREE.DirectionalLight('#ffd39b', 2.45);
@@ -772,9 +805,9 @@
 
     // Roadside red/white hazard curb stones
     for (let i = -5; i <= 5; i++) {
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.12, 0.22),
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.09, 0.22),
         new THREE.MeshStandardMaterial({ color: Math.abs(i) % 2 === 0 ? '#a93b32' : '#d6d2c8', roughness: 0.85 }));
-      curb.position.set(i * 0.86, 0.05, 2.58); curb.castShadow = true; curb.receiveShadow = true; curb.name='curbStone';
+      curb.position.set(i * 0.86, 0.035, 3.25); curb.castShadow = true; curb.receiveShadow = true; curb.name='curbStone';
       envGroup.add(curb);
     }
 
@@ -791,11 +824,51 @@
     }
 
     // Distant rolling hills for atmospheric depth
-    const hillMat = new THREE.MeshStandardMaterial({ color: '#7e9a7c', roughness: 0.97 });
+    const hillTex = makeTexPair(256, (a, h, s) => {
+      a.fillStyle = '#6d8a5e'; a.fillRect(0, 0, s, s); h.fillStyle = '#808080'; h.fillRect(0, 0, s, s);
+      for (let i = 0; i < 900; i++) {
+        const x = seededNoise(i * 3) * s, y = seededNoise(i * 7) * s, r = 4 + seededNoise(i * 11) * 16;
+        const tones = ['rgba(74,104,58,0.35)', 'rgba(122,150,84,0.32)', 'rgba(52,80,48,0.35)', 'rgba(150,164,102,0.26)'];
+        a.fillStyle = tones[i % 4]; a.beginPath(); a.ellipse(x, y, r * 1.6, r * 0.7, seededNoise(i) * 3, 0, 6.28); a.fill();
+        const hv = 100 + seededNoise(i * 13) * 60; h.fillStyle = `rgba(${hv},${hv},${hv},0.5)`;
+        h.beginPath(); h.arc(x, y, r * 0.6, 0, 6.28); h.fill();
+      }
+      for (let i = 0; i < 2400; i++) {
+        a.fillStyle = seededNoise(i * 17) > 0.5 ? 'rgba(40,66,36,0.5)' : 'rgba(168,184,116,0.4)';
+        a.fillRect(seededNoise(i * 19) * s, seededNoise(i * 23) * s, 2.5, 3.5);
+      }
+    }, 1.2, 6, 3);
+    const hillMat = new THREE.MeshStandardMaterial({ map: hillTex.map, normalMap: hillTex.normalMap, roughness: 0.97 });
     [[-20, -38, 20, 6.2], [8, -42, 24, 8.0], [28, -36, 18, 5.5], [-36, -34, 17, 4.8]].forEach(([x, z, r, h]) => {
-      const hill = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), hillMat);
+      const hillGeo = new THREE.SphereGeometry(r, 40, 24);
+      const hp = hillGeo.attributes.position;
+      for (let vi = 0; vi < hp.count; vi++) {
+        const vx = hp.getX(vi), vy = hp.getY(vi), vz = hp.getZ(vi);
+        const n = 1 + (Math.sin(vx * 0.22 + z) * Math.cos(vz * 0.3) * 0.05) + (seededNoise(Math.round(vx * 3) + Math.round(vz * 3)) - 0.5) * 0.035;
+        hp.setXYZ(vi, vx * n, vy * n, vz * n);
+      }
+      hillGeo.computeVertexNormals();
+      const hill = new THREE.Mesh(hillGeo, hillMat);
       hill.scale.set(1.4, h / r, 0.8); hill.position.set(x, -0.6, z); envGroup.add(hill);
     });
+    // Garis pohon jauh di kaki bukit (siluet berlapis, bukan bidang pucat)
+    {
+      const coneGeo = new THREE.ConeGeometry(0.55, 1.9, 8);
+      const blobGeo = new THREE.IcosahedronGeometry(0.75, 1);
+      const farLeaf = new THREE.MeshStandardMaterial({ color: '#55704e', roughness: 0.95, flatShading: true });
+      const farLeaf2 = new THREE.MeshStandardMaterial({ color: '#6a8558', roughness: 0.95, flatShading: true });
+      const cones = new THREE.InstancedMesh(coneGeo, farLeaf, 90);
+      const blobs = new THREE.InstancedMesh(blobGeo, farLeaf2, 90);
+      const fd = new THREE.Object3D();
+      for (let i = 0; i < 90; i++) {
+        const fx = -38 + seededNoise(i * 3 + 1) * 76, fz = -19 - seededNoise(i * 7 + 2) * 11;
+        const fs = 0.65 + seededNoise(i * 11) * 1.0;
+        fd.position.set(fx, 0.95 * fs, fz); fd.scale.set(fs, fs * (0.9 + seededNoise(i * 5) * 0.5), fs);
+        fd.rotation.y = seededNoise(i * 13) * 3; fd.updateMatrix(); cones.setMatrixAt(i, fd.matrix);
+        fd.position.set(fx + 1.6, 0.85 * fs, fz - 1.2); fd.updateMatrix(); blobs.setMatrixAt(i, fd.matrix);
+      }
+      envGroup.add(cones); envGroup.add(blobs);
+    }
 
     // Detailed branching trees (tapered trunks + limbs + layered faceted foliage tufts)
     function createTree(x, z, scale = 1, seed = 1) {
@@ -884,10 +957,26 @@
     scene.add(stallGroup);
 
     // Back timber & corrugated half-wall + shelving behind bike
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.4, 0.14), mWood);
-    backWall.position.set(0, 0.7, -2.85); backWall.castShadow = true; backWall.receiveShadow = true; stallGroup.add(backWall);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.25, 0.14), mWood);
+    backWall.position.set(0, 1.125, -2.85); backWall.castShadow = true; backWall.receiveShadow = true; stallGroup.add(backWall);
     const backWindowTop = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.14, 0.18), mDarkMetal);
-    backWindowTop.position.set(0, 1.4, -2.85); stallGroup.add(backWindowTop);
+    backWindowTop.position.set(0, 2.25, -2.85); stallGroup.add(backWindowTop);
+    // Tiang vertikal + jendela kisi di dinding (rich, bukan bidang kayu polos)
+    [-1.6, -0.8, 0, 0.8, 1.6].forEach(wx => {
+      const stud = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.25, 0.05), new THREE.MeshStandardMaterial({ color: '#5d4128', roughness: 0.9 }));
+      stud.position.set(wx, 1.125, -2.765); stallGroup.add(stud);
+    });
+    const winFrame = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.06), mDarkMetal);
+    winFrame.position.set(-1.55, 1.72, -2.77); stallGroup.add(winFrame);
+    const winGlass = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.03),
+      new THREE.MeshPhysicalMaterial({ color: '#8fb6ba', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.38 }));
+    winGlass.position.set(-1.55, 1.72, -2.755); stallGroup.add(winGlass);
+    [-0.17, 0.17].forEach(off => {
+      const mullV = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.62, 0.04), mDarkMetal);
+      mullV.position.set(-1.55 + off, 1.72, -2.745); stallGroup.add(mullV);
+    });
+    const mullH = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.035, 0.04), mDarkMetal);
+    mullH.position.set(-1.55, 1.72, -2.745); stallGroup.add(mullH);
 
     // 4 steel tubular corner posts (5.0m wide x 3.2m deep)
     const postPositions = [[-2.38, -2.75], [2.38, -2.75], [-2.38, -0.35], [2.38, -0.35]];
@@ -908,16 +997,16 @@
     });
     const signBoard = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.58, 0.07),
       [mDarkMetal, mDarkMetal, mDarkMetal, mDarkMetal, new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.45 }), mDarkMetal]);
-    signBoard.position.set(0, 2.52, -1.65); signBoard.scale.setScalar(0.88); signBoard.castShadow = true; stallGroup.add(signBoard);
+    signBoard.position.set(-0.05, 2.50, -1.95); signBoard.scale.setScalar(0.54); signBoard.castShadow = true; stallGroup.add(signBoard);
 
     // Warm pendant lamp under canopy
     const lampCord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.35, 6), mDarkMetal);
-    lampCord.position.set(-0.2, 2.55, -0.9); stallGroup.add(lampCord);
+    lampCord.position.set(-1.15, 2.55, -0.9); stallGroup.add(lampCord);
     const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.12, 16, 1, true), mPumpTeal);
-    lampShade.position.set(-0.2, 2.36, -0.9); stallGroup.add(lampShade);
+    lampShade.position.set(-1.15, 2.36, -0.9); stallGroup.add(lampShade);
     const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10),
       new THREE.MeshStandardMaterial({ color: '#fff3cc', emissive: '#ffc45d', emissiveIntensity: 2.2 }));
-    lampBulb.position.set(-0.2, 2.33, -0.9); stallGroup.add(lampBulb);
+    lampBulb.position.set(-1.15, 2.33, -0.9); stallGroup.add(lampBulb);
 
     // Hanging analog wall clock (spins fast during Cue 6 tired finger!)
     const clockGroup = new THREE.Group(); clockGroup.position.set(1.35, 1.98, -2.72);
@@ -947,6 +1036,10 @@
     });
     const shelfRack = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.04, 0.34), mWood);
     shelfRack.position.set(0.95, 1.52, -2.62); shelfRack.castShadow = true; stallGroup.add(shelfRack);
+    [0.15, 0.95, 1.75].forEach(bx => {
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.26, 0.035), new THREE.MeshStandardMaterial({ color: '#5d4128', roughness: 0.9 }));
+      bracket.position.set(bx, 1.36, -2.72); bracket.rotation.x = 0.5; stallGroup.add(bracket);
+    });
 
     function createFuelBottleMesh(liquidFill = 0.82) {
       const bg = new THREE.Group();
@@ -957,10 +1050,10 @@
       ], 18);
       const glass = new THREE.Mesh(bodyGeo, mGlass); glass.castShadow = true; bg.add(glass);
       const liqH = 0.135 * liquidFill;
-      const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, Math.max(0.01, liqH), 14), mFuel);
+      const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.040, Math.max(0.01, liqH), 14), new THREE.MeshStandardMaterial({ color: '#c46a08', emissive: '#6e3402', emissiveIntensity: 0.3, roughness: 0.12, transparent: true, opacity: 0.96 }));
       liq.position.y = 0.004 + liqH / 2; bg.add(liq);
-      const label = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.043, 0.055, 16, 1, true),
-        new THREE.MeshStandardMaterial({ color: '#ede3c6', roughness: 0.72, side: THREE.DoubleSide }));
+      const label = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.043, 0.038, 16, 1, true),
+        new THREE.MeshStandardMaterial({ color: '#d8b25a', roughness: 0.72, side: THREE.DoubleSide }));
       label.position.y = 0.075; bg.add(label);
       return { group: bg, liq };
     }
@@ -1006,9 +1099,9 @@
     const coinMats = [mBrass, mChrome, new THREE.MeshStandardMaterial({ color: '#b87333', roughness: 0.3, metalness: 0.85 })];
     for (let stack = 0; stack < 6; stack++) {
       const sx = -0.125 + (stack % 3) * 0.125, sz = stack < 3 ? -0.055 : 0.055;
-      const n = 3 + (stack * 2) % 5;
+      const n = 5 + (stack * 2) % 5;
       for (let i = 0; i < n; i++) {
-        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.0035, 20), coinMats[stack % 3]);
+        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.0038, 20), coinMats[stack % 3]);
         coin.position.set(sx + (seededNoise(stack * 9 + i) - 0.5) * 0.006, 0.021 + i * 0.0038, sz + (seededNoise(stack * 4 + i * 7) - 0.5) * 0.006);
         coin.rotation.y = seededNoise(i + stack) * 3;
         coinTrayGroup.add(coin); coins.push(coin);
@@ -1026,16 +1119,20 @@
     counterFront.position.set(1.05, 0.45, -1.80); counterFront.castShadow = true; counterFront.receiveShadow = true;
     stallGroup.add(counterFront);
     for (let i = 0; i < 7; i++) {
-      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.80, 0.02), mDarkMetal);
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.80, 0.02), new THREE.MeshStandardMaterial({ color: '#4a3220', roughness: 0.85 }));
       slat.position.set(0.18 + i * 0.29, 0.45, -1.755); stallGroup.add(slat);
     }
-    const priceBoard = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.34, 0.025),
+    const priceFrame = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.33, 0.02), mWood);
+    priceFrame.position.set(0.80, 0.50, -1.755); stallGroup.add(priceFrame);
+    const priceBoard = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.29, 0.025),
       new THREE.MeshStandardMaterial({ color: '#20312b', roughness: 0.85 }));
-    priceBoard.position.set(0.58, 0.52, -1.74); priceBoard.rotation.z = -0.03; stallGroup.add(priceBoard);
+    priceBoard.position.set(0.80, 0.50, -1.74); stallGroup.add(priceBoard);
     for (let i = 0; i < 4; i++) {
-      const line = new THREE.Mesh(new THREE.BoxGeometry(0.38 - i * 0.05, 0.018, 0.006),
+      const line = new THREE.Mesh(new THREE.BoxGeometry(0.30 - i * 0.04, 0.012, 0.006),
         new THREE.MeshStandardMaterial({ color: '#f2e7c8', roughness: 0.8 }));
-      line.position.set(0.58, 0.62 - i * 0.075, -1.722); stallGroup.add(line);
+      line.position.set(0.76, 0.585 - i * 0.058, -1.722); stallGroup.add(line);
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.006, 12), mBrass);
+      dot.rotation.x = Math.PI / 2; dot.position.set(0.955, 0.585 - i * 0.058, -1.722); stallGroup.add(dot);
     }
 
     // 3K. HERO MOTORCYCLE GROUP (2.0m LONG, 1.1m TALL, 0.45m TANK WITH CUTAWAY FRONT)
@@ -1045,7 +1142,7 @@
       // Two spoked wheels (radius 0.31m, wheelbase 1.36m -> total length ~1.98m)
       [-0.68, 0.68].forEach(wx => {
         const wg = new THREE.Group(); wg.position.set(wx, 0.31, 0);
-        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.068, 12, 28), mGrip);
+        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.068, 14, 36), mTire);
         tire.castShadow = true; wg.add(tire);
         const rim = new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.018, 10, 24), mChrome);
         wg.add(rim);
@@ -1064,22 +1161,22 @@
         new THREE.Vector3(-0.68, 0.32, 0), new THREE.Vector3(-0.18, 0.42, 0),
         new THREE.Vector3(0.32, 0.84, 0), new THREE.Vector3(0.46, 0.86, 0)
       ]);
-      mg.add(new THREE.Mesh(new THREE.TubeGeometry(frameCurve, 18, 0.024, 10, false), mDarkMetal));
-      const downTube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.56, 10), mDarkMetal);
+      mg.add(new THREE.Mesh(new THREE.TubeGeometry(frameCurve, 18, 0.017, 10, false), mDarkMetal));
+      const downTube = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.56, 10), mDarkMetal);
       downTube.position.set(0.24, 0.58, 0); downTube.rotation.z = -0.58; mg.add(downTube);
 
       // Front forks + fender + headlight + handlebars (top ~1.08m)
       [-0.085, 0.085].forEach(fz => {
-        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.019, 0.68, 12), mChrome);
+        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.013, 0.68, 12), mChrome);
         fork.position.set(0.56, 0.62, fz); fork.rotation.z = 0.38; fork.castShadow = true; mg.add(fork);
       });
       const fenderF = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.055, 8, 16, 1.45), paintMat);
       fenderF.position.set(0.68, 0.31, 0); fenderF.rotation.z = 0.95; fenderF.scale.z = 0.9; mg.add(fenderF);
       const fenderR = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.06, 8, 16, 1.6), paintMat);
       fenderR.position.set(-0.68, 0.31, 0); fenderR.rotation.z = 0.85; mg.add(fenderR);
-      const hlBucket = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.065, 0.13, 16), mChrome);
+      const hlBucket = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.056, 0.12, 16), mChrome);
       hlBucket.rotation.z = -Math.PI / 2; hlBucket.position.set(0.56, 0.86, 0); mg.add(hlBucket);
-      const hlLens = new THREE.Mesh(new THREE.CircleGeometry(0.078, 16), new THREE.MeshStandardMaterial({ color: '#fff5d8', emissive: '#ffd584', emissiveIntensity: 0.7 }));
+      const hlLens = new THREE.Mesh(new THREE.CircleGeometry(0.066, 16), new THREE.MeshStandardMaterial({ color: '#fff5d8', emissive: '#ffd584', emissiveIntensity: 0.7 }));
       hlLens.rotation.y = Math.PI / 2; hlLens.position.set(0.628, 0.86, 0); mg.add(hlLens);
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.68, 12), mChrome);
       bar.rotation.x = Math.PI / 2; bar.position.set(0.39, 1.06, 0); mg.add(bar);
@@ -1089,53 +1186,67 @@
       });
 
       // Tufted leather saddle
-      const seatGeo = new THREE.BoxGeometry(0.62, 0.10, 0.24, 12, 3, 6);
+      const seatGeo = new THREE.BoxGeometry(0.56, 0.065, 0.20, 12, 3, 6);
       { const sp = seatGeo.attributes.position;
         for (let vi = 0; vi < sp.count; vi++) {
           const vx = sp.getX(vi), vy = sp.getY(vi), vz = sp.getZ(vi);
-          const tt = clamp(vx / 0.62 + 0.5, 0, 1);
-          sp.setXYZ(vi, vx, vy - 0.028 * Math.sin(Math.PI * tt) + (vy > 0 ? 0.012 * Math.cos(vz / 0.24 * Math.PI) : 0), vz * (0.72 + 0.28 * Math.sin(Math.PI * Math.pow(tt, 0.8))));
+          const tt = clamp(vx / 0.56 + 0.5, 0, 1);
+          sp.setXYZ(vi, vx, vy - 0.028 * Math.sin(Math.PI * tt) + (vy > 0 ? 0.012 * Math.cos(vz / 0.24 * Math.PI) : 0), vz * (0.62 + 0.38 * Math.sin(Math.PI * Math.pow(tt, 0.8))));
         } seatGeo.computeVertexNormals(); }
       const seat = new THREE.Mesh(seatGeo, mLeather);
-      seat.position.set(-0.34, 0.76, 0); seat.castShadow = true; mg.add(seat);
-      const seatHump = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.24, 12), mLeather);
-      seatHump.rotation.x = Math.PI / 2; seatHump.scale.set(1, 1, 0.62); seatHump.position.set(-0.62, 0.74, 0); mg.add(seatHump);
+      seat.position.set(-0.33, 0.755, 0); seat.castShadow = true; mg.add(seat);
+      const seatHump = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), mLeather);
+      seatHump.scale.set(1.15, 0.55, 1.05); seatHump.position.set(-0.60, 0.745, 0); mg.add(seatHump);
+      // Pegas jok belakang nyambung jok ke rangka
+      [-0.07, 0.07].forEach(sz => {
+        const seatSpring = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.07, 8), mChrome);
+        seatSpring.position.set(-0.52, 0.69, sz); mg.add(seatSpring);
+      });
 
       // Finned air-cooled engine block & chrome exhaust pipe
       const engineGroup = new THREE.Group(); engineGroup.name = 'engineGroup';
       engineGroup.position.set(0.02, 0.43, 0);
-      const crankGeo = new THREE.BoxGeometry(0.38, 0.19, 0.24, 8, 6, 6);
+      const crankGeo = new THREE.BoxGeometry(0.34, 0.17, 0.21, 8, 6, 6);
       { const cp = crankGeo.attributes.position;
         for (let vi = 0; vi < cp.count; vi++) {
           const vx = cp.getX(vi), vy = cp.getY(vi), vz = cp.getZ(vi);
-          const round = 1 - 0.30 * Math.pow(Math.abs(vx) / 0.19, 3);
-          cp.setXYZ(vi, vx, vy * round, vz * (1 - 0.22 * Math.pow(Math.abs(vy) / 0.095, 2)));
+          const round = 1 - 0.30 * Math.pow(Math.abs(vx) / 0.17, 3);
+          cp.setXYZ(vi, vx, vy * round, vz * (1 - 0.22 * Math.pow(Math.abs(vy) / 0.085, 2)));
         } crankGeo.computeVertexNormals(); }
       const crankcase = new THREE.Mesh(crankGeo, mAlu);
       crankcase.castShadow = true; engineGroup.add(crankcase);
       [-1, 1].forEach(side => {
         const cover = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.018, 24), mChrome);
-        cover.rotation.x = Math.PI / 2; cover.position.set(-0.02, -0.01, side * 0.118); engineGroup.add(cover);
+        cover.rotation.x = Math.PI / 2; cover.position.set(-0.02, -0.01, side * 0.103); engineGroup.add(cover);
         const boltRing = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.006, 8, 24), mDarkMetal);
-        boltRing.position.set(-0.02, -0.01, side * 0.128); engineGroup.add(boltRing);
+        boltRing.position.set(-0.02, -0.01, side * 0.113); engineGroup.add(boltRing);
       });
-      const cylCore = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.082, 0.22, 14), mDarkMetal);
-      cylCore.position.set(0.04, 0.16, 0); engineGroup.add(cylCore);
-      for (let f = 0; f < 8; f++) {
-        const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.084, 0.006, 20), mDarkMetal);
-        fin.position.set(0.04, 0.08 + f * 0.022, 0); fin.castShadow = true; engineGroup.add(fin);
+      const cylCore = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.064, 0.20, 14), mDarkMetal);
+      cylCore.position.set(0.04, 0.15, 0); cylCore.rotation.z = -0.10; engineGroup.add(cylCore);
+      for (let f = 0; f < 10; f++) {
+        const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.004, 20), mDarkMetal);
+        fin.position.set(0.04 + f * 0.0018, 0.075 + f * 0.017, 0); fin.castShadow = true; engineGroup.add(fin);
       }
-      const headCap = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.086, 0.05, 20), mAlu);
-      headCap.position.set(0.04, 0.275, 0); engineGroup.add(headCap);
+      const headCap = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.063, 0.042, 20), mAlu);
+      headCap.position.set(0.058, 0.255, 0); headCap.rotation.z = -0.10; engineGroup.add(headCap);
+      // Busi + kabel busi nyambung head ke rangka
+      const sparkPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.010, 0.035, 8), mPumpCream);
+      sparkPlug.position.set(0.10, 0.27, 0.045); sparkPlug.rotation.z = -0.7; engineGroup.add(sparkPlug);
+      const plugWire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.115, 0.285, 0.05), new THREE.Vector3(0.05, 0.34, 0.07), new THREE.Vector3(-0.08, 0.36, 0.05)
+      ]), 10, 0.005, 6, false), mDarkMetal);
+      engineGroup.add(plugWire);
       const exhCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(0.14, 0.18, 0.11), new THREE.Vector3(0.28, 0.08, 0.15),
         new THREE.Vector3(0.12, -0.14, 0.16), new THREE.Vector3(-0.32, -0.15, 0.17),
         new THREE.Vector3(-0.84, -0.06, 0.17)
       ]);
-      const exhaust = new THREE.Mesh(new THREE.TubeGeometry(exhCurve, 24, 0.026, 12, false), mChrome);
+      const exhaust = new THREE.Mesh(new THREE.TubeGeometry(exhCurve, 24, 0.016, 12, false), mChrome);
       exhaust.castShadow = true; engineGroup.add(exhaust);
-      const muff = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.032, 0.44, 14), mChrome);
-      muff.rotation.z = Math.PI / 2 + 0.16; muff.position.set(-0.66, -0.09, 0.17); engineGroup.add(muff);
+      const muff = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.028, 0.34, 14), mChrome);
+      muff.rotation.z = Math.PI / 2 + 0.10; muff.position.set(-0.55, -0.10, 0.15); engineGroup.add(muff);
+      const muffTip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.03, 12), mDarkMetal);
+      muffTip.rotation.z = Math.PI / 2 + 0.10; muffTip.position.set(-0.73, -0.12, 0.15); engineGroup.add(muffTip);
       mg.add(engineGroup); mg.engineGroup = engineGroup;
 
       // Sculpted 0.45m Teardrop Motorcycle Tank (solid watertight back + X-ray front window for hero)
@@ -1162,23 +1273,24 @@
       if (isHero) {
         const backGeo = new THREE.CylinderGeometry(0.115, 0.098, DIMS.tankLen, 36, 12, false, Math.PI, Math.PI);
         backGeo.rotateZ(Math.PI / 2); backGeo.scale(1.0, 0.92, 1.05); sculptTank(backGeo, DIMS.tankLen);
-        const backTank = new THREE.Mesh(backGeo, paintMat); backTank.castShadow = true; tankGroup.add(backTank);
+        const backTank = new THREE.Mesh(backGeo, isHero ? mTankBackX : paintMat); backTank.castShadow = true; tankGroup.add(backTank);
         const frontGeo = new THREE.CylinderGeometry(0.115, 0.098, DIMS.tankLen, 36, 12, false, 0, Math.PI);
         frontGeo.rotateZ(Math.PI / 2); frontGeo.scale(1.0, 0.92, 1.05); sculptTank(frontGeo, DIMS.tankLen);
         const frontTank = new THREE.Mesh(frontGeo, mTankFrontX); frontTank.castShadow = true; tankGroup.add(frontTank);
         const linerGeo = new THREE.CylinderGeometry(0.105, 0.09, DIMS.tankLen - 0.025, 30, 10, false, Math.PI, Math.PI);
         linerGeo.rotateZ(Math.PI / 2); linerGeo.scale(1.0, 0.9, 1.02); sculptTank(linerGeo, DIMS.tankLen - 0.025);
-        tankGroup.add(new THREE.Mesh(linerGeo, new THREE.MeshStandardMaterial({ color: '#1b2025', roughness: 0.72, side: THREE.DoubleSide })));
+        const liner = new THREE.Mesh(linerGeo, new THREE.MeshStandardMaterial({ color: '#5a1a14', roughness: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.35, depthWrite: false }));
+        tankGroup.add(liner);
         // Dynamic rising amber fuel volume inside tank cutaway
         const liqGeo = new THREE.CylinderGeometry(0.096, 0.086, DIMS.tankLen - 0.07, 32, 10);
-        liqGeo.rotateZ(Math.PI / 2); liqGeo.scale(1.0, 0.92, 1.0); sculptTank(liqGeo, DIMS.tankLen - 0.07); liqGeo.translate(0, 0.088, 0);
-        const tankLiquid = new THREE.Mesh(liqGeo, mFuelGlow);
-        tankLiquid.position.set(0, -0.088, 0);
+        liqGeo.rotateZ(Math.PI / 2); liqGeo.scale(0.88, 0.88, 0.78); sculptTank(liqGeo, DIMS.tankLen - 0.07); liqGeo.translate(0, 0.082, 0);
+        const tankLiquid = new THREE.Mesh(liqGeo, new THREE.MeshStandardMaterial({ color: '#e8890f', emissive: '#8a4a06', emissiveIntensity: 0.55, roughness: 0.08, transparent: true, opacity: 0.95 }));
+        tankLiquid.position.set(0, -0.082, 0);
         tankGroup.add(tankLiquid);
         // Bright shimmering surface meniscus line
-        const meniscus = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.006, 28),
-          new THREE.MeshStandardMaterial({ color: '#f5a83c', emissive: '#8a4a08', emissiveIntensity: 0.35, roughness: 0.1 }));
-        meniscus.scale.set(DIMS.tankLen - 0.07, 1, 0.17); tankGroup.add(meniscus);
+        const meniscus = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.0035, 28),
+          new THREE.MeshStandardMaterial({ color: '#e8930c', emissive: '#7a3c04', emissiveIntensity: 0.4, roughness: 0.1 }));
+        meniscus.scale.set((DIMS.tankLen - 0.07) * 0.70, 1, 0.12); tankGroup.add(meniscus);
         tankGroup.userData.liquid = tankLiquid;
         tankGroup.userData.meniscus = meniscus;
       } else {
@@ -1206,23 +1318,30 @@
         tankGroup.add(new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: scol, roughness: 0.25, clearcoat: 0.7, side: THREE.DoubleSide })));
       });
       // Emblem oval chrome + karet lutut bertekstur di kedua sisi
+      tankGroup.userData.fadeMats = [];
       [-1, 1].forEach(side => {
-        const badge = new THREE.Mesh(new THREE.SphereGeometry(0.024, 18, 12), mChrome);
-        badge.scale.set(1.25, 0.5, 0.22); badge.position.set(0.10, 0.02, side * 0.127); badge.rotation.x = side * 0.18;
-        tankGroup.add(badge);
-        const pad = new THREE.Mesh(new THREE.SphereGeometry(0.038, 18, 12), mGrip);
-        pad.scale.set(1.3, 0.8, 0.35); pad.position.set(-0.125, -0.005, side * 0.092); pad.rotation.z = -0.25;
-        tankGroup.add(pad);
+        const badgeMat = new THREE.MeshStandardMaterial({ color: '#dfe6ec', roughness: 0.2, metalness: 0.85, transparent: true });
+        const badge = new THREE.Mesh(new THREE.SphereGeometry(0.022, 18, 12), badgeMat);
+        badge.scale.set(1.35, 0.38, 0.14); badge.position.set(0.10, 0.035, side * 0.118); badge.rotation.x = side * 0.18;
+        tankGroup.add(badge); tankGroup.userData.fadeMats.push(badgeMat);
+        const padMat = new THREE.MeshStandardMaterial({ color: '#2c2119', roughness: 0.85, transparent: true });
+        const pad = new THREE.Mesh(new THREE.SphereGeometry(0.032, 18, 12), padMat);
+        pad.scale.set(1.30, 0.62, 0.22); pad.position.set(-0.125, -0.005, side * 0.082); pad.rotation.z = -0.25;
+        tankGroup.add(pad); tankGroup.userData.fadeMats.push(padMat);
       });
       // Chrome filler neck & hinged open cap (centered at tank x=0.05 -> world x=0.10, y=0.955, z=0)
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.031, 0.034, 20, 1, true), mChrome);
-      neck.position.set(0.05, 0.104, 0); tankGroup.add(neck);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.031, 0.024, 20, 1, true), mChrome);
+      neck.position.set(0.05, 0.100, 0); tankGroup.add(neck);
       const neckLip = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0045, 8, 20), mChrome);
-      neckLip.rotation.x = Math.PI / 2; neckLip.position.set(0.05, 0.121, 0); tankGroup.add(neckLip);
-      const neckBore = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.038, 18), new THREE.MeshStandardMaterial({ color: '#14171a', roughness: 0.9 }));
-      neckBore.position.set(0.05, 0.100, 0); tankGroup.add(neckBore);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.011, 20), mChrome);
-      cap.position.set(0.018, 0.128, 0); cap.rotation.z = isHero ? 1.15 : 0; tankGroup.add(cap);
+      neckLip.rotation.x = Math.PI / 2; neckLip.position.set(0.05, 0.113, 0); tankGroup.add(neckLip);
+      const neckBore = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.020, 18), new THREE.MeshStandardMaterial({ color: '#14171a', roughness: 0.9 }));
+      neckBore.position.set(0.05, 0.102, 0); tankGroup.add(neckBore);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.009, 20), mChrome);
+      cap.position.set(isHero ? 0.024 : 0.05, isHero ? 0.118 : 0.116, 0); cap.rotation.z = isHero ? 0.95 : 0; tankGroup.add(cap);
+      if (isHero) {
+        const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.006, 0.014), mSteel);
+        hinge.position.set(0.035, 0.112, 0); hinge.rotation.z = 0.5; tankGroup.add(hinge);
+      }
       mg.add(tankGroup); mg.tankGroup = tankGroup;
       return addShadow(mg);
     }
@@ -1237,26 +1356,49 @@
     // Hot engine vapor wisps + fuel overflow streak + expanding concrete spill pool
     const vaporWisps = [];
     for (let i = 0; i < 12; i++) {
-      const w = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8),
-        new THREE.MeshBasicMaterial({ color: '#f4efe6', transparent: true, opacity: 0.0, depthWrite: false }));
+      const w = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8),
+        new THREE.MeshBasicMaterial({ color: '#fbf6ea', transparent: true, opacity: 0.0, depthWrite: false }));
       scene.add(w); vaporWisps.push(w);
     }
-    const tankOverflowStream = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.014, 0.44, 10), mFuelGlow);
-    tankOverflowStream.position.set(0.10, 0.72, 0.115); scene.add(tankOverflowStream);
+    const tankOverflowStream = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.017, 0.44, 10), mStream);
+    tankOverflowStream.position.set(0.15, 0.72, 0.08); tankOverflowStream.scale.set(0.55, 1, 0.55); scene.add(tankOverflowStream);
 
     const spillPool = new THREE.Mesh(new THREE.CircleGeometry(0.45, 32),
-      new THREE.MeshStandardMaterial({ color: '#a85e10', emissive: '#4a2402', emissiveIntensity: 0.18, roughness: 0.06, metalness: 0.25, transparent: true, opacity: 0.62 }));
+      new THREE.MeshStandardMaterial({ color: '#6e3c08', emissive: '#2e1802', emissiveIntensity: 0.25, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.78 }));
     spillPool.rotation.x = -Math.PI / 2; spillPool.position.set(0.10, 0.009, 0.24); scene.add(spillPool);
+    [0.16, 0.28, 0.40].forEach(rr => {
+      const ripple = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.004, 6, 36),
+        new THREE.MeshStandardMaterial({ color: '#a86a18', roughness: 0.15, transparent: true, opacity: 0.35 }));
+      ripple.position.z = 0.004; spillPool.add(ripple);
+    });
 
     // 3L. BOTTLE GROUP ON ARTICULATED RIG ARM (NO HANDS!)
     const rigArmBottle = createRigArm(new THREE.Vector3(-0.62, 0.0, -0.62));
-    scene.add(rigArmBottle);
+    rigArmBottle.visible = false; scene.add(rigArmBottle);
+    // Stand tuang: tiang di tanah + lengan clamp ke leher botol (beam di-update tiap frame cue1)
+    const bottleStand = new THREE.Group(); bottleStand.name = 'bottleStand'; scene.add(bottleStand);
+    const standPole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.020, 1.34, 12), mRigMetal);
+    standPole.position.set(-0.48, 0.67, -0.30); standPole.castShadow = true; bottleStand.add(standPole);
+    const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.035, 16), mDarkMetal);
+    standBase.position.set(-0.48, 0.018, -0.30); bottleStand.add(standBase);
+    const standJoint = new THREE.Mesh(new THREE.SphereGeometry(0.030, 14, 10), mRigAccent);
+    standJoint.position.set(-0.48, 1.30, -0.30); bottleStand.add(standJoint);
+    const standArm = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1, 10), mRigMetal);
+    standArm.castShadow = true; bottleStand.add(standArm);
+    const standClamp = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.006, 8, 16), mRigAccent);
+    bottleStand.add(standClamp);
+    const setBeam = (mesh, a, b) => {
+      const dir = b.clone().sub(a); const len = Math.max(dir.length(), 0.001);
+      mesh.position.copy(a).addScaledVector(dir, 0.5);
+      mesh.scale.set(1, len, 1);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    };
     const bottlePack = createFuelBottleMesh(0.88);
     const bottleGroup = bottlePack.group; bottleGroup.name = 'bottleGroup';
     bottleGroup.position.set(0.06, 1.18, 0.0);
     scene.add(bottleGroup);
 
-    const bottleStream = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.010, 0.24, 10), mFuelGlow);
+    const bottleStream = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.013, 0.24, 10), mStream);
     bottleStream.position.set(0.10, 1.04, 0.0); scene.add(bottleStream);
 
     // 3M. STAGE B — UNDERGROUND TANK GROUP + CUTAWAY SOIL STRATA + PUMP GROUP
@@ -1264,13 +1406,13 @@
     scene.add(soilCutawayGroup);
     // Solid soil pit walls behind/sides around tank at x=-1.85, y=-1.15, z=-0.25
     const pitBack = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.3, 1.6), mSoil);
-    pitBack.position.set(-1.85, -1.24, -1.42); pitBack.receiveShadow = true; soilCutawayGroup.add(pitBack);
+    pitBack.position.set(-1.85, -1.24, -1.78); pitBack.receiveShadow = true; soilCutawayGroup.add(pitBack);
     const pitLeft = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.3, 2.6), mSoil);
     pitLeft.position.set(-3.52, -1.24, -0.15); soilCutawayGroup.add(pitLeft);
     const pitRight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.3, 2.6), mSoil);
     pitRight.position.set(-0.18, -1.24, -0.15); soilCutawayGroup.add(pitRight);
     const pitFloor = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 2.6), mConcrete);
-    pitFloor.position.set(-1.85, -2.28, -0.15); soilCutawayGroup.add(pitFloor);
+    pitFloor.scale.z = 0.62; pitFloor.position.set(-1.85, -2.28, -0.55); soilCutawayGroup.add(pitFloor);
 
     // Instanced real river stones/pebbles embedded in soil strata
     const stoneGeo = new THREE.DodecahedronGeometry(0.065, 1);
@@ -1278,9 +1420,9 @@
     const stones = new THREE.InstancedMesh(stoneGeo, stoneMat, 36);
     const dummy = new THREE.Object3D();
     for (let i = 0; i < 36; i++) {
-      dummy.position.set(-3.25 + seededNoise(i * 3) * 2.8, -0.25 - seededNoise(i * 5) * 1.75, -0.52 + (seededNoise(i * 7) - 0.5) * 0.06);
+      dummy.position.set(-3.25 + seededNoise(i * 3) * 2.8, -0.25 - seededNoise(i * 5) * 1.75, -0.90 + (seededNoise(i * 7) - 0.5) * 0.05);
       dummy.rotation.set(seededNoise(i) * 3, seededNoise(i + 2) * 3, 0);
-      dummy.scale.set(0.45 + seededNoise(i + 4) * 0.7, 0.35 + seededNoise(i + 6) * 0.5, 0.45);
+      dummy.scale.set(0.32 + seededNoise(i + 4) * 0.5, 0.26 + seededNoise(i + 6) * 0.38, 0.30);
       dummy.updateMatrix(); stones.setMatrixAt(i, dummy.matrix);
     }
     soilCutawayGroup.add(stones);
@@ -1288,7 +1430,7 @@
     // Underground welded steel tank (2.5m long) on concrete saddles
     const undergroundTankGroup = new THREE.Group(); undergroundTankGroup.name = 'undergroundTankGroup';
     undergroundTankGroup.position.set(-1.85, -1.35, -0.25);
-    const ugTankMat = registerXRayMaterial(new THREE.MeshStandardMaterial({ color: '#515e69', map: steelTex.map, normalMap: steelTex.normalMap, roughness: 0.42, metalness: 0.78 }), 1, '#f4b54f');
+    const ugTankMat = registerXRayMaterial(new THREE.MeshStandardMaterial({ color: '#6b7885', normalMap: steelTex.normalMap, roughness: 0.42, metalness: 0.78 }), 1, '#f4b54f');
     const ugShell = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, DIMS.ugTankLen - 0.5, 24), ugTankMat);
     ugShell.rotation.z = Math.PI / 2; ugShell.position.y = 0; undergroundTankGroup.add(ugShell);
     [-1.0, 1.0].forEach(ex => {
@@ -1297,9 +1439,16 @@
       const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.78), mConcrete);
       saddle.position.set(ex * 0.65, -0.56, 0); undergroundTankGroup.add(saddle);
     });
-    // Translucent amber fuel mass inside underground tank
-    const ugFuel = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, DIMS.ugTankLen - 0.58, 20), mFuelGlow);
-    ugFuel.rotation.z = Math.PI / 2; ugFuel.position.y = -0.05; undergroundTankGroup.add(ugFuel);
+    [-0.66, 0, 0.66].forEach(rx => {
+      const weld = new THREE.Mesh(new THREE.TorusGeometry(0.462, 0.008, 8, 32), mSteel);
+      weld.rotation.y = Math.PI / 2; weld.position.x = rx; undergroundTankGroup.add(weld);
+    });
+    // Translucent amber fuel mass inside underground tank (level di bawah penuh, permukaan rata)
+    const ugFuel = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, DIMS.ugTankLen - 0.62, 24), new THREE.MeshStandardMaterial({ color: '#e8890f', emissive: '#8a4a06', emissiveIntensity: 0.4, roughness: 0.12 }));
+    ugFuel.rotation.z = Math.PI / 2; ugFuel.position.y = -0.09; ugFuel.scale.set(1, 1, 0.86); undergroundTankGroup.add(ugFuel);
+    const ugSurface = new THREE.Mesh(new THREE.BoxGeometry(DIMS.ugTankLen - 0.66, 0.012, 0.62),
+      new THREE.MeshStandardMaterial({ color: '#f7b04a', emissive: '#8a4a08', emissiveIntensity: 0.4, roughness: 0.1 }));
+    ugSurface.position.y = 0.255; undergroundTankGroup.add(ugSurface);
     // Vertical steel riser suction pipe + vent pipe up to pump
     const riserPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1.48, 14), mSteel);
     riserPipe.position.set(0.18, 0.78, 0); undergroundTankGroup.add(riserPipe);
@@ -1307,10 +1456,12 @@
     ventPipe.position.set(-0.85, 0.74, 0); undergroundTankGroup.add(ventPipe);
     scene.add(undergroundTankGroup);
     // Strata tanah terang berlapis + lampu cutaway agar tangki bawah tanah terbaca (bukan gelap kosong)
-    [['#8a6b48',-0.32],['#75573a',-0.78],['#93755a',-1.24],['#6b4f36',-1.72]].forEach(([c,sy])=>{
-      const band=new THREE.Mesh(new THREE.BoxGeometry(3.8,0.44,0.06),new THREE.MeshStandardMaterial({color:c,roughness:0.96}));
-      band.position.set(-1.85,sy,-0.60); soilCutawayGroup.add(band);});
+    [['#8a6844',-0.32],['#75543a',-0.78],['#96754e',-1.24],['#65482f',-1.72]].forEach(([c,sy])=>{
+      const band=new THREE.Mesh(new THREE.BoxGeometry(3.8,0.44,0.06),new THREE.MeshStandardMaterial({color:c,normalMap:soilTex.normalMap,normalScale:new THREE.Vector2(0.35,0.35),roughness:0.96}));
+      band.position.set(-1.85,sy,-0.95); soilCutawayGroup.add(band);});
     const pitLight=new THREE.PointLight('#ffd9a0',14,7,1.6); pitLight.position.set(-1.6,-0.55,1.6); soilCutawayGroup.add(pitLight);
+    const pitFrontSoil=new THREE.Mesh(new THREE.BoxGeometry(4.6,1.3,0.12),new THREE.MeshStandardMaterial({color:'#8a6b4a',map:soilTex.map,normalMap:soilTex.normalMap,roughness:0.96}));
+    pitFrontSoil.position.set(-1.85,-2.45,1.25); soilCutawayGroup.add(pitFrontSoil);
     const ventCap=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.07,12),mDarkMetal);
     ventCap.position.set(-2.70,0.13,-0.25); soilCutawayGroup.add(ventCap);
 
@@ -1336,9 +1487,17 @@
     const sightImpeller = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.02), mBrass);
     sightImpeller.position.set(0, 0.62, 0.22); pumpGroup.add(sightImpeller);
     // Globe topper light
-    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12),
+    const pumpPanel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.52, 0.02), mPumpCream);
+    pumpPanel.position.set(0, 0.42, 0.225); pumpGroup.add(pumpPanel);
+    for (let v = 0; v < 4; v++) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.022, 0.012), mDarkMetal);
+      vent.position.set(0, 0.30 + v * 0.075, 0.24); pumpGroup.add(vent);
+    }
+    const globeBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.05, 14), mBrass);
+    globeBase.position.set(0, 1.525, 0); pumpGroup.add(globeBase);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14),
       new THREE.MeshStandardMaterial({ color: '#fff3d1', emissive: '#e6a84c', emissiveIntensity: 0.55 }));
-    globe.position.set(0, 1.63, 0); pumpGroup.add(globe);
+    globe.position.set(0, 1.66, 0); pumpGroup.add(globe);
     const pumpOutlet = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.12, 12), mBrass);
     pumpOutlet.rotation.z = Math.PI / 2; pumpOutlet.position.set(0.42, 0.92, 0); pumpGroup.add(pumpOutlet);
     scene.add(pumpGroup);
@@ -1396,6 +1555,17 @@
     // Ribbed rubber lower handle grip & trigger guard bow
     const gripBlock = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.026, 0.046), mGrip);
     gripBlock.position.set(-0.052, -0.028, 0); nozzleGroup.add(gripBlock);
+    for (let rib = 0; rib < 7; rib++) {
+      const gripRib = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.006, 0.048), mDarkMetal);
+      gripRib.position.set(-0.115 + rib * 0.021, -0.043, 0); nozzleGroup.add(gripRib);
+    }
+    const coverStripeMat = registerXRayMaterial(new THREE.MeshStandardMaterial({ color: '#b42a22', roughness: 0.35, metalness: 0.3 }), 1, '#58d0f2');
+    const coverStripe = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.008, 0.003), coverStripeMat);
+    coverStripe.position.set(-0.005, -0.016, 0.032); nozzleGroup.add(coverStripe);
+    [[-0.105, 0.032], [0.095, 0.028], [-0.105, -0.012], [0.10, -0.010]].forEach(([sx, sy]) => {
+      const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.004, 10), mSteel);
+      screw.rotation.x = Math.PI / 2; screw.position.set(sx, sy, 0.032); nozzleGroup.add(screw);
+    });
     const guardCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-0.12, -0.028, 0), new THREE.Vector3(-0.11, -0.095, 0),
       new THREE.Vector3(-0.01, -0.105, 0), new THREE.Vector3(0.068, -0.088, 0),
@@ -1405,14 +1575,14 @@
 
     // NARROWED VENTURI THROAT (hourglass constriction inside flow passage!)
     const narrowedThroat = new THREE.Group(); narrowedThroat.name = 'narrowedThroat';
-    const topBump = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.028, 12), mBrass);
-    topBump.rotation.x = Math.PI; topBump.position.set(0.036, 0.022, 0.002); topBump.scale.set(1.6, 0.65, 0.55); narrowedThroat.add(topBump);
-    const botBump = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.028, 12), mBrass);
-    botBump.position.set(0.036, -0.004, 0.002); botBump.scale.set(1.6, 0.65, 0.55); narrowedThroat.add(botBump);
+    const topBump = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.013, 0.020), mBrass);
+    topBump.position.set(0.036, 0.019, 0.002); topBump.rotation.z = 0.16; narrowedThroat.add(topBump);
+    const botBump = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.013, 0.020), mBrass);
+    botBump.position.set(0.036, -0.001, 0.002); botBump.rotation.z = -0.16; narrowedThroat.add(botBump);
     // Amber rushing fuel stream through narrowed passage + bright speed streaks
-    const innerFuelMain = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.022, 0.010), mFuelGlow);
+    const innerFuelMain = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.016, 0.010), mFuelGlow.clone());
     innerFuelMain.position.set(-0.045, 0.009, 0.003); narrowedThroat.add(innerFuelMain);
-    const innerFuelJet = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.011, 0.010), mFuelGlow);
+    const innerFuelJet = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.009, 0.010), mFuelGlow.clone());
     innerFuelJet.position.set(0.068, 0.009, 0.003); narrowedThroat.add(innerFuelJet);
     const venturiGlow = new THREE.Mesh(new THREE.RingGeometry(0.011, 0.019, 18),
       new THREE.MeshBasicMaterial({ color: '#ffd966', transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
@@ -1444,7 +1614,7 @@
 
     // LEVER HANDLE (pivots at front x=0.056, y=-0.044)
     const leverHandle = new THREE.Group(); leverHandle.name = 'leverHandle';
-    leverHandle.position.set(0.056, -0.044, 0);
+    leverHandle.position.set(0.056, -0.044, 0.028);
     const leverBar = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.012, 0.022), mSteel);
     leverBar.position.set(-0.075, -0.016, 0); leverBar.rotation.z = 0.22; leverHandle.add(leverBar);
     const leverTip = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.024, 12), mRedPaint);
@@ -1452,7 +1622,7 @@
     nozzleGroup.add(leverHandle);
 
     // HOLD-OPEN LATCH RACK & PAWL (LATCH GROUP)
-    const latchGroup = new THREE.Group(); latchGroup.name = 'latchGroup';
+    const latchGroup = new THREE.Group(); latchGroup.name = 'latchGroup'; latchGroup.position.z = 0.028;
     const rack = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.009, 0.018), mBrass);
     rack.position.set(-0.088, -0.092, 0); latchGroup.add(rack);
     for (let i = 0; i < 3; i++) {
@@ -1468,10 +1638,14 @@
     // THIN RUBBER DIAPHRAGM CHAMBER (DOME ABOVE BODY AT x=0.028, y=0.048)
     const thinRubberDiaphragm = new THREE.Group(); thinRubberDiaphragm.name = 'thinRubberDiaphragm';
     thinRubberDiaphragm.position.set(0.028, 0.056, 0);
-    const domeBack = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.032, 0.028, 18, 1, false, Math.PI, Math.PI), mAlu);
-    domeBack.position.y = 0.006; thinRubberDiaphragm.add(domeBack);
-    const domeFront = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.032, 0.028, 18, 1, false, 0, Math.PI), mAluCover);
-    domeFront.position.y = 0.006; thinRubberDiaphragm.add(domeFront);
+    const domeBack = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.029, 0.034, 18, 1, false, Math.PI, Math.PI), mAlu);
+    domeBack.position.y = 0.008; thinRubberDiaphragm.add(domeBack);
+    const domeFront = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.029, 0.034, 18, 1, false, 0, Math.PI), mAluCover);
+    domeFront.position.y = 0.008; thinRubberDiaphragm.add(domeFront);
+    const domeCap = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.019, 0.007, 18), mAlu);
+    domeCap.position.y = 0.028; thinRubberDiaphragm.add(domeCap);
+    const diaphDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.0035, 20), mRubber);
+    diaphDisc.position.y = 0.004; thinRubberDiaphragm.add(diaphDisc);
     // Thin deformable rubber sheet disc inside chamber
     const diaphGeo = new THREE.PlaneGeometry(0.054, 0.044, 8, 8);
     diaphGeo.rotateX(-Math.PI / 2);
@@ -1496,7 +1670,7 @@
     [0.12, 0.22, 0.32].forEach(u => {
       const pt = spoutCurve.getPointAt(u);
       const tan = spoutCurve.getTangentAt(u);
-      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.0132, 0.0018, 6, 14), mDarkMetal);
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.0124, 0.0016, 6, 14), mSteel);
       coil.position.copy(pt); coil.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan);
       ironSpout.add(coil);
     });
@@ -1522,7 +1696,7 @@
     ironSpout.add(sensingHole);
 
     // Fuel jet / splash spray emerging from spout tip into tank
-    const spoutJet = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.075, 12), mFuelGlow);
+    const spoutJet = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.0055, 0.075, 12), mStream);
     spoutJet.position.set(tipPt.x + 0.012, tipPt.y - 0.036, 0); spoutJet.rotation.z = 0.30;
     ironSpout.add(spoutJet);
     nozzleGroup.add(ironSpout);
@@ -1538,15 +1712,15 @@
       new THREE.Vector3(0.028, 0.056, 0.006)
     ];
     const airMainCurve = new THREE.CatmullRomCurve3(airPts);
-    airChannel.add(new THREE.Mesh(new THREE.TubeGeometry(airMainCurve, 32, 0.0026, 8, false), mAirPath));
+    airChannel.add(new THREE.Mesh(new THREE.TubeGeometry(airMainCurve, 32, 0.0042, 8, false), mAirPath));
     const throatBranchCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.044, 0.026, 0.006),
       new THREE.Vector3(0.036, 0.012, 0.006)
     ]);
-    airChannel.add(new THREE.Mesh(new THREE.TubeGeometry(throatBranchCurve, 8, 0.0022, 8, false), mAirPath));
+    airChannel.add(new THREE.Mesh(new THREE.TubeGeometry(throatBranchCurve, 8, 0.0032, 8, false), mAirPath));
     // Instanced cyan air bubbles streaming from sensing hole up channel!
     const airBubbleMat = new THREE.MeshBasicMaterial({ color: '#c4f4ff' });
-    const airBubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0036, 8, 6), airBubbleMat, 14);
+    const airBubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0052, 8, 6), airBubbleMat, 14);
     airChannel.add(airBubbles);
     nozzleGroup.add(airChannel);
 
@@ -1556,8 +1730,19 @@
     clickRing.position.set(0.0, 0.0, 0.032); nozzleGroup.add(clickRing);
 
     // Articulated rig arms for lever, latch clip, and spout tip drill (NO HANDS!)
-    const rigArmLever = createRigArm(new THREE.Vector3(-0.34, 0.72, 0.16), mRigAccent);
-    scene.add(rigArmLever);
+    const rigArmLever = createRigArm(new THREE.Vector3(-0.98, 0.0, 0.22), mRigAccent);
+    rigArmLever.visible = false; scene.add(rigArmLever);
+    const leverStand = new THREE.Group(); leverStand.name = 'leverStand'; scene.add(leverStand);
+    const leverPole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.019, 1.02, 12), mRigMetal);
+    leverPole.position.set(-0.66, 0.51, 0.34); leverPole.castShadow = true; leverStand.add(leverPole);
+    const leverBase = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.035, 16), mDarkMetal);
+    leverBase.position.set(-0.66, 0.018, 0.34); leverStand.add(leverBase);
+    const leverJoint = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 10), mRigAccent);
+    leverJoint.position.set(-0.66, 1.00, 0.34); leverStand.add(leverJoint);
+    const leverArm = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 1, 10), mRigMetal);
+    leverArm.castShadow = true; leverStand.add(leverArm);
+    const leverClamp = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.005, 8, 16), mRigAccent);
+    leverStand.add(leverClamp);
     const rigArmDrill = createRigArm(new THREE.Vector3(0.45, 0.72, 0.25), mSteel);
     const drillBody = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.11, 14), mRigAccent);
     drillBody.rotation.z = Math.PI / 2; drillBody.position.set(0.04, 0, -0.02);
@@ -1569,7 +1754,7 @@
     const drillTool = new THREE.Group(); drillTool.name='drillTool';
     // Origin = ujung mata bor. Sumbu alat miring mengikuti permukaan spout, badan di belakang chuck.
     const dtAxis = new THREE.Group(); dtAxis.rotation.z = -0.62; drillTool.add(dtAxis);
-    const dtBit = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0007, 0.045, 8), mChrome);
+    const dtBit = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0012, 0.045, 8), mChrome);
     dtBit.rotation.z = Math.PI / 2; dtBit.position.x = 0.022; dtAxis.add(dtBit);
     const dtChuck = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.030, 14), mDarkMetal);
     dtChuck.rotation.z = Math.PI / 2; dtChuck.position.x = 0.058; dtAxis.add(dtChuck);
@@ -1582,12 +1767,12 @@
     dtBody.rotation.z = Math.PI / 2; dtBody.position.x = 0.125; dtBody.castShadow = true; dtAxis.add(dtBody);
     const dtVent = new THREE.Mesh(new THREE.CylinderGeometry(0.0255, 0.0255, 0.018, 18), mDarkMetal);
     dtVent.rotation.z = Math.PI / 2; dtVent.position.x = 0.168; dtAxis.add(dtVent);
-    const dtGrip = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.085, 0.026), mGrip);
-    dtGrip.position.set(0.145, -0.052, 0); dtGrip.rotation.z = 0.22; dtAxis.add(dtGrip);
+    const dtGrip = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.070, 0.022), mGrip);
+    dtGrip.position.set(0.145, -0.045, 0); dtGrip.rotation.z = 0.22; dtAxis.add(dtGrip);
     const dtTrigger = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.026, 0.012), mRigAccent);
     dtTrigger.position.set(0.128, -0.030, 0); dtAxis.add(dtTrigger);
-    const dtBattery = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.028, 0.034), mDarkMetal);
-    dtBattery.position.set(0.152, -0.102, 0); dtAxis.add(dtBattery);
+    const dtBattery = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.024, 0.030), mDarkMetal);
+    dtBattery.position.set(0.152, -0.088, 0); dtAxis.add(dtBattery);
     // Lengan penopang dari atas-kanan ke badan bor, tidak melayang bebas
     const dtArm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.105, -0.055, -0.01), new THREE.Vector3(0.22, 0.10, -0.04), new THREE.Vector3(0.36, 0.32, -0.08)
@@ -1600,7 +1785,7 @@
     // Instanced metal shavings (Cue 9) & fuel splash droplets (Cues 1, 3, 14, 15)
     const shavings = new THREE.InstancedMesh(new THREE.BoxGeometry(0.004, 0.002, 0.002), mChrome, 24);
     scene.add(shavings);
-    const splashDrops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0055, 8, 6), mFuelGlow, 34);
+    const splashDrops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0035, 8, 6), mStream, 34);
     scene.add(splashDrops);
 
     // 3P. QUEUE OF EMPTY MOTORCYCLES (GROWS IN CUES 6-8)
@@ -1614,8 +1799,8 @@
     const queueBikes = [];
     for (let i = 0; i < 4; i++) {
       const qb = buildMotorcycle(qColors[i], false);
-      qb.position.set(-2.05 - i * 1.22, 0, 0.62 + (i % 2) * 0.34);
-      qb.rotation.y = 0.22 - i * 0.05;
+      qb.position.set(-1.58 + (i % 2) * 0.22, 0, 0.72 + i * 0.88);
+      qb.rotation.y = 1.22 - i * 0.05;
       queueGroup.add(qb); queueBikes.push(qb);
     }
     scene.add(queueGroup);
@@ -1687,11 +1872,11 @@
       apronLeftCutaway.visible = true;
       nozzleGroup.visible = t >= 27.6; nozzleGroup.position.set(-0.138, 1.06, 0);
       bottleGroup.visible = t < 8.6;
-      rigArmBottle.visible = t < 8.6;
+      rigArmBottle.visible = false; bottleStand.visible = t < 8.6;
       bottleStream.visible = false; bottleStream.rotation.z = 0;
       tankOverflowStream.visible = false;
       spillPool.visible = false;
-      rigArmLever.visible = false;
+      rigArmLever.visible = false; leverStand.visible = false;
       rigArmDrill.visible = false; drillTool.visible = false;
       airChannel.visible = t >= 72.8;
       sensingHole.visible = t >= 66.2;
@@ -1717,11 +1902,14 @@
         // CUE 1 (0.0-8.6s): HOOK — Bottled gasoline overflows onto hot engine!
         const p = clamp(t / 8.6, 0, 1);
         const tilt = easeOut(clamp(p / 0.22, 0, 1)) * 1.15;
-        bottleGroup.position.set(lerp(-0.16, 0.01, easeIO(clamp(p / 0.2, 0, 1))), lerp(1.24, 1.16, easeIO(clamp(p / 0.2, 0, 1))), 0);
+        bottleGroup.position.set(lerp(-0.30, -0.13, easeIO(clamp(p / 0.2, 0, 1))), lerp(1.10, 1.02, easeIO(clamp(p / 0.2, 0, 1))), 0);
         bottleGroup.rotation.z = -tilt;
         bottlePack.liq.scale.y = clamp(1 - p * 0.82, 0.18, 1);
-        rigArmBottle.userData.boom.rotation.z = lerp(0.15, -0.35, easeIO(clamp(p / 0.25, 0, 1)));
+        { const neckPt = new THREE.Vector3(0, 0.235, 0).applyEuler(bottleGroup.rotation).add(bottleGroup.position);
+          setBeam(standArm, new THREE.Vector3(-0.48, 1.30, -0.30), neckPt);
+          standClamp.position.copy(neckPt); standClamp.rotation.copy(bottleGroup.rotation); standClamp.rotation.x = Math.PI / 2; }
         bottleStream.visible = p > 0.12 && p < 0.92;
+        bottleStream.position.set(0.10, 1.03, 0.02); bottleStream.scale.set(0.8, 0.85, 0.8);
         tankFill = lerp(0.45, 1.0, clamp((p - 0.05) / 0.48, 0, 1));
         tankOverflowStream.visible = p > 0.42;
         splashIntensity = p > 0.44 ? 0.55 : 0;
@@ -1729,11 +1917,11 @@
           w.visible = p > 0.46;
           const wt = ((t * 1.1 + i * 0.19) % 1.0);
           w.position.set(0.06 + Math.sin(i * 2 + t * 2) * 0.06, 0.58 + wt * 0.55, 0.12 + wt * 0.18);
-          w.scale.setScalar(0.6 + wt * 1.45);
-          w.material.opacity = (1 - wt) * 0.42;
+          w.scale.set(0.7 + wt * 1.1, 0.55 + wt * 0.8, 0.7 + wt * 1.1);
+          w.material.opacity = (1 - wt) * 0.20;
         });
-        camPos.set(lerp(0.62, 0.42, easeIO(p)), lerp(1.38, 1.24, easeIO(p)), lerp(4.3, 3.45, easeIO(p)));
-        camLook.set(0.02, 0.98, -0.30);
+        camPos.set(lerp(0.62, 0.45, easeIO(p)), lerp(1.42, 1.30, easeIO(p)), lerp(4.55, 3.85, easeIO(p)));
+        camLook.set(0.0, 1.02, -0.30);
       } else if (cueIdx === 1) {
         // CUE 2 (8.6-18.4s): Stage B — Small pump builds, soil cutaway reveals underground steel tank & racing bubbles
         const p = (t - 8.6) / 9.8;
@@ -1745,23 +1933,23 @@
         hoseBubbles.visible = p > 0.22;
         dialNeedle.rotation.z = -(t * 3.8);
         sightImpeller.rotation.z = -(t * 12.0);
-        ugFuel.scale.x = 1; l1Xray = 0.88; hoseBubbles.visible = p > 0.22;
-        camPos.set(lerp(-0.55, -1.30, easeIO(p)), lerp(0.35, 0.10, easeIO(p)), lerp(6.4, 5.9, easeIO(p)));
-        camLook.set(-1.45, -0.42, -0.30);
+        l1Xray = 0.85; hoseBubbles.visible = p > 0.22;
+        camPos.set(lerp(-0.55, -1.25, easeIO(p)), lerp(0.60, 0.48, easeIO(p)), lerp(6.6, 6.15, easeIO(p)));
+        camLook.set(-1.45, -0.38, -0.30);
       } else if (cueIdx === 2) {
         // CUE 3 (18.4-27.6s): Open hose keeps flowing, tank fills, spills across concrete floor
         const p = (t - 18.4) / 9.2;
         nozzleGroup.visible = false;
         hoseBubbles.visible = true;
         bottleStream.visible = true;
-        bottleStream.position.set(-0.09, 1.02, 0); bottleStream.rotation.z = 1.05;
-        bottleStream.scale.set(1.25, 1.55, 1.25);
+        bottleStream.position.set(-0.09, 1.01, 0.06); bottleStream.rotation.z = -1.79;
+        bottleStream.scale.set(0.75, 1.65, 0.75);
         tankFill = lerp(0.55, 1.0, clamp(p / 0.38, 0, 1));
         tankOverflowStream.visible = p > 0.36;
         spillPool.visible = p > 0.38;
         spillScale = lerp(0.15, 1.0, easeOut(clamp((p - 0.38) / 0.62, 0, 1)));
         splashIntensity = p > 0.36 ? 0.65 : 0;
-        camPos.set(lerp(0.70, 1.15, easeIO(p)), lerp(1.38, 1.58, easeIO(p)), lerp(3.85, 4.35, easeIO(p)));
+        camPos.set(lerp(0.70, 1.05, easeIO(p)), lerp(1.40, 1.55, easeIO(p)), lerp(4.05, 4.45, easeIO(p)));
         camLook.set(0.0, 0.74, -0.15);
       } else if (cueIdx === 3) {
         // CUE 4 (27.6-35.4s): Lever handle & iron pipe spout install on hose end by rig
@@ -1769,41 +1957,40 @@
         const fit = easeOut(clamp(p / 0.55, 0, 1));
         nozzleGroup.position.set(lerp(0.10, -0.138, fit), lerp(1.22, 1.06, fit), 0);
         l1Xray = smooth(p, 0.45, 0.85) * 0.45;
-        camPos.set(lerp(0.02, -0.02, easeIO(p)), lerp(1.16, 1.08, easeIO(p)), lerp(1.85, 1.70, easeIO(p)));
-        camLook.set(-0.01, 0.99, 0);
+        camPos.set(lerp(0.34, 0.28, easeIO(p)), lerp(1.22, 1.16, easeIO(p)), lerp(1.55, 1.42, easeIO(p)));
+        camLook.set(-0.02, 1.01, 0);
       } else if (cueIdx === 4) {
         // CUE 5 (35.4-42.6s): Cutaway nozzle — press lever valve opens, release spring closes valve
         const p = (t - 35.4) / 7.2;
         l1Xray = 0.92;
-        rigArmLever.visible = true;
+        leverStand.visible = true;
         const press = p < 0.52 ? easeIO(clamp(p / 0.25, 0, 1)) : 1 - easeOut(clamp((p - 0.52) / 0.14, 0, 1));
         leverAmt = press; valveLift = press; fuelFlow = press;
         spoutJet.visible = press > 0.15;
-        rigArmLever.userData.boom.rotation.z = lerp(-0.18, 0.08, press);
+        
         if (p > 0.56) { clickPulse = (p - 0.56) * 6; clickPos.set(-0.042, 0.008, 0.032); }
-        camPos.set(-0.08, 1.04, 1.48); camLook.set(-0.06, 0.97, 0);
+        camPos.set(0.22, 1.14, 1.24); camLook.set(-0.05, 1.00, 0);
       } else if (cueIdx === 5) {
         // CUE 6 (42.6-50.4s): Queue grows longer, clock hands spin, lever trembles holding down
         const p = (t - 42.6) / 7.8;
         leverAmt = 0.92 + Math.sin(t * 36) * 0.06;
         valveLift = 0.92; fuelFlow = 0.95; spoutJet.visible = true;
-        rigArmLever.visible = true;
-        rigArmLever.userData.boom.rotation.z = 0.06 + Math.sin(t * 36) * 0.03;
+        leverStand.visible = true;
         clockMin.rotation.z = -(t * 8.5);
         clockHour.rotation.z = -(t * 0.85);
         tankFill = lerp(0.3, 0.82, p);
-        camPos.set(lerp(-0.35, -0.95, easeIO(p)), lerp(1.62, 1.88, easeIO(p)), lerp(4.8, 6.6, easeIO(p)));
-        camLook.set(-0.95, 0.74, -0.10);
+        camPos.set(lerp(-0.35, -0.68, easeIO(p)), lerp(1.62, 1.95, easeIO(p)), lerp(4.8, 7.6, easeIO(p)));
+        camLook.set(-0.68, 0.66, -0.10);
       } else if (cueIdx === 6) {
         // CUE 7 (50.4-57.0s): Latch clip snaps onto lever hands-free, rig withdraws
         const p = (t - 50.4) / 6.6;
         leverAmt = 0.95; valveLift = 0.95; fuelFlow = 0.95; spoutJet.visible = true;
         latchOn = easeOut(clamp((p - 0.15) / 0.25, 0, 1));
         l1Xray = 0.55;
-        rigArmLever.visible = p < 0.72;
-        rigArmLever.position.x = lerp(-0.34, -0.62, easeIO(clamp((p - 0.45) / 0.3, 0, 1)));
+        leverStand.visible = p < 0.72;
+        leverStand.position.x = lerp(0, -0.32, easeIO(clamp((p - 0.45) / 0.3, 0, 1)));
         if (p > 0.35) { clickPulse = (p - 0.35) * 6; clickPos.set(-0.08, -0.075, 0.032); }
-        camPos.set(-0.03, 1.04, 1.72); camLook.set(-0.01, 0.95, 0);
+        camPos.set(0.26, 1.14, 1.42); camLook.set(-0.02, 0.99, 0);
       } else if (cueIdx === 7) {
         // CUE 8 (57.0-65.6s): Coin tray slides out, pans away, pans back to second overflow!
         const p = (t - 57.0) / 8.6;
@@ -1819,12 +2006,12 @@
         splashIntensity = p > 0.42 ? 0.75 : 0;
         if (p < 0.62) {
           const pp = easeIO(p / 0.62);
-          camPos.set(lerp(0.30, 0.98, pp), lerp(1.42, 1.26, pp), lerp(3.4, -0.18, pp));
-          camLook.set(lerp(0.1, 0.98, pp), lerp(0.95, 0.80, pp), lerp(-0.1, -1.42, pp));
+          camPos.set(lerp(0.30, 0.98, pp), lerp(1.42, 1.20, pp), lerp(3.4, -0.28, pp));
+          camLook.set(lerp(0.1, 0.98, pp), lerp(0.95, 0.88, pp), lerp(-0.1, -1.42, pp));
         } else {
           const pp = easeIO((p - 0.62) / 0.38);
-          camPos.set(lerp(0.98, 0.72, pp), lerp(1.26, 1.48, pp), lerp(-0.18, 3.7, pp));
-          camLook.set(lerp(0.98, 0.08, pp), lerp(0.80, 0.70, pp), lerp(-1.42, 0.05, pp));
+          camPos.set(lerp(0.98, 0.72, pp), lerp(1.20, 1.48, pp), lerp(-0.28, 3.7, pp));
+          camLook.set(lerp(0.98, 0.08, pp), lerp(0.88, 0.70, pp), lerp(-1.42, 0.05, pp));
         }
       } else if (cueIdx === 8) {
         // CUE 9 (65.6-72.8s): Close on spout tip — rig drill bores one small sensing hole, shavings fall!
@@ -1832,7 +2019,7 @@
         drillTool.visible = true;
         const plunge = p < 0.62 ? easeIO(clamp(p / 0.35, 0, 1)) : 1 - easeIO(clamp((p - 0.62) / 0.3, 0, 1));
         nozzleGroup.position.y = 1.06 + 0.20 * easeOut(clamp(p / 0.25, 0, 1));
-        drillTool.position.set(lerp(0.155, 0.088, plunge), lerp(1.185, 1.132, plunge), 0.030);
+        drillTool.position.set(lerp(0.150, 0.092, plunge), lerp(1.188, 1.140, plunge), 0.030);
         drillTool.rotation.x = Math.sin(t*42)*0.015;
         shavings.visible = p > 0.24 && p < 0.88;
         for (let i = 0; i < 24; i++) {
@@ -1843,22 +2030,22 @@
         }
         shavings.instanceMatrix.needsUpdate = true;
         holeGlow.material.opacity = clamp((p - 0.35) * 1.5, 0, 0.85);
-        camPos.set(0.04, 1.12, 1.28); camLook.set(0.02, 1.03, 0.0);
+        camPos.set(0.30, 1.20, 1.08); camLook.set(0.01, 1.05, 0.0);
       } else if (cueIdx === 9) {
         // CUE 10 (72.8-80.6s): Cutaway handle — glowing air channel runs from hole to thin rubber sheet
         const p = (t - 72.8) / 7.8;
         l1Xray = 0.96; airFlowOn = 0.55; nozzleGroup.position.y = lerp(1.26, 1.06, easeIO(clamp(p / 0.35, 0, 1)));
         diaphPull = Math.sin(t * 4.5) * 0.22;
         holeGlow.material.opacity = 0.72;
-        camPos.set(lerp(0.0, -0.03, easeIO(p)), 1.08, lerp(1.60, 1.72, easeIO(p)));
-        camLook.set(0.0, 1.0, 0);
+        camPos.set(lerp(0.24, 0.27, easeIO(p)), 1.15, lerp(1.34, 1.44, easeIO(p)));
+        camLook.set(-0.01, 1.01, 0);
       } else if (cueIdx === 10) {
         // CUE 11 (80.6-89.8s): Narrowed Venturi throat speeds fuel & sucks air bubbles from hole!
         const p = (t - 80.6) / 9.2;
         l1Xray = 0.96; leverAmt = 0.92; valveLift = 0.92; latchOn = 1; fuelFlow = 1.0;
         airFlowOn = 1.0; venturiHi = 0.65 + Math.sin(t * 8) * 0.25;
         spoutJet.visible = true; holeGlow.material.opacity = 0.8;
-        camPos.set(-0.02, 1.05, 1.70); camLook.set(0.0, 0.97, 0);
+        camPos.set(0.27, 1.14, 1.42); camLook.set(-0.01, 1.00, 0);
       } else if (cueIdx === 11) {
         // CUE 12 (89.8-97.6s): Tank neck close — rising amber fuel covers sensing hole, bubbles slow & stop!
         const p = (t - 89.8) / 7.8;
@@ -1868,11 +2055,11 @@
         holeBlocked = smooth(p, 0.55, 0.72);
         airFlowOn = 1 - holeBlocked;
         holeGlow.material.opacity = (1 - holeBlocked) * 0.85;
-        camPos.set(0.08, 1.00, 1.18); camLook.set(0.04, 0.93, 0.0);
+        camPos.set(0.32, 1.10, 1.02); camLook.set(0.02, 0.97, 0.0);
       } else if (cueIdx === 12) {
         // CUE 13 (97.6-106.8s): Suction pulls thin rubber IN, linkage trips latch, valve slams SHUT, CLICK!
         const p = (t - 97.6) / 9.2;
-        l1Xray = 0.96; l2Xray = 0.65; tankFill = 0.98; holeBlocked = 1;
+        l1Xray = 0.96; l2Xray = 0.85; tankFill = 0.98; holeBlocked = 1;
         const trip = smooth(p, 0.36, 0.42);
         diaphPull = -easeOut(clamp(p / 0.36, 0, 1)) * 0.95 * (1 - smooth(p, 0.65, 0.9));
         latchOn = 1 - trip;
@@ -1881,16 +2068,15 @@
         fuelFlow = 1 - trip;
         spoutJet.visible = p < 0.42;
         if (p > 0.38) { clickPulse = (p - 0.38) * 6; clickPos.set(0.02, 0.04, 0.032); }
-        camPos.set(-0.03, 1.07, 1.38); camLook.set(-0.01, 0.99, 0);
+        camPos.set(0.25, 1.15, 1.18); camLook.set(-0.02, 1.01, 0);
       } else if (cueIdx === 13) {
         // CUE 14 (106.8-113.4s): Lever pressed fully down HARD, fuel jets violently & splashes back up!
         const p = (t - 106.8) / 6.6;
         l1Xray = 0.55; l2Xray = 0.95; leverAmt = 1.0; valveLift = 1.0; fuelFlow = 1.35;
-        spoutJet.visible = true; rigArmLever.visible = true;
-        rigArmLever.userData.boom.rotation.z = 0.14;
+        spoutJet.visible = true; leverStand.visible = true;
         tankFill = lerp(0.18, 0.48, p);
         splashIntensity = clamp(p * 1.4, 0.25, 1.0);
-        camPos.set(0.06, 1.02, 1.28); camLook.set(0.04, 0.93, 0);
+        camPos.set(0.32, 1.10, 1.08); camLook.set(0.02, 0.97, 0);
       } else if (cueIdx === 14) {
         // CUE 15 (113.4-121.2s): Splashback covers hole early, click off at HALF TANK (50%)!
         const p = (t - 113.4) / 7.8;
@@ -1902,26 +2088,26 @@
         leverAmt = 1.0 * (1 - earlyClick); valveLift = leverAmt; fuelFlow = leverAmt;
         spoutJet.visible = p < 0.36;
         if (p > 0.30) { clickPulse = (p - 0.30) * 6; clickPos.set(0.02, 0.02, 0.032); }
-        camPos.set(lerp(0.06, 0.02, easeIO(p)), lerp(1.00, 1.02, easeIO(p)), lerp(1.18, 1.55, easeIO(p)));
-        camLook.set(0.03, 0.92, 0);
+        camPos.set(lerp(0.32, 0.27, easeIO(p)), lerp(1.09, 1.12, easeIO(p)), lerp(1.04, 1.34, easeIO(p)));
+        camLook.set(0.01, 0.97, 0);
       } else if (cueIdx === 15) {
         // CUE 16 (121.2-127.2s): Lever pressed GENTLY partway -> calm smooth fuel stream, no splash!
         const p = (t - 121.2) / 6.0;
         l1Xray = 0.78; l2Xray = 0.92;
-        rigArmLever.visible = true;
+        leverStand.visible = true;
         leverAmt = 0.42; valveLift = 0.42; fuelFlow = 0.42;
-        rigArmLever.userData.boom.rotation.z = -0.05;
+        
         spoutJet.visible = true; airFlowOn = 0.65;
         tankFill = lerp(0.50, 0.72, p);
-        camPos.set(0.0, 1.02, 1.68); camLook.set(0.0, 0.96, 0);
+        camPos.set(0.27, 1.13, 1.42); camLook.set(-0.01, 0.99, 0);
       } else if (cueIdx === 16) {
         // CUE 17 (127.2-134.4s): Calm filling continues nearly full, nozzle + tank framed together
         const p = (t - 127.2) / 7.2;
         l1Xray = 0.80; l2Xray = 0.95; leverAmt = 0.44; valveLift = 0.44; fuelFlow = 0.44;
         spoutJet.visible = true; airFlowOn = 0.65;
         tankFill = lerp(0.72, 0.93, p);
-        camPos.set(lerp(0.0, 0.04, easeIO(p)), 1.03, lerp(1.70, 1.58, easeIO(p)));
-        camLook.set(0.02, 0.95, 0);
+        camPos.set(lerp(0.27, 0.30, easeIO(p)), 1.13, lerp(1.44, 1.34, easeIO(p)));
+        camLook.set(0.0, 0.98, 0);
       } else {
         // CUE 18 (134.4-142.2s): PAYOFF close on spout tip — fuel covers hole, diaphragm pulls, soft click, HOLD!
         const p = clamp((t - 134.4) / 7.8, 0, 1);
@@ -1935,16 +2121,24 @@
         spoutJet.visible = p < 0.52;
         holeGlow.material.opacity = holeBlocked > 0.5 ? 0.92 : 0.45;
         if (p > 0.48) { clickPulse = (p - 0.48) * 6; clickPos.set(0.18, -0.075, 0.032); }
-        camPos.set(lerp(0.06, 0.10, easeIO(clamp(p / 0.65, 0, 1))), lerp(1.02, 0.99, easeIO(clamp(p / 0.65, 0, 1))), lerp(1.30, 1.08, easeIO(clamp(p / 0.65, 0, 1))));
-        camLook.set(0.05, 0.93, 0);
+        camPos.set(lerp(0.32, 0.34, easeIO(clamp(p / 0.65, 0, 1))), lerp(1.11, 1.08, easeIO(clamp(p / 0.65, 0, 1))), lerp(1.10, 0.94, easeIO(clamp(p / 0.65, 0, 1))));
+        camLook.set(0.02, 0.97, 0);
       }
 
       // Apply articulated mechanical animations from deterministic values
       leverHandle.rotation.z = -leverAmt * 0.28;
+      if (leverStand.visible) {
+        nozzleGroup.updateMatrixWorld(true);
+        const tipW = new THREE.Vector3(); leverTip.getWorldPosition(tipW);
+        const jointW = new THREE.Vector3(-0.66 + leverStand.position.x, 1.00, 0.34);
+        setBeam(leverArm, jointW.clone().sub(leverStand.position), tipW.clone().sub(leverStand.position));
+        leverClamp.position.copy(tipW).sub(leverStand.position);
+      }
       poppet.position.y = valveLift * 0.015;
       springMesh.scale.y = 1 - valveLift * 0.38;
       latchPawl.rotation.z = latchOn * 0.48;
       updateDiaphragmShape(diaphPull);
+      diaphDisc.position.y = 0.004 + diaphPull * 0.012;
       tripRod.position.y = -0.022 + diaphPull * 0.014;
       venturiGlow.material.opacity = venturiHi;
       innerFuelMain.material.opacity = fuelFlow > 0.05 ? 0.88 : 0.22;
@@ -1957,14 +2151,16 @@
         const men = motorcycleGroup.tankGroup.userData.meniscus;
         liq.scale.y = clamp(tankFill, 0.02, 1.0);
         const fillF = clamp(tankFill, 0.02, 1.0);
-        men.position.y = -0.088 + fillF * 0.176;
-        men.scale.z = Math.max(0.03, 0.19 * Math.sqrt(Math.max(0.02, 1 - Math.pow(fillF * 2 - 1, 2))));
-        men.visible = tankFill > 0.05;
+        men.position.y = -0.082 + fillF * 0.164;
+        men.scale.z = Math.max(0.022, 0.125 * Math.sqrt(Math.max(0.02, 1 - Math.pow(fillF * 2 - 1, 2))));
+        men.visible = tankFill > 0.05 && l2Xray > 0.25;
+        (motorcycleGroup.tankGroup.userData.fadeMats || []).forEach(m => { m.opacity = 1 - l2Xray * 0.94; });
       }
 
       // Update concrete floor spill pool ripples
       if (spillPool.visible) {
-        spillPool.scale.setScalar(spillScale * (1 + Math.sin(t * 6) * 0.025));
+        const spPulse = spillScale * (1 + Math.sin(t * 6) * 0.025);
+        spillPool.scale.set(spPulse * 1.35, spPulse * 0.85, 1);
       }
 
       // Update racing hose bubbles
@@ -1998,7 +2194,7 @@
           const ang = seededNoise(i * 17) * Math.PI * 2;
           const rad = (0.018 + dp * 0.075) * splashIntensity;
           dummy.position.set(0.12 + Math.cos(ang) * rad, 0.95 + Math.sin(dp * Math.PI) * 0.09 * splashIntensity, Math.sin(ang) * rad);
-          dummy.scale.setScalar(0.55 + seededNoise(i * 11) * 0.95);
+          dummy.scale.set(0.4 + seededNoise(i * 11) * 0.5, 0.7 + seededNoise(i * 11) * 0.8, 0.4 + seededNoise(i * 11) * 0.5);
           dummy.updateMatrix(); splashDrops.setMatrixAt(i, dummy.matrix);
         }
         splashDrops.instanceMatrix.needsUpdate = true;

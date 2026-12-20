@@ -80,3 +80,42 @@ Kelemahan jujur sisa: sirip mesin masih dominan di close-up mekanisme,
 cutaway cairan cue14-17 tampak teriris saat xray penuh (mekanisme tetap terbaca),
 tepi sign terpotong di cue dekat, bukit latar masih bidang pucat sederhana.
 VO+render manual Damar, agen tidak render/VO/upload. Menunggu perintah sebelum #2.
+
+## Fix nol kelemahan #1 (Damar 2026-12-20 22:45 WIB "fix sampai tidak ada kelemahan")
+Berhenti di #1, #2 tidak disentuh. 5 iterasi patch bedah (`patch-gas-fix6.py`
+s.d. `patch-gas-fix10.py` + tweak akhir) diterapkan identik ke scene lab +
+gemini-result.html + pkg/scene.html (+ scene-local untuk probe), md5 tiga
+salinan identik `a8f23399237056f227414b20cb4ac1ea`. Caption/lirik/timing
+18 cue 142,2s tidak berubah: md5 blok captions sebelum=sesudah
+`b5bceae1751732bb995854d6850ad4ab`, node --check modul lolos.
+Kelemahan lama + temuan re-audit full-size yang dihilangkan:
+1. Sirip mesin dominan close-up: sirip/head/crankcase diperkecil, kamera
+   mekanisme lebih dekat+miring look lebih tinggi, mesin kini sliver bawah
+   frame; busi+kabel busi ditambah.
+2. Cutaway cairan teriris: shell belakang tangki ikut xray, bug akar material
+   bersama `mFuelGlow` (opacity jet mematikan cairan tangki cue14/15)
+   di-clone per pemakai, cairan+meniscus di dalam profil shell, badge/pad
+   fade saat xray, neck/cap tidak lagi seperti panci.
+3. Sign terpotong: root cause teks canvas lebih lebar dari papan (font
+   46->37px), sign diperkecil+mundur, lampu gantung digeser dari teks.
+4. Bukit pucat flat: tekstur patch hijau berlapis + geometri terdeformasi
+   noise + garis pohon jauh instanced berkabut.
+5. Lainnya: environment map RoomEnvironment (logam tidak hitam), tekstur
+   alu brushed halus (bukan foil), dinding plank kayu + jendela kisi +
+   rak menempel dinding, stand botol/lever custom nyambung fisik (claw
+   rig raksasa hilang), antrean cue6 diagonal terbaca 3 motor+hero,
+   cue2 strata di belakang tangki + bahan bakar amber opak di shell xray,
+   stream/overflow/jet tipis nyambung ujung-ke-ujung, spill pool gelap
+   +riak, saluran udara+diaphragm teal terbaca, venturi dinding miring,
+   bor cue9 bit tepat di hole, tray koin cue8 dekat kamera.
+QC: probe langsung 18 cue full-size per iterasi (`probe-fix6/` s.d.
+`probe-fix10/` + contact-sheet), QC final studio sandbox 18 frame
+midpoint 1080x1920 + menu 3.1 di `studio-shots-gas-fix10/`
+(+ contact-sheet.png), readout 02:22, menu 3.1 pill VO 18/18, input
+start persis, end 142.2, elevenLabsText kosong, bracket SFX di caption.
+Hasil QC full-size sendiri: tidak ada kelemahan tersisa yang ditemukan
+(rich tiap elemen, rasio 1:1, subjek memenuhi frame, koneksi fisik
+nyambung, cairan di dalam kontainer, cutaway terbaca, komposisi
+atas/bawah terisi, tekstur bersih, tanpa tangan/HUD menutupi).
+VO+render manual Damar, agen tidak render/VO/upload. Menunggu perintah
+sebelum #2.
