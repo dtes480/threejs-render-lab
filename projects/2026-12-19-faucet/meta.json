@@ -1,9 +1,9 @@
 {
- "title": "Every Faucet Simply Opens and Closes a Water Hole",
- "durationSec": 133.0,
+ "title": "Every Faucet Just Opens and Closes a Water Hole",
+ "durationSec": 135.2,
  "cueCount": 17,
  "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
- "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md, caption scene persis kata per kata + tag SFX bracket pendek di caption text, elevenLabsText/ttsText kosong; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
- "lyricSafeLimit": "audit alur 2026-12-20 08:11 WIB: naskah 17 cue mengikuti beat referensi persis, window kata/1.6 + 0.3s jeda bulat ke atas 0.2s, durasi 98.2s -> 133.0s",
- "sceneSource": "gemini-result-v4-flow.html (regenerate Gemini ahsiap480 Plus Helium Sangat menyeluruh, urutan visual lama menyimpang)"
+ "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md dari transcript Damar sendiri (Mike), caption scene persis kata per kata + tag SFX bracket pendek di caption text, elevenLabsText/ttsText kosong 17/17; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
+ "lyricSafeLimit": "transcript Damar 2026-12-20 10:32 WIB: 17 cue 207 kata, window kata/1.6 + 0.3s jeda bulat ke atas 0.2s, durasi 135.2s",
+ "sceneSource": "gemini-result-mike.html (regenerate Gemini ahsiap480 Plus Helium Sangat menyeluruh, transcript Damar/Mike)"
 }
