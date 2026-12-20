@@ -653,7 +653,7 @@
     const mLeather = new THREE.MeshStandardMaterial({ color: '#6b3f24', normalMap: gripTex.normalMap, roughness: 0.74, metalness: 0.04 });
     const mGlass = new THREE.MeshPhysicalMaterial({ color: '#eef7fa', roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.32, depthWrite: false });
     const mFuel = new THREE.MeshStandardMaterial({ color: '#e89217', emissive: '#b85c06', emissiveIntensity: 0.42, roughness: 0.12, metalness: 0.08, transparent: true, opacity: 0.78 });
-    const mFuelGlow = new THREE.MeshStandardMaterial({ color: '#ffb53a', emissive: '#ff8a14', emissiveIntensity: 0.72, roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.86 });
+    const mFuelGlow = new THREE.MeshStandardMaterial({ color: '#d97a10', emissive: '#6e3402', emissiveIntensity: 0.38, roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.86 });
     const mRubber = new THREE.MeshStandardMaterial({ color: '#1a8b87', roughness: 0.62, metalness: 0.08, emissive: '#093836', emissiveIntensity: 0.28, side: THREE.DoubleSide });
     const mAirPath = new THREE.MeshStandardMaterial({ color: '#5be0ff', emissive: '#26b8eb', emissiveIntensity: 0.9, roughness: 0.2, transparent: true, opacity: 0.62, depthWrite: false });
     const mRigMetal = new THREE.MeshStandardMaterial({ color: '#515e6b', roughness: 0.35, metalness: 0.78 });
@@ -774,16 +774,16 @@
     for (let i = -5; i <= 5; i++) {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.12, 0.22),
         new THREE.MeshStandardMaterial({ color: Math.abs(i) % 2 === 0 ? '#a93b32' : '#d6d2c8', roughness: 0.85 }));
-      curb.position.set(i * 0.86, 0.05, 2.58); curb.castShadow = true; curb.receiveShadow = true;
+      curb.position.set(i * 0.86, 0.05, 2.58); curb.castShadow = true; curb.receiveShadow = true; curb.name='curbStone';
       envGroup.add(curb);
     }
 
     // Road strip & distant countryside ground
-    const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 8), mAsphalt);
+    const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 8), mAsphalt); roadMesh.name='roadMesh';
     roadMesh.rotation.x = -Math.PI / 2; roadMesh.position.set(0, -0.02, 6.6); roadMesh.receiveShadow = true; envGroup.add(roadMesh);
     const farGround = new THREE.Mesh(new THREE.PlaneGeometry(140, 120),
       new THREE.MeshStandardMaterial({ color: '#5f6b47', normalMap: soilTex.normalMap, roughness: 0.96 }));
-    farGround.rotation.x = -Math.PI / 2; farGround.position.set(0, -0.06, -34); farGround.receiveShadow = true; envGroup.add(farGround);
+    farGround.name='farGround'; farGround.rotation.x = -Math.PI / 2; farGround.position.set(0, -0.06, -34); farGround.receiveShadow = true; envGroup.add(farGround);
 
     for (let i = -8; i <= 8; i++) {
       const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.14), stripeMat);
@@ -1054,14 +1054,15 @@
         linerGeo.rotateZ(Math.PI / 2); linerGeo.scale(1.0, 0.9, 1.02);
         tankGroup.add(new THREE.Mesh(linerGeo, new THREE.MeshStandardMaterial({ color: '#1b2025', roughness: 0.72, side: THREE.DoubleSide })));
         // Dynamic rising amber fuel volume inside tank cutaway
-        const tankLiquid = new THREE.Mesh(new THREE.BoxGeometry(DIMS.tankLen - 0.05, 0.19, 0.19), mFuelGlow);
-        tankLiquid.position.set(0, -0.095, 0);
-        tankLiquid.geometry.translate(0, 0.095, 0);
+        const liqGeo = new THREE.CylinderGeometry(0.096, 0.086, DIMS.tankLen - 0.07, 24);
+        liqGeo.rotateZ(Math.PI / 2); liqGeo.scale(1.0, 0.92, 1.0); liqGeo.translate(0, 0.088, 0);
+        const tankLiquid = new THREE.Mesh(liqGeo, mFuelGlow);
+        tankLiquid.position.set(0, -0.088, 0);
         tankGroup.add(tankLiquid);
         // Bright shimmering surface meniscus line
-        const meniscus = new THREE.Mesh(new THREE.BoxGeometry(DIMS.tankLen - 0.045, 0.008, 0.195),
-          new THREE.MeshStandardMaterial({ color: '#ffea9f', emissive: '#ffae2b', emissiveIntensity: 1.0, roughness: 0.1 }));
-        tankGroup.add(meniscus);
+        const meniscus = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.006, 28),
+          new THREE.MeshStandardMaterial({ color: '#f5a83c', emissive: '#8a4a08', emissiveIntensity: 0.35, roughness: 0.1 }));
+        meniscus.scale.set(DIMS.tankLen - 0.07, 1, 0.17); tankGroup.add(meniscus);
         tankGroup.userData.liquid = tankLiquid;
         tankGroup.userData.meniscus = meniscus;
       } else {
@@ -1097,7 +1098,7 @@
     tankOverflowStream.position.set(0.10, 0.72, 0.115); scene.add(tankOverflowStream);
 
     const spillPool = new THREE.Mesh(new THREE.CircleGeometry(0.45, 32),
-      new THREE.MeshStandardMaterial({ color: '#d87f14', emissive: '#6e3604', emissiveIntensity: 0.25, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.80 }));
+      new THREE.MeshStandardMaterial({ color: '#a85e10', emissive: '#4a2402', emissiveIntensity: 0.18, roughness: 0.06, metalness: 0.25, transparent: true, opacity: 0.62 }));
     spillPool.rotation.x = -Math.PI / 2; spillPool.position.set(0.10, 0.009, 0.24); scene.add(spillPool);
 
     // 3L. BOTTLE GROUP ON ARTICULATED RIG ARM (NO HANDS!)
@@ -1116,7 +1117,7 @@
     scene.add(soilCutawayGroup);
     // Solid soil pit walls behind/sides around tank at x=-1.85, y=-1.15, z=-0.25
     const pitBack = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.3, 1.6), mSoil);
-    pitBack.position.set(-1.85, -1.24, -1.05); pitBack.receiveShadow = true; soilCutawayGroup.add(pitBack);
+    pitBack.position.set(-1.85, -1.24, -1.42); pitBack.receiveShadow = true; soilCutawayGroup.add(pitBack);
     const pitLeft = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.3, 2.6), mSoil);
     pitLeft.position.set(-3.52, -1.24, -0.15); soilCutawayGroup.add(pitLeft);
     const pitRight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.3, 2.6), mSoil);
@@ -1130,9 +1131,9 @@
     const stones = new THREE.InstancedMesh(stoneGeo, stoneMat, 36);
     const dummy = new THREE.Object3D();
     for (let i = 0; i < 36; i++) {
-      dummy.position.set(-3.25 + seededNoise(i * 3) * 2.8, -0.25 - seededNoise(i * 5) * 1.75, -0.22 + (seededNoise(i * 7) - 0.5) * 0.28);
+      dummy.position.set(-3.25 + seededNoise(i * 3) * 2.8, -0.25 - seededNoise(i * 5) * 1.75, -0.52 + (seededNoise(i * 7) - 0.5) * 0.06);
       dummy.rotation.set(seededNoise(i) * 3, seededNoise(i + 2) * 3, 0);
-      dummy.scale.set(0.7 + seededNoise(i + 4) * 1.2, 0.55 + seededNoise(i + 6) * 0.8, 0.7);
+      dummy.scale.set(0.45 + seededNoise(i + 4) * 0.7, 0.35 + seededNoise(i + 6) * 0.5, 0.45);
       dummy.updateMatrix(); stones.setMatrixAt(i, dummy.matrix);
     }
     soilCutawayGroup.add(stones);
@@ -1158,6 +1159,13 @@
     const ventPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.4, 12), mDarkMetal);
     ventPipe.position.set(-0.85, 0.74, 0); undergroundTankGroup.add(ventPipe);
     scene.add(undergroundTankGroup);
+    // Strata tanah terang berlapis + lampu cutaway agar tangki bawah tanah terbaca (bukan gelap kosong)
+    [['#8a6b48',-0.32],['#75573a',-0.78],['#93755a',-1.24],['#6b4f36',-1.72]].forEach(([c,sy])=>{
+      const band=new THREE.Mesh(new THREE.BoxGeometry(3.8,0.44,0.06),new THREE.MeshStandardMaterial({color:c,roughness:0.96}));
+      band.position.set(-1.85,sy,-0.60); soilCutawayGroup.add(band);});
+    const pitLight=new THREE.PointLight('#ffd9a0',14,7,1.6); pitLight.position.set(-1.6,-0.55,1.6); soilCutawayGroup.add(pitLight);
+    const ventCap=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.07,12),mDarkMetal);
+    ventCap.position.set(-2.70,0.13,-0.25); soilCutawayGroup.add(ventCap);
 
     // Small roadside pump unit (1.5m tall x 0.9m wide)
     const pumpGroup = new THREE.Group(); pumpGroup.name = 'pumpGroup';
@@ -1193,9 +1201,9 @@
     const hoseCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-1.20, 0.92, -0.25),
       new THREE.Vector3(-0.92, 0.56, -0.15),
-      new THREE.Vector3(-0.48, 0.62, -0.06),
-      new THREE.Vector3(-0.18, 1.15, 0.0),
-      new THREE.Vector3(-0.07, 1.18, 0.0)
+      new THREE.Vector3(-0.52, 0.58, -0.06),
+      new THREE.Vector3(-0.40, 0.92, -0.02),
+      new THREE.Vector3(-0.285, 1.055, 0.0)
     ]);
     const hoseMesh = new THREE.Mesh(new THREE.TubeGeometry(hoseCurve, 40, DIMS.hoseDia * 0.5, 12, false), mBraidHose);
     hoseMesh.castShadow = true; hoseGroup.add(hoseMesh);
@@ -1209,7 +1217,7 @@
     // 3O. HERO NOZZLE GROUP (1:1 REAL-WORLD SCALE: 0.28m BODY + 0.18m IRON SPOUT, MECHANICALLY ACCURATE!)
     // Placed so spout tip lands directly inside motorcycle filler neck at NECK_WORLD = (0.10, 0.96, 0)
     const nozzleGroup = new THREE.Group(); nozzleGroup.name = 'nozzleGroup';
-    nozzleGroup.position.set(-0.055, 1.12, 0.0);
+    nozzleGroup.position.set(-0.138, 1.06, 0.0); // tip=(0.10,0.91) di dalam neck, hole y=0.93 tertutup bensin penuh
     nozzleGroup.rotation.z = -0.14;
     scene.add(nozzleGroup);
 
@@ -1367,8 +1375,8 @@
     ironSpout.add(sensingHole);
 
     // Fuel jet / splash spray emerging from spout tip into tank
-    const spoutJet = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.0095, 0.14, 12), mFuelGlow);
-    spoutJet.position.set(tipPt.x + 0.025, tipPt.y - 0.068, 0); spoutJet.rotation.z = 0.34;
+    const spoutJet = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.075, 12), mFuelGlow);
+    spoutJet.position.set(tipPt.x + 0.012, tipPt.y - 0.036, 0); spoutJet.rotation.z = 0.30;
     ironSpout.add(spoutJet);
     nozzleGroup.add(ironSpout);
 
@@ -1411,11 +1419,17 @@
     drillBit.rotation.z = Math.PI / 2; drillBit.position.set(-0.04, 0, -0.02);
     rigArmDrill.userData.claw.add(drillBit);
     scene.add(rigArmDrill);
+    const drillTool = new THREE.Group(); drillTool.name='drillTool';
+    const dtBody=new THREE.Mesh(new THREE.CylinderGeometry(0.020,0.024,0.10,14),mRigAccent);
+    dtBody.rotation.z=Math.PI/2-0.35; dtBody.position.set(0.055,0.018,0); drillTool.add(dtBody);
+    const dtBit=new THREE.Mesh(new THREE.CylinderGeometry(0.0022,0.0008,0.055,8),mChrome);
+    dtBit.rotation.z=Math.PI/2-0.35; dtBit.position.set(-0.008,-0.002,0); drillTool.add(dtBit);
+    drillTool.position.set(0.16,0.95,0.055); drillTool.visible=false; scene.add(drillTool);
 
     // Instanced metal shavings (Cue 9) & fuel splash droplets (Cues 1, 3, 14, 15)
     const shavings = new THREE.InstancedMesh(new THREE.BoxGeometry(0.004, 0.002, 0.002), mChrome, 24);
     scene.add(shavings);
-    const splashDrops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.010, 8, 6), mFuelGlow, 34);
+    const splashDrops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0055, 8, 6), mFuelGlow, 34);
     scene.add(splashDrops);
 
     // 3P. QUEUE OF EMPTY MOTORCYCLES (GROWS IN CUES 6-8)
@@ -1429,7 +1443,7 @@
     const queueBikes = [];
     for (let i = 0; i < 4; i++) {
       const qb = buildMotorcycle(qColors[i], false);
-      qb.position.set(-2.55 - i * 1.45, 0, 0.95 + (i % 2) * 0.42);
+      qb.position.set(-1.85 - i * 1.18, 0, 1.05 + (i % 2) * 0.38);
       qb.rotation.y = 0.22 - i * 0.05;
       queueGroup.add(qb); queueBikes.push(qb);
     }
@@ -1469,7 +1483,7 @@
     function updateClickRipple(localP, pos) {
       if (localP > 0 && localP < 0.75) {
         clickRing.position.copy(pos);
-        clickRing.scale.setScalar(0.8 + localP * 4.2);
+        clickRing.scale.setScalar(0.7 + localP * 1.5);
         clickRing.material.opacity = (1 - localP / 0.75) * 0.92;
         flashEl.style.opacity = String(Math.max(0, 1 - localP / 0.16) * 0.18);
       } else {
@@ -1497,16 +1511,17 @@
       pumpGroup.visible = t >= 8.6;
       hoseGroup.visible = t >= 8.6;
       soilCutawayGroup.visible = false;
+      envGroup.children.forEach(o=>{ if(o.name==='roadMesh'||o.name==='curbStone'||o.name==='farGround') o.visible = cueIdx !== 1; });
       undergroundTankGroup.visible = false;
       apronLeftCutaway.visible = true;
-      nozzleGroup.visible = t >= 27.6;
+      nozzleGroup.visible = t >= 27.6; nozzleGroup.position.set(-0.138, 1.06, 0);
       bottleGroup.visible = t < 8.6;
       rigArmBottle.visible = t < 8.6;
-      bottleStream.visible = false;
+      bottleStream.visible = false; bottleStream.rotation.z = 0;
       tankOverflowStream.visible = false;
       spillPool.visible = false;
       rigArmLever.visible = false;
-      rigArmDrill.visible = false;
+      rigArmDrill.visible = false; drillTool.visible = false;
       airChannel.visible = t >= 72.8;
       sensingHole.visible = t >= 66.2;
       latchGroup.visible = t >= 50.4;
@@ -1514,7 +1529,7 @@
       splashDrops.visible = false;
       spoutJet.visible = false;
       hoseBubbles.visible = false;
-      coinTrayGroup.position.z = -1.68;
+      coinTrayGroup.position.z = -1.68; coinTrayGroup.position.x = 1.05;
       vaporWisps.forEach(w => w.visible = false);
       queueBikes.forEach((b, i) => { b.visible = t >= 42.6 + i * 1.4; });
       if (t >= 50.4) queueBikes.forEach(b => b.visible = true);
@@ -1546,7 +1561,7 @@
           w.scale.setScalar(0.6 + wt * 1.45);
           w.material.opacity = (1 - wt) * 0.42;
         });
-        camPos.set(lerp(0.65, 0.35, easeIO(p)), lerp(1.38, 1.24, easeIO(p)), lerp(4.85, 3.35, easeIO(p)));
+        camPos.set(lerp(0.55, 0.30, easeIO(p)), lerp(1.32, 1.18, easeIO(p)), lerp(3.9, 2.85, easeIO(p)));
         camLook.set(0.08, 1.05, -0.35);
       } else if (cueIdx === 1) {
         // CUE 2 (8.6-18.4s): Stage B — Small pump builds, soil cutaway reveals underground steel tank & racing bubbles
@@ -1559,21 +1574,21 @@
         hoseBubbles.visible = p > 0.22;
         dialNeedle.rotation.z = -(t * 3.8);
         sightImpeller.rotation.z = -(t * 12.0);
-        ugFuel.scale.x = 1;
-        camPos.set(lerp(-0.2, -1.35, easeIO(p)), lerp(0.55, 0.35, easeIO(p)), lerp(7.8, 7.1, easeIO(p)));
-        camLook.set(-1.35, -0.15, -0.35);
+        ugFuel.scale.x = 1; l1Xray = 0.88; hoseBubbles.visible = p > 0.22;
+        camPos.set(lerp(-0.55, -1.30, easeIO(p)), lerp(0.35, 0.10, easeIO(p)), lerp(6.4, 5.9, easeIO(p)));
+        camLook.set(-1.45, -0.42, -0.30);
       } else if (cueIdx === 2) {
         // CUE 3 (18.4-27.6s): Open hose keeps flowing, tank fills, spills across concrete floor
         const p = (t - 18.4) / 9.2;
         nozzleGroup.visible = false;
         hoseBubbles.visible = true;
         bottleStream.visible = true;
-        bottleStream.position.set(0.10, 1.04, 0);
-        bottleStream.scale.set(1.25, 1.0, 1.25);
+        bottleStream.position.set(-0.09, 1.02, 0); bottleStream.rotation.z = 1.05;
+        bottleStream.scale.set(1.25, 1.55, 1.25);
         tankFill = lerp(0.55, 1.0, clamp(p / 0.38, 0, 1));
         tankOverflowStream.visible = p > 0.36;
         spillPool.visible = p > 0.38;
-        spillScale = lerp(0.15, 2.35, easeOut(clamp((p - 0.38) / 0.62, 0, 1)));
+        spillScale = lerp(0.15, 1.0, easeOut(clamp((p - 0.38) / 0.62, 0, 1)));
         splashIntensity = p > 0.36 ? 0.65 : 0;
         camPos.set(lerp(0.85, 1.55, easeIO(p)), lerp(1.5, 1.85, easeIO(p)), lerp(4.65, 5.15, easeIO(p)));
         camLook.set(0.05, 0.72, -0.15);
@@ -1581,10 +1596,10 @@
         // CUE 4 (27.6-35.4s): Lever handle & iron pipe spout install on hose end by rig
         const p = (t - 27.6) / 7.8;
         const fit = easeOut(clamp(p / 0.55, 0, 1));
-        nozzleGroup.position.set(lerp(0.18, -0.055, fit), lerp(1.24, 1.12, fit), 0);
+        nozzleGroup.position.set(lerp(0.10, -0.138, fit), lerp(1.22, 1.06, fit), 0);
         l1Xray = smooth(p, 0.45, 0.85) * 0.45;
-        camPos.set(lerp(0.05, 0.02, easeIO(p)), lerp(1.22, 1.14, easeIO(p)), lerp(1.22, 1.06, easeIO(p)));
-        camLook.set(0.02, 1.06, 0);
+        camPos.set(lerp(0.02, -0.02, easeIO(p)), lerp(1.16, 1.08, easeIO(p)), lerp(1.85, 1.70, easeIO(p)));
+        camLook.set(-0.01, 0.99, 0);
       } else if (cueIdx === 4) {
         // CUE 5 (35.4-42.6s): Cutaway nozzle — press lever valve opens, release spring closes valve
         const p = (t - 35.4) / 7.2;
@@ -1595,7 +1610,7 @@
         spoutJet.visible = press > 0.15;
         rigArmLever.userData.boom.rotation.z = lerp(-0.18, 0.08, press);
         if (p > 0.56) { clickPulse = (p - 0.56) * 6; clickPos.set(-0.042, 0.008, 0.032); }
-        camPos.set(0.0, 1.13, 1.04); camLook.set(0.01, 1.08, 0);
+        camPos.set(-0.08, 1.04, 1.48); camLook.set(-0.06, 0.97, 0);
       } else if (cueIdx === 5) {
         // CUE 6 (42.6-50.4s): Queue grows longer, clock hands spin, lever trembles holding down
         const p = (t - 42.6) / 7.8;
@@ -1606,8 +1621,8 @@
         clockMin.rotation.z = -(t * 8.5);
         clockHour.rotation.z = -(t * 0.85);
         tankFill = lerp(0.3, 0.82, p);
-        camPos.set(lerp(-0.25, -1.65, easeIO(p)), lerp(1.72, 2.25, easeIO(p)), lerp(5.45, 7.65, easeIO(p)));
-        camLook.set(-1.35, 1.0, -0.35);
+        camPos.set(lerp(-0.35, -1.05, easeIO(p)), lerp(1.65, 1.95, easeIO(p)), lerp(4.6, 6.0, easeIO(p)));
+        camLook.set(-1.15, 0.72, -0.10);
       } else if (cueIdx === 6) {
         // CUE 7 (50.4-57.0s): Latch clip snaps onto lever hands-free, rig withdraws
         const p = (t - 50.4) / 6.6;
@@ -1617,35 +1632,36 @@
         rigArmLever.visible = p < 0.72;
         rigArmLever.position.x = lerp(-0.34, -0.62, easeIO(clamp((p - 0.45) / 0.3, 0, 1)));
         if (p > 0.35) { clickPulse = (p - 0.35) * 6; clickPos.set(-0.08, -0.075, 0.032); }
-        camPos.set(-0.02, 1.11, 1.05); camLook.set(-0.01, 1.05, 0);
+        camPos.set(-0.03, 1.04, 1.72); camLook.set(-0.01, 0.95, 0);
       } else if (cueIdx === 7) {
         // CUE 8 (57.0-65.6s): Coin tray slides out, pans away, pans back to second overflow!
         const p = (t - 57.0) / 8.6;
         leverAmt = 0.95; valveLift = 0.95; latchOn = 1; fuelFlow = 1; spoutJet.visible = true;
         const slide = easeIO(clamp(p / 0.28, 0, 1));
-        coinTrayGroup.position.z = lerp(-1.68, -1.25, slide);
+        coinTrayGroup.position.z = lerp(-1.68, -1.28, slide);
         coins.forEach((c, i) => { c.rotation.x = Math.sin(t * 9 + i) * (p < 0.55 ? 0.15 : 0); });
         tankFill = lerp(0.75, 1.0, clamp(p / 0.35, 0, 1));
         tankOverflowStream.visible = p > 0.38;
         spillPool.visible = p > 0.40;
-        spillScale = lerp(0.35, 2.75, easeOut(clamp((p - 0.40) / 0.6, 0, 1)));
+        spillScale = lerp(0.35, 1.15, easeOut(clamp((p - 0.40) / 0.6, 0, 1)));
         splashIntensity = p > 0.42 ? 0.75 : 0;
-        if (p < 0.48) {
-          const pp = easeIO(p / 0.48);
-          camPos.set(lerp(0.25, 1.25, pp), lerp(1.45, 1.48, pp), lerp(3.8, 1.25, pp));
-          camLook.set(lerp(0.1, 1.05, pp), lerp(1.0, 0.96, pp), lerp(-0.2, -1.32, pp));
+        if (p < 0.62) {
+          const pp = easeIO(p / 0.62);
+          camPos.set(lerp(0.30, 1.02, pp), lerp(1.42, 1.24, pp), lerp(3.4, -0.30, pp));
+          camLook.set(lerp(0.1, 1.05, pp), lerp(0.95, 0.92, pp), lerp(-0.1, -1.32, pp));
         } else {
-          const pp = easeIO((p - 0.48) / 0.52);
-          camPos.set(lerp(1.25, 0.95, pp), lerp(1.48, 1.68, pp), lerp(1.25, 4.95, pp));
-          camLook.set(lerp(1.05, 0.10, pp), lerp(0.96, 0.58, pp), lerp(-1.32, 0.05, pp));
+          const pp = easeIO((p - 0.62) / 0.38);
+          camPos.set(lerp(1.02, 0.72, pp), lerp(1.24, 1.48, pp), lerp(-0.30, 3.7, pp));
+          camLook.set(lerp(1.05, 0.08, pp), lerp(0.92, 0.70, pp), lerp(-1.32, 0.05, pp));
         }
       } else if (cueIdx === 8) {
         // CUE 9 (65.6-72.8s): Close on spout tip — rig drill bores one small sensing hole, shavings fall!
         const p = (t - 65.6) / 7.2;
-        rigArmDrill.visible = true;
+        drillTool.visible = true;
         const plunge = p < 0.62 ? easeIO(clamp(p / 0.35, 0, 1)) : 1 - easeIO(clamp((p - 0.62) / 0.3, 0, 1));
-        rigArmDrill.position.set(lerp(0.45, 0.255, plunge), 0.985, 0.05);
-        drillBit.rotation.x = t * 42;
+        nozzleGroup.position.y = 1.06 + 0.20 * easeOut(clamp(p / 0.25, 0, 1));
+        drillTool.position.set(lerp(0.20, 0.095, plunge), lerp(1.19, 1.14, plunge), 0.055);
+        drillTool.rotation.x = Math.sin(t*42)*0.04;
         shavings.visible = p > 0.24 && p < 0.88;
         for (let i = 0; i < 24; i++) {
           const sp = ((t * 1.4 + i * 0.17) % 1.0);
@@ -1655,22 +1671,22 @@
         }
         shavings.instanceMatrix.needsUpdate = true;
         holeGlow.material.opacity = clamp((p - 0.35) * 1.5, 0, 0.85);
-        camPos.set(0.22, 1.02, 0.62); camLook.set(0.18, 0.98, 0.0);
+        camPos.set(0.02, 1.10, 1.15); camLook.set(0.0, 1.04, 0.0);
       } else if (cueIdx === 9) {
         // CUE 10 (72.8-80.6s): Cutaway handle — glowing air channel runs from hole to thin rubber sheet
         const p = (t - 72.8) / 7.8;
-        l1Xray = 0.96; airFlowOn = 0.55;
+        l1Xray = 0.96; airFlowOn = 0.55; nozzleGroup.position.y = lerp(1.26, 1.06, easeIO(clamp(p / 0.35, 0, 1)));
         diaphPull = Math.sin(t * 4.5) * 0.22;
         holeGlow.material.opacity = 0.72;
-        camPos.set(lerp(0.08, 0.02, easeIO(p)), 1.13, lerp(0.95, 1.06, easeIO(p)));
-        camLook.set(0.03, 1.09, 0);
+        camPos.set(lerp(0.0, -0.03, easeIO(p)), 1.08, lerp(1.60, 1.72, easeIO(p)));
+        camLook.set(0.0, 1.0, 0);
       } else if (cueIdx === 10) {
         // CUE 11 (80.6-89.8s): Narrowed Venturi throat speeds fuel & sucks air bubbles from hole!
         const p = (t - 80.6) / 9.2;
         l1Xray = 0.96; leverAmt = 0.92; valveLift = 0.92; latchOn = 1; fuelFlow = 1.0;
         airFlowOn = 1.0; venturiHi = 0.65 + Math.sin(t * 8) * 0.25;
         spoutJet.visible = true; holeGlow.material.opacity = 0.8;
-        camPos.set(0.02, 1.14, 1.02); camLook.set(0.035, 1.10, 0);
+        camPos.set(-0.02, 1.05, 1.70); camLook.set(0.0, 0.97, 0);
       } else if (cueIdx === 11) {
         // CUE 12 (89.8-97.6s): Tank neck close — rising amber fuel covers sensing hole, bubbles slow & stop!
         const p = (t - 89.8) / 7.8;
@@ -1680,7 +1696,7 @@
         holeBlocked = smooth(p, 0.55, 0.72);
         airFlowOn = 1 - holeBlocked;
         holeGlow.material.opacity = (1 - holeBlocked) * 0.85;
-        camPos.set(0.16, 1.02, 0.66); camLook.set(0.14, 0.94, 0.0);
+        camPos.set(0.08, 1.00, 1.18); camLook.set(0.04, 0.93, 0.0);
       } else if (cueIdx === 12) {
         // CUE 13 (97.6-106.8s): Suction pulls thin rubber IN, linkage trips latch, valve slams SHUT, CLICK!
         const p = (t - 97.6) / 9.2;
@@ -1693,7 +1709,7 @@
         fuelFlow = 1 - trip;
         spoutJet.visible = p < 0.42;
         if (p > 0.38) { clickPulse = (p - 0.38) * 6; clickPos.set(0.02, 0.04, 0.032); }
-        camPos.set(0.0, 1.13, 1.05); camLook.set(0.01, 1.08, 0);
+        camPos.set(-0.03, 1.07, 1.38); camLook.set(-0.01, 0.99, 0);
       } else if (cueIdx === 13) {
         // CUE 14 (106.8-113.4s): Lever pressed fully down HARD, fuel jets violently & splashes back up!
         const p = (t - 106.8) / 6.6;
@@ -1702,7 +1718,7 @@
         rigArmLever.userData.boom.rotation.z = 0.14;
         tankFill = lerp(0.18, 0.48, p);
         splashIntensity = clamp(p * 1.4, 0.25, 1.0);
-        camPos.set(0.16, 1.04, 0.86); camLook.set(0.12, 0.94, 0);
+        camPos.set(0.06, 1.02, 1.28); camLook.set(0.04, 0.93, 0);
       } else if (cueIdx === 14) {
         // CUE 15 (113.4-121.2s): Splashback covers hole early, click off at HALF TANK (50%)!
         const p = (t - 113.4) / 7.8;
@@ -1714,8 +1730,8 @@
         leverAmt = 1.0 * (1 - earlyClick); valveLift = leverAmt; fuelFlow = leverAmt;
         spoutJet.visible = p < 0.36;
         if (p > 0.30) { clickPulse = (p - 0.30) * 6; clickPos.set(0.02, 0.02, 0.032); }
-        camPos.set(lerp(0.14, 0.10, easeIO(p)), lerp(1.02, 1.04, easeIO(p)), lerp(0.76, 1.24, easeIO(p)));
-        camLook.set(0.08, 0.93, 0);
+        camPos.set(lerp(0.06, 0.02, easeIO(p)), lerp(1.00, 1.02, easeIO(p)), lerp(1.18, 1.55, easeIO(p)));
+        camLook.set(0.03, 0.92, 0);
       } else if (cueIdx === 15) {
         // CUE 16 (121.2-127.2s): Lever pressed GENTLY partway -> calm smooth fuel stream, no splash!
         const p = (t - 121.2) / 6.0;
@@ -1725,15 +1741,15 @@
         rigArmLever.userData.boom.rotation.z = -0.05;
         spoutJet.visible = true; airFlowOn = 0.65;
         tankFill = lerp(0.50, 0.72, p);
-        camPos.set(0.06, 1.08, 1.12); camLook.set(0.05, 0.98, 0);
+        camPos.set(0.0, 1.02, 1.68); camLook.set(0.0, 0.96, 0);
       } else if (cueIdx === 16) {
         // CUE 17 (127.2-134.4s): Calm filling continues nearly full, nozzle + tank framed together
         const p = (t - 127.2) / 7.2;
         l1Xray = 0.80; l2Xray = 0.95; leverAmt = 0.44; valveLift = 0.44; fuelFlow = 0.44;
         spoutJet.visible = true; airFlowOn = 0.65;
         tankFill = lerp(0.72, 0.93, p);
-        camPos.set(lerp(0.05, 0.09, easeIO(p)), 1.06, lerp(1.18, 1.04, easeIO(p)));
-        camLook.set(0.05, 0.97, 0);
+        camPos.set(lerp(0.0, 0.04, easeIO(p)), 1.03, lerp(1.70, 1.58, easeIO(p)));
+        camLook.set(0.02, 0.95, 0);
       } else {
         // CUE 18 (134.4-142.2s): PAYOFF close on spout tip — fuel covers hole, diaphragm pulls, soft click, HOLD!
         const p = clamp((t - 134.4) / 7.8, 0, 1);
@@ -1747,8 +1763,8 @@
         spoutJet.visible = p < 0.52;
         holeGlow.material.opacity = holeBlocked > 0.5 ? 0.92 : 0.45;
         if (p > 0.48) { clickPulse = (p - 0.48) * 6; clickPos.set(0.18, -0.075, 0.032); }
-        camPos.set(lerp(0.11, 0.16, easeIO(clamp(p / 0.65, 0, 1))), lerp(1.04, 1.01, easeIO(clamp(p / 0.65, 0, 1))), lerp(0.92, 0.62, easeIO(clamp(p / 0.65, 0, 1))));
-        camLook.set(0.14, 0.95, 0);
+        camPos.set(lerp(0.06, 0.10, easeIO(clamp(p / 0.65, 0, 1))), lerp(1.02, 0.99, easeIO(clamp(p / 0.65, 0, 1))), lerp(1.30, 1.08, easeIO(clamp(p / 0.65, 0, 1))));
+        camLook.set(0.05, 0.93, 0);
       }
 
       // Apply articulated mechanical animations from deterministic values
@@ -1768,7 +1784,9 @@
         const liq = motorcycleGroup.tankGroup.userData.liquid;
         const men = motorcycleGroup.tankGroup.userData.meniscus;
         liq.scale.y = clamp(tankFill, 0.02, 1.0);
-        men.position.y = -0.095 + clamp(tankFill, 0.02, 1.0) * 0.19;
+        const fillF = clamp(tankFill, 0.02, 1.0);
+        men.position.y = -0.088 + fillF * 0.176;
+        men.scale.z = Math.max(0.03, 0.19 * Math.sqrt(Math.max(0.02, 1 - Math.pow(fillF * 2 - 1, 2))));
         men.visible = tankFill > 0.05;
       }
 
@@ -1806,8 +1824,8 @@
         for (let i = 0; i < 34; i++) {
           const dp = ((t * 2.4 + i * 0.13) % 1.0);
           const ang = seededNoise(i * 17) * Math.PI * 2;
-          const rad = (0.025 + dp * 0.12) * splashIntensity;
-          dummy.position.set(0.12 + Math.cos(ang) * rad, 0.94 + Math.sin(dp * Math.PI) * 0.14 * splashIntensity, Math.sin(ang) * rad);
+          const rad = (0.018 + dp * 0.075) * splashIntensity;
+          dummy.position.set(0.12 + Math.cos(ang) * rad, 0.95 + Math.sin(dp * Math.PI) * 0.09 * splashIntensity, Math.sin(ang) * rad);
           dummy.scale.setScalar(0.55 + seededNoise(i * 11) * 0.95);
           dummy.updateMatrix(); splashDrops.setMatrixAt(i, dummy.matrix);
         }

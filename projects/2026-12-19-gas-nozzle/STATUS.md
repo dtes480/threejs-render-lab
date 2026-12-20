@@ -30,3 +30,27 @@ VO + render manual oleh Damar. Agen TIDAK dispatch GitHub Actions, tidak upload,
 - Tangki motor silinder merah kasar; volume bensin cutaway cue12-18 tampak seperti balok krem/beige, bukan cairan amber.
 - Pohon low-poly flat, latar rak botol berulang; nozzle tampak besar di close-up mekanisme (kamera dekat, tapi rasio visual terhadap tangki terasa longgar).
 - Lower-third preset diperbarui ke judul baru "The Hose Never Knows the Tank Is Full".
+
+## Perbaikan bug grafis sekelas #3 faucet (2026-12-20 malam, perintah Damar 1-1 dulu)
+Patch bedah langsung HTML tanpa regenerate: `patch-gas-fix.py` + `patch-gas-fix2.py`
+di `~/workspace/grasfam-gas-nozzle-content/`, diterapkan identik ke scene lab +
+gemini-result.html + pkg/scene.html (md5 sama). Caption/lirik/timing 18 cue 142,2s
+tidak diubah (diff caption identik), node --check lolos, menu 3.1 pill VO 18/18.
+1. Spout nyambung fisik: tip dulu x=0,183 vs neck x=0,10 (putus 8cm, jet jatuh di
+   samping mulut tangki, sensing hole di atas permukaan bensin). Nozzle digeser
+   (-0,138,1,06): tip (0,10,0,91) di dalam neck, hole y=0,93 tertutup bensin penuh.
+   Selang diperpanjang nyambung ke swivel. Cue9 nozzle diangkat agar hole terlihat
+   dibor (bor kecil langsung di hole, rig tiang raksasa hilang), cue10 turun kembali.
+2. Cairan di dalam tangki: Box krem menembus dinding tangki diganti silinder amber
+   gelap di dalam shell + meniscus elips lebar chord mengikuti level.
+3. Cue2 cutaway bawah tanah: jalan/curb/farGround foreground yang menutupi pit
+   disembunyikan saat cue2, strata tanah terang berlapis + lampu pit + xray tangki,
+   riser pipe pompa-ke-tangki terbaca, batu tertanam di strata bukan melayang.
+4. Komposisi: cue6 antrean motor rapat terbaca, cue8 nampan koin dekat kamera lalu
+   kembali ke luber, kamera mekanisme mundur (nozzle+tangki utuh), cue12/14/15/18
+   hole+permukaan+nozzle satu frame, click ring kecil tidak menutupi payoff,
+   splash tetes kecil amber, spill pool tidak raksasa flat.
+QC studio sandbox 18 frame midpoint di folder konten `studio-shots-gas-fix/`
+(+ contact-sheet.png), readout 02:22. Kelemahan jujur sisa: pohon low-poly flat,
+tangki motor silinder merah kasar, cue8 separuh bawah lantai kosong saat transisi,
+cue5 rig arm masih terlihat. VO+render manual Damar, agen tidak render/VO/upload.
