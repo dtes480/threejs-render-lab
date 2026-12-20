@@ -50,3 +50,21 @@ VO digenerate manual oleh Damar via ElevenLabs/Gemini. Window mengikuti laju VO 
 | 10 | 13 | 13.6 | 122.4-136.0 |
 | 11 | 11 | 11.6 | 136.0-147.6 |
 | Total | 141 | 147.6 | 0.0-147.6 |
+
+## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
+Data test ElevenLabs studio #3: cue1 13 kata VO 8,1s, cue2 14 kata VO 8,3s (~1,6-1,7 kata/detik); window kata/1,0+0,6 menyisakan gap kosong 5,5s. Window baru = kata/1,6 + 0,3s jeda, bulat ke atas 0,2s. Durasi 147.6s -> 92.4s. Lirik final tidak diubah.
+
+| Cue | Kata | Window (s) | Start-End (s) |
+|---|---|---|---|
+| 1 | 14 | 9.2 | 0.0-9.2 |
+| 2 | 12 | 7.8 | 9.2-17.0 |
+| 3 | 12 | 7.8 | 17.0-24.8 |
+| 4 | 11 | 7.2 | 24.8-32.0 |
+| 5 | 14 | 9.2 | 32.0-41.2 |
+| 6 | 14 | 9.2 | 41.2-50.4 |
+| 7 | 14 | 9.2 | 50.4-59.6 |
+| 8 | 12 | 7.8 | 59.6-67.4 |
+| 9 | 14 | 9.2 | 67.4-76.6 |
+| 10 | 13 | 8.6 | 76.6-85.2 |
+| 11 | 11 | 7.2 | 85.2-92.4 |
+| Total | 141 | 92.4 | 0.0-92.4 |
