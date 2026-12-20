@@ -1,0 +1,11 @@
+{
+ "cueCount": 11,
+ "durationSec": 141.6,
+ "scale": "1:1 meter: kolam 20x8x1,5m=240 ton, lantai hotel 3,2m, kolom bawah kolam 0,8x0,8m vs normal 0,5x0,5m, mobil 4,5x1,8x1,5m, lounger 1,9x0,65m, sand filter dia 1,2m",
+ "sceneSource": "Gemini ahsiap480 Plus Helium Sangat menyeluruh (tidak turun Menengah), prompt baris pertama (send result as file .html), iterasi v3 ditolak QC (lantai kosong/kolom oranye) kembali v2",
+ "sfx": "Koreksi Damar 2026-12-20 07:23 WIB: elevenLabsText/ttsText kosong 11/11, tag SFX bracket pendek di dalam caption text bersama lirik (mis. [water splashing] [pool rippling]), studio menyembunyikan tag dari caption layar, terverifikasi menu 3.1 mode caption",
+ "status": "scene siap - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "timing": "window kata/1.0 + 0,6s jeda mengikuti laju VO asli Damar, VO tidak dipercepat",
+ "title": "240 Tons of Water Parked on a Roof",
+ "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md 135 kata, caption text = lirik kata per kata + tag SFX bracket pendek 11/11"
+}

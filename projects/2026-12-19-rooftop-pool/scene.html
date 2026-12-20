@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>240 Tons of Water Parked on a Roof</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090e16;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a2d42;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    /* Telemetry HUD (Glassmorphic Top-Right & Rendered to 1080p) */
+    #physics-hud {
+      position: absolute;
+      top: 12%;
+      right: 6%;
+      z-index: 22;
+      pointer-events: none;
+      background: rgba(18, 25, 38, 0.72);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 7px 11px;
+      color: #f1f5f9;
+      font-size: 10.5px;
+      line-height: 1.42;
+      font-variant-numeric: tabular-nums;
+      min-width: 132px;
+      box-shadow: 0 6px 18px rgba(10, 15, 26, 0.28);
+    }
+    .phys-row { display: flex; justify-content: space-between; gap: 10px; }
+    .phys-label { color: #cbd5e1; font-weight: 500; }
+    .phys-val { font-weight: 700; color: #7dd3fc; }
+    .phys-val.ok { color: #86efac; }
+    .phys-val.warn { color: #fde68a; }
+    .phys-val.crit { color: #fca5a5; }
+
+    /* Screen Flash Overlay (Arc / Surge / X-Ray Pulse) */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #eef6ff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    /* 3D Callout Pills (Auto-clamped to 9:16 Safe-Zone & Rendered to 1080p) */
+    #callouts-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+    .studio-callout {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.9);
+      opacity: 0;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 20px rgba(10, 15, 26, 0.28);
+      pointer-events: none;
+    }
+    .studio-callout.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .studio-callout.dark {
+      background: rgba(20, 27, 39, 0.78);
+      color: #f8fafc;
+    }
+    .studio-callout.orange {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.9), rgba(234, 88, 12, 0.94));
+      color: #fffaf5;
+      border-color: rgba(255, 237, 213, 0.45);
+    }
+    .studio-callout.xray {
+      background: rgba(14, 116, 144, 0.84);
+      color: #ecfeff;
+      border-color: rgba(103, 232, 249, 0.5);
+    }
+    .studio-callout.small {
+      font-size: 9.8px;
+      padding: 4px 10px;
+      border-radius: 9px;
+    }
+    .studio-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: rgba(249, 115, 22, 0.95);
+      color: #fffaf5;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Subtitle & Watermark Pill */
+    #caption-bar {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 21%;
+      z-index: 26;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #caption-text {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(22, 29, 42, 0.68) 0%, rgba(15, 20, 30, 0.80) 100%);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      color: #f8fafc;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 9px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(10, 15, 26, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-shadow: 0 1px 2px rgba(10, 14, 22, 0.35);
+    }
+    .cap-accent { color: #fde68a; font-weight: 700; }
+    .cap-sfx { color: #38bdf8; font-weight: 700; font-style: italic; }
+
+    #watermark-pill {
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.62);
+      color: rgba(241, 245, 249, 0.92);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <canvas id="gl-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <div id="physics-hud" style="display:none;">
+      <div class="phys-row"><span id="lbl-m1" class="phys-label">Volume:</span><span id="ph-m1" class="phys-val">240 m³</span></div>
+      <div class="phys-row"><span id="lbl-m2" class="phys-label">Mass:</span><span id="ph-m2" class="phys-val">240 t</span></div>
+      <div class="phys-row"><span id="lbl-m3" class="phys-label">Slab Load:</span><span id="ph-m3" class="phys-val">1500 kg/m²</span></div>
+      <div class="phys-row"><span id="lbl-out" class="phys-label">Status:</span><span id="ph-out" class="phys-val ok">SEALED</span></div>
+    </div>
+
+    <div id="callouts-layer"></div>
+
+    <div id="caption-bar">
+      <div id="caption-text"></div>
+      <div id="watermark-pill">@wildwarningnew</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // 1. METADATA, NARRATIVE CHAPTERS, EMOTION STATE, SFX CUES & LOCKED CAPTIONS
+    const TOTAL_DURATION = 141.6;
+    const CONTENT_DATA = {
+      meta: {
+        totalDuration: TOTAL_DURATION,
+        title: '240 Tons of Water Parked on a Roof',
+        watermark: '@wildwarningnew'
+      },
+      scenes: [
+        { time: 0.0, label: '00:00 — 1. Payoff: 240 Tons on a Roof' },
+        { time: 13.6, label: '00:13 — 2. Basin: 20 × 8 × 1.5 Meters' },
+        { time: 28.2, label: '00:28 — 3. Equivalent: 160 Cars' },
+        { time: 38.8, label: '00:38 — 4. Floor Load: 200 vs 1500 kg/m²' },
+        { time: 52.4, label: '00:52 — 5. Structure: Beams, Columns, Rebar' },
+        { time: 66.0, label: '01:06 — 6. Unsealed: Ceiling Spots Damp' },
+        { time: 76.6, label: '01:16 — 7. Concrete Pores: Seepage' },
+        { time: 87.2, label: '01:27 — 8. Membrane, Tiles & Flood Test' },
+        { time: 100.8, label: '01:40 — 9. Infinity Edge & Balance Tank' },
+        { time: 115.4, label: '01:55 — 10. Strainer, Sand Filter & Chlorine' },
+        { time: 127.0, label: '02:07 — 11. Loop Payoff: Structure, Seal, Machine' }
+      ],
+      sfxCues: [
+        { time: 0.0, sfx: '[water splashing] [pool rippling] [city hum]' },
+        { time: 13.6, sfx: '[concrete blocks sliding] [water filling] [water sloshing]' },
+        { time: 28.2, sfx: '[car doors thudding] [suspension creaking] [deck creaking]' },
+        { time: 38.8, sfx: '[concrete creaking] [weight blocks thudding] [deep structural groan]' },
+        { time: 52.4, sfx: '[rebar clinking] [concrete groaning] [deep structural rumble]' },
+        { time: 66.0, sfx: '[room tone] [damp dripping] [water droplet plink]' },
+        { time: 76.6, sfx: '[water seeping] [stone dripping] [faint water trickle]' },
+        { time: 87.2, sfx: '[membrane unrolling] [tiles clicking] [water filling]' },
+        { time: 100.8, sfx: '[waterfall sheet splashing] [gutter water flowing] [pump humming]' },
+        { time: 115.4, sfx: '[strainer rattling] [sand filter bubbling] [backwash flushing] [dosing pump ticking]' },
+        { time: 127.0, sfx: '[water splashing] [pump humming] [concrete settling] [gentle water ripple]' }
+      ],
+      captions: [
+        {
+          time: 0.0,
+          end: '',
+          state: 'curious',
+          text: 'Two hundred forty tons of water park on this roof, yet nothing collapses. [water splashing] [pool rippling] [city hum]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 13.6,
+          end: '',
+          state: 'serious',
+          text: 'Twenty by eight meters, one point five deep. Each cubic meter: a thousand kilos. [concrete blocks sliding] [water filling] [water sloshing]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 28.2,
+          end: '',
+          state: 'excited',
+          text: 'That is like parking a hundred sixty cars up here. [car doors thudding] [suspension creaking] [deck creaking]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 38.8,
+          end: '',
+          state: 'serious',
+          text: 'Normal floors carry two hundred kilos per square meter. Beneath pool: fifteen hundred. [concrete creaking] [weight blocks thudding] [deep structural groan]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 52.4,
+          end: '',
+          state: 'dramatic',
+          text: 'Bigger beams, columns, denser steel carry weight floor by floor to the foundation. [rebar clinking] [concrete groaning] [deep structural rumble]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 66.0,
+          end: '',
+          state: 'curious',
+          text: 'Fill it, wait a week, ceiling below spots with damp. [room tone] [damp dripping] [water droplet plink]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 76.6,
+          end: '',
+          state: 'serious',
+          text: 'Concrete looks solid, hides tiny pores, and water creeps through. [water seeping] [stone dripping] [faint water trickle]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 87.2,
+          end: '',
+          state: 'excited',
+          text: 'Seal the basin waterproof before tiling, flood test one full day, ceiling dry. [membrane unrolling] [tiles clicking] [water filling]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 100.8,
+          end: '',
+          state: 'curious',
+          text: 'Divers push water over lowered edge into the gutter, pumped back. Rim vanishes skyward. [waterfall sheet splashing] [gutter water flowing] [pump humming]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 115.4,
+          end: '',
+          state: 'serious',
+          text: 'That loop catches leaves, hair: strainer, sand filter, backwash, chlorine dosing. [strainer rattling] [sand filter bubbling] [backwash flushing] [dosing pump ticking]',
+          elevenLabsText: '',
+          ttsText: ''
+        },
+        {
+          time: 127.0,
+          end: 141.6,
+          state: 'dramatic',
+          text: 'Not a tub on roof: structure, seal, machine parking two hundred forty tons overhead. [water splashing] [pump humming] [concrete settling] [gentle water ripple]',
+          elevenLabsText: '',
+          ttsText: ''
+        }
+      ],
+      fullVoiceoverScript: ''
+    };
+    CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+
+    // 2. REAL-WORLD 1:1 PARAMETRIC DIMENSIONS (METERS) & MASS CONSTANTS
+    const DIMS = {
+      dioramaW: 72.0,
+      dioramaD: 54.0,
+      strataH: 4.0,
+      heroW: 28.0,
+      heroH: 19.2,
+      heroD: 14.0,
+      floorH: 3.2,
+      floors: 6,
+      deckW: 30.0,
+      deckD: 16.0,
+      deckSlabT: 0.25,
+      deckTopY: 19.45,
+      poolL: 20.0,
+      poolW: 8.0,
+      poolD: 1.5,
+      wallThickness: 0.30,
+      weirDrop: 0.03,
+      gutterW: 0.40,
+      gutterD: 0.50,
+      balL: 4.0,
+      balW: 2.0,
+      balH: 2.0,
+      bigCol: 0.80,
+      normCol: 0.50,
+      bigBeamW: 0.60,
+      bigBeamD: 0.90,
+      normBeamW: 0.30,
+      normBeamD: 0.60,
+      pipeDia: 0.15,
+      filterDia: 1.20,
+      filterH: 1.60,
+      pumpL: 0.80,
+      strainerDia: 0.35,
+      chlorineDia: 0.60,
+      chlorineH: 0.90,
+      carL: 4.5,
+      carW: 1.8,
+      carH: 1.5,
+      railH: 1.1,
+      palmH: 2.5,
+      radialAirGap: 0.02,
+      boltRadius: 0.028,
+      massKg: 240000,
+      xrayTriggerRadius: 3.9
+    };
+
+    // 3. THREE.JS SETUP (NO CLIPPING PLANES — PURE CAMERA X-RAY + 9:16 CINEMA LENS)
+    const shell = document.getElementById('app-shell');
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.16;
+    renderer.localClippingEnabled = false;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2('#c8a790', 0.0032);
+
+    const camera = new THREE.PerspectiveCamera(40, 9 / 16, 0.1, 480);
+    camera.position.set(33, 27.5, 51);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enabled = false;
+    controls.enableDamping = true;
+    controls.target.set(0.8, 11.2, 0.0);
+
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
+
+    // 3B. 4-CHANNEL PROCEDURAL PBR GENERATOR (ALBEDO + SOBEL NORMAL + ROUGHNESS + CAVITY AO)
+    function heightCanvasToNormalAndAOTextures(heightCanvas, strength = 2.4, repeatX = 1, repeatY = 1) {
+      const w = heightCanvas.width;
+      const h = heightCanvas.height;
+      const ctx = heightCanvas.getContext('2d');
+      const src = ctx.getImageData(0, 0, w, h).data;
+
+      const normCanvas = document.createElement('canvas');
+      normCanvas.width = w;
+      normCanvas.height = h;
+      const normCtx = normCanvas.getContext('2d');
+      const normImg = normCtx.createImageData(w, h);
+
+      const aoCanvas = document.createElement('canvas');
+      aoCanvas.width = w;
+      aoCanvas.height = h;
+      const aoCtx = aoCanvas.getContext('2d');
+      const aoImg = aoCtx.createImageData(w, h);
+
+      const sample = (x, y) => {
+        const wx = (x + w) % w;
+        const wy = (y + h) % h;
+        return src[(wy * w + wx) * 4] / 255;
+      };
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = sample(x - 1, y - 1), t = sample(x, y - 1), tr = sample(x + 1, y - 1);
+          const l = sample(x - 1, y),      c = sample(x, y),     r = sample(x + 1, y);
+          const bl = sample(x - 1, y + 1), b = sample(x, y + 1), br = sample(x + 1, y + 1);
+
+          const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
+          const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
+          let nx = -dx * strength;
+          let ny = -dy * strength;
+          let nz = 1.0;
+          const invLen = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= invLen; ny *= invLen; nz *= invLen;
+
+          const idx = (y * w + x) * 4;
+          normImg.data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+          normImg.data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          normImg.data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          normImg.data[idx + 3] = 255;
+
+          const localAvg = (tl + t + tr + l + r + bl + b + br) / 8;
+          const cavity = THREE.MathUtils.clamp(1.0 - Math.max(0, localAvg - c) * 2.6, 0.38, 1.0);
+          const aoByte = Math.round(cavity * 255);
+          aoImg.data[idx] = aoByte;
+          aoImg.data[idx + 1] = aoByte;
+          aoImg.data[idx + 2] = aoByte;
+          aoImg.data[idx + 3] = 255;
+        }
+      }
+      normCtx.putImageData(normImg, 0, 0);
+      aoCtx.putImageData(aoImg, 0, 0);
+
+      const normalMap = new THREE.CanvasTexture(normCanvas);
+      const aoMap = new THREE.CanvasTexture(aoCanvas);
+      [normalMap, aoMap].forEach((tex) => {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.anisotropy = maxAniso;
+        tex.needsUpdate = true;
+      });
+      return { normalMap, aoMap };
+    }
+
+    // 3C. FRESNEL CAMERA X-RAY ENGINE, 3D EXPLAINER ARROWS & COLLISION GUARD
+    const blockerMeshes = [];
+    const layer1XRayMaterials = [];
+    const layer2XRayMaterials = [];
+
+    function getTerrainHeight(x, z) {
+      return 0.0;
+    }
+
+    function registerXRayMaterial(mat, layer = 1, rimHex = '#38bdf8') {
+      const uniforms = {
+        uXRayFactor: { value: 0.0 },
+        uXRayRimColor: { value: new THREE.Color(rimHex) }
+      };
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uXRayFactor = uniforms.uXRayFactor;
+        shader.uniforms.uXRayRimColor = uniforms.uXRayRimColor;
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             uniform float uXRayFactor;
+             uniform vec3 uXRayRimColor;`
+          )
+          .replace(
+            '#include <dithering_fragment>',
+            `if (uXRayFactor > 0.01) {
+               vec3 vDir = normalize(vViewPosition);
+               float fresnel = pow(1.0 - abs(dot(normalize(vNormal), vDir)), 2.2);
+               gl_FragColor.rgb = mix(gl_FragColor.rgb, uXRayRimColor * (0.42 + fresnel * 1.40), uXRayFactor * (0.38 + fresnel * 0.62));
+               gl_FragColor.a = mix(gl_FragColor.a, clamp(0.11 + fresnel * 0.56, 0.11, 0.72), uXRayFactor);
+             }
+             #include <dithering_fragment>`
+          );
+      };
+      const entry = {
+        mat,
+        uniforms,
+        baseOpacity: mat.opacity !== undefined ? mat.opacity : 1.0
+      };
+      if (layer === 1) layer1XRayMaterials.push(entry);
+      else layer2XRayMaterials.push(entry);
+      return mat;
+    }
+
+    function applyXRayState(layer1Factor, layer2Factor = 0.0) {
+      const applyGroup = (list, rawF) => {
+        const f = THREE.MathUtils.clamp(rawF, 0, 1);
+        for (let i = 0; i < list.length; i++) {
+          const entry = list[i];
+          entry.uniforms.uXRayFactor.value = f;
+          entry.mat.transparent = f > 0.01 || entry.baseOpacity < 1.0;
+          entry.mat.depthWrite = f < 0.08 && entry.baseOpacity >= 0.99;
+        }
+      };
+      applyGroup(layer1XRayMaterials, layer1Factor);
+      applyGroup(layer2XRayMaterials, layer2Factor);
+    }
+
+    function createExplainerArrow({ points, color = '#f97316', radius = 0.10, headLength = 0.58, headRadius = 0.25, chevronCount = 4 }) {
+      const group = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3(points);
+      const totalLen = curve.getLength();
+      const shaftFraction = Math.max(0.1, (totalLen - headLength) / totalLen);
+
+      const shaftPts = [];
+      const steps = 20;
+      for (let i = 0; i <= steps; i++) {
+        shaftPts.push(curve.getPointAt((i / steps) * shaftFraction));
+      }
+      const shaftCurve = new THREE.CatmullRomCurve3(shaftPts);
+      const shaftGeo = new THREE.TubeGeometry(shaftCurve, 22, radius, 10, false);
+      const arrowMat = new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 0.72,
+        roughness: 0.25,
+        metalness: 0.12
+      });
+      const shaftMesh = new THREE.Mesh(shaftGeo, arrowMat);
+      group.add(shaftMesh);
+
+      const headGeo = new THREE.ConeGeometry(headRadius, headLength, 16);
+      headGeo.translate(0, headLength * 0.5, 0);
+      headGeo.rotateX(Math.PI * 0.5);
+      const headMesh = new THREE.Mesh(headGeo, arrowMat);
+      const tipStart = curve.getPointAt(shaftFraction);
+      const tipDir = curve.getTangentAt(Math.min(1.0, shaftFraction + 0.02)).normalize();
+      headMesh.position.copy(tipStart);
+      headMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tipDir);
+      group.add(headMesh);
+
+      const ringGeo = new THREE.TorusGeometry(radius * 1.55, radius * 0.36, 8, 16);
+      const ringMat = new THREE.MeshBasicMaterial({ color: '#fff8eb', transparent: true, opacity: 0.92 });
+      const rings = [];
+      for (let i = 0; i < chevronCount; i++) {
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        group.add(ring);
+        rings.push({ mesh: ring, offset: i / chevronCount });
+      }
+
+      group.userData.arrowMat = arrowMat;
+      group.userData.updateFlow = (t, speed = 0.65, reverse = false) => {
+        for (let i = 0; i < rings.length; i++) {
+          let u = (t * speed + rings[i].offset) % 1.0;
+          if (reverse) u = 1.0 - u;
+          u *= shaftFraction;
+          rings[i].mesh.position.copy(curve.getPointAt(u));
+          rings[i].mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), curve.getTangentAt(u).normalize());
+        }
+      };
+      return group;
+    }
+
+    const _raycaster = new THREE.Raycaster();
+    function enforceCameraClearance(camPos, camLook, minHeroDist = 2.05) {
+      const floorY = getTerrainHeight(camPos.x, camPos.z) + 0.75;
+      if (camPos.y < floorY) camPos.y = floorY;
+      const toCam = camPos.clone().sub(camLook);
+      const dist = toCam.length();
+      if (dist < minHeroDist && dist > 0.0001) {
+        toCam.normalize().multiplyScalar(minHeroDist);
+        camPos.copy(camLook).add(toCam);
+      }
+      if (blockerMeshes.length > 0 && dist > 0.01) {
+        const dir = toCam.clone().normalize();
+        _raycaster.set(camLook, dir);
+        _raycaster.far = dist;
+        const hits = _raycaster.intersectObjects(blockerMeshes, true);
+        if (hits.length > 0 && hits[0].distance > minHeroDist * 0.85) {
+          camPos.copy(camLook).addScaledVector(dir, hits[0].distance * 0.88);
+        }
+      }
+      return camPos;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3D. DETERMINISTIC PSEUDO-RANDOM & PROCEDURAL PBR TEXTURE LIBRARY
+    // -------------------------------------------------------------------------
+    let _seed = 1337;
+    const rand = () => { _seed = (_seed * 16807) % 2147483647; return (_seed - 1) / 2147483646; };
+
+    function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1, srgb = true) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      tex.anisotropy = maxAniso;
+      if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+      return { tex, canvas: c };
+    }
+
+    // Concrete formwork (albedo + height -> normal + ao)
+    const concRes = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#b9b4aa';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 6; i++) {
+        const y = i * (h / 6);
+        const shade = 175 + Math.floor(rand() * 20);
+        ctx.fillStyle = `rgb(${shade},${shade - 4},${shade - 10})`;
+        ctx.fillRect(0, y, w, h / 6);
+        ctx.fillStyle = 'rgba(72,68,62,0.34)';
+        ctx.fillRect(0, y, w, 2);
+      }
+      for (let v = 0; v < 4; v++) {
+        ctx.fillStyle = 'rgba(78,74,68,0.22)';
+        ctx.fillRect(v * (w / 4), 0, 2, h);
+      }
+      // Fine pores & aggregate speckle
+      for (let i = 0; i < 3600; i++) {
+        const px = rand() * w, py = rand() * h, pr = 0.6 + rand() * 1.8;
+        ctx.fillStyle = rand() > 0.45 ? 'rgba(80,76,70,0.20)' : 'rgba(235,230,220,0.22)';
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      }
+      // Tie-rod dimples
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          ctx.fillStyle = 'rgba(55,52,48,0.55)';
+          ctx.beginPath();
+          ctx.arc((c + 0.5) * (w / 4), (r + 0.5) * (h / 3), 5.0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }, 2, 2);
+    const concMaps = heightCanvasToNormalAndAOTextures(concRes.canvas, 1.8, 2, 2);
+
+    // Glossy mosaic pool tiles with crisp grout
+    const tileRes = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#d8e8ec';
+      ctx.fillRect(0, 0, w, h);
+      const n = 10, cell = w / n, gap = 3.2;
+      const palette = ['#0891b2', '#06b6d4', '#0ea5e9', '#14b8a6', '#0284c7', '#22d3ee', '#0e7490'];
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+          ctx.fillRect(x * cell + gap, y * cell + gap, cell - gap * 2, cell - gap * 2);
+          // Ceramic glaze highlight
+          const g = ctx.createLinearGradient(x * cell, y * cell, (x + 1) * cell, (y + 1) * cell);
+          g.addColorStop(0, 'rgba(255,255,255,0.22)');
+          g.addColorStop(0.5, 'rgba(255,255,255,0.0)');
+          g.addColorStop(1, 'rgba(0,40,60,0.20)');
+          ctx.fillStyle = g;
+          ctx.fillRect(x * cell + gap, y * cell + gap, cell - gap * 2, cell - gap * 2);
+        }
+      }
+    }, 6, 2);
+    const tileMaps = heightCanvasToNormalAndAOTextures(tileRes.canvas, 2.8, 6, 2);
+
+    // Wet travertine stone roof deck pavers
+    const deckRes = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#8b8378';
+      ctx.fillRect(0, 0, w, h);
+      const rows = 8, cols = 4;
+      const rw = w / cols, rh = h / rows;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (rw * 0.5);
+        for (let c = -1; c <= cols; c++) {
+          const x = c * rw + off, y = r * rh;
+          const v = 188 + Math.floor(rand() * 28);
+          ctx.fillStyle = `rgb(${v},${v - 10},${v - 24})`;
+          ctx.fillRect(x + 2, y + 2, rw - 4, rh - 4);
+          // Travertine horizontal veining
+          for (let s = 0; s < 5; s++) {
+            ctx.fillStyle = `rgba(120,108,92,${0.06 + rand() * 0.08})`;
+            ctx.fillRect(x + 4, y + 4 + rand() * (rh - 8), rw - 8, 1.5);
+          }
+        }
+      }
+      // Subtle damp edge darkening speckle
+      for (let i = 0; i < 1600; i++) {
+        ctx.fillStyle = 'rgba(70,62,54,0.08)';
+        ctx.fillRect(rand() * w, rand() * h, 2, 2);
+      }
+    }, 5, 3);
+    const deckMaps = heightCanvasToNormalAndAOTextures(deckRes.canvas, 2.0, 5, 3);
+
+    // Dark bituminous waterproofing membrane with welded lap seams
+    const membRes = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#1c2026';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 3200; i++) {
+        const b = 22 + Math.floor(rand() * 24);
+        ctx.fillStyle = `rgb(${b},${b + 2},${b + 5})`;
+        ctx.fillRect(rand() * w, rand() * h, 2, 2);
+      }
+      // Overlapping heat-welded bitumen sheet seams
+      for (let s = 0; s < 2; s++) {
+        const sy = s * 128;
+        ctx.fillStyle = '#0e1116';
+        ctx.fillRect(0, sy, w, 10);
+        ctx.fillStyle = 'rgba(130,150,170,0.22)';
+        ctx.fillRect(0, sy + 10, w, 3);
+      }
+    }, 4, 2);
+    const membMaps = heightCanvasToNormalAndAOTextures(membRes.canvas, 2.2, 4, 2);
+
+    // Deformed rust-flecked rebar steel
+    const rebarRes = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#484d54';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#2d3136';
+      ctx.lineWidth = 6;
+      for (let y = -w; y < h * 2; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y + 36); ctx.stroke();
+      }
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = rand() > 0.35 ? 'rgba(148,76,40,0.34)' : 'rgba(170,96,52,0.26)';
+        ctx.fillRect(rand() * w, rand() * h, 3 + rand() * 5, 2 + rand() * 4);
+      }
+    }, 1, 6);
+
+    // Geological soil/gravel/bedrock cutaway texture
+    const earthRes = makeCanvasTex(512, 256, (ctx, w, h) => {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0.0, '#4f4030');
+      grad.addColorStop(0.18, '#6e5239');
+      grad.addColorStop(0.45, '#7c6b58');
+      grad.addColorStop(0.70, '#62605d');
+      grad.addColorStop(1.0, '#404246');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 4200; i++) {
+        const y = rand() * h;
+        const r = y < h * 0.45 ? 1.5 + rand() * 3.5 : 2 + rand() * 5;
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(35,30,25,0.28)' : 'rgba(190,178,160,0.22)';
+        ctx.beginPath(); ctx.arc(rand() * w, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }, 2, 1);
+
+    // City skyscraper & hotel curtain wall window map (warm golden-hour interior glow)
+    const cityWinRes = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#243140';
+      ctx.fillRect(0, 0, w, h);
+      const cols = 12, rows = 16;
+      const cw = w / cols, rh = h / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const lit = rand();
+          if (lit > 0.62) {
+            ctx.fillStyle = lit > 0.85 ? '#ffd48a' : '#d8a66c';
+          } else if (lit > 0.25) {
+            ctx.fillStyle = '#3c5c75';
+          } else {
+            ctx.fillStyle = '#1b2836';
+          }
+          ctx.fillRect(c * cw + 4, r * rh + 4, cw - 8, rh - 8);
+          if (lit > 0.62) {
+            ctx.fillStyle = 'rgba(255,244,210,0.35)';
+            ctx.fillRect(c * cw + 4, r * rh + 4, cw - 8, (rh - 8) * 0.4);
+          }
+        }
+      }
+      ctx.fillStyle = '#1a232e';
+      for (let c = 0; c <= cols; c++) ctx.fillRect(c * cw - 1, 0, 3, h);
+      for (let r = 0; r <= rows; r++) ctx.fillRect(0, r * rh - 2, w, 4);
+    }, 1, 1);
+
+    // Hotel oak floor texture
+    const woodRes = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#a0724c';
+      ctx.fillRect(0, 0, w, h);
+      for (let p = 0; p < 12; p++) {
+        const y = p * (h / 12);
+        const s = 140 + Math.floor(rand() * 35);
+        ctx.fillStyle = `rgb(${s},${Math.floor(s * 0.72)},${Math.floor(s * 0.47)})`;
+        ctx.fillRect(0, y + 1, w, h / 12 - 2);
+      }
+      ctx.fillStyle = 'rgba(55,34,18,0.22)';
+      for (let i = 0; i < 60; i++) ctx.fillRect(0, rand() * h, w, 1);
+    }, 3, 2);
+
+    // Stencil weight-block canvas textures (Cue 4 physical painted steel blocks)
+    function makeWeightTex(label, sub, bgHex, accentHex) {
+      return makeCanvasTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = bgHex;
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 12;
+        ctx.strokeRect(10, 10, w - 20, h - 20);
+        ctx.fillStyle = accentHex;
+        ctx.font = '900 58px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, w / 2, h * 0.44);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 28px Inter, Arial, sans-serif';
+        ctx.fillText(sub, w / 2, h * 0.70);
+      }).tex;
+    }
+
+    // Damp ceiling organic stain texture (Cue 6)
+    const dampTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      const g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, 118);
+      g.addColorStop(0.0, 'rgba(34, 48, 56, 0.92)');
+      g.addColorStop(0.45, 'rgba(54, 72, 78, 0.72)');
+      g.addColorStop(0.76, 'rgba(110, 122, 116, 0.36)');
+      g.addColorStop(1.0, 'rgba(140, 145, 140, 0.0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.25) {
+        const rr = 88 + Math.sin(a * 5) * 16 + Math.cos(a * 3) * 12;
+        const px = w / 2 + Math.cos(a) * rr, py = h / 2 + Math.sin(a) * rr;
+        if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }).tex;
+
+    // Pressure gauge dial texture (Cue 10)
+    const gaugeTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(128, 128, 124, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 8; ctx.stroke();
+      // Green / Yellow / Red operating zones
+      ctx.lineWidth = 18;
+      ctx.beginPath(); ctx.strokeStyle = '#22c55e'; ctx.arc(128, 128, 92, Math.PI * 0.75, Math.PI * 1.42); ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = '#f59e0b'; ctx.arc(128, 128, 92, Math.PI * 1.42, Math.PI * 1.82); ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = '#ef4444'; ctx.arc(128, 128, 92, Math.PI * 1.82, Math.PI * 2.25); ctx.stroke();
+      for (let i = 0; i <= 10; i++) {
+        const a = Math.PI * 0.75 + (i / 10) * Math.PI * 1.5;
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = i % 2 === 0 ? 5 : 3;
+        ctx.beginPath();
+        ctx.moveTo(128 + Math.cos(a) * 76, 128 + Math.sin(a) * 76);
+        ctx.lineTo(128 + Math.cos(a) * 104, 128 + Math.sin(a) * 104);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 28px Arial'; ctx.textAlign = 'center';
+      ctx.fillText('BAR', 128, 185);
+    }).tex;
+
+    // -------------------------------------------------------------------------
+    // 3E. SHARED PBR MATERIALS & X-RAY REGISTRATION
+    // -------------------------------------------------------------------------
+    const matConcrete = new THREE.MeshStandardMaterial({
+      map: concRes.tex,
+      normalMap: concMaps.normalMap,
+      aoMap: concMaps.aoMap,
+      aoMapIntensity: 0.55,
+      roughness: 0.88,
+      metalness: 0.04
+    });
+    const matConcreteXRay = registerXRayMaterial(matConcrete.clone(), 1, '#f59e0b');
+    const matSlabPoreCover = registerXRayMaterial(matConcrete.clone(), 2, '#38bdf8');
+    matSlabPoreCover.color.set('#b3aea4');
+
+    const matConcreteDark = matConcrete.clone();
+    matConcreteDark.color.set('#868178');
+
+    const matPoolTile = new THREE.MeshStandardMaterial({
+      map: tileRes.tex,
+      normalMap: tileMaps.normalMap,
+      aoMap: tileMaps.aoMap,
+      aoMapIntensity: 0.45,
+      roughness: 0.14,
+      metalness: 0.10
+    });
+
+    const matDeckStone = new THREE.MeshStandardMaterial({
+      map: deckRes.tex,
+      normalMap: deckMaps.normalMap,
+      aoMap: deckMaps.aoMap,
+      aoMapIntensity: 0.5,
+      roughness: 0.42,
+      metalness: 0.06
+    });
+
+    const matMembrane = new THREE.MeshStandardMaterial({
+      map: membRes.tex,
+      normalMap: membMaps.normalMap,
+      aoMap: membMaps.aoMap,
+      aoMapIntensity: 0.6,
+      roughness: 0.68,
+      metalness: 0.12
+    });
+
+    const matRebar = new THREE.MeshStandardMaterial({
+      map: rebarRes.tex,
+      color: '#a36b4f',
+      metalness: 0.78,
+      roughness: 0.46
+    });
+
+    const matSteel = new THREE.MeshStandardMaterial({
+      color: '#d4dce6',
+      metalness: 0.88,
+      roughness: 0.22
+    });
+
+    const matBrass = new THREE.MeshStandardMaterial({
+      color: '#d4a64a',
+      metalness: 0.85,
+      roughness: 0.28
+    });
+
+    const matGlassRail = new THREE.MeshPhysicalMaterial({
+      color: '#bfe9f8',
+      transparent: true,
+      opacity: 0.34,
+      roughness: 0.08,
+      metalness: 0.1,
+      reflectivity: 0.9,
+      depthWrite: false
+    });
+
+    const matCutGlass = new THREE.MeshPhysicalMaterial({
+      color: '#c9f1ff',
+      transparent: true,
+      opacity: 0.18,
+      roughness: 0.05,
+      metalness: 0.08,
+      depthWrite: false
+    });
+
+    const matSandstone = new THREE.MeshStandardMaterial({
+      color: '#e5d5bc',
+      normalMap: concMaps.normalMap,
+      normalScale: new THREE.Vector2(0.4, 0.4),
+      roughness: 0.78,
+      metalness: 0.04
+    });
+
+    const matHotelGlass = new THREE.MeshStandardMaterial({
+      map: cityWinRes.tex,
+      roughness: 0.22,
+      metalness: 0.55,
+      emissive: new THREE.Color('#ffbd72'),
+      emissiveMap: cityWinRes.tex,
+      emissiveIntensity: 0.55
+    });
+
+    const matFloorWood = new THREE.MeshStandardMaterial({
+      map: woodRes.tex,
+      roughness: 0.55,
+      metalness: 0.04
+    });
+
+    const matPlaster = new THREE.MeshStandardMaterial({
+      color: '#f0ebe1',
+      roughness: 0.90,
+      metalness: 0.0
+    });
+
+    const matPoolRim = new THREE.MeshStandardMaterial({
+      color: '#ebe4d6',
+      normalMap: deckMaps.normalMap,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      roughness: 0.35,
+      metalness: 0.05
+    });
+
+    const matEarth = new THREE.MeshStandardMaterial({
+      map: earthRes.tex,
+      roughness: 0.96,
+      metalness: 0.02
+    });
+
+    const matPvcBlue = new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.32, metalness: 0.12 });
+    const matPvcGrey = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.36, metalness: 0.24 });
+    const matPvcWaste = new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.42, metalness: 0.10 });
+    const matValveRed = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.35, metalness: 0.28 });
+
+    // Load glow highlight materials (modulated per cue)
+    const matColHighlight = new THREE.MeshStandardMaterial({
+      map: concRes.tex,
+      normalMap: concMaps.normalMap,
+      color: '#d8ccb8',
+      emissive: new THREE.Color('#f59e0b'),
+      emissiveIntensity: 0.0,
+      roughness: 0.72,
+      metalness: 0.08
+    });
+    const matColHighlightXRay = registerXRayMaterial(matColHighlight, 1, '#fbbf24');
+
+    // -------------------------------------------------------------------------
+    // 3F. GOLDEN-HOUR SKY DOME & ATMOSPHERIC CLOUDS (NEVER EMPTY UPPER HALF!)
+    // -------------------------------------------------------------------------
+    const skyUniforms = {
+      uTime: { value: 0.0 },
+      uDayPhase: { value: 0.0 }, // 0 = golden hour, 1 = bright noon (Cue 8 flood test)
+      uSunDir: { value: new THREE.Vector3(-0.62, 0.22, -0.75).normalize() }
+    };
+    const skyGeo = new THREE.SphereGeometry(280, 32, 24);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: skyUniforms,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vWorldPos;
+        uniform float uTime;
+        uniform float uDayPhase;
+        uniform vec3 uSunDir;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0, a = 0.5;
+          for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.02; a *= 0.5; }
+          return v;
+        }
+
+        void main() {
+          vec3 d = normalize(vWorldPos);
+          float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+          float up = clamp(d.y, 0.0, 1.0);
+
+          // Golden-hour warm-teal palette
+          vec3 gZenith = vec3(0.09, 0.25, 0.40);
+          vec3 gMid    = vec3(0.68, 0.48, 0.44);
+          vec3 gHoriz  = vec3(1.00, 0.72, 0.44);
+
+          // Midday palette (for Cue 8 24-hour flood test arc)
+          vec3 dZenith = vec3(0.14, 0.46, 0.78);
+          vec3 dMid    = vec3(0.46, 0.73, 0.92);
+          vec3 dHoriz  = vec3(0.84, 0.92, 0.98);
+
+          vec3 zenith = mix(gZenith, dZenith, uDayPhase);
+          vec3 midCol = mix(gMid, dMid, uDayPhase);
+          vec3 horiz  = mix(gHoriz, dHoriz, uDayPhase);
+
+          vec3 col = mix(horiz, midCol, smoothstep(0.0, 0.28, up));
+          col = mix(col, zenith, smoothstep(0.22, 0.78, up));
+          col = mix(vec3(0.24, 0.26, 0.30), col, smoothstep(-0.08, 0.06, d.y));
+
+          // Sun disc + Mie glow
+          float sunAmt = max(0.0, dot(d, normalize(uSunDir)));
+          vec3 sunTint = mix(vec3(1.0, 0.78, 0.45), vec3(1.0, 0.97, 0.88), uDayPhase);
+          col += sunTint * (pow(sunAmt, 12.0) * 0.45 + pow(sunAmt, 240.0) * 1.45);
+
+          // Volumetric-look layered clouds across the upper frame
+          if (d.y > 0.02) {
+            vec2 cp = d.xz / (d.y + 0.22) * 1.65 + vec2(uTime * 0.012, uTime * 0.004);
+            float c1 = fbm(cp);
+            float c2 = fbm(cp * 2.1 - vec2(uTime * 0.018, 0.0));
+            float cloud = smoothstep(0.40, 0.78, c1 * 0.72 + c2 * 0.28) * smoothstep(0.02, 0.16, d.y);
+            vec3 cloudDark = mix(vec3(0.46, 0.36, 0.40), vec3(0.76, 0.82, 0.90), uDayPhase);
+            vec3 cloudLit  = mix(vec3(1.00, 0.82, 0.58), vec3(1.00, 0.99, 0.96), uDayPhase);
+            vec3 cCol = mix(cloudDark, cloudLit, smoothstep(0.32, 0.85, sunAmt * 0.7 + c2 * 0.5));
+            col = mix(col, cCol, cloud * 0.72);
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const skyDome = new THREE.Mesh(skyGeo, skyMat);
+    scene.add(skyDome);
+
+    // -------------------------------------------------------------------------
+    // 3G. DRAMATIC GOLDEN-HOUR 4-POINT LIGHTING + SOFTSHADOWS
+    // -------------------------------------------------------------------------
+    const hemiLight = new THREE.HemisphereLight('#ffdcb0', '#2b475c', 0.95);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight('#ffbe78', 2.45);
+    sunLight.position.set(-34, 28, 22);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 4;
+    sunLight.shadow.camera.far = 130;
+    const sc = 36;
+    sunLight.shadow.camera.left = -sc;
+    sunLight.shadow.camera.right = sc;
+    sunLight.shadow.camera.top = sc;
+    sunLight.shadow.camera.bottom = -sc;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight('#5eead4', 0.85);
+    rimLight.position.set(28, 22, -26);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight('#b6d4f4', 0.65);
+    fillLight.position.set(16, 14, 34);
+    scene.add(fillLight);
+
+    // Interior practical lights (suite + plant room)
+    const suiteLampLight = new THREE.PointLight('#ffd08a', 2.4, 14, 1.6);
+    suiteLampLight.position.set(-3.2, 17.6, 0.2);
+    scene.add(suiteLampLight);
+
+    const plantLight = new THREE.PointLight('#ccf0ff', 2.8, 12, 1.5);
+    plantLight.position.set(8.6, 18.7, 1.2);
+    scene.add(plantLight);
+
+    // -------------------------------------------------------------------------
+    // 3H. GROUND, GEOLOGICAL STRATA PLINTH & CITY SKYLINE
+    // -------------------------------------------------------------------------
+    const groundGroup = new THREE.Group();
+    groundGroup.name = 'groundAndCity';
+    scene.add(groundGroup);
+
+    // Expansive urban plaza floor (warm asphalt/stone)
+    const cityFloorMat = new THREE.MeshStandardMaterial({
+      color: '#343b45',
+      normalMap: deckMaps.normalMap,
+      normalScale: new THREE.Vector2(0.3, 0.3),
+      roughness: 0.78,
+      metalness: 0.06
+    });
+    const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), cityFloorMat);
+    cityGround.rotation.x = -Math.PI / 2;
+    cityGround.position.y = -0.02;
+    cityGround.receiveShadow = true;
+    groundGroup.add(cityGround);
+
+    // Plaza travertine apron around hotel base
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(44, 0.16, 26), matDeckStone);
+    plaza.position.set(0, 0.06, 0);
+    plaza.receiveShadow = true;
+    groundGroup.add(plaza);
+
+    // Front cutaway geological strata plinth (Y = -4.0 to 0.0, visible on open front side)
+    const strataPlinth = new THREE.Mesh(new THREE.BoxGeometry(34, 4.0, 16), matEarth);
+    strataPlinth.position.set(0, -2.01, -1.0);
+    strataPlinth.receiveShadow = true;
+    groundGroup.add(strataPlinth);
+
+    // Gravel blinding bed layer strip right beneath footings
+    const gravelMat = new THREE.MeshStandardMaterial({ color: '#78716c', roughness: 0.98, normalMap: concMaps.normalMap });
+    const gravelBed = new THREE.Mesh(new THREE.BoxGeometry(31.6, 0.35, 13.8), gravelMat);
+    gravelBed.position.set(0, -2.05, 0.0);
+    groundGroup.add(gravelBed);
+
+    // Instanced golden-hour city skyline towers arranged in semicircle behind & beside hotel
+    const bldgGeo = new THREE.BoxGeometry(1, 1, 1);
+    const towerCount = 46;
+    const cityInst = new THREE.InstancedMesh(bldgGeo, matHotelGlass, towerCount);
+    const roofCapGeo = new THREE.BoxGeometry(1.02, 0.03, 1.02);
+    const cityCapMat = new THREE.MeshStandardMaterial({ color: '#2b3644', roughness: 0.72, metalness: 0.25 });
+    const cityCapInst = new THREE.InstancedMesh(roofCapGeo, cityCapMat, towerCount);
+    const _dummy = new THREE.Object3D();
+    for (let i = 0; i < towerCount; i++) {
+      const ang = Math.PI * 0.08 + (i / (towerCount - 1)) * Math.PI * 0.84;
+      const ring = i % 3;
+      const rad = 50 + ring * 26 + rand() * 14;
+      const bx = Math.cos(ang) * rad * 1.45 * (i % 2 === 0 ? 1 : -1);
+      const bz = -Math.sin(ang) * rad - 10;
+      const bw = 9 + rand() * 14;
+      const bd = 9 + rand() * 12;
+      const bh = 24 + rand() * 68 + (ring === 1 ? 12 : 0);
+      _dummy.position.set(bx, bh / 2, bz);
+      _dummy.scale.set(bw, bh, bd);
+      _dummy.rotation.set(0, (rand() - 0.5) * 0.16, 0);
+      _dummy.updateMatrix();
+      cityInst.setMatrixAt(i, _dummy.matrix);
+      _dummy.position.set(bx, bh + 0.5, bz);
+      _dummy.scale.set(bw * 0.92, 1.0, bd * 0.92);
+      _dummy.updateMatrix();
+      cityCapInst.setMatrixAt(i, _dummy.matrix);
+    }
+    // Add flanking hero skyscrapers right behind the hotel silhouette so top half is NEVER empty
+    const heroTowers = [
+      [-26, 62, -32, 14, 13], [0, 74, -44, 18, 16], [28, 56, -34, 15, 14],
+      [-48, 48, -26, 14, 14], [46, 52, -28, 14, 14], [14, 48, -32, 11, 11],
+      [-12, 54, -36, 12, 12], [-34, 72, -52, 17, 15], [34, 68, -50, 16, 15]
+    ];
+    heroTowers.forEach(([tx, th, tz, tw, td]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(tw, th, td), matHotelGlass);
+      m.position.set(tx, th / 2, tz);
+      groundGroup.add(m);
+      const setback = new THREE.Mesh(new THREE.BoxGeometry(tw * 0.72, th * 0.12, td * 0.72), cityCapMat);
+      setback.position.set(tx, th + th * 0.06, tz);
+      groundGroup.add(setback);
+      const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.35, 9, 8), matSteel);
+      spire.position.set(tx, th + th * 0.12 + 4.5, tz);
+      groundGroup.add(spire);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), new THREE.MeshBasicMaterial({ color: '#ff4d4d' }));
+      beacon.position.set(tx, th + th * 0.12 + 9.1, tz);
+      groundGroup.add(beacon);
+    });
+    cityInst.instanceMatrix.needsUpdate = true;
+    cityCapInst.instanceMatrix.needsUpdate = true;
+    groundGroup.add(cityInst, cityCapInst);
+
+    // Plaza foreground street trees (branched trunks + fanned leaf cards, ZERO blobs)
+    function makePalmOrTree(x, y, z, scale = 1.0, potted = false) {
+      const g = new THREE.Group();
+      if (potted) {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42 * scale, 0.30 * scale, 0.62 * scale, 12), new THREE.MeshStandardMaterial({ color: '#b86843', roughness: 0.76 }));
+        pot.position.y = 0.31 * scale;
+        pot.castShadow = true;
+        g.add(pot);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.41 * scale, 0.045 * scale, 8, 16), new THREE.MeshStandardMaterial({ color: '#a55635', roughness: 0.7 }));
+        rim.rotation.x = Math.PI / 2; rim.position.y = 0.61 * scale;
+        g.add(rim);
+        const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.36 * scale, 0.36 * scale, 0.06 * scale, 12), matEarth);
+        soil.position.y = 0.59 * scale; g.add(soil);
+      }
+      const trunkBaseY = potted ? 0.58 * scale : 0.0;
+      const trunkH = 1.65 * scale;
+      const trunkCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, trunkBaseY, 0),
+        new THREE.Vector3(0.06 * scale, trunkBaseY + trunkH * 0.5, 0.04 * scale),
+        new THREE.Vector3(0.0, trunkBaseY + trunkH, 0.0)
+      ]);
+      const trunk = new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 8, 0.07 * scale, 7, false), new THREE.MeshStandardMaterial({ color: '#785438', roughness: 0.92 }));
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: '#2f7d46', roughness: 0.58, side: THREE.DoubleSide });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: '#3f9653', roughness: 0.55, side: THREE.DoubleSide });
+      const frondCount = 9;
+      for (let f = 0; f < frondCount; f++) {
+        const ang = (f / frondCount) * Math.PI * 2 + (potted ? 0.2 : 0);
+        const fg = new THREE.Group();
+        fg.position.set(0, trunkBaseY + trunkH, 0);
+        fg.rotation.y = ang;
+        fg.rotation.z = -0.35 - (f % 2) * 0.30;
+        // Rib stem + fanned curved leaflets
+        const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.01 * scale, 0.02 * scale, 1.05 * scale, 4), leafMat);
+        rib.rotation.z = -Math.PI / 2; rib.position.set(0.52 * scale, 0, 0);
+        fg.add(rib);
+        for (let k = 1; k <= 5; k++) {
+          const lx = k * 0.19 * scale;
+          const lw = (0.28 - Math.abs(k - 3) * 0.05) * scale;
+          const l1 = new THREE.Mesh(new THREE.PlaneGeometry(lw * 1.4, lw * 0.45), k % 2 === 0 ? leafMat : leafMat2);
+          l1.position.set(lx, -0.04 * k * scale, 0.12 * scale);
+          l1.rotation.set(0.55, -0.35, -0.3);
+          const l2 = l1.clone();
+          l2.position.z = -0.12 * scale;
+          l2.rotation.set(-0.55, 0.35, -0.3);
+          fg.add(l1, l2);
+        }
+        g.add(fg);
+      }
+      g.position.set(x, y, z);
+      return g;
+    }
+    [[-18, 0.14, 10, 2.2], [-16, 0.14, -9, 2.0], [18, 0.14, 10, 2.3], [17, 0.14, -9, 2.1]].forEach(([tx, ty, tz, s]) => {
+      groundGroup.add(makePalmOrTree(tx, ty, tz, s, false));
+    });
+
+    // -------------------------------------------------------------------------
+    // 3I. FOUNDATION FOOTINGS (named group: foundationFootings)
+    // -------------------------------------------------------------------------
+    const foundationFootings = new THREE.Group();
+    foundationFootings.name = 'foundationFootings';
+    scene.add(foundationFootings);
+
+    const bigColXs = [-10.0, -3.33, 3.33, 10.0];
+    const bigColZs = [-4.2, 4.2];
+    const normColXs = [-13.6, 13.6];
+
+    // Oversized spread footings under pool columns (3.2 × 3.2 × 0.85m + stepped pedestal)
+    bigColXs.forEach((cx) => {
+      bigColZs.forEach((cz) => {
+        const fg = new THREE.Group();
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.85, 3.2), matConcreteXRay);
+        pad.position.set(cx, -1.45, cz);
+        pad.receiveShadow = true;
+        fg.add(pad);
+        const step = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.45, 1.7), matConcreteXRay);
+        step.position.set(cx, -0.82, cz);
+        fg.add(step);
+        const ped = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.65, 1.05), matColHighlightXRay);
+        ped.position.set(cx, -0.32, cz);
+        fg.add(ped);
+        // Bottom footing rebar mat (visible through X-ray)
+        for (let b = -3; b <= 3; b++) {
+          const rx = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.9, 6), matRebar);
+          rx.rotation.z = Math.PI / 2; rx.position.set(cx, -1.68, cz + b * 0.42);
+          const rz = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.9, 6), matRebar);
+          rz.rotation.x = Math.PI / 2; rz.position.set(cx + b * 0.42, -1.62, cz);
+          fg.add(rx, rz);
+        }
+        foundationFootings.add(fg);
+      });
+      // Grade tie beam along Z connecting front & rear footings
+      const gbZ = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.70, 8.4), matConcreteDark);
+      gbZ.position.set(cx, -0.35, 0);
+      foundationFootings.add(gbZ);
+    });
+    // Grade tie beams along X
+    bigColZs.forEach((cz) => {
+      const gbX = new THREE.Mesh(new THREE.BoxGeometry(27.2, 0.70, 0.50), matConcreteDark);
+      gbX.position.set(0, -0.35, cz);
+      foundationFootings.add(gbX);
+    });
+    // Normal footings (2.0 × 2.0 × 0.65m)
+    normColXs.forEach((cx) => {
+      [-4.2, 4.2, -6.5].forEach((cz) => {
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.65, 2.0), matConcreteDark);
+        pad.position.set(cx, -1.30, cz);
+        foundationFootings.add(pad);
+        const ped = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.98, 0.75), matConcrete);
+        ped.position.set(cx, -0.49, cz);
+        foundationFootings.add(ped);
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // 3J. STRUCTURAL COLUMNS, BEAMS & DENSE REBAR CAGES
+    // -------------------------------------------------------------------------
+    const oversizedColumns = new THREE.Group();
+    oversizedColumns.name = 'oversizedColumns';
+    scene.add(oversizedColumns);
+
+    const normalColumns = new THREE.Group();
+    normalColumns.name = 'normalColumns';
+    scene.add(normalColumns);
+
+    const beams = new THREE.Group();
+    beams.name = 'beams';
+    scene.add(beams);
+
+    const rebarCages = new THREE.Group();
+    rebarCages.name = 'rebarCages';
+    scene.add(rebarCages);
+
+    const colScaleTargets = [];
+    bigColXs.forEach((cx) => {
+      bigColZs.forEach((cz) => {
+        const colMesh = new THREE.Mesh(new THREE.BoxGeometry(DIMS.bigCol, DIMS.heroH, DIMS.bigCol), matColHighlightXRay);
+        colMesh.position.set(cx, DIMS.heroH / 2, cz);
+        colMesh.castShadow = true;
+        colMesh.receiveShadow = true;
+        oversizedColumns.add(colMesh);
+        colScaleTargets.push(colMesh);
+
+        // Dense steel rebar cage inside each oversized column (12 main vertical bars + tight stirrups)
+        const cage = new THREE.Group();
+        const barOffsets = [-0.28, -0.09, 0.09, 0.28];
+        for (const ox of barOffsets) {
+          for (const oz of barOffsets) {
+            if (Math.abs(ox) < 0.20 && Math.abs(oz) < 0.20) continue; // Perimeter cage
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, DIMS.heroH + 1.2, 6), matRebar);
+            bar.position.set(cx + ox, DIMS.heroH / 2 - 0.6, cz + oz);
+            cage.add(bar);
+          }
+        }
+        rebarCages.add(cage);
+      });
+    });
+
+    // Instanced stirrup hoops inside all 8 oversized columns (tight spacing near joints!)
+    const stirrupGeo = new THREE.TorusGeometry(0.39, 0.015, 6, 4);
+    stirrupGeo.rotateX(Math.PI / 2);
+    stirrupGeo.rotateY(Math.PI / 4);
+    const stirrupLevels = 38;
+    const stirrupInst = new THREE.InstancedMesh(stirrupGeo, matRebar, bigColXs.length * bigColZs.length * stirrupLevels);
+    let sIdx = 0;
+    bigColXs.forEach((cx) => {
+      bigColZs.forEach((cz) => {
+        for (let k = 0; k < stirrupLevels; k++) {
+          _dummy.position.set(cx, 0.25 + k * 0.49, cz);
+          _dummy.scale.set(0.95, 1.0, 0.95);
+          _dummy.rotation.set(0, 0, 0);
+          _dummy.updateMatrix();
+          stirrupInst.setMatrixAt(sIdx++, _dummy.matrix);
+        }
+      });
+    });
+    stirrupInst.instanceMatrix.needsUpdate = true;
+    rebarCages.add(stirrupInst);
+
+    // Normal columns (0.50 × 0.50m)
+    normColXs.forEach((cx) => {
+      [-4.2, 4.2, -6.5].forEach((cz) => {
+        const nc = new THREE.Mesh(new THREE.BoxGeometry(DIMS.normCol, DIMS.heroH, DIMS.normCol), matConcrete);
+        nc.position.set(cx, DIMS.heroH / 2, cz);
+        nc.castShadow = true;
+        nc.receiveShadow = true;
+        normalColumns.add(nc);
+      });
+    });
+
+    // Oversized transfer beams under the pool basin (0.60 × 0.90m!) + normal beams (0.30 × 0.60m)
+    const bigBeamMeshes = [];
+    bigColZs.forEach((cz) => {
+      const tbX = new THREE.Mesh(new THREE.BoxGeometry(21.2, DIMS.bigBeamD, DIMS.bigBeamW), matColHighlightXRay);
+      tbX.position.set(0, 19.20 - DIMS.bigBeamD / 2, cz);
+      tbX.castShadow = true;
+      beams.add(tbX);
+      bigBeamMeshes.push(tbX);
+      // Beam horizontal rebar bars
+      for (let by = 0; by < 2; by++) {
+        for (let bz = -1; bz <= 1; bz++) {
+          const bBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 21.0, 6), matRebar);
+          bBar.rotation.z = Math.PI / 2;
+          bBar.position.set(0, 18.42 + by * 0.60, cz + bz * 0.18);
+          rebarCages.add(bBar);
+        }
+      }
+    });
+    bigColXs.forEach((cx) => {
+      const tbZ = new THREE.Mesh(new THREE.BoxGeometry(DIMS.bigBeamW, DIMS.bigBeamD, 9.2), matColHighlightXRay);
+      tbZ.position.set(cx, 19.20 - DIMS.bigBeamD / 2, 0);
+      beams.add(tbZ);
+      bigBeamMeshes.push(tbZ);
+    });
+    // Floor normal beams on floors 1-4 (0.30 × 0.60m)
+    for (let fl = 1; fl <= 5; fl++) {
+      const by = fl * DIMS.floorH - DIMS.normBeamD / 2;
+      if (fl < 5) {
+        [-4.2, 4.2].forEach((cz) => {
+          const nb = new THREE.Mesh(new THREE.BoxGeometry(27.6, DIMS.normBeamD, DIMS.normBeamW), matConcrete);
+          nb.position.set(0, by, cz);
+          beams.add(nb);
+        });
+      }
+      // Side outer normal beams
+      [-12.0, 12.0].forEach((bx) => {
+        const nbSide = new THREE.Mesh(new THREE.BoxGeometry(DIMS.normBeamW, DIMS.normBeamD, 13.6), matConcrete);
+        nbSide.position.set(bx, by, 0);
+        beams.add(nbSide);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 3K. HOTEL TOWER (6 FLOORS × 3.2m), CUTAWAY INTERIORS & DAMP SUITE
+    // -------------------------------------------------------------------------
+    const hotelFloors = new THREE.Group();
+    hotelFloors.name = 'hotelFloors';
+    scene.add(hotelFloors);
+
+    const hotelRooms = new THREE.Group();
+    hotelRooms.name = 'hotelRooms';
+    scene.add(hotelRooms);
+
+    // 6 Floor slabs + back curtain wall + left/right flank walls with recessed windows
+    for (let fl = 0; fl < DIMS.floors; fl++) {
+      const fy = fl * DIMS.floorH;
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(DIMS.heroW, 0.25, DIMS.heroD), matConcrete);
+      slab.position.set(0, fy + 0.125, 0);
+      slab.receiveShadow = true;
+      slab.castShadow = true;
+      hotelFloors.add(slab);
+
+      // Floor oak finish inside room bays
+      const oak = new THREE.Mesh(new THREE.BoxGeometry(DIMS.heroW - 0.8, 0.04, DIMS.heroD - 0.8), matFloorWood);
+      oak.position.set(0, fy + 0.27, -0.2);
+      oak.receiveShadow = true;
+      hotelFloors.add(oak);
+
+      // Solid back wall with warm glowing panoramic windows
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(DIMS.heroW, DIMS.floorH, 0.35), matSandstone);
+      backWall.position.set(0, fy + DIMS.floorH / 2, -DIMS.heroD / 2 + 0.18);
+      hotelFloors.add(backWall);
+      const backWin = new THREE.Mesh(new THREE.BoxGeometry(DIMS.heroW - 1.6, 2.0, 0.12), matHotelGlass);
+      backWin.position.set(0, fy + 1.7, -DIMS.heroD / 2 + 0.34);
+      hotelFloors.add(backWin);
+
+      // Left & Right side walls with mullioned glazing strips
+      [-1, 1].forEach((s) => {
+        const sw = new THREE.Mesh(new THREE.BoxGeometry(0.35, DIMS.floorH, DIMS.heroD), matSandstone);
+        sw.position.set(s * (DIMS.heroW / 2 - 0.18), fy + DIMS.floorH / 2, 0);
+        hotelFloors.add(sw);
+        const sWin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.9, DIMS.heroD - 2.6), matHotelGlass);
+        sWin.position.set(s * (DIMS.heroW / 2 - 0.04), fy + 1.65, 0);
+        hotelFloors.add(sWin);
+      });
+
+      // Partition walls splitting floors into suites
+      [-6.8, 0.0, 5.2].forEach((px) => {
+        if (fl === 5 && px === 0.0) return; // Keep hero suite spacious
+        const part = new THREE.Mesh(new THREE.BoxGeometry(0.18, DIMS.floorH - 0.25, DIMS.heroD - 1.2), matPlaster);
+        part.position.set(px, fy + DIMS.floorH / 2 + 0.1, -0.4);
+        hotelFloors.add(part);
+      });
+
+      // Exterior slab fascia trim band along cutaway front (+Z)
+      const fascia = new THREE.Mesh(new THREE.BoxGeometry(DIMS.heroW + 0.2, 0.30, 0.22), matSandstone);
+      fascia.position.set(0, fy + 0.15, DIMS.heroD / 2 + 0.06);
+      hotelFloors.add(fascia);
+    }
+
+    // Lobby reception desk & warm chandelier pods on Floor 0
+    const lobbyDesk = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.05, 1.1), new THREE.MeshStandardMaterial({ color: '#473326', roughness: 0.45 }));
+    lobbyDesk.position.set(-2.0, 0.80, -2.2);
+    hotelRooms.add(lobbyDesk);
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.08, 1.25), matPoolRim);
+    deskTop.position.set(-2.0, 1.36, -2.2);
+    hotelRooms.add(deskTop);
+
+    // Repeating furnished guest rooms on Floors 1–4
+    function buildBedUnit(x, y, z, hero = false) {
+      const g = new THREE.Group();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.32, 2.08), new THREE.MeshStandardMaterial({ color: '#6b4a35', roughness: 0.6 }));
+      frame.position.y = 0.16; g.add(frame);
+      const matt = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.26, 2.00), new THREE.MeshStandardMaterial({ color: '#f5f2eb', roughness: 0.86 }));
+      matt.position.y = 0.44; g.add(matt);
+      const runner = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.28, 0.62), new THREE.MeshStandardMaterial({ color: hero ? '#0e7490' : '#b46949', roughness: 0.82 }));
+      runner.position.set(0, 0.45, 0.56); g.add(runner);
+      [-0.40, 0.40].forEach((px) => {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: '#fafaf9', roughness: 0.85 }));
+        pil.position.set(px, 0.62, -0.72); g.add(pil);
+      });
+      const hb = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.08, 0.12), new THREE.MeshStandardMaterial({ color: '#5c3f2e', roughness: 0.55 }));
+      hb.position.set(0, 0.58, -1.06); g.add(hb);
+      if (hero) {
+        [-1.08, 1.08].forEach((nx) => {
+          const ns = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.52, 0.45), new THREE.MeshStandardMaterial({ color: '#5c3f2e', roughness: 0.55 }));
+          ns.position.set(nx, 0.26, -0.82); g.add(ns);
+          const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.18, 10), matBrass);
+          lBase.position.set(nx, 0.61, -0.82); g.add(lBase);
+          const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.24, 12), new THREE.MeshStandardMaterial({ color: '#ffe8b8', emissive: '#ffbb5c', emissiveIntensity: 0.85, roughness: 0.7 }));
+          shade.position.set(nx, 0.82, -0.82); g.add(shade);
+        });
+      }
+      g.position.set(x, y, z);
+      return g;
+    }
+
+    for (let fl = 1; fl <= 4; fl++) {
+      const fy = fl * DIMS.floorH + 0.29;
+      [-10.2, -3.4, 2.6, 8.8].forEach((rx) => {
+        hotelRooms.add(buildBedUnit(rx, fy, -2.5, false));
+        // Ceiling warm puck light
+        const cLight = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), new THREE.MeshBasicMaterial({ color: '#ffefc7' }));
+        cLight.position.set(rx, fy + 2.86, -1.0);
+        hotelRooms.add(cLight);
+      });
+    }
+
+    // Hero Top Guest Suite (Floor 5, x = -9.5 to +4.5, directly UNDER the pool slab!)
+    const sY = 5 * DIMS.floorH + 0.29;
+    hotelRooms.add(buildBedUnit(-3.2, sY, -3.0, true));
+    // Area rug
+    const rug = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.025, 3.2), new THREE.MeshStandardMaterial({ color: '#d6c8b4', roughness: 0.96 }));
+    rug.position.set(-3.2, sY + 0.015, -1.2);
+    hotelRooms.add(rug);
+    // Door (0.90 × 2.10m) on partition wall
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.16, 0.14), new THREE.MeshStandardMaterial({ color: '#453124', roughness: 0.6 }));
+    doorFrame.position.set(-6.74, sY + 1.08, -2.0);
+    doorFrame.rotation.y = Math.PI / 2;
+    hotelRooms.add(doorFrame);
+    const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.90, 2.10, 0.08), new THREE.MeshStandardMaterial({ color: '#7a5237', roughness: 0.55 }));
+    doorLeaf.position.set(-6.70, sY + 1.05, -2.0);
+    doorLeaf.rotation.y = Math.PI / 2;
+    hotelRooms.add(doorLeaf);
+    // Curtains flanking rear window
+    [-5.6, -0.8].forEach((cx) => {
+      const curt = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.65, 0.22), new THREE.MeshStandardMaterial({ color: '#ebe4d8', roughness: 0.92 }));
+      curt.position.set(cx, sY + 1.48, -6.2);
+      hotelRooms.add(curt);
+    });
+    // Low glass coffee table (catches droplets in Cue 6!)
+    const tblTop = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.85), matGlassRail);
+    tblTop.position.set(-3.2, sY + 0.45, 0.6);
+    hotelRooms.add(tblTop);
+    [[-0.6, -0.35], [0.6, -0.35], [-0.6, 0.35], [0.6, 0.35]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 6), matBrass);
+      leg.position.set(-3.2 + lx, sY + 0.22, 0.6 + lz);
+      hotelRooms.add(leg);
+    });
+    // Plaster ceiling panel under the pool (receives damp patches in Cue 6!)
+    const suiteCeiling = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.06, 9.6), matPlaster);
+    suiteCeiling.position.set(-3.2, 19.16, -0.6);
+    hotelRooms.add(suiteCeiling);
+
+    // Animated Damp Stain Decals on underside of suite ceiling (Cue 6)
+    const dampPatches = [];
+    const dampMatBase = new THREE.MeshBasicMaterial({ map: dampTex, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide });
+    [[-3.6, -0.4, 2.5], [-2.1, 0.8, 1.9], [-4.5, 1.3, 1.7], [-2.9, -1.6, 2.1]].forEach(([dx, dz, ds]) => {
+      const dm = dampMatBase.clone();
+      const dp = new THREE.Mesh(new THREE.PlaneGeometry(ds, ds), dm);
+      dp.rotation.x = Math.PI / 2;
+      dp.position.set(dx, 19.11, dz);
+      hotelRooms.add(dp);
+      dampPatches.push({ mesh: dp, mat: dm, baseScale: ds });
+    });
+
+    // Swelling falling droplets + floor table ripple ring (Cue 6)
+    const dropletGeo = new THREE.SphereGeometry(0.065, 12, 10);
+    const dropletMat = new THREE.MeshPhysicalMaterial({ color: '#7dd3fc', roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.92 });
+    const dampDrops = [];
+    for (let i = 0; i < 4; i++) {
+      const dm = new THREE.Mesh(dropletGeo, dropletMat);
+      dm.visible = false;
+      hotelRooms.add(dm);
+      dampDrops.push(dm);
+    }
+    const puddleRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.06, 0.14, 24),
+      new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+    );
+    puddleRing.rotation.x = -Math.PI / 2;
+    puddleRing.position.set(-3.2, sY + 0.49, 0.6);
+    hotelRooms.add(puddleRing);
+
+    // -------------------------------------------------------------------------
+    // 3L. ROOF DECK SLAB (30×16×0.25m with clean cutaway front notch) & FURNITURE
+    // -------------------------------------------------------------------------
+    const deckGroup = new THREE.Group();
+    deckGroup.name = 'roofDeck';
+    scene.add(deckGroup);
+
+    // Wrap-around deck slab leaving front-center cutaway open (z=+4.3..+8.0) so Cue 7 slab pores are unobstructed!
+    const deckBack = new THREE.Mesh(new THREE.BoxGeometry(DIMS.deckW, DIMS.deckSlabT, 12.3), matDeckStone);
+    deckBack.position.set(0, 19.325, -1.85);
+    deckBack.receiveShadow = true; deckBack.castShadow = true;
+    deckGroup.add(deckBack);
+
+    // Left deck apron extends to +8.0
+    const deckLeftF = new THREE.Mesh(new THREE.BoxGeometry(4.7, DIMS.deckSlabT, 3.7), matDeckStone);
+    deckLeftF.position.set(-12.65, 19.325, 6.15);
+    deckLeftF.receiveShadow = true;
+    deckGroup.add(deckLeftF);
+
+    // Right infinity terrace apron extends to +8.0
+    const deckRightF = new THREE.Mesh(new THREE.BoxGeometry(4.3, DIMS.deckSlabT, 3.7), matDeckStone);
+    deckRightF.position.set(12.85, 19.325, 6.15);
+    deckRightF.receiveShadow = true;
+    deckGroup.add(deckRightF);
+
+    // Glass perimeter railings (1.1m high, brushed steel posts + top rail)
+    function addGlassRailing(x1, z1, x2, z2) {
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      const ang = Math.atan2(x2 - x1, z2 - z1);
+      const g = new THREE.Group();
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(0.03, DIMS.railH - 0.12, len), matGlassRail);
+      glass.position.y = DIMS.railH / 2;
+      g.add(glass);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, len + 0.06), matSteel);
+      rail.position.y = DIMS.railH;
+      g.add(rail);
+      const posts = Math.max(2, Math.round(len / 2.6) + 1);
+      for (let i = 0; i < posts; i++) {
+        const pz = -len / 2 + (i / (posts - 1)) * len;
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, DIMS.railH, 0.06), matSteel);
+        p.position.set(0, DIMS.railH / 2, pz);
+        g.add(p);
+      }
+      g.position.set((x1 + x2) / 2, 19.45, (z1 + z2) / 2);
+      g.rotation.y = ang;
+      deckGroup.add(g);
+    }
+    addGlassRailing(-14.85, -7.85, 14.85, -7.85);
+    addGlassRailing(-14.85, -7.85, -14.85, 7.85);
+    addGlassRailing(14.85, -7.85, 14.85, 7.85);
+    addGlassRailing(-14.85, 7.85, -10.4, 7.85);
+    addGlassRailing(10.8, 7.85, 14.85, 7.85);
+
+    // Deck furniture (named group: deckFurniture)
+    const deckFurniture = new THREE.Group();
+    deckFurniture.name = 'deckFurniture';
+    scene.add(deckFurniture);
+
+    function makeLounger(x, z, rotY = 0) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.24, 1.90), new THREE.MeshStandardMaterial({ color: '#8f6948', roughness: 0.72 }));
+      base.position.y = 0.22; base.castShadow = true; g.add(base);
+      const cush = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.09, 1.25), new THREE.MeshStandardMaterial({ color: '#faf6ee', roughness: 0.88 }));
+      cush.position.set(0, 0.38, 0.28); g.add(cush);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.09, 0.65), new THREE.MeshStandardMaterial({ color: '#faf6ee', roughness: 0.88 }));
+      back.position.set(0, 0.56, -0.58); back.rotation.x = 0.52; g.add(back);
+      const towel = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.03, 0.72), new THREE.MeshStandardMaterial({ color: '#0d9488', roughness: 0.94 }));
+      towel.position.set(0, 0.435, 0.16); g.add(towel);
+      g.position.set(x, 19.45, z); g.rotation.y = rotY;
+      return g;
+    }
+    function makeUmbrella(x, z) {
+      const g = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.2, 8), new THREE.MeshStandardMaterial({ color: '#785032', roughness: 0.7 }));
+      pole.position.y = 1.1; pole.castShadow = true; g.add(pole);
+      const canopy = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.46, 8), new THREE.MeshStandardMaterial({ color: '#f8f2e6', roughness: 0.86, side: THREE.DoubleSide }));
+      canopy.position.y = 2.15; canopy.castShadow = true; g.add(canopy);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.08, 12), matConcreteDark);
+      base.position.y = 0.04; g.add(base);
+      g.position.set(x, 19.45, z);
+      return g;
+    }
+    // Left terrace loungers, umbrellas, palms
+    deckFurniture.add(makeLounger(-12.7, -2.5, Math.PI / 2));
+    deckFurniture.add(makeLounger(-12.7, -0.6, Math.PI / 2));
+    deckFurniture.add(makeLounger(-12.7, 1.3, Math.PI / 2));
+    deckFurniture.add(makeLounger(-12.7, 3.2, Math.PI / 2));
+    deckFurniture.add(makeUmbrella(-12.7, -1.55));
+    deckFurniture.add(makeUmbrella(-12.7, 2.25));
+    // Rear terrace loungers & umbrella
+    deckFurniture.add(makeLounger(-4.2, -6.2, 0));
+    deckFurniture.add(makeLounger(-2.4, -6.2, 0));
+    deckFurniture.add(makeLounger(2.4, -6.2, 0));
+    deckFurniture.add(makeUmbrella(-3.3, -6.5));
+    // Potted palms (2.5m tall!)
+    deckFurniture.add(makePalmOrTree(-13.8, 19.45, -6.5, 1.05, true));
+    deckFurniture.add(makePalmOrTree(-13.8, 19.45, 6.2, 1.02, true));
+    deckFurniture.add(makePalmOrTree(13.6, 19.45, -6.4, 1.05, true));
+    deckFurniture.add(makePalmOrTree(13.6, 19.45, 6.2, 1.00, true));
+    deckFurniture.add(makePalmOrTree(6.8, 19.45, -6.5, 0.96, true));
+    // Brushed steel pool ladder (twin 0.04m dia tubular rails entering pool!)
+    const ladder = new THREE.Group();
+    [-0.25, 0.25].forEach((lz) => {
+      const railCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-10.55, 20.98, lz),
+        new THREE.Vector3(-10.45, 21.72, lz),
+        new THREE.Vector3(-9.75, 21.72, lz),
+        new THREE.Vector3(-9.72, 19.55, lz)
+      ]);
+      ladder.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve, 18, 0.025, 8, false), matSteel));
+    });
+    for (let st = 0; st < 4; st++) {
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.50), matSteel);
+      tread.position.set(-9.72, 19.8 + st * 0.30, 0);
+      ladder.add(tread);
+    }
+    deckFurniture.add(ladder);
+
+    // -------------------------------------------------------------------------
+    // 3M. HERO POOL BASIN (20×8×1.5m), MEMBRANE, MOSAIC TILES & INFINITY EDGE
+    // -------------------------------------------------------------------------
+    const poolBasin = new THREE.Group();
+    poolBasin.name = 'poolBasin';
+    scene.add(poolBasin);
+
+    // Concrete basin floor slab (top at Y = 19.45, thickness = 0.30m!)
+    const basinFloor = new THREE.Mesh(new THREE.BoxGeometry(20.6, 0.30, 8.6), matConcrete);
+    basinFloor.position.set(0, 19.30, 0);
+    basinFloor.receiveShadow = true;
+    poolBasin.add(basinFloor);
+
+    // Basin walls (0.30m thick, rising 1.50m above deck top Y=19.45 -> Y=20.95..20.98)
+    const basinWallsGroup = new THREE.Group();
+    poolBasin.add(basinWallsGroup);
+    const wRear = new THREE.Mesh(new THREE.BoxGeometry(20.6, 1.53, 0.30), matConcrete);
+    wRear.position.set(0, 20.215, -4.15);
+    wRear.castShadow = true; wRear.receiveShadow = true;
+    basinWallsGroup.add(wRear);
+
+    const wLeft = new THREE.Mesh(new THREE.BoxGeometry(0.30, 1.53, 8.0), matConcrete);
+    wLeft.position.set(-10.15, 20.215, 0);
+    wLeft.castShadow = true; wLeft.receiveShadow = true;
+    basinWallsGroup.add(wLeft);
+
+    // Front cutaway glass-framed basin wall so 1.5m water depth + tiles + membrane + wall thickness read clearly!
+    const wFrontLow = new THREE.Mesh(new THREE.BoxGeometry(20.6, 0.28, 0.30), matConcrete);
+    wFrontLow.position.set(0, 19.59, 4.15);
+    basinWallsGroup.add(wFrontLow);
+    const wFrontLeftStub = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.53, 0.30), matConcrete);
+    wFrontLeftStub.position.set(-8.9, 20.215, 4.15);
+    basinWallsGroup.add(wFrontLeftStub);
+    const wFrontRightStub = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.53, 0.30), matConcrete);
+    wFrontRightStub.position.set(9.1, 20.215, 4.15);
+    basinWallsGroup.add(wFrontRightStub);
+    const wFrontGlass = new THREE.Mesh(new THREE.BoxGeometry(15.4, 1.25, 0.05), matCutGlass);
+    wFrontGlass.position.set(0.2, 20.355, 4.24);
+    basinWallsGroup.add(wFrontGlass);
+
+    // Stone coping rims around 3 normal sides (rear, left, partial front)
+    const copeRear = new THREE.Mesh(new THREE.BoxGeometry(20.8, 0.08, 0.42), matPoolRim);
+    copeRear.position.set(0, 21.02, -4.16);
+    basinWallsGroup.add(copeRear);
+    const copeLeft = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 8.7), matPoolRim);
+    copeLeft.position.set(-10.16, 21.02, 0);
+    basinWallsGroup.add(copeLeft);
+
+    // Waterproofing membrane layer (named group: waterproofMembrane)
+    const waterproofMembrane = new THREE.Group();
+    waterproofMembrane.name = 'waterproofMembrane';
+    scene.add(waterproofMembrane);
+
+    const memFloor = new THREE.Mesh(new THREE.BoxGeometry(19.96, 0.03, 7.96), matMembrane);
+    memFloor.position.set(0, 19.465, 0);
+    waterproofMembrane.add(memFloor);
+    const memRear = new THREE.Mesh(new THREE.BoxGeometry(19.96, 1.48, 0.03), matMembrane);
+    memRear.position.set(0, 20.20, -3.985);
+    waterproofMembrane.add(memRear);
+    const memLeft = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.48, 7.96), matMembrane);
+    memLeft.position.set(-9.985, 20.20, 0);
+    waterproofMembrane.add(memLeft);
+    const memRight = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.44, 7.96), matMembrane);
+    memRight.position.set(9.985, 20.18, 0);
+    waterproofMembrane.add(memRight);
+    // Animated rolling bitumen cylinder visible during Cue 8 unrolling!
+    const memRollDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 7.92, 16), matMembrane);
+    memRollDrum.rotation.x = Math.PI / 2;
+    memRollDrum.position.set(-9.8, 19.71, 0);
+    memRollDrum.visible = false;
+    waterproofMembrane.add(memRollDrum);
+
+    // Mosaic tiles inner shell (named group: mosaicTiles)
+    const mosaicTiles = new THREE.Group();
+    mosaicTiles.name = 'mosaicTiles';
+    scene.add(mosaicTiles);
+
+    const tileFloor = new THREE.Mesh(new THREE.BoxGeometry(19.92, 0.025, 7.92), matPoolTile);
+    tileFloor.position.set(0, 19.49, 0);
+    tileFloor.receiveShadow = true;
+    mosaicTiles.add(tileFloor);
+    const tileRear = new THREE.Mesh(new THREE.BoxGeometry(19.92, 1.46, 0.025), matPoolTile);
+    tileRear.position.set(0, 20.21, -3.96);
+    mosaicTiles.add(tileRear);
+    const tileLeft = new THREE.Mesh(new THREE.BoxGeometry(0.025, 1.46, 7.92), matPoolTile);
+    tileLeft.position.set(-9.96, 20.21, 0);
+    mosaicTiles.add(tileLeft);
+    const tileRight = new THREE.Mesh(new THREE.BoxGeometry(0.025, 1.42, 7.92), matPoolTile);
+    tileRight.position.set(9.96, 20.19, 0);
+    mosaicTiles.add(tileRight);
+
+    // Infinity edge (+X weir lowered 0.03m below normal rim!) — named group: infinityEdge
+    const infinityEdge = new THREE.Group();
+    infinityEdge.name = 'infinityEdge';
+    scene.add(infinityEdge);
+
+    const weirWall = new THREE.Mesh(new THREE.BoxGeometry(0.30, 1.47, 8.0), matConcrete);
+    weirWall.position.set(10.15, 20.185, 0); // Top at Y = 20.92m (0.03m below normal water 20.95m!)
+    infinityEdge.add(weirWall);
+    const weirCap = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 8.0), matSteel);
+    weirCap.position.set(10.15, 20.915, 0);
+    infinityEdge.add(weirCap);
+
+    // Animated falling water sheet pouring off +X lowered edge into gutter!
+    const sheetUniforms = { uTime: { value: 0.0 }, uIntensity: { value: 1.0 } };
+    const sheetShapePts = [];
+    for (let i = 0; i <= 14; i++) {
+      const f = i / 14;
+      const sx = 10.15 + f * 0.34;
+      const sy = 20.94 - f * f * 0.56;
+      sheetShapePts.push(new THREE.Vector3(sx, sy, 0));
+    }
+    const sheetGeo = new THREE.PlaneGeometry(7.92, 0.65, 16, 16);
+    const posAttr = sheetGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const v = (posAttr.getY(i) + 0.325) / 0.65; // 1 = top crest, 0 = bottom in gutter
+      const f = 1.0 - v;
+      const wx = 10.22 + f * 0.28;
+      const wy = 20.94 - f * f * 0.52;
+      const wz = posAttr.getX(i);
+      posAttr.setXYZ(i, wx, wy, wz);
+    }
+    sheetGeo.computeVertexNormals();
+    const sheetMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      uniforms: sheetUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform float uIntensity;
+        void main() {
+          float streak = sin(vUv.x * 58.0) * 0.5 + 0.5;
+          float fall = fract(vUv.y * 2.5 + uTime * 2.6 + streak * 0.2);
+          float foam = smoothstep(0.65, 0.98, fall) * 0.5 + (1.0 - vUv.y) * 0.38;
+          vec3 col = mix(vec3(0.06, 0.68, 0.86), vec3(0.88, 0.98, 1.0), foam);
+          gl_FragColor = vec4(col, (0.58 + foam * 0.35) * uIntensity);
+        }
+      `
+    });
+    const fallingSheet = new THREE.Mesh(sheetGeo, sheetMat);
+    infinityEdge.add(fallingSheet);
+
+    // Spray foam droplets along infinity gutter crest
+    const sprayCount = 90;
+    const sprayInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.04, 6, 6), new THREE.MeshBasicMaterial({ color: '#e0f7ff', transparent: true, opacity: 0.78 }), sprayCount);
+    const spraySeeds = Array.from({ length: sprayCount }, () => [rand(), rand() * 7.8 - 3.9, 0.6 + rand() * 0.9]);
+    infinityEdge.add(sprayInst);
+
+    // Overflow gutter (0.40m wide × 0.50m deep behind infinity edge) — named group: overflowGutter
+    const overflowGutter = new THREE.Group();
+    overflowGutter.name = 'overflowGutter';
+    scene.add(overflowGutter);
+
+    const gFloor = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.12, 8.6), matConcreteDark);
+    gFloor.position.set(10.50, 20.36, 0);
+    overflowGutter.add(gFloor);
+    const gOuter = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.52, 8.6), matConcreteDark);
+    gOuter.position.set(10.74, 20.66, 0);
+    overflowGutter.add(gOuter);
+    const gWater = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 7.98), new THREE.MeshStandardMaterial({ color: '#0ea5e9', transparent: true, opacity: 0.76, roughness: 0.12 }));
+    gWater.position.set(10.50, 20.49, 0);
+    overflowGutter.add(gWater);
+    // Perforated brushed steel grate strips along rim
+    for (let gr = -3.7; gr <= 3.7; gr += 0.35) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.025, 0.10), matSteel);
+      slat.position.set(10.50, 20.82, gr);
+      overflowGutter.add(slat);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3N. TRANSLUCENT TURQUOISE WATER VOLUME, CAUSTICS & 1m³ GRID
+    // -------------------------------------------------------------------------
+    const waterVolume = new THREE.Group();
+    waterVolume.name = 'waterVolume';
+    scene.add(waterVolume);
+
+    const waterUniforms = {
+      uTime: { value: 0.0 },
+      uWaveAmp: { value: 0.03 }
+    };
+    // Animated caustic water top surface
+    const wTopGeo = new THREE.PlaneGeometry(19.90, 7.90, 48, 22);
+    wTopGeo.rotateX(-Math.PI / 2);
+    const wTopMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: waterUniforms,
+      vertexShader: `
+        uniform float uTime;
+        uniform float uWaveAmp;
+        varying vec2 vUv;
+        varying float vH;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          float w = sin(p.x * 1.15 - uTime * 2.2) * 0.55
+                  + cos(p.z * 1.85 + uTime * 1.7) * 0.35
+                  + sin((p.x + p.z) * 2.6 - uTime * 3.1) * 0.18;
+          p.y += w * uWaveAmp;
+          vH = w;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        varying float vH;
+        float caust(vec2 uv) {
+          float a = sin(uv.x * 18.0 + uTime * 1.4) * cos(uv.y * 16.0 - uTime * 1.1);
+          float b = sin(uv.x * 11.0 - uv.y * 14.0 + uTime * 1.9);
+          return pow(clamp(0.5 + 0.5 * (a + b) * 0.5, 0.0, 1.0), 4.0);
+        }
+        void main() {
+          float c = caust(vUv * 1.8) + 0.55 * caust(vUv * 3.2 + 0.3);
+          vec3 deep = vec3(0.02, 0.50, 0.72);
+          vec3 bright = vec3(0.28, 0.90, 0.98);
+          vec3 glint = vec3(0.95, 0.99, 1.0);
+          vec3 col = mix(deep, bright, 0.45 + vH * 0.25);
+          col = mix(col, glint, clamp(c * 0.52, 0.0, 0.75));
+          // Edge white foam along right infinity crest
+          float crest = smoothstep(0.94, 0.995, vUv.x);
+          col = mix(col, vec3(0.92, 0.99, 1.0), crest * 0.55);
+          gl_FragColor = vec4(col, 0.66 + crest * 0.22);
+        }
+      `
+    });
+    const waterTopMesh = new THREE.Mesh(wTopGeo, wTopMat);
+    waterTopMesh.position.set(0, 20.95, 0);
+    waterVolume.add(waterTopMesh);
+
+    // Side & body volume box with hydrostatic depth shading
+    const wBodyGeo = new THREE.BoxGeometry(19.90, 1.46, 7.90);
+    const wBodyMat = new THREE.MeshPhysicalMaterial({
+      color: '#06b6d4',
+      transparent: true,
+      opacity: 0.36,
+      roughness: 0.08,
+      metalness: 0.05,
+      depthWrite: false
+    });
+    const waterBodyMesh = new THREE.Mesh(wBodyGeo, wBodyMat);
+    waterBodyMesh.position.set(0, 20.22, 0);
+    waterVolume.add(waterBodyMesh);
+
+    // Animated floor caustic shimmer sheet right over mosaic tiles
+    const causticFloorMat = new THREE.ShaderMaterial({
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      uniforms: waterUniforms,
+      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime; varying vec2 vUv;
+        void main(){
+          float a = sin(vUv.x * 38.0 + uTime * 2.0) * sin(vUv.y * 20.0 - uTime * 1.5);
+          float b = cos((vUv.x + vUv.y) * 28.0 + uTime * 2.4);
+          float c = pow(clamp(0.5 + 0.5 * (a * 0.6 + b * 0.4), 0.0, 1.0), 6.0);
+          gl_FragColor = vec4(vec3(0.45, 0.95, 1.0) * c * 0.52, c * 0.65);
+        }
+      `
+    });
+    const causticFloor = new THREE.Mesh(new THREE.PlaneGeometry(19.8, 7.8), causticFloorMat);
+    causticFloor.rotation.x = -Math.PI / 2;
+    causticFloor.position.set(0, 19.52, 0);
+    waterVolume.add(causticFloor);
+
+    // Subtle rising bubbles inside pool volume
+    const bubbleCount = 70;
+    const bubbleInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 6, 6), new THREE.MeshBasicMaterial({ color: '#e0faff', transparent: true, opacity: 0.65 }), bubbleCount);
+    const bubbleSeeds = Array.from({ length: bubbleCount }, () => [rand() * 19.0 - 9.5, rand(), rand() * 7.2 - 3.6]);
+    waterVolume.add(bubbleInst);
+
+    // Cue 2: glowing 1m³ cubic-meter grid cage inside pool water!
+    const cubeGridGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
+    const cubeGridMat = new THREE.LineBasicMaterial({ color: '#fde68a', transparent: true, opacity: 0.0 });
+    const meterGridGroup = new THREE.Group();
+    for (let x = -9.5; x <= 9.5; x += 2.0) {
+      for (let z = -3.5; z <= 3.5; z += 2.0) {
+        const seg = new THREE.LineSegments(cubeGridGeo, cubeGridMat);
+        seg.scale.set(1.96, 1.0, 1.96);
+        seg.position.set(x, 20.0, z);
+        meterGridGroup.add(seg);
+      }
+    }
+    waterVolume.add(meterGridGroup);
+
+    // -------------------------------------------------------------------------
+    // 3O. PLANT ROOM (FLOOR 5 RIGHT BAY): BALANCE TANK, STRAINER, PUMP, SAND FILTER, CHLORINE
+    // -------------------------------------------------------------------------
+    const balanceTank = new THREE.Group();
+    balanceTank.name = 'balanceTank';
+    scene.add(balanceTank);
+
+    const btX = 10.6, btZ = -0.2, btY = 16.25;
+    // 4.0 × 2.0 × 2.0m tank oriented along Z (2.0 wide in X, 4.0 long in Z!) OR along X rotated cleanly:
+    // Plant room compact width (X = +5.6 to +12.6m) fits 9:16 frame nicely:
+    // Balance tank 2.0m (X) × 2.0m (Y) × 4.0m (Z) at x=+10.6, z=-1.2 -> TRUE 4×2×2m volume!
+    const btFloor = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.14, 4.16), matConcreteDark);
+    btFloor.position.set(btX, btY + 0.07, -1.2);
+    balanceTank.add(btFloor);
+    const btBack = new THREE.Mesh(new THREE.BoxGeometry(2.16, 2.0, 0.14), matConcreteDark);
+    btBack.position.set(btX, btY + 1.0, -3.22);
+    balanceTank.add(btBack);
+    const btSideR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.0, 4.16), matConcreteDark);
+    btSideR.position.set(btX + 1.01, btY + 1.0, -1.2);
+    balanceTank.add(btSideR);
+    const btSideL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.0, 4.16), matConcreteDark);
+    btSideL.position.set(btX - 1.01, btY + 1.0, -1.2);
+    balanceTank.add(btSideL);
+    const btGlassF = new THREE.Mesh(new THREE.BoxGeometry(1.90, 1.90, 0.05), matCutGlass);
+    btGlassF.position.set(btX, btY + 1.04, 0.84);
+    balanceTank.add(btGlassF);
+    const btWater = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.25, 3.88), new THREE.MeshPhysicalMaterial({ color: '#0ea5e9', transparent: true, opacity: 0.62, roughness: 0.1, depthWrite: false }));
+    btWater.position.set(btX, btY + 0.77, -1.2);
+    balanceTank.add(btWater);
+
+    // Concrete equipment plinth slab
+    const eqPlinth = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.18, 2.6), matConcreteDark);
+    eqPlinth.position.set(7.4, 16.34, 0.2);
+    scene.add(eqPlinth);
+
+    // Strainer basket housing (0.35m dia × 0.45m tall, clear top lid catching leaves & hair!)
+    const strainerBasket = new THREE.Group();
+    strainerBasket.name = 'strainerBasket';
+    scene.add(strainerBasket);
+    const strPos = new THREE.Vector3(9.05, 16.68, 0.2);
+    const strBody = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.165, 0.44, 16), matCutGlass);
+    strBody.position.copy(strPos); strainerBasket.add(strBody);
+    const strMeshBasket = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.125, 0.36, 12, 1, true), new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.8, roughness: 0.3, wireframe: true }));
+    strMeshBasket.position.copy(strPos); strainerBasket.add(strMeshBasket);
+    const strLid = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 16), matPvcGrey);
+    strLid.position.set(strPos.x, strPos.y + 0.24, strPos.z); strainerBasket.add(strLid);
+    // Trapped green leaves inside strainer basket
+    const leafDebris = [];
+    const leafDebMat = new THREE.MeshStandardMaterial({ color: '#65a30d', roughness: 0.7, side: THREE.DoubleSide });
+    for (let l = 0; l < 10; l++) {
+      const lm = new THREE.Mesh(new THREE.CircleGeometry(0.045, 5), leafDebMat);
+      lm.scale.set(1.6, 0.7, 1.0);
+      lm.position.set(strPos.x + (rand() - 0.5) * 0.16, strPos.y + (rand() - 0.5) * 0.22, strPos.z + (rand() - 0.5) * 0.16);
+      lm.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+      strainerBasket.add(lm);
+      leafDebris.push(lm);
+    }
+
+    // Centrifugal booster pump (0.80m long!)
+    const pump = new THREE.Group();
+    pump.name = 'pump';
+    scene.add(pump);
+    const pPos = new THREE.Vector3(8.22, 16.68, 0.2);
+    const pVolute = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.26, 18), matPvcBlue);
+    pVolute.rotation.z = Math.PI / 2; pVolute.position.set(pPos.x + 0.26, pPos.y, pPos.z); pump.add(pVolute);
+    const pMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.50, 18), new THREE.MeshStandardMaterial({ color: '#1e3a5f', metalness: 0.65, roughness: 0.35 }));
+    pMotor.rotation.z = Math.PI / 2; pMotor.position.set(pPos.x - 0.14, pPos.y, pPos.z); pump.add(pMotor);
+    // Motor cooling fins
+    for (let f = 0; f < 6; f++) {
+      const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.025, 16), matSteel);
+      fin.rotation.z = Math.PI / 2; fin.position.set(pPos.x - 0.32 + f * 0.07, pPos.y, pPos.z); pump.add(fin);
+    }
+    const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 0.34), matPvcGrey);
+    pBase.position.set(pPos.x, pPos.y - 0.20, pPos.z); pump.add(pBase);
+    const pSpinRing = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.06), matValveRed);
+    pSpinRing.position.set(pPos.x - 0.41, pPos.y, pPos.z); pump.add(pSpinRing);
+
+    // Cutaway Sand Filter Tank (1.20m dia × 1.60m tall!)
+    const sandFilterTank = new THREE.Group();
+    sandFilterTank.name = 'sandFilterTank';
+    scene.add(sandFilterTank);
+    const sfPos = new THREE.Vector3(6.95, 17.24, 0.1);
+    const sfShellMat = new THREE.MeshStandardMaterial({ color: '#1d4ed8', roughness: 0.34, metalness: 0.22, side: THREE.DoubleSide });
+    // Rear 220° cutaway fiberglass tank shell
+    const sfBody = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.60, 1.24, 24, 1, true, Math.PI * 0.36, Math.PI * 1.28), sfShellMat);
+    sfBody.position.copy(sfPos); sandFilterTank.add(sfBody);
+    const sfDome = new THREE.Mesh(new THREE.SphereGeometry(0.60, 24, 12, Math.PI * 0.36, Math.PI * 1.28, 0, Math.PI * 0.5), sfShellMat);
+    sfDome.position.set(sfPos.x, sfPos.y + 0.60, sfPos.z); sandFilterTank.add(sfDome);
+    const sfBase = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.18, 24), matPvcGrey);
+    sfBase.position.set(sfPos.x, sfPos.y - 0.71, sfPos.z); sandFilterTank.add(sfBase);
+    // Clear cutaway front glass panel
+    const sfWin = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 1.20), matCutGlass);
+    sfWin.position.set(sfPos.x, sfPos.y, sfPos.z + 0.42); sandFilterTank.add(sfWin);
+    // Internal quartz sand bed + coarse gravel underdrain layer!
+    const sandLayer = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.62, 20), new THREE.MeshStandardMaterial({ color: '#d4b483', roughness: 0.96, normalMap: concMaps.normalMap }));
+    sandLayer.position.set(sfPos.x, sfPos.y - 0.10, sfPos.z); sandFilterTank.add(sandLayer);
+    const gravelLayer = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.24, 20), new THREE.MeshStandardMaterial({ color: '#6b7280', roughness: 0.98 }));
+    gravelLayer.position.set(sfPos.x, sfPos.y - 0.52, sfPos.z); sandFilterTank.add(gravelLayer);
+    // Standpipe + lateral hub inside sand bed
+    const standpipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.38, 10), matSteel);
+    standpipe.position.set(sfPos.x, sfPos.y + 0.06, sfPos.z); sandFilterTank.add(standpipe);
+    // Backwash dirt/sediment particles inside upper chamber of sand filter
+    const dirtCount = 55;
+    const dirtInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.026, 6, 6), new THREE.MeshBasicMaterial({ color: '#854d0e' }), dirtCount);
+    const dirtSeeds = Array.from({ length: dirtCount }, () => [rand() * Math.PI * 2, rand() * 0.48, rand()]);
+    sandFilterTank.add(dirtInst);
+    // Pressure gauge on top of sand filter
+    const gaugeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 16), matBrass);
+    gaugeBody.rotation.x = Math.PI / 2;
+    gaugeBody.position.set(sfPos.x + 0.48, sfPos.y + 0.92, sfPos.z + 0.18);
+    sandFilterTank.add(gaugeBody);
+    const gaugeDial = new THREE.Mesh(new THREE.CircleGeometry(0.095, 20), new THREE.MeshBasicMaterial({ map: gaugeTex }));
+    gaugeDial.position.set(sfPos.x + 0.48, sfPos.y + 0.92, sfPos.z + 0.215);
+    sandFilterTank.add(gaugeDial);
+    const gaugeNeedle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.075, 0.01), new THREE.MeshBasicMaterial({ color: '#dc2626' }));
+    gaugeNeedle.geometry.translate(0, 0.03, 0);
+    gaugeNeedle.position.set(sfPos.x + 0.48, sfPos.y + 0.92, sfPos.z + 0.222);
+    sandFilterTank.add(gaugeNeedle);
+
+    // Multiport 6-way Valve & Valves (named group: valves)
+    const valves = new THREE.Group();
+    valves.name = 'valves';
+    scene.add(valves);
+    const mpValve = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.19, 0.24, 16), matPvcGrey);
+    mpValve.position.set(sfPos.x, sfPos.y + 0.92, sfPos.z); valves.add(mpValve);
+    const mpHandle = new THREE.Group();
+    mpHandle.position.set(sfPos.x, sfPos.y + 1.07, sfPos.z);
+    const mpArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.07), matValveRed);
+    mpArm.position.x = 0.13; mpHandle.add(mpArm);
+    valves.add(mpHandle);
+    // Gate valve handwheels
+    [[9.48, 16.68, 0.2], [7.62, 16.68, 0.2]].forEach(([vx, vy, vz]) => {
+      const vw = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 8, 14), matValveRed);
+      vw.position.set(vx, vy + 0.18, vz); valves.add(vw);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.18, 6), matBrass);
+      stem.position.set(vx, vy + 0.09, vz); valves.add(stem);
+    });
+
+    // Chlorine dosing tank (0.60m dia × 0.90m tall!) + dosing pump
+    const chlorineTank = new THREE.Group();
+    chlorineTank.name = 'chlorineTank';
+    scene.add(chlorineTank);
+    const chPos = new THREE.Vector3(5.85, 16.88, 0.35);
+    const chBody = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.90, 18), new THREE.MeshPhysicalMaterial({ color: '#bae6fd', transparent: true, opacity: 0.44, roughness: 0.22, depthWrite: false }));
+    chBody.position.copy(chPos); chlorineTank.add(chBody);
+    const chLiq = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.62, 18), new THREE.MeshStandardMaterial({ color: '#34d399', emissive: '#10b981', emissiveIntensity: 0.42, transparent: true, opacity: 0.78 }));
+    chLiq.position.set(chPos.x, chPos.y - 0.12, chPos.z); chlorineTank.add(chLiq);
+    const chCap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 12), matValveRed);
+    chCap.position.set(chPos.x, chPos.y + 0.48, chPos.z); chlorineTank.add(chCap);
+    // Wall-mounted peristaltic dosing pump box
+    const doseBox = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.32, 0.18), new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.4 }));
+    doseBox.position.set(chPos.x, chPos.y + 0.85, chPos.z - 0.25); chlorineTank.add(doseBox);
+    const doseLed = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), new THREE.MeshBasicMaterial({ color: '#4ade80' }));
+    doseLed.position.set(chPos.x + 0.07, chPos.y + 0.92, chPos.z - 0.15); chlorineTank.add(doseLed);
+    // Dosing drop pulses traveling to return line
+    const dosePulse = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE.MeshBasicMaterial({ color: '#4ade80' }));
+    chlorineTank.add(dosePulse);
+
+    // -------------------------------------------------------------------------
+    // 3P. PIPING LOOP (0.15m DIA!), RETURN FLOW & BACKWASH WASTE
+    // -------------------------------------------------------------------------
+    const pipes = new THREE.Group();
+    pipes.name = 'pipes';
+    scene.add(pipes);
+
+    function addPipeRun(pts, mat, radius = 0.075) {
+      const c = new THREE.CatmullRomCurve3(pts);
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(c, 24, radius, 10, false), mat);
+      pipes.add(mesh);
+      return c;
+    }
+    const overflowPipeCurve = addPipeRun([
+      new THREE.Vector3(10.50, 20.34, 0.4),
+      new THREE.Vector3(10.50, 18.85, 0.4),
+      new THREE.Vector3(10.50, 18.10, -0.4)
+    ], matPvcBlue, 0.085);
+
+    const suctionPipeCurve = addPipeRun([
+      new THREE.Vector3(9.60, 16.68, 0.2),
+      new THREE.Vector3(9.05, 16.68, 0.2),
+      new THREE.Vector3(8.50, 16.68, 0.2)
+    ], matPvcBlue, 0.075);
+
+    const pumpToFilterCurve = addPipeRun([
+      new THREE.Vector3(8.22, 16.86, 0.2),
+      new THREE.Vector3(8.22, 18.16, 0.2),
+      new THREE.Vector3(7.14, 18.16, 0.1)
+    ], matPvcBlue, 0.075);
+
+    const returnRiserCurve = addPipeRun([
+      new THREE.Vector3(6.76, 18.16, 0.1),
+      new THREE.Vector3(5.85, 18.16, 0.1),
+      new THREE.Vector3(5.85, 19.45, -1.2),
+      new THREE.Vector3(4.50, 19.50, -1.2)
+    ], new THREE.MeshStandardMaterial({ color: '#06b6d4', roughness: 0.28, metalness: 0.16 }), 0.075);
+
+    const wastePipeCurve = addPipeRun([
+      new THREE.Vector3(6.95, 18.20, -0.06),
+      new THREE.Vector3(6.95, 18.55, -0.6),
+      new THREE.Vector3(5.25, 18.55, -0.6),
+      new THREE.Vector3(5.25, 16.40, -0.6)
+    ], matPvcWaste, 0.068);
+
+    // Thin clear dosing injector tube
+    const doseTubeCurve = addPipeRun([
+      new THREE.Vector3(chPos.x, chPos.y + 0.45, chPos.z),
+      new THREE.Vector3(chPos.x, chPos.y + 0.72, chPos.z - 0.18),
+      new THREE.Vector3(chPos.x, 18.10, 0.1)
+    ], matCutGlass, 0.02);
+
+    // Animated pipe flow indicator beads (reverse on backwash!)
+    const flowBeads = [];
+    const beadGeo = new THREE.SphereGeometry(0.055, 8, 8);
+    const beadMatAqua = new THREE.MeshBasicMaterial({ color: '#67e8f9' });
+    const beadMatWaste = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
+    const addBeads = (curve, count, mat) => {
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(beadGeo, mat);
+        pipes.add(m);
+        flowBeads.push({ mesh: m, curve, off: i / count, isWaste: mat === beadMatWaste, isPump: curve === pumpToFilterCurve || curve === returnRiserCurve });
+      }
+    };
+    addBeads(overflowPipeCurve, 5, beadMatAqua);
+    addBeads(suctionPipeCurve, 3, beadMatAqua);
+    addBeads(pumpToFilterCurve, 5, beadMatAqua);
+    addBeads(returnRiserCurve, 6, beadMatAqua);
+    addBeads(wastePipeCurve, 5, beadMatWaste);
+
+    // -------------------------------------------------------------------------
+    // 3Q. 160 GHOST CARS (TRUE 4.5 × 1.8 × 1.5m!) IN 16 TIERS × 10 CARS (Cue 3)
+    // -------------------------------------------------------------------------
+    const ghostCars = new THREE.Group();
+    ghostCars.name = 'ghostCars';
+    ghostCars.visible = false;
+    scene.add(ghostCars);
+
+    // Sculpted sedan profile extruded to 1.8m width
+    const carShape = new THREE.Shape();
+    carShape.moveTo(-2.25, 0.25);
+    carShape.lineTo(2.25, 0.25);
+    carShape.lineTo(2.25, 0.72);
+    carShape.lineTo(1.15, 0.90);
+    carShape.lineTo(0.45, 1.48);
+    carShape.lineTo(-1.05, 1.48);
+    carShape.lineTo(-1.82, 0.92);
+    carShape.lineTo(-2.25, 0.78);
+    carShape.closePath();
+    const carBodyGeo = new THREE.ExtrudeGeometry(carShape, { depth: 1.72, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+    carBodyGeo.center();
+    carBodyGeo.rotateY(Math.PI / 2); // Point along Z (length 4.5m in Z, width 1.8m in X!)
+
+    const ghostCarMat = new THREE.MeshPhysicalMaterial({
+      color: '#38bdf8',
+      emissive: '#0284c7',
+      emissiveIntensity: 0.55,
+      transparent: true,
+      opacity: 0.0,
+      roughness: 0.18,
+      metalness: 0.35,
+      depthWrite: false
+    });
+    const ghostCarInst = new THREE.InstancedMesh(carBodyGeo, ghostCarMat, 160);
+    const ghostWheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.84, 10);
+    ghostWheelGeo.rotateZ(Math.PI / 2);
+    const ghostWheelMat = new THREE.MeshStandardMaterial({ color: '#0f172a', transparent: true, opacity: 0.0, roughness: 0.85, depthWrite: false });
+    const ghostWheelInst = new THREE.InstancedMesh(ghostWheelGeo, ghostWheelMat, 320);
+
+    // 5 wide (X) × 2 deep (Z) = 10 cars per tier × 16 tiers = EXACTLY 160 cars!
+    // Total rack span: X = -27.2 to -16.8 (10.4m), Z = -5.0 to +5.0 (10.0m), Y = 0 to 26.8m!
+    const carSlots = [];
+    let ci = 0, wi = 0;
+    for (let tier = 0; tier < 16; tier++) {
+      for (let rx = 0; rx < 5; rx++) {
+        for (let rz = 0; rz < 2; rz++) {
+          const cx = -26.4 + rx * 2.20;
+          const cz = -2.50 + rz * 5.00;
+          const cy = 0.78 + tier * 1.66;
+          carSlots.push({ cx, cy, cz, tier });
+          _dummy.position.set(cx, cy, cz);
+          _dummy.scale.set(1, 1, 1);
+          _dummy.rotation.set(0, 0, 0);
+          _dummy.updateMatrix();
+          ghostCarInst.setMatrixAt(ci++, _dummy.matrix);
+          [-1.35, 1.35].forEach((wz) => {
+            _dummy.position.set(cx, cy - 0.42, cz + wz);
+            _dummy.updateMatrix();
+            ghostWheelInst.setMatrixAt(wi++, _dummy.matrix);
+          });
+        }
+      }
+    }
+    ghostCarInst.instanceMatrix.needsUpdate = true;
+    ghostWheelInst.instanceMatrix.needsUpdate = true;
+    ghostCars.add(ghostCarInst, ghostWheelInst);
+
+    // Minimalist steel phantom rack frame around car stack
+    const rackMat = new THREE.LineBasicMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.0 });
+    const rackBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(11.4, 26.8, 10.2)), rackMat);
+    rackBox.position.set(-22.0, 13.4, 0.0);
+    ghostCars.add(rackBox);
+
+    // -------------------------------------------------------------------------
+    // 3R. CUE 4 CALIBRATION WEIGHT BLOCKS (200 vs 1500 kg/m²)
+    // -------------------------------------------------------------------------
+    const weightCompareGroup = new THREE.Group();
+    weightCompareGroup.name = 'weightCompare';
+    weightCompareGroup.visible = false;
+    scene.add(weightCompareGroup);
+
+    // Normal Floor 4 bay: 1 small block (200 kg/m²)
+    const wNormTex = makeWeightTex('200', 'kg / m²', '#0f766e', '#5eead4');
+    const wNormBlock = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.90, 2.2), new THREE.MeshStandardMaterial({ map: wNormTex, roughness: 0.42, metalness: 0.35 }));
+    wNormBlock.position.set(-9.6, 13.6, 0.2);
+    weightCompareGroup.add(wNormBlock);
+
+    // Pool bay slab comparison: 7.5× taller glowing stack (1500 kg/m²)
+    const wHeavyTex = makeWeightTex('1500', 'kg / m²', '#9a3412', '#fde68a');
+    const wHeavyStack = new THREE.Group();
+    for (let k = 0; k < 5; k++) {
+      const hb = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.32, 2.4), new THREE.MeshStandardMaterial({ map: wHeavyTex, emissive: '#ea580c', emissiveIntensity: 0.28, roughness: 0.38, metalness: 0.42 }));
+      hb.position.set(0, 0.66 + k * 1.34, 0);
+      wHeavyStack.add(hb);
+    }
+    wHeavyStack.position.set(0.0, 19.65, 0.0);
+    weightCompareGroup.add(wHeavyStack);
+
+    // -------------------------------------------------------------------------
+    // 3S. CUE 7 CONCRETE CAPILLARY PORE CUTAWAY SECTION (REAL 0.25m SLAB!)
+    // -------------------------------------------------------------------------
+    const poreSectionGroup = new THREE.Group();
+    poreSectionGroup.name = 'concretePores';
+    scene.add(poreSectionGroup);
+
+    // Positioned directly at front cutaway edge under pool floor (x = -1.0, y = 19.32, z = 4.25)
+    // Solid slab cover becomes Fresnel X-ray in Cue 7 to expose real curved capillary pore tubes inside!
+    const poreBox = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.26, 0.56), matSlabPoreCover);
+    poreBox.position.set(-1.0, 19.32, 4.18);
+    poreSectionGroup.add(poreBox);
+
+    // Embedded gravel aggregate pebbles inside the concrete slab thickness
+    const aggGeo = new THREE.DodecahedronGeometry(0.032, 0);
+    const aggMat = new THREE.MeshStandardMaterial({ color: '#646058', roughness: 0.92 });
+    const aggCount = 48;
+    const aggInst = new THREE.InstancedMesh(aggGeo, aggMat, aggCount);
+    for (let a = 0; a < aggCount; a++) {
+      _dummy.position.set(-1.82 + rand() * 1.64, 19.22 + rand() * 0.20, 4.02 + rand() * 0.34);
+      _dummy.scale.set(0.7 + rand() * 1.1, 0.7 + rand() * 0.9, 0.7 + rand() * 1.0);
+      _dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+      _dummy.updateMatrix();
+      aggInst.setMatrixAt(a, _dummy.matrix);
+    }
+    aggInst.instanceMatrix.needsUpdate = true;
+    poreSectionGroup.add(aggInst);
+
+    // Curved 3D capillary pore channels running top-to-bottom across the 0.25m thickness!
+    const poreSeepMeshes = [];
+    const poreBaseMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.8 });
+    const seepGlowMat = new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.92 });
+    for (let p = 0; p < 7; p++) {
+      const px = -1.68 + p * 0.23;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(px, 19.46, 4.30),
+        new THREE.Vector3(px + (rand() - 0.5) * 0.08, 19.38, 4.34),
+        new THREE.Vector3(px + (rand() - 0.5) * 0.09, 19.29, 4.36),
+        new THREE.Vector3(px + (rand() - 0.5) * 0.06, 19.19, 4.34)
+      ]);
+      poreSectionGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.011, 6, false), poreBaseMat));
+      const waterBead = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), seepGlowMat);
+      poreSectionGroup.add(waterBead);
+      poreSeepMeshes.push({ mesh: waterBead, curve, phase: p * 0.17 });
+    }
+
+    // -------------------------------------------------------------------------
+    // 3T. 3D LOAD-PATH EXPLAINER ARROWS (FLOOR-BY-FLOOR TO FOUNDATION)
+    // -------------------------------------------------------------------------
+    const loadArrowsGroup = new THREE.Group();
+    loadArrowsGroup.name = 'loadArrows';
+    scene.add(loadArrowsGroup);
+
+    const loadArrows = [];
+    [-10.0, -3.33, 3.33, 10.0].forEach((ax) => {
+      const arr = createExplainerArrow({
+        points: [
+          new THREE.Vector3(ax, 19.10, 4.88),
+          new THREE.Vector3(ax, 12.60, 4.88),
+          new THREE.Vector3(ax, 6.20, 4.88),
+          new THREE.Vector3(ax, -0.55, 4.88)
+        ],
+        color: '#f97316',
+        radius: 0.12,
+        headLength: 0.72,
+        headRadius: 0.30,
+        chevronCount: 5
+      });
+      loadArrowsGroup.add(arr);
+      loadArrows.push(arr);
+    });
+
+    // 4. DETERMINISTIC CINEMA DIRECTOR FUNCTION
+    let simTime = 0;
+    let isPlaying = true;
+    let playbackSpeed = 1.0;
+    let isExportLocked = false;
+    let manualXRay = null;
+    let latestTelemetry = { m1: 240, m2: 240, rpm: 1500, out: 1 };
+
+    const hudEl = document.getElementById('physics-hud');
+    const capBarEl = document.getElementById('caption-bar');
+    const capTextEl = document.getElementById('caption-text');
+    const wmEl = document.getElementById('watermark-pill');
+    const lblM1 = document.getElementById('lbl-m1'), phM1 = document.getElementById('ph-m1');
+    const lblM2 = document.getElementById('lbl-m2'), phM2 = document.getElementById('ph-m2');
+    const lblM3 = document.getElementById('lbl-m3'), phM3 = document.getElementById('ph-m3');
+    const lblOut = document.getElementById('lbl-out'), phOut = document.getElementById('ph-out');
+
+    function renderFormattedCaption(text) {
+      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      capTextEl.innerHTML = escaped
+        .replace(/(\b(?:240|160|200|1500|1000|20|8|1\.5)\b)/g, '<span class="cap-accent">$1</span>');
+    }
+
+    // Reusable temporaries (zero per-frame GC allocation)
+    const _camPos = new THREE.Vector3();
+    const _camLook = new THREE.Vector3();
+    const _pA = new THREE.Vector3(), _pB = new THREE.Vector3();
+    const _lA = new THREE.Vector3(), _lB = new THREE.Vector3();
+
+    const easeInOutCubic = (x) => {
+      x = THREE.MathUtils.clamp(x, 0, 1);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    function lerpShot(t, t0, t1, p0, l0, f0, p1, l1, f1) {
+      const e = easeInOutCubic((t - t0) / Math.max(0.001, t1 - t0));
+      _pA.set(p0[0], p0[1], p0[2]); _pB.set(p1[0], p1[1], p1[2]);
+      _lA.set(l0[0], l0[1], l0[2]); _lB.set(l1[0], l1[1], l1[2]);
+      _camPos.lerpVectors(_pA, _pB, e);
+      _camLook.lerpVectors(_lA, _lB, e);
+      return THREE.MathUtils.lerp(f0, f1, e);
+    }
+
+    const heroCenter = new THREE.Vector3(0, 11.2, 0);
+
+    function updateDirector(t) {
+      // Caption lookup (strictly locked narration text, no brackets)
+      let activeCap = CONTENT_DATA.captions[0]?.text || '';
+      for (let i = 0; i < CONTENT_DATA.captions.length; i++) {
+        if (t >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
+      }
+      renderFormattedCaption(activeCap);
+
+      // Update global shaders
+      skyUniforms.uTime.value = t;
+      waterUniforms.uTime.value = t;
+      sheetUniforms.uTime.value = t;
+
+      // Default resets (clean deterministic seek!)
+      skyUniforms.uDayPhase.value = 0.0;
+      skyUniforms.uSunDir.value.set(-0.62, 0.22, -0.75).normalize();
+      waterUniforms.uWaveAmp.value = 0.032;
+      basinWallsGroup.position.y = 0.0;
+      basinWallsGroup.scale.y = 1.0;
+      waterTopMesh.visible = true;
+      waterBodyMesh.visible = true;
+      waterTopMesh.position.y = 20.95;
+      waterBodyMesh.scale.y = 1.0;
+      waterBodyMesh.position.y = 20.22;
+      fallingSheet.visible = true;
+      sheetUniforms.uIntensity.value = 1.0;
+      cubeGridMat.opacity = 0.0;
+      ghostCars.visible = false;
+      weightCompareGroup.visible = false;
+      waterproofMembrane.visible = true;
+      memRollDrum.visible = false;
+      memFloor.scale.x = 1.0; memFloor.position.x = 0.0;
+      mosaicTiles.visible = true;
+      tileFloor.scale.x = 1.0; tileFloor.position.x = 0.0;
+      loadArrowsGroup.visible = false;
+      colScaleTargets.forEach((c) => c.scale.set(1.0, 1.0, 1.0));
+      bigBeamMeshes.forEach((b) => b.scale.set(1.0, 1.0, 1.0));
+      matColHighlight.emissiveIntensity = 0.0;
+      dampPatches.forEach((dp) => { dp.mat.opacity = 0.0; });
+      dampDrops.forEach((d) => { d.visible = false; });
+      puddleRing.material.opacity = 0.0;
+      mpHandle.rotation.y = 0.0;
+      gaugeNeedle.rotation.z = -0.35; // Normal operating pressure
+      let backwashActive = false;
+      let targetXRay1 = 0.0;
+      let targetXRay2 = 0.0;
+
+      // Animate infinity waterfall spray droplets
+      for (let i = 0; i < sprayCount; i++) {
+        const [ph, sz, sp] = spraySeeds[i];
+        const f = (t * sp * 1.4 + ph) % 1.0;
+        _dummy.position.set(10.22 + f * 0.34, 20.92 - f * f * 0.56, sz);
+        _dummy.scale.setScalar(0.6 + f * 0.9);
+        _dummy.rotation.set(0, 0, 0);
+        _dummy.updateMatrix();
+        sprayInst.setMatrixAt(i, _dummy.matrix);
+      }
+      sprayInst.instanceMatrix.needsUpdate = true;
+
+      // Subtle rising bubbles in pool
+      for (let i = 0; i < bubbleCount; i++) {
+        const [bx, by, bz] = bubbleSeeds[i];
+        const f = (by + t * 0.16) % 1.0;
+        _dummy.position.set(bx, 19.56 + f * 1.32, bz);
+        _dummy.scale.setScalar(0.5 + Math.sin(f * Math.PI) * 0.8);
+        _dummy.updateMatrix();
+        bubbleInst.setMatrixAt(i, _dummy.matrix);
+      }
+      bubbleInst.instanceMatrix.needsUpdate = true;
+
+      // Spin pump impeller indicator
+      pSpinRing.rotation.x = t * 14.0;
+
+      // Animate debris leaves swirling in strainer basket
+      leafDebris.forEach((lm, idx) => {
+        lm.rotation.y = t * 0.9 + idx;
+        lm.position.y = strPos.y - 0.04 + Math.sin(t * 2.1 + idx) * 0.08;
+      });
+
+      // Cue-by-Cue Choreography & Camera Direction
+      let targetFov = 58;
+      if (t < 13.6) {
+        // CUE 1: Payoff wide 3/4 cutaway (Infinity sheet + glowing load columns + golden skyline)
+        targetFov = lerpShot(t, 0.0, 13.6, [33.0, 27.5, 51.0], [0.8, 11.2, 0.0], 58, [30.5, 25.8, 46.5], [0.8, 11.5, 0.0], 56);
+        loadArrowsGroup.visible = true;
+        matColHighlight.emissiveIntensity = 0.42 + 0.16 * Math.sin(t * 3.0);
+        loadArrows.forEach((a) => a.userData.updateFlow(t, 0.55));
+        latestTelemetry = { m1: 240, m2: 240, rpm: 1500, out: 1 };
+      } else if (t < 28.2) {
+        // CUE 2: Empty roof deck -> basin walls rise mechanically -> water fills level by level + 1m³ grid
+        const p = (t - 13.6) / 14.6;
+        targetFov = lerpShot(t, 13.6, 28.2, [34.0, 32.0, 26.0], [0.6, 19.6, 0.0], 56, [30.0, 30.0, 23.0], [0.2, 20.0, 0.0], 54);
+        const wallRise = easeInOutCubic(p / 0.36);
+        basinWallsGroup.scale.y = Math.max(0.02, wallRise);
+        basinWallsGroup.position.y = (1.0 - Math.max(0.02, wallRise)) * 19.45;
+        const fill = easeInOutCubic((p - 0.30) / 0.62);
+        waterTopMesh.visible = fill > 0.01;
+        waterBodyMesh.visible = fill > 0.01;
+        waterTopMesh.position.y = 19.50 + fill * 1.45;
+        waterBodyMesh.scale.y = Math.max(0.01, fill);
+        waterBodyMesh.position.y = 19.49 + fill * 0.73;
+        fallingSheet.visible = fill > 0.94;
+        cubeGridMat.opacity = fill > 0.2 ? Math.sin(THREE.MathUtils.clamp((p - 0.35) / 0.55, 0, 1) * Math.PI) * 0.68 : 0.0;
+        latestTelemetry = { m1: Math.round(fill * 240), m2: Math.round(fill * 240), rpm: 0, out: 1 };
+      } else if (t < 38.8) {
+        // CUE 3: 160 ghost cars (true 4.5m size) fade in neat tiers beside hotel tower
+        const p = (t - 28.2) / 10.6;
+        targetFov = lerpShot(t, 28.2, 38.8, [-38.0, 24.0, 65.0], [-10.0, 12.5, 0.0], 60, [-35.5, 22.0, 60.0], [-10.5, 13.0, 0.0], 59);
+        ghostCars.visible = true;
+        const reveal = easeInOutCubic(p / 0.72);
+        ghostCarMat.opacity = reveal * 0.58;
+        ghostWheelMat.opacity = reveal * 0.78;
+        rackMat.opacity = reveal * 0.42;
+        matColHighlight.emissiveIntensity = reveal * 0.40;
+        // Tier-by-tier vertical rise reveal
+        carSlots.forEach((slot, idx) => {
+          const tAlpha = THREE.MathUtils.clamp((p * 1.15 - slot.tier / 20), 0, 1);
+          const sc = easeInOutCubic(tAlpha);
+          _dummy.position.set(slot.cx, slot.cy, slot.cz);
+          _dummy.scale.set(sc, sc, sc);
+          _dummy.rotation.set(0, 0, 0);
+          _dummy.updateMatrix();
+          ghostCarInst.setMatrixAt(idx, _dummy.matrix);
+          [-1.35, 1.35].forEach((wz, wiSub) => {
+            _dummy.position.set(slot.cx, slot.cy - 0.42, slot.cz + wz);
+            _dummy.updateMatrix();
+            ghostWheelInst.setMatrixAt(idx * 2 + wiSub, _dummy.matrix);
+          });
+        });
+        ghostCarInst.instanceMatrix.needsUpdate = true;
+        ghostWheelInst.instanceMatrix.needsUpdate = true;
+        latestTelemetry = { m1: 240, m2: 240, rpm: Math.round(reveal * 160), out: 1 };
+      } else if (t < 52.4) {
+        // CUE 4: Normal floor 200 kg/m² vs Pool slab 1500 kg/m² weight blocks stack
+        const p = (t - 38.8) / 13.6;
+        targetFov = lerpShot(t, 38.8, 52.4, [6.0, 18.0, 46.0], [-1.0, 15.8, 0.0], 58, [4.0, 17.6, 42.0], [-1.2, 16.0, 0.0], 56);
+        weightCompareGroup.visible = true;
+        const dropN = easeInOutCubic(p / 0.35);
+        wNormBlock.position.y = THREE.MathUtils.lerp(18.0, 13.52, dropN);
+        const dropH = easeInOutCubic((p - 0.32) / 0.45);
+        wHeavyStack.position.y = THREE.MathUtils.lerp(28.0, 19.65, dropH);
+        matColHighlight.emissiveIntensity = 0.25 + dropH * 0.65;
+        latestTelemetry = { m1: 200, m2: 1500, rpm: 1500, out: 2 };
+      } else if (t < 66.0) {
+        // CUE 5: Oversized beams & columns grow, concrete ghosts X-ray revealing dense rebar, load arrows travel down to footings!
+        const p = (t - 52.4) / 13.6;
+        targetFov = lerpShot(t, 52.4, 66.0, [21.0, 17.5, 44.0], [0.0, 12.0, 0.0], 56, [18.5, 10.5, 42.5], [0.0, 6.2, 0.0], 56);
+        const grow = easeInOutCubic(p / 0.42);
+        const colSc = THREE.MathUtils.lerp(0.625, 1.0, grow); // 0.50m -> 0.80m!
+        colScaleTargets.forEach((c) => c.scale.set(colSc, 1.0, colSc));
+        bigBeamMeshes.forEach((b) => b.scale.set(1.0, THREE.MathUtils.lerp(0.66, 1.0, grow), THREE.MathUtils.lerp(0.55, 1.0, grow)));
+        targetXRay1 = easeInOutCubic((p - 0.14) / 0.30) * 0.72;
+        loadArrowsGroup.visible = true;
+        matColHighlight.emissiveIntensity = 0.52;
+        loadArrows.forEach((a) => a.userData.updateFlow(t, 0.72));
+        latestTelemetry = { m1: 240, m2: 240, rpm: 1500, out: 1 };
+      } else if (t < 76.6) {
+        // CUE 6: Pool calm above, Floor 5 hotel suite ceiling below spots with damp & droplets fall!
+        const p = (t - 66.0) / 10.6;
+        targetFov = lerpShot(t, 66.0, 76.6, [-3.2, 17.5, 19.5], [-3.2, 17.6, 0.0], 56, [-3.2, 17.6, 15.8], [-3.2, 18.0, 0.0], 54);
+        waterUniforms.uWaveAmp.value = 0.012;
+        dampPatches.forEach((dp, i) => {
+          const ap = THREE.MathUtils.clamp((p - i * 0.11) / 0.52, 0, 1);
+          dp.mat.opacity = easeInOutCubic(ap) * 0.88;
+          const sc = 0.35 + easeInOutCubic(ap) * 0.85;
+          dp.mesh.scale.setScalar(sc);
+        });
+        dampDrops.forEach((d, i) => {
+          d.visible = p > 0.30;
+          const f = (t * 0.78 + i * 0.25) % 1.0;
+          d.position.set(-3.2 + (i - 1.5) * 0.18, THREE.MathUtils.lerp(19.06, sY + 0.48, f * f), 0.55);
+          d.scale.set(1.0, 1.0 + f * 0.75, 1.0);
+        });
+        puddleRing.material.opacity = p > 0.36 ? (1.0 - ((t * 1.4) % 1.0)) * 0.65 : 0.0;
+        puddleRing.scale.setScalar(0.8 + ((t * 1.4) % 1.0) * 2.2);
+        latestTelemetry = { m1: 240, m2: 240, rpm: 0, out: 3 };
+      } else if (t < 87.2) {
+        // CUE 7: Macro cutaway 3.5m from REAL 0.25m slab section showing capillary pore seepage!
+        const p = (t - 76.6) / 10.6;
+        targetFov = lerpShot(t, 76.6, 87.2, [-1.0, 19.22, 8.2], [-1.0, 19.32, 4.25], 50, [-1.0, 19.28, 7.6], [-1.0, 19.32, 4.25], 48);
+        targetXRay2 = easeInOutCubic(p / 0.30) * 0.84;
+        poreSeepMeshes.forEach((ps) => {
+          const u = THREE.MathUtils.clamp((p * 1.3 + ps.phase) % 1.0, 0, 1);
+          ps.mesh.position.copy(ps.curve.getPointAt(u));
+          ps.mesh.scale.setScalar(0.7 + Math.sin(u * Math.PI) * 0.6);
+        });
+        latestTelemetry = { m1: 240, m2: 240, rpm: 0, out: 3 };
+      } else if (t < 100.8) {
+        // CUE 8: Bituminous membrane unrolls -> mosaic tiles lay over -> full-day flood test (sun arcs across sky!) -> dry ceiling!
+        const p = (t - 87.2) / 13.6;
+        if (p < 0.72) {
+          targetFov = lerpShot(t, 87.2, 97.0, [29.5, 32.5, 25.5], [0.2, 19.8, 0.0], 56, [25.0, 29.0, 24.5], [0.0, 20.0, 0.0], 55);
+        } else {
+          // Dip slightly at end to prove hotel ceiling below stays dry!
+          targetFov = lerpShot(t, 97.0, 100.8, [25.0, 29.0, 24.5], [0.0, 20.0, 0.0], 55, [-3.0, 17.6, 17.5], [-3.0, 18.0, 0.0], 54);
+        }
+        const mRoll = easeInOutCubic(p / 0.34);
+        memRollDrum.visible = mRoll < 0.99;
+        memFloor.scale.x = Math.max(0.01, mRoll);
+        memFloor.position.x = -9.98 + memFloor.scale.x * 9.98;
+        memRollDrum.position.x = -9.98 + mRoll * 19.8;
+
+        const tLay = easeInOutCubic((p - 0.28) / 0.28);
+        mosaicTiles.visible = tLay > 0.01;
+        tileFloor.scale.x = Math.max(0.01, tLay);
+        tileFloor.position.x = -9.96 + tileFloor.scale.x * 9.96;
+
+        const flood = easeInOutCubic((p - 0.50) / 0.32);
+        waterTopMesh.visible = flood > 0.01;
+        waterBodyMesh.visible = flood > 0.01;
+        waterTopMesh.position.y = 19.50 + flood * 1.45;
+        waterBodyMesh.scale.y = Math.max(0.01, flood);
+        waterBodyMesh.position.y = 19.49 + flood * 0.73;
+        fallingSheet.visible = flood > 0.95;
+
+        // 24-hour sunlight sweep during flood test
+        const dayArc = Math.sin(THREE.MathUtils.clamp((p - 0.50) / 0.50, 0, 1) * Math.PI);
+        skyUniforms.uDayPhase.value = dayArc * 0.9;
+        skyUniforms.uSunDir.value.set(Math.cos(p * Math.PI * 2), 0.25 + dayArc * 0.6, -0.65).normalize();
+        latestTelemetry = { m1: Math.round(flood * 240), m2: Math.round(flood * 240), rpm: 0, out: 1 };
+      } else if (t < 115.4) {
+        // CUE 9: Wave push over lowered infinity edge -> gutter -> balance tank -> rim blends into golden sky!
+        const p = (t - 100.8) / 14.6;
+        if (p < 0.65) {
+          targetFov = lerpShot(t, 100.8, 110.3, [27.5, 21.5, 14.5], [10.0, 19.0, 0.0], 54, [24.0, 20.8, 12.2], [10.2, 18.8, -0.2], 52);
+        } else {
+          // Rise slightly so the infinity rim visually vanishes straight into sky horizon!
+          targetFov = lerpShot(t, 110.3, 115.4, [24.0, 20.8, 12.2], [10.2, 18.8, -0.2], 52, [4.0, 21.6, 13.0], [10.5, 21.0, -3.5], 50);
+        }
+        waterUniforms.uWaveAmp.value = 0.068;
+        sheetUniforms.uIntensity.value = 1.25;
+        latestTelemetry = { m1: 240, m2: 240, rpm: 1500, out: 1 };
+      } else if (t < 127.0) {
+        // CUE 10: Plant room cutaway — strainer basket, pump, sand filter, multiport backwash reversal, chlorine dosing!
+        const p = (t - 115.4) / 11.6;
+        targetFov = lerpShot(t, 115.4, 127.0, [8.7, 17.7, 13.8], [8.7, 17.4, 1.0], 56, [8.1, 17.6, 11.6], [8.2, 17.4, 0.5], 54);
+        backwashActive = p > 0.45 && p < 0.80;
+        mpHandle.rotation.y = backwashActive ? Math.PI * 0.65 : 0.0;
+        // Pressure gauge rises before backwash then drops cleanly after!
+        gaugeNeedle.rotation.z = p < 0.45 ? -0.35 - p * 1.4 : THREE.MathUtils.lerp(-1.0, 0.45, (p - 0.45) / 0.35);
+        doseLed.material.color.set(Math.sin(t * 14.0) > 0 ? '#4ade80' : '#065f46');
+        latestTelemetry = { m1: 240, m2: 240, rpm: backwashActive ? 2800 : 1500, out: 1 };
+      } else {
+        // CUE 11: Loop back smoothly to EXACT Cue 1 opening framing!
+        targetFov = lerpShot(t, 127.0, TOTAL_DURATION, [29.0, 26.0, 46.0], [1.0, 11.5, 0.0], 56, [33.0, 27.5, 51.0], [0.8, 11.2, 0.0], 58);
+        loadArrowsGroup.visible = true;
+        matColHighlight.emissiveIntensity = 0.42 + 0.16 * Math.sin(t * 3.0);
+        loadArrows.forEach((a) => a.userData.updateFlow(t, 0.55));
+        latestTelemetry = { m1: 240, m2: 240, rpm: 1500, out: 1 };
+      }
+
+      // Animate pipe flow beads (reverse during backwash in Cue 10!)
+      flowBeads.forEach((fb) => {
+        let u = (t * 0.55 + fb.off) % 1.0;
+        if (fb.isWaste) {
+          fb.mesh.visible = backwashActive;
+          fb.mesh.position.copy(fb.curve.getPointAt(u));
+        } else {
+          fb.mesh.visible = true;
+          if (backwashActive && fb.isPump) u = 1.0 - u;
+          fb.mesh.position.copy(fb.curve.getPointAt(u));
+        }
+      });
+
+      // Animate sand filter dirt flushing upward during backwash
+      for (let i = 0; i < dirtCount; i++) {
+        const [ang, rad, ph] = dirtSeeds[i];
+        const fy = backwashActive ? ((t * 1.15 + ph) % 1.0) : 1.0 - ((t * 0.25 + ph) % 1.0);
+        _dummy.position.set(sfPos.x + Math.cos(ang + t * (backwashActive ? 3.2 : 0.4)) * (rad * 0.92), sfPos.y + 0.16 + fy * 0.44, sfPos.z + Math.sin(ang + t * (backwashActive ? 3.2 : 0.4)) * (rad * 0.85));
+        _dummy.scale.setScalar(backwashActive ? 1.25 : 0.85);
+        _dummy.updateMatrix();
+        dirtInst.setMatrixAt(i, _dummy.matrix);
+      }
+      dirtInst.instanceMatrix.needsUpdate = true;
+
+      // Chlorine dosing pulse climbing injector tube
+      dosePulse.position.copy(doseTubeCurve.getPointAt((t * 1.35) % 1.0));
+
+      // Update optional telemetry HUD text if turned on via setOverlays({telemetry: true})
+      if (phM1) phM1.textContent = t >= 38.8 && t < 52.4 ? '200 vs 1500' : `${latestTelemetry.m1} m³`;
+      if (phM2) phM2.textContent = t >= 28.2 && t < 38.8 ? `${latestTelemetry.rpm} cars` : `${latestTelemetry.m2} t`;
+      if (phM3) phM3.textContent = backwashActive ? 'BACKWASH' : '1500 kg/m²';
+      if (phOut) {
+        phOut.textContent = latestTelemetry.out === 3 ? 'SEEPING' : (latestTelemetry.out === 2 ? 'STRESSED' : 'SEALED');
+        phOut.className = 'phys-val ' + (latestTelemetry.out === 3 ? 'crit' : (latestTelemetry.out === 2 ? 'warn' : 'ok'));
+      }
+
+      if (!controls.enabled) {
+        if (Math.abs(camera.fov - targetFov) > 0.05) {
+          camera.fov = targetFov;
+          camera.updateProjectionMatrix();
+        }
+        enforceCameraClearance(_camPos, _camLook, 2.05);
+        camera.position.copy(_camPos);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(_camLook);
+      } else {
+        controls.update();
+      }
+
+      // Pure Camera X-Ray (Director Script + Automatic Camera Proximity Penetration)
+      const camDist = camera.position.distanceTo(heroCenter);
+      const proximityXRay = THREE.MathUtils.smoothstep(DIMS.xrayTriggerRadius - camDist, 0.0, 1.35);
+      const finalLayer1XRay = manualXRay !== null ? manualXRay : Math.max(targetXRay1, proximityXRay);
+      const finalLayer2XRay = manualXRay !== null ? manualXRay * 0.85 : targetXRay2;
+      applyXRayState(finalLayer1XRay, finalLayer2XRay);
+    }
+
+    function handleResize() {
+      if (isExportLocked) return;
+      const rect = shell.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — NO BUILT-IN AUDIO)
+    const STUDIO_SANDBOX = {
+      getMetadata: () => ({
+        ...CONTENT_DATA.meta,
+        scenes: CONTENT_DATA.scenes,
+        captions: CONTENT_DATA.captions,
+        sfxCues: CONTENT_DATA.sfxCues,
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+      }),
+      getContent: () => structuredClone(CONTENT_DATA),
+      setContent(patch = {}) {
+        if (patch.meta) Object.assign(CONTENT_DATA.meta, patch.meta);
+        if (Array.isArray(patch.scenes)) CONTENT_DATA.scenes = patch.scenes;
+        if (Array.isArray(patch.captions)) {
+          CONTENT_DATA.captions = patch.captions;
+          CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+        }
+        if (Array.isArray(patch.sfxCues)) CONTENT_DATA.sfxCues = patch.sfxCues;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      getState: () => ({
+        time: simTime,
+        duration: TOTAL_DURATION,
+        isPlaying,
+        playbackSpeed,
+        orbitMode: controls.enabled,
+        telemetry: latestTelemetry
+      }),
+      play: () => { isPlaying = true; },
+      pause: () => { isPlaying = false; },
+      seek: (sec) => {
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      stepFrame: (sec) => {
+        isPlaying = false;
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      setSpeed: (spd) => { playbackSpeed = spd; },
+      setOrbit: (val) => { controls.enabled = Boolean(val); },
+      setXRay: (val) => { manualXRay = val === null ? null : THREE.MathUtils.clamp(Number(val), 0, 1); updateDirector(simTime); renderer.render(scene, camera); },
+      setAudio: () => {},
+      setOverlays(opts = {}) {
+        if (typeof opts.telemetry === 'boolean' && hudEl) hudEl.style.display = opts.telemetry ? '' : 'none';
+        if (typeof opts.captions === 'boolean' && capBarEl) capBarEl.style.display = opts.captions ? '' : 'none';
+        if (typeof opts.watermarkText === 'string' && wmEl) wmEl.textContent = opts.watermarkText;
+        if (typeof opts.watermark === 'boolean' && wmEl) wmEl.style.display = opts.watermark ? 'inline-block' : 'none';
+      },
+      setExportResolution(w = 1080, h = 1920) {
+        isExportLocked = true;
+        renderer.setPixelRatio(1);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      },
+      restorePreviewResolution() {
+        isExportLocked = false;
+        handleResize();
+      },
+      three: { THREE, scene, camera, renderer, controls, canvas }
+    };
+
+    window.STUDIO_SANDBOX = STUDIO_SANDBOX;
+    window.CONTENT_DATA = CONTENT_DATA;
+    if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {
+      __studio.registerSandbox(STUDIO_SANDBOX);
+    }
+
+    // 6. MAIN ANIMATION LOOP CONNECTED TO __studio
+    let lastNow = performance.now();
+    let lastRenderedSimTime = -1;
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+
+      const studioPlaying = typeof __studio !== 'undefined' && typeof __studio.isPlaying === 'function' ? __studio.isPlaying() : isPlaying;
+      if (typeof __studio !== 'undefined' && typeof __studio.getTime === 'function') {
+        simTime = __studio.getTime();
+      } else if (isPlaying) {
+        simTime = (simTime + dt * playbackSpeed) % TOTAL_DURATION;
+      }
+
+      if (studioPlaying || controls.enabled || simTime !== lastRenderedSimTime) {
+        lastRenderedSimTime = simTime;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
