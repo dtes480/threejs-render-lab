@@ -95,3 +95,34 @@ stucco pada fase singkat; rivulet terlihat sebagai garis biru teratur di baju;
 Mike cue5-6/12-15 tidak tampil (close-up mekanisme, sesuai aksi caption);
 grafis belum rich merata sempurna di semua cue. VO manual Damar, render manual
 Damar; agen tidak dispatch GitHub Actions, tidak upload, tidak generate VO.
+
+## Fix nol kelemahan (2026-12-21, re-audit semua cue)
+
+Re-audit 51 frame (17 cue x a/b/c) + iterasi patch -> QC full-size sampai
+QC sendiri nol kelemahan. Yang diperbaiki: kamera cue1/2 tracking dari
+belakang/samping (Mike tidak lagi tersembunyi di belakang rumah/terpotong),
+waterfall + pool foam + burung + ridge gunung jauh (langit tidak kosong),
+Mike mandi di bawah waterfall cue2 dan pose hug menggigil cue9/11 simetris,
+props bundle pipa + toolbox cue3, Mike offset dari pipa + kaki menapak,
+plafon + beam + pendant + art dinding + jendela pemandangan canvas (tidak
+lagi dollhouse/shard pohon), eksterior belakang siding/gutter/woodpile/
+rain barrel/semak/stepping stones, sandal foam ring cue4, cutaway shell
+arc dipersempit + rotasi bukaan ke kamera barat daya sehingga stem/karet/
+seat cue5-6, bola+seal cue12-14, disc keramik cue15/17 terbaca di close-up
+dengan air di dalam, heater slide-in (tidak melayang) + label/band/flue
+collar, thermometer tidak tertutup heater, wet overlay di depan (punggung
+kering cue7 benar), rivulet/jets/steam dilembutkan dan diperbesar terbaca,
+tekstur batu/rumput/brass dilembutkan, celana pendek kaki + hem, batu tepi
+path, handuk diturunkan agar tidak masuk close-up mekanisme, kamera cue10
+pull-back melengkung (kepala tidak raksasa), cue16 kamera timur.
+Caption/lirik/timing TIDAK berubah: md5 blok caption
+3f61f84d4d4c704f87c4751534fd1b28 (sama sebelum/sesudah), elevenLabsText dan
+ttsText kosong 17/17, tag SFX bracket pendek tetap di dalam caption text.
+QC: direct 51 frame `qc-nol-final/` + spot `qc-nol-final2/`, studio sandbox
+1080x1920 `studio-shots-mike-nol/` (25 shot + menu 3.1) dan verifikasi
+subset final `studio-shots-mike-nol2/` (10 shot + menu 3.1); menu 3.1 pill
+17x "VO" tanpa fitted/amber, input start 0.0..128.0 end hanya cue terakhir
+135.2. node --check modul lolos. md5 scene b743bd71e3e1cd183673c522565b4fec
+sama di lab/pkg/gemini-result. Pernyataan QC sendiri: nol kelemahan tersisa
+pada frame yang diaudit; VO manual Damar dan verifikasi nol amber final
+setelah VO masuk tetap kewajiban Damar. Tidak ada render/VO/upload oleh agen.
