@@ -29,3 +29,21 @@ Window cue (Damar 2026-12-19/20, laju VO asli ~1,05 kata/detik): window = kata/1
 | 10 | 11 | 11.6 | 115.4-127.0 |
 | 11 | 14 | 14.6 | 127.0-141.6 |
 | **Total** | **135** | **141.6** | **0.0-141.6** |
+
+## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
+Data test ElevenLabs studio #3: cue1 13 kata VO 8,1s, cue2 14 kata VO 8,3s (~1,6-1,7 kata/detik); window kata/1,0+0,6 menyisakan gap kosong 5,5s. Window baru = kata/1,6 + 0,3s jeda, bulat ke atas 0,2s. Durasi 141.6s -> 89.0s. Lirik final tidak diubah.
+
+| Cue | Kata | Window (s) | Start-End (s) |
+|---|---|---|---|
+| 1 | 13 | 8.6 | 0.0-8.6 |
+| 2 | 14 | 9.2 | 8.6-17.8 |
+| 3 | 10 | 6.6 | 17.8-24.4 |
+| 4 | 13 | 8.6 | 24.4-33.0 |
+| 5 | 13 | 8.6 | 33.0-41.6 |
+| 6 | 10 | 6.6 | 41.6-48.2 |
+| 7 | 10 | 6.6 | 48.2-54.8 |
+| 8 | 13 | 8.6 | 54.8-63.4 |
+| 9 | 14 | 9.2 | 63.4-72.6 |
+| 10 | 11 | 7.2 | 72.6-79.8 |
+| 11 | 14 | 9.2 | 79.8-89.0 |
+| Total | 135 | 89.0 | 0.0-89.0 |
