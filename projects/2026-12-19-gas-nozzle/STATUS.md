@@ -1,16 +1,32 @@
-# #1 gas-nozzle — This Nozzle Never Knows Your Tank Is Full
+# Status #1 gas-nozzle — audit alur 2026-12-20 (perintah Damar 08:11 WIB)
 
-- Build ulang v3 (Damar 2026-12-19 23:55 WIB): scene lama REJECT grafis kacau. Rasio benda 1:1 real world dalam meter: nozzle 0,28m, spout dia 0,02m, tangki motor 0,45m, motor 2,0x1,1m, pompa 1,5x0,9m, selang dia 0,025m, kanopi 5m. Cutaway via kamera dekat ke nozzle ukuran asli.
-- Durasi 147,6 detik, 11 cue, lirik 141 kata tidak berubah, caption = lirik kata per kata terverifikasi 11/11. Window kata/1.0 + 0,6s jeda mengikuti laju VO asli Damar.
-- Generate Gemini ahsiap480 Plus Helium Sangat menyeluruh, baris pertama prompt persis (send result as file .html). Sangat menyeluruh error berulang di beberapa percobaan (error/refusal), percobaan terakhir berhasil 136.998 karakter, node --check lolos.
-- QC studio sandbox 11 frame midpoint cue: cue lebar (2,3) proporsi terbaca benar, motor utuh vs pompa vs tangki bawah tanah; cue dekat mekanisme terbaca, nozzle lebih kecil dari tangki.
-- Kelemahan jujur: tangki cutaway cue dekat masih terbaca kotak amber transparan dengan outline merah, latar panel cokelat flat di cue dekat, diafragma ring merah kecil masih terlihat. Belum rich sempurna.
-- Menu 3.1: input start 0,0-136,0 end 147,6, pill VO saja tanpa fitted/amber di QC lokal; verifikasi akhir setelah VO Damar masuk.
-- VO manual Damar, render manual Damar. Agen tidak dispatch Actions, tidak upload.
+Alur WAJIB sama 100% dengan referensi Grasfam wiZcNybEcnI, beda hanya grafis buatan sendiri.
+VO + render manual oleh Damar. Agen TIDAK dispatch GitHub Actions, tidak upload, tidak generate VO.
 
-## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
-- Data test ElevenLabs langsung studio #3: cue1 13 kata VO 8,1s (window lama 13,6s, gap kosong 5,5s), cue2 14 kata VO 8,3s, laju terukur ~1,6-1,7 kata/detik. Window lama kata/1,0+0,6 terlalu panjang; animasi mengikuti konteks cue jadi tidak salah, yang salah window.
-- Durasi 147,6s -> 92,4s. Window tiap cue = kata lirik/1,6 + 0,3s jeda, bulat ke atas 0,2s (angka dihitung kata ucapannya; P-trap = 2 kata ucap). Window: [9.2, 7.8, 7.8, 7.2, 9.2, 9.2, 9.2, 7.8, 9.2, 8.6, 7.2]. Start: 0.0, 9.2, 17.0, 24.8, 32.0, 41.2, 50.4, 59.6, 67.4, 76.6, 85.2, end 92.4. Lirik final tidak diubah, caption = lirik + tag SFX bracket pendek 11/11, elevenLabsText/ttsText kosong (koreksi 07:23 tetap).
-- Timeline animasi di-warp piecewise-linear per cue mengikuti window baru (captions/scenes/sfxCues/TOTAL_DURATION konsisten, node --check modul lolos), aksi tetap sinkron konteks cue-nya.
-- QC ulang studio sandbox: frame midpoint cue 1/4/8/11 + screenshot menu 3.1 di folder produksi `studio-shots-retime16/` (readout total 01:32), input start/end 3.1 = window baru, pill VO saja tanpa fitted/amber di QC lokal; caption sinkron. Verifikasi akhir nol pill amber setelah VO Damar masuk.
-- VO manual Damar, render manual Damar. Agen tidak dispatch Actions, tidak upload.
+## Deviasi alur naskah lama (11 cue) vs referensi, per cue lama
+1. Cue1 lama: hook payoff karangan "nozzle clicks off... never knows full" di depan. Referensi membuka dengan Taka jual bensin botolan luber kena mesin panas; payoff hanya di akhir. DEVIASI urutan.
+2. Cue2 lama: botol generik, karakter Taka dan konteks jualan bensin botolan ke pembeli motor hilang.
+3. Cue3 lama: tangki bawah tanah + pompa + selang ada, tapi "dia bikin pompa bensin kecil" (Taka sebagai pembuat) hilang, terkompres.
+4. Cue4 lama: selang ngucur terus + luber ada, detail lantai ikut kebagian hilang.
+5. Cue5 lama: tuas + katup ada, detail moncong pipa besi hilang.
+6. Cue6 lama: pengunci + nengok + luber lagi terkompres jadi satu; antrean makin panjang, jari Taka pegal, dan nengok buat ngasih kembalian HILANG.
+7. Cue7 lama: "Engineers drill" mengganti Taka; lubang kecil di ujung pipa besi + saluran udara ke dalam gagang sampai karet tipis terkompres, karet tipis jadi diaphragm generik.
+8. Cue8 lama: jalan bensin disempitkan + udara kesedot ada, tapi urutan sebab (bensin lewat jadi kencang dulu) terkompres.
+9. Cue9 lama: bensin naik nutup lubang, udara tidak bisa masuk, karet ketarik gerak, pengunci lepas, katup nutup, klik — semua terkompres jadi satu kalimat; tahap udara berhenti dan karet gerak hilang eksplisit.
+10. Cue10 lama: tekan mentok muncrat + cipratan nutup lubang + klik setengah tangki ada terkompres; tindak lanjut "Taka nekennya pelan aja" HILANG.
+11. Cue11 lama: payoff ada tapi sudah dibocorkan di cue1; rumusan referensi "tidak tahu penuh apa belum, berhenti cuma karena lubang kecil ketutup bensin" terpotong.
+
+## Perbaikan
+- Naskah baru 18 cue, 217 kata, mengikuti beat referensi persis urutannya: jual botolan luber mesin panas -> pompa kecil tangki bawah tanah -> selang ngucur lantai kebagian -> gagang bertuas moncong pipa besi -> tekan ngalir lepas katup nutup -> antrean panjang jari pegal -> pengunci -> nengok kembalian luber lagi -> lubang kecil ujung pipa -> saluran udara ke karet tipis -> jalan disempitkan udara kesedot -> bensin naik nutup lubang udara berhenti -> karet ketarik pengunci lepas katup nutup klik -> tekan mentok muncrat -> cipratan nutup lubang klik setengah -> tekan pelan -> selang tidak tahu penuh/belum -> berhenti karena lubang ketutup bensin. Nama Taka -> James. Kalimat Inggris tulisan sendiri, bukan salinan/terjemahan kata per kata.
+- Durasi 92.4s -> 142.2s. Window kata/1.6 + 0.3s jeda bulat ke atas 0.2s.
+- Scene DI-REGENERATE (urutan visual lama menyimpang: payoff di depan, tanpa antrean/kembalian/tekan pelan) Gemini ahsiap480 Plus Helium Sangat menyeluruh, baris pertama prompt persis (send result as file .html), type via camofox-agent --trace, kirim selector "Kirim pesan". Hasil 107.061 karakter (unwrap html_code r'''...'''), node --check modul lolos.
+- Rasio 1:1 meter di brief: nozzle 0.28m, motor 2.0m, pompa 1.5m, tangki motor 0.45m, selang dia 0.025m, kanopi 5m. Object 3D part bernama PBR, tanpa tangan/orang (James via warung, nampan koin, antrean motor kosong).
+- Caption = lirik + tag SFX bracket pendek maks ~4 kata 18/18 terverifikasi; elevenLabsText/ttsText kosong 18/18.
+- QC studio sandbox: 18 frame midpoint cue di studio-shots-flow/ (readout 02:22), caption sinkron; menu 3.1 Lirik VO pill VO saja 18/18, input start persis window baru, end terakhir 142.2, mode caption. VO Damar belum masuk VM, verifikasi akhir nol pill amber setelah VO masuk.
+
+## Kelemahan jujur
+- Cue2 separuh bawah cutaway bawah tanah gelap nyaris kosong, tangki bawah tanah tidak terbaca jelas.
+- Cue8 nampan koin kecil dan luber ulang tidak terbaca di frame midpoint.
+- Tangki motor silinder merah kasar; volume bensin cutaway cue12-18 tampak seperti balok krem/beige, bukan cairan amber.
+- Pohon low-poly flat, latar rak botol berulang; nozzle tampak besar di close-up mekanisme (kamera dekat, tapi rasio visual terhadap tangki terasa longgar).
+- Lower-third preset diperbarui ke judul baru "The Hose Never Knows the Tank Is Full".
