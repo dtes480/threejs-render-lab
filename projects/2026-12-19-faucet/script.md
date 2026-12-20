@@ -1,55 +1,45 @@
-# Every Faucet Is Just a Hole With a Lid
-Source: Grasfam https://www.youtube.com/shorts/gRfgS4EjNyE "Isi keran ternyata kayak gini" id-orig transcript downloaded 2026-12-19. ATM beat-per-beat own English words.
-VO: digenerate MANUAL oleh Damar via ElevenLabs/Gemini dari lirik final di bawah. Agen tidak generate VO. VO tidak boleh dipercepat (atempo 1,00x); window cue mengikuti durasi VO asli.
+# Every Faucet Simply Opens and Closes a Water Hole
+Source: Grasfam https://www.youtube.com/shorts/gRfgS4EjNyE "Isi keran ternyata kayak gini" id-orig transcript downloaded 2026-12-19.
+Audit alur Damar 2026-12-20 08:11 WIB: alur WAJIB sama 100% urutannya dengan referensi, beda hanya grafis buatan sendiri. Naskah di bawah mengikuti beat referensi satu per satu dalam urutan persis (hook James jalan ke mata air -> capek bolak-balik -> pipa ke kamar mandi -> banjir sandal ngambang -> keran batang berulir kayak baut -> diputar karet nutup lubang air berhenti -> satu jalur kepala basah punggung kering -> kaleng bolong nyebar ke seluruh badan -> air gunung dingin gigi gemeletuk -> pemanas + pipa kedua keran panas/dingin -> ngatur suhu susah udang rebus/menggigil lagi -> dua pipa satu keran tuas bola bolong dijepit karet -> kiri panas kanan dingin tengah hangat -> gesekan karet tipis keran netes -> ganti dua piringan keramik bolong satu diam satu ikut tuas keramik keras -> tuas diangkat air keluar kiri panas kanan dingin -> semua keran buka tutup lubang air), kalimat Inggris tulisan sendiri, bukan salinan/terjemahan kata per kata transkrip.
+VO: digenerate MANUAL oleh Damar via ElevenLabs/Gemini dari lirik final di bawah. Agen tidak generate VO. Window cue = kata/1,6 + 0,3s jeda bulat ke atas 0,2s (koreksi Damar 2026-12-20 07:33-07:37 WIB). SFX: elevenLabsText/ttsText kosong, tag bracket pendek maks ~4 kata di dalam caption text bersama lirik.
 
-## Naskah baru — batas aman lirik VO (Damar 2026-12-19 22:33 WIB)
-Aturan: tiap cue maks 2,0 kata/detik terencana (plafon 2,2), cue ideal 10–14 kata, maks mutlak 16. Window cue = kata/2,0 + 0,4 detik jeda, dibulatkan KE ATAS ke 0,2 detik terdekat. Angka dihitung kata ucapannya. Atempo target 1,00x, maks 1,05x. Tetap 11 cue, tidak ada cue dipecah; beat/fakta kunci/mekanisme dipertahankan. Cue yang teksnya dipotong/diubah: 1, 2, 3, 5, 6, 7, 8, 9, 10, 11.
-Audit: kata total 181 -> 149, cue maks 20 -> 14 kata, durasi 74.5s -> 79.4s.
-1. Every faucet is a hole with a lid; a flooded bathroom proved it.
-2. Pipe spring water straight indoors, and it never stops. The floor becomes a pool.
-3. Screw a threaded stem tipped with rubber. Turn it down, rubber seals the hole.
-4. One stream only, though. Your head gets soaked while your back stays dry.
-5. Punch holes in a can, fit it over the outlet: stream becomes a shower.
-6. Then freezing mountain water arrives, so a heater and second pipe join in.
-7. Two taps, hot and cold: balancing them scalds you, then chills you, every time.
-8. Both pipes meet in one lever, around a hollow ball between rubber seals.
-9. Tilt left hot, right cold, center warm. Every tilt grinds the rubber thinner.
-10. Until it drips. Swap in two ceramic discs, one fixed, one turning, barely wearing.
-11. Lift, turn, warm water. Every faucet does one job: opening and closing a hole.
-
-## Retime VO asli (Damar 2026-12-19 23:30 WIB)
-Rencana 2,0 kata/detik terbukti masih terlalu cepat untuk VO manual Damar: contoh #4 cue2, 13 kata VO asli 12,4 detik (~1,05 kata/detik), dipaksa window 7s = pill amber 1,75x di menu 3.1 Lirik VO Timeline. Data VO per cue tidak ada di VM, jadi dipakai laju konservatif turunan titik data itu: window baru = kata/1,0 + 0,6 detik jeda, dibulatkan ke atas ke 0,2 detik. Lirik TIDAK dipotong lagi dan VO TIDAK dipercepat; window mengikuti VO. Durasi 79.4s -> 155.6s. Scene di-retime piecewise-linear per cue di `gemini-result-retimed.html` (backup versi 2,0 kata/detik: `gemini-result-retimed-2wps.html`). Verifikasi akhir wajib setelah VO Damar masuk: menu 3.1 nol pill amber (percepatan >1,15x), idealnya rate 1,00x tanpa fitted.
+## Naskah final audit alur (17 cue, 133.0s)
+1. Every shower meant James hiking far to a spring on the mountainside. [spring water splashing] [birds chirping] [footsteps on gravel]
+2. The water felt wonderful, yet making that trip daily wore him out. [birds chirping] [tired sigh] [footsteps slowing]
+3. So he ran a pipe from the spring into his bathroom. [pipe clanking] [water gurgling]
+4. But it flowed without stopping; the floor flooded and his sandals floated. [water rushing] [water sloshing] [splashing]
+5. He fitted a faucet containing a threaded stem, shaped like a bolt. [metal threading] [wrench clicking]
+6. Turning it drove the rubber tip downward, sealing the hole and stopping flow. [stem squeaking] [rubber squelching] [flow stopping]
+7. Yet one narrow stream soaked his head while his back stayed dry. [thin stream splashing] [droplets pattering]
+8. A perforated can over the outlet spread water across his whole body. [tin can clinking] [shower spraying] [water pattering]
+9. Next, the icy mountain water set James's teeth chattering uncontrollably. [teeth chattering] [ice crackling]
+10. He added a water heater and second pipe, creating hot and cold taps. [heater whooshing] [pipes clanking] [water bubbling]
+11. Balancing them was miserable: too hot, boiled-shrimp red; too cold, shivering again. [taps squeaking] [steam hissing] [icy splash]
+12. So both pipes joined one lever faucet, its hollow ball pinched by rubber. [pipes clunking] [ball valve clunking] [streams blending]
+13. Lever left rotated the ball toward hot; right favored cold; center felt warm. [lever clicking] [water flowing]
+14. Every shift rubbed rubber thinner until the faucet began dripping. [rubber grinding] [water dripping]
+15. He replaced it with two perforated ceramic discs: one fixed, one lever-driven, hard-wearing. [cartridge clunking] [ceramic discs sliding]
+16. Lift the lever and water flows; left is hot, right is cold. [lever lifting] [water flowing] [lever clicking]
+17. Turns out, every faucet simply opens and closes a water hole. [ceramic discs sliding] [shutoff click]
 
 ## Timing
-| Cue | Kata | Window (s) | Start–End (s) | Kata/detik |
-|---|---|---|---|---|
-| 1 | 13 | 13.6 | 0.0–13.6 | 0.96 |
-| 2 | 14 | 14.6 | 13.6–28.2 | 0.96 |
-| 3 | 14 | 14.6 | 28.2–42.8 | 0.96 |
-| 4 | 13 | 13.6 | 42.8–56.4 | 0.96 |
-| 5 | 14 | 14.6 | 56.4–71.0 | 0.96 |
-| 6 | 13 | 13.6 | 71.0–84.6 | 0.96 |
-| 7 | 14 | 14.6 | 84.6–99.2 | 0.96 |
-| 8 | 13 | 13.6 | 99.2–112.8 | 0.96 |
-| 9 | 13 | 13.6 | 112.8–126.4 | 0.96 |
-| 10 | 14 | 14.6 | 126.4–141.0 | 0.96 |
-| 11 | 14 | 14.6 | 141.0–155.6 | 0.96 |
-| Total | 149 | 155.6 | 0.0–155.6 | 0.96 |
-
-## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
-Data test ElevenLabs studio #3: cue1 13 kata VO 8,1s, cue2 14 kata VO 8,3s (~1,6-1,7 kata/detik); window kata/1,0+0,6 menyisakan gap kosong 5,5s. Window baru = kata/1,6 + 0,3s jeda, bulat ke atas 0,2s. Durasi 155.6s -> 98.2s. Lirik final tidak diubah.
-
 | Cue | Kata | Window (s) | Start-End (s) |
 |---|---|---|---|
-| 1 | 13 | 8.6 | 0.0-8.6 |
-| 2 | 14 | 9.2 | 8.6-17.8 |
-| 3 | 14 | 9.2 | 17.8-27.0 |
-| 4 | 13 | 8.6 | 27.0-35.6 |
-| 5 | 14 | 9.2 | 35.6-44.8 |
-| 6 | 13 | 8.6 | 44.8-53.4 |
-| 7 | 14 | 9.2 | 53.4-62.6 |
-| 8 | 13 | 8.6 | 62.6-71.2 |
-| 9 | 13 | 8.6 | 71.2-79.8 |
-| 10 | 14 | 9.2 | 79.8-89.0 |
-| 11 | 14 | 9.2 | 89.0-98.2 |
-| Total | 149 | 98.2 | 0.0-98.2 |
+| 1 | 12 | 7.8 | 0.0-7.8 |
+| 2 | 12 | 7.8 | 7.8-15.6 |
+| 3 | 11 | 7.2 | 15.6-22.8 |
+| 4 | 12 | 7.8 | 22.8-30.6 |
+| 5 | 12 | 7.8 | 30.6-38.4 |
+| 6 | 13 | 8.6 | 38.4-47.0 |
+| 7 | 12 | 7.8 | 47.0-54.8 |
+| 8 | 12 | 7.8 | 54.8-62.6 |
+| 9 | 10 | 6.6 | 62.6-69.2 |
+| 10 | 13 | 8.6 | 69.2-77.8 |
+| 11 | 12 | 7.8 | 77.8-85.6 |
+| 12 | 13 | 8.6 | 85.6-94.2 |
+| 13 | 13 | 8.6 | 94.2-102.8 |
+| 14 | 10 | 6.6 | 102.8-109.4 |
+| 15 | 13 | 8.6 | 109.4-118.0 |
+| 16 | 12 | 7.8 | 118.0-125.8 |
+| 17 | 11 | 7.2 | 125.8-133.0 |
+| Total | 203 | 133.0 | 0.0-133.0 |
