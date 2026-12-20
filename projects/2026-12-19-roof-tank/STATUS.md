@@ -112,3 +112,47 @@ Urutan besar lama tidak terbalik, tapi 11 cue mengompres ~25 beat referensi:
 - Tidak ada manusia di frame (narasi tidak menyiratkan orang tertentu).
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
   tidak upload, tidak generate VO.
+
+## Fix nol kelemahan #2 (2026-12-20/21, perintah Damar satu-satu teliti)
+
+Patch bedah iteratif (probe-fix1..4 + probe-fix-final), caption/lirik/timing
+TIDAK diubah: md5 blok captions sebelum = sesudah =
+`4f723516bb376aba620da96cfb7d12e6`, elevenLabsText/ttsText kosong 25/25,
+tag SFX bracket tetap di caption. Menu studio 3.1: 25 pill semua `VO`
+(nol fitted/amber pada QC lokal; verifikasi akhir tetap setelah VO Damar
+masuk). Scene md5 `dff18390e62c0d3a68c554258fd2a1ba` identik di
+`pkg/scene.html`, `gemini-result-flow.html`, dan lab
+`projects/2026-12-19-roof-tank/scene.html`. `node --check` modul lolos.
+QC final studio sandbox 25 frame midpoint 1080x1920 + menu 3.1 di
+`studio-shots-roof-fix/` (readout total 02:55), ditambah probe-fix-final
+untuk micro-patch terakhir (hills/dim1m/demo label).
+
+Kelemahan yang dihilangkan: gunung cone flat → dome hills smooth 2 lapis +
+tree line instanced + far ground; rumput noisy/band bawah → tekstur tenang,
+kamera wide lebih dekat; tanaman bola nanas → daun berstem menyebar, tanaman
+penutup pompa dipindah; cermin hitam → env map RoomEnvironment + frame +
+shine; stucco/concrete noisy → speckle/bump diturunkan; interior flat →
+stringer+railing tangga, headboard, cushion sofa, jar dapur, kettle, piring,
+botol/mat/toilet kamar mandi, pilar garden wall, hedge bertekstur; crane
+kotak kaku → lattice, truss boom, counterweight, sling ke tank, boom
+diturunkan masuk frame; riser melayang → masuk shoulder tank dan hanya
+tampil saat terhubung (cue1/6); down-pipe putus saat tower → panjang dinamis
+mengikuti outlet tank (cue8/12/13 nyambung), diameter 1:1 (main 52mm,
+branch 22mm); ground supply putus → reroute outlet tank tanah → pompa →
+keran; pompa tertutup → terbaca + badge SAME LEVEL + level line tebal;
+blackout lampu menyala → lampu+env digelapkan, moon; aliran tak terbaca →
+stream kontinu shower/keran + droplet lebih besar; gauge/ruler melayang →
+stem + stand, label ruler diperbesar; demo cue14-18 kepotong slab/noisy →
+rig dipindah di bawah slab, panel blueprint PIPE TEST RIG + label
+INLET/OUTLET, kaki stand, badge auto-fit tidak kepotong, cue17 zigzag fade
++ pipa lurus muncul; cue16 cabang tak terbaca → core biru branch + badge
+2" MAIN / 3/4" BRANCH; gelembung/vent tak terbaca → bubble oranye besar +
+badge TRAPPED AIR, vent PVC tebal + tee besar + badge OPEN VENT, puff
+diperbesar; booster melayang horizontal → vertikal inline di down-pipe,
+slide-in selesai sebelum midpoint, badge ROOF LIMIT utuh; halo cue24
+mengiris tank → ditipiskan; cue25 → semua highlight sejak awal + badge
+WEAKEST? + ring merah shower berdenyut.
+
+Hasil QC full-size sendiri (25 frame studio + probe final): nol kelemahan
+tersisa yang ditemukan. VO + render tetap manual Damar; agen tidak render,
+tidak generate VO, tidak upload. Berhenti di #2, #3 tidak disentuh.
