@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Stuck in Quicksand as the Tide Returned</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090e16;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #6da5cb;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    /* Telemetry HUD (Kept in DOM, hidden & empty per clean visual spec) */
+    #physics-hud {
+      display: none !important;
+      position: absolute;
+      top: 12%;
+      right: 6%;
+      z-index: 22;
+      pointer-events: none;
+      background: rgba(18, 25, 38, 0.72);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 7px 11px;
+      color: #f1f5f9;
+      font-size: 10.5px;
+      line-height: 1.42;
+      font-variant-numeric: tabular-nums;
+      min-width: 132px;
+      box-shadow: 0 6px 18px rgba(10, 15, 26, 0.28);
+    }
+    .phys-row { display: flex; justify-content: space-between; gap: 10px; }
+    .phys-label { color: #cbd5e1; font-weight: 500; }
+    .phys-val { font-weight: 700; color: #7dd3fc; }
+    .phys-val.ok { color: #86efac; }
+    .phys-val.warn { color: #fde68a; }
+    .phys-val.crit { color: #fca5a5; }
+
+    /* Screen Flash Overlay */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #eef6ff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    /* 3D Callout Layer (Kept in DOM, hidden & empty) */
+    #callouts-layer {
+      display: none !important;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+    .studio-callout {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.9);
+      opacity: 0;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 20px rgba(10, 15, 26, 0.28);
+      pointer-events: none;
+    }
+    .studio-callout.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .studio-callout.dark { background: rgba(20, 27, 39, 0.78); color: #f8fafc; }
+    .studio-callout.orange { background: linear-gradient(135deg, rgba(249,115,22,0.9), rgba(234,88,12,0.94)); color: #fffaf5; border-color: rgba(255,237,213,0.45); }
+    .studio-callout.xray { background: rgba(14,116,144,0.84); color: #ecfeff; border-color: rgba(103,232,249,0.5); }
+    .studio-callout.small { font-size: 9.8px; padding: 4px 10px; border-radius: 9px; }
+    .studio-check { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 5px; background: rgba(249,115,22,0.95); color: #fffaf5; font-size: 10px; font-weight: 800; line-height: 1; }
+
+    /* Subtitle, Lower-Third Title & Watermark Pill */
+    #caption-bar {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 8%;
+      z-index: 26;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    #lower-third-title {
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(15, 22, 32, 0.56);
+      border: 1px solid rgba(255, 232, 200, 0.28);
+      color: #ffefd6;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+    #caption-text {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(18, 25, 36, 0.70) 0%, rgba(12, 18, 26, 0.84) 100%);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      color: #f8fafc;
+      font-size: 12.5px;
+      line-height: 1.42;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 8px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(10, 15, 26, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-shadow: 0 1px 2px rgba(10, 14, 22, 0.40);
+    }
+    .cap-accent { color: #fde68a; font-weight: 700; }
+    .cap-sfx { color: #7dd3fc; font-weight: 600; font-style: italic; font-size: 11px; }
+
+    #watermark-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.54);
+      color: rgba(241, 245, 249, 0.88);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <canvas id="gl-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <div id="physics-hud">
+      <div class="phys-row"><span id="lbl-m1" class="phys-label"></span><span id="ph-m1" class="phys-val"></span></div>
+      <div class="phys-row"><span id="lbl-m2" class="phys-label"></span><span id="ph-m2" class="phys-val"></span></div>
+      <div class="phys-row"><span id="lbl-m3" class="phys-label"></span><span id="ph-m3" class="phys-val"></span></div>
+      <div class="phys-row"><span id="lbl-out" class="phys-label"></span><span id="ph-out" class="phys-val ok"></span></div>
+    </div>
+
+    <div id="callouts-layer"></div>
+
+    <div id="caption-bar">
+      <div id="lower-third-title">Stuck in Quicksand as the Tide Returned</div>
+      <div id="caption-text"></div>
+      <div id="watermark-pill">@wildwarningnew</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // 1. METADATA, NARRATIVE CHAPTERS, EMOTION STATE, SFX CUES & LOCKED CAPTIONS
+    const TOTAL_DURATION = 131.2;
+    const CONTENT_DATA = {
+      meta: {
+        totalDuration: TOTAL_DURATION,
+        title: 'Stuck in Quicksand as the Tide Returned',
+        watermark: '@wildwarningnew'
+      },
+      scenes: [
+        { time: 0.0,   label: '00:00 — 1. Hook: Trapped Leg Pull' },
+        { time: 9.2,   label: '00:09 — 2. Fear: Stops Waist-Deep' },
+        { time: 17.8,  label: '00:18 — 3. Cutaway: Sand Density Buoyancy' },
+        { time: 26.4,  label: '00:26 — 4. Real Danger: Incoming Tide' },
+        { time: 35.6,  label: '00:36 — 5. Panic: Kicking Both Legs' },
+        { time: 43.4,  label: '00:43 — 6. Trap: Liquefy Then Pack Tight' },
+        { time: 52.0,  label: '00:52 — 7. Force: Lifting a Car' },
+        { time: 60.6,  label: '01:01 — 8. Shouting to Empty Beach' },
+        { time: 69.2,  label: '01:09 — 9. Reset: Lean Back, Arms Wide' },
+        { time: 77.0,  label: '01:17 — 10. Physics: Weight Spreads Out' },
+        { time: 84.8,  label: '01:25 — 11. Cutaway: Slow Wiggle & Water' },
+        { time: 93.4,  label: '01:33 — 12. First Leg Free, Handspan Away' },
+        { time: 101.2, label: '01:41 — 13. Second Leg Slides Free' },
+        { time: 109.0, label: '01:49 — 14. Shuffle Flat to Firm Sand' },
+        { time: 115.6, label: '01:56 — 15. Tide Covers the Trap Spot' },
+        { time: 123.4, label: '02:03 — 16. Payoff: Slow and Gentle' }
+      ],
+      sfxCues: [
+        { time: 0.0,   sfx: '[leg straining]' },
+        { time: 0.0,   sfx: '[sand sucking]' },
+        { time: 0.0,   sfx: '[waves approaching]' },
+        { time: 9.2,   sfx: '[breath catching]' },
+        { time: 9.2,   sfx: '[sand settling]' },
+        { time: 9.2,   sfx: '[water lapping]' },
+        { time: 17.8,  sfx: '[sand shifting]' },
+        { time: 17.8,  sfx: '[body floating]' },
+        { time: 17.8,  sfx: '[gentle waves]' },
+        { time: 26.4,  sfx: '[waves rising]' },
+        { time: 26.4,  sfx: '[breath trembling]' },
+        { time: 26.4,  sfx: '[sand gripping]' },
+        { time: 35.6,  sfx: '[legs kicking]' },
+        { time: 35.6,  sfx: '[sand splashing]' },
+        { time: 35.6,  sfx: '[panicked breathing]' },
+        { time: 43.4,  sfx: '[sand liquefying]' },
+        { time: 43.4,  sfx: '[grains packing]' },
+        { time: 43.4,  sfx: '[grip tightening]' },
+        { time: 52.0,  sfx: '[muscles straining]' },
+        { time: 52.0,  sfx: '[sand creaking]' },
+        { time: 52.0,  sfx: '[heavy straining]' },
+        { time: 60.6,  sfx: '[shouting echoing]' },
+        { time: 60.6,  sfx: '[waves crashing]' },
+        { time: 60.6,  sfx: '[wind blowing]' },
+        { time: 69.2,  sfx: '[pulling stopping]' },
+        { time: 69.2,  sfx: '[body settling]' },
+        { time: 69.2,  sfx: '[slow breathing]' },
+        { time: 77.0,  sfx: '[weight spreading]' },
+        { time: 77.0,  sfx: '[sand compressing]' },
+        { time: 77.0,  sfx: '[waves lapping]' },
+        { time: 84.8,  sfx: '[legs wiggling]' },
+        { time: 84.8,  sfx: '[water seeping]' },
+        { time: 84.8,  sfx: '[grains loosening]' },
+        { time: 93.4,  sfx: '[leg releasing]' },
+        { time: 93.4,  sfx: '[sand sliding]' },
+        { time: 93.4,  sfx: '[waves close]' },
+        { time: 101.2, sfx: '[slow wiggling]' },
+        { time: 101.2, sfx: '[water trickling]' },
+        { time: 101.2, sfx: '[leg freeing]' },
+        { time: 109.0, sfx: '[body shuffling]' },
+        { time: 109.0, sfx: '[sand scraping]' },
+        { time: 109.0, sfx: '[relieved breathing]' },
+        { time: 115.6, sfx: '[waves flooding]' },
+        { time: 115.6, sfx: '[water covering]' },
+        { time: 115.6, sfx: '[foam hissing]' },
+        { time: 123.4, sfx: '[calm breathing]' },
+        { time: 123.4, sfx: '[gentle waves]' },
+        { time: 123.4, sfx: '[sand settling]' }
+      ],
+      captions: [
+        { time: 0.0,   state: 'dramatic', elevenLabsText: '', ttsText: '', text: 'James hauled at his trapped leg with everything he had as seawater kept rising. [leg straining] [sand sucking] [waves approaching]' },
+        { time: 9.2,   state: 'serious',  elevenLabsText: '', ttsText: '', text: 'He feared vanishing under it like in films, yet he sank only waist-deep. [breath catching] [sand settling] [water lapping]' },
+        { time: 17.8,  state: 'curious',  elevenLabsText: '', ttsText: '', text: 'Twice as dense as a person, this sand kept his body held up. [sand shifting] [body floating] [gentle waves]' },
+        { time: 26.4,  state: 'serious',  elevenLabsText: '', ttsText: '', text: 'The sand would not swallow him, but trapped legs could let seawater drown him. [waves rising] [breath trembling] [sand gripping]' },
+        { time: 35.6,  state: 'dramatic', elevenLabsText: '', ttsText: '', text: 'Panicking, James kicked and kicked against the grip around both buried legs. [legs kicking] [sand splashing] [panicked breathing]' },
+        { time: 43.4,  state: 'serious',  elevenLabsText: '', ttsText: '', text: 'Each kick loosened it briefly, then the sand packed denser and locked tighter. [sand liquefying] [grains packing] [grip tightening]' },
+        { time: 52.0,  state: 'dramatic', elevenLabsText: '', ttsText: '', text: 'Now freeing just one leg would take strength enough to lift a car. [muscles straining] [sand creaking] [heavy straining]' },
+        { time: 60.6,  state: 'dramatic', elevenLabsText: '', ttsText: '', text: 'Water crept nearer; James shouted for help, but the beach stood completely empty. [shouting echoing] [waves crashing] [wind blowing]' },
+        { time: 69.2,  state: 'calm',     elevenLabsText: '', ttsText: '', text: 'At last he quit pulling, leaned back, and spread both arms wide. [pulling stopping] [body settling] [slow breathing]' },
+        { time: 77.0,  state: 'calm',     elevenLabsText: '', ttsText: '', text: 'Spread out that way, his weight stopped driving him any deeper down. [weight spreading] [sand compressing] [waves lapping]' },
+        { time: 84.8,  state: 'curious',  elevenLabsText: '', ttsText: '', text: 'Then he wiggled his legs slowly; water slipped between grains and loosened everything. [legs wiggling] [water seeping] [grains loosening]' },
+        { time: 93.4,  state: 'dramatic', elevenLabsText: '', ttsText: '', text: 'One leg came free with the sea only a handspan away now. [leg releasing] [sand sliding] [waves close]' },
+        { time: 101.2, state: 'calm',     elevenLabsText: '', ttsText: '', text: 'Still he moved slowly until the other leg slid free as well. [slow wiggling] [water trickling] [leg freeing]' },
+        { time: 109.0, state: 'calm',     elevenLabsText: '', ttsText: '', text: 'Lying flat, he shuffled himself across onto firm, hard-packed sand. [body shuffling] [sand scraping] [relieved breathing]' },
+        { time: 115.6, state: 'serious',  elevenLabsText: '', ttsText: '', text: 'Moments later, seawater had completely covered the spot where he was trapped. [waves flooding] [water covering] [foam hissing]' },
+        { time: 123.4, end: 131.2, state: 'calm', elevenLabsText: '', ttsText: '', text: 'What saved James was not brute pulling, but moving slowly and gently. [calm breathing] [gentle waves] [sand settling]' }
+      ],
+      fullVoiceoverScript: ''
+    };
+    CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+
+    // 2. 1:1 REAL-WORLD METRIC DIMENSIONS (METERS)
+    const DIMS = {
+      dioramaW: 48.0,
+      dioramaD: 48.0,
+      strataH: 1.4,
+      heroW: 0.50,
+      heroH: 1.75,
+      heroD: 0.30,
+      armSpan: 1.75,
+      waistH: 0.95,
+      thighLen: 0.46,
+      shinLen: 0.43,
+      bootLen: 0.29,
+      bucketH: 0.28,
+      hutFloorH: 2.20,
+      hutDoorH: 2.00,
+      carLen: 4.40,
+      carWid: 1.80,
+      carH: 1.50,
+      wheelDia: 0.65,
+      grassH: 0.60,
+      rockMin: 0.30,
+      rockMax: 0.80,
+      handspan: 0.20,
+      wallThickness: 0.06,
+      radialAirGap: 0.02,
+      boltRadius: 0.028,
+      massKg: 76,
+      xrayTriggerRadius: 0.0
+    };
+
+    // 3. THREE.JS SETUP (FOV 42 FOR 9:16 VERTICAL CINEMA, ACES TONE MAPPING, SOFT SHADOWS)
+    const shell = document.getElementById('app-shell');
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.localClippingEnabled = false;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2('#b8cfdf', 0.0145);
+
+    const camera = new THREE.PerspectiveCamera(42, 9 / 16, 0.1, 240);
+    camera.position.set(-0.55, 1.25, 3.85);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enabled = false;
+    controls.enableDamping = true;
+
+    // 3B. 4-CHANNEL PROCEDURAL PBR GENERATOR
+    function heightCanvasToNormalAndAOTextures(heightCanvas, strength = 2.4, repeatX = 1, repeatY = 1) {
+      const w = heightCanvas.width;
+      const h = heightCanvas.height;
+      const ctx = heightCanvas.getContext('2d');
+      const src = ctx.getImageData(0, 0, w, h).data;
+
+      const normCanvas = document.createElement('canvas');
+      normCanvas.width = w;
+      normCanvas.height = h;
+      const normCtx = normCanvas.getContext('2d');
+      const normImg = normCtx.createImageData(w, h);
+
+      const aoCanvas = document.createElement('canvas');
+      aoCanvas.width = w;
+      aoCanvas.height = h;
+      const aoCtx = aoCanvas.getContext('2d');
+      const aoImg = aoCtx.createImageData(w, h);
+
+      const sample = (x, y) => {
+        const wx = (x + w) % w;
+        const wy = (y + h) % h;
+        return src[(wy * w + wx) * 4] / 255;
+      };
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = sample(x - 1, y - 1), t = sample(x, y - 1), tr = sample(x + 1, y - 1);
+          const l = sample(x - 1, y),      c = sample(x, y),     r = sample(x + 1, y);
+          const bl = sample(x - 1, y + 1), b = sample(x, y + 1), br = sample(x + 1, y + 1);
+          const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
+          const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
+          let nx = -dx * strength, ny = -dy * strength, nz = 1.0;
+          const invLen = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= invLen; ny *= invLen; nz *= invLen;
+
+          const idx = (y * w + x) * 4;
+          normImg.data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+          normImg.data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          normImg.data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          normImg.data[idx + 3] = 255;
+
+          const localAvg = (tl + t + tr + l + r + bl + b + br) / 8;
+          const aoByte = Math.round(THREE.MathUtils.clamp(1.0 - Math.max(0, localAvg - c) * 2.4, 0.42, 1.0) * 255);
+          aoImg.data[idx] = aoByte; aoImg.data[idx + 1] = aoByte; aoImg.data[idx + 2] = aoByte; aoImg.data[idx + 3] = 255;
+        }
+      }
+      normCtx.putImageData(normImg, 0, 0);
+      aoCtx.putImageData(aoImg, 0, 0);
+
+      const normalMap = new THREE.CanvasTexture(normCanvas);
+      const aoMap = new THREE.CanvasTexture(aoCanvas);
+      [normalMap, aoMap].forEach((tex) => {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+      });
+      return { normalMap, aoMap };
+    }
+
+    // 3C. X-RAY CONNECTOR HELPERS & TERRAIN HEIGHTFIELD
+    const blockerMeshes = [];
+    const layer1XRayMaterials = [];
+    const layer2XRayMaterials = [];
+
+    const clamp = THREE.MathUtils.clamp;
+    const lerp = THREE.MathUtils.lerp;
+    const smooth = (a, b, x) => {
+      const t = clamp((x - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeOut = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+
+    // Continuous 1:1 beach & cove heightfield (shared across physics, props, camera clearance & shader)
+    function getTerrainHeight(x, z) {
+      let h = 0.0;
+      const q = Math.exp(-((x / 1.55) ** 2 + (z / 1.30) ** 2));
+      h -= 0.042 * q;
+
+      // Firm packed sand spit rising on +X (x > 1.15)
+      if (x > 1.15) {
+        const ts = clamp((x - 1.15) / 1.85, 0, 1);
+        h += 0.37 * (ts * ts * (3 - 2 * ts));
+        if (x > 3.0) h += (x - 3.0) * 0.032;
+      }
+
+      // Seaward gentle dip for z < -0.95 (keeps sea open while spit x>2.2 stays dry)
+      const seaMask = clamp(1.0 - (x - 1.45) / 2.1, 0, 1);
+      if (z < -0.95) {
+        h += (z + 0.95) * 0.052 * seaMask;
+      }
+
+      // Subtle winding tidal drainage channel on left flat (-2.3..-1.2)
+      const chCenter = -2.25 + 0.38 * Math.sin(z * 0.45);
+      const ch = Math.exp(-(((x - chCenter) / 0.55) ** 2)) * smooth(-6, -0.5, z) * (1 - smooth(2.5, 5.0, z));
+      h -= 0.055 * ch;
+
+      // Coastal dune ridge sweeping along +X flank, back headland behind right cove, and rear (+Z)
+      let d1 = 0;
+      if (x > 3.8 && z > -18) {
+        const tx = Math.max(0, (x - 4.3) / 5.4);
+        d1 = 3.0 * (1 - Math.exp(-tx * tx * 1.35));
+      }
+      // Headland ridge visible in upper half of Hook & Shout shots
+      const envX = 1 / (1 + Math.exp(-(x - 0.6) * 0.52));
+      const envZ = Math.exp(-(((z + 15.8) / 5.8) ** 2));
+      const d2 = 2.45 * envX * envZ;
+
+      let d3 = 0;
+      if (z > 5.2) {
+        const tz = (z - 5.2) / 5.6;
+        d3 = 2.6 * (1 - Math.exp(-tz * tz * 1.2));
+      }
+      const dune = Math.max(d1, d2, d3);
+      const undul = (0.09 * Math.sin(x * 0.27 + z * 0.21) + 0.055 * Math.cos(x * 0.61 - z * 0.43)) * clamp(dune / 0.8 + 0.12, 0, 1);
+      return h + dune + undul;
+    }
+
+    function registerXRayMaterial(mat, layer = 1, rimHex = '#38bdf8') {
+      const uniforms = { uXRayFactor: { value: 0.0 }, uXRayRimColor: { value: new THREE.Color(rimHex) } };
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uXRayFactor = uniforms.uXRayFactor;
+        shader.uniforms.uXRayRimColor = uniforms.uXRayRimColor;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `#include <common>\nuniform float uXRayFactor;\nuniform vec3 uXRayRimColor;`)
+          .replace('#include <dithering_fragment>', `if (uXRayFactor > 0.01) { vec3 vDir = normalize(vViewPosition); float f = pow(1.0 - abs(dot(normalize(vNormal), vDir)), 2.4); gl_FragColor.rgb = mix(gl_FragColor.rgb, uXRayRimColor * (0.45 + f * 1.45), uXRayFactor * (0.35 + f * 0.65)); gl_FragColor.a = mix(gl_FragColor.a, clamp(0.08 + f * 0.62, 0.08, 0.72), uXRayFactor); }\n#include <dithering_fragment>`);
+      };
+      const entry = { mat, uniforms, baseOpacity: mat.opacity !== undefined ? mat.opacity : 1.0 };
+      if (layer === 1) layer1XRayMaterials.push(entry); else layer2XRayMaterials.push(entry);
+      return mat;
+    }
+
+    function applyXRayState(layer1Factor, layer2Factor = 0.0) {
+      const applyGroup = (list, rawF) => {
+        const f = clamp(rawF, 0, 1);
+        for (let i = 0; i < list.length; i++) {
+          const e = list[i];
+          e.uniforms.uXRayFactor.value = f;
+          e.mat.transparent = f > 0.01 || e.baseOpacity < 1.0;
+          e.mat.depthWrite = f < 0.08 && e.baseOpacity >= 0.99;
+        }
+      };
+      applyGroup(layer1XRayMaterials, layer1Factor);
+      applyGroup(layer2XRayMaterials, layer2Factor);
+    }
+
+    // Retained API helper (not instantiated — no arrows in this scene)
+    function createExplainerArrow({ points, color = '#f97316', radius = 0.024, headLength = 0.14, headRadius = 0.062, chevronCount = 4 }) {
+      const group = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3(points);
+      const totalLen = curve.getLength();
+      const shaftFraction = Math.max(0.1, (totalLen - headLength) / totalLen);
+      const shaftPts = [];
+      for (let i = 0; i <= 20; i++) shaftPts.push(curve.getPointAt((i / 20) * shaftFraction));
+      const arrowMat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.15 });
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(shaftPts), 20, radius, 12, false), arrowMat));
+      const headGeo = new THREE.ConeGeometry(headRadius, headLength, 16);
+      headGeo.translate(0, headLength * 0.5, 0);
+      headGeo.rotateX(Math.PI * 0.5);
+      const headMesh = new THREE.Mesh(headGeo, arrowMat);
+      headMesh.position.copy(curve.getPointAt(shaftFraction));
+      headMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), curve.getTangentAt(Math.min(1, shaftFraction + 0.02)).normalize());
+      group.add(headMesh);
+      group.userData.updateFlow = () => {};
+      return group;
+    }
+
+    const _raycaster = new THREE.Raycaster();
+    function enforceCameraClearance(camPos, camLook, minHeroDist = 1.65) {
+      const floorY = getTerrainHeight(camPos.x, camPos.z) + 0.42;
+      if (camPos.y < floorY) camPos.y = floorY;
+      const toCam = camPos.clone().sub(camLook);
+      const dist = toCam.length();
+      if (dist < minHeroDist && dist > 0.0001) {
+        toCam.normalize().multiplyScalar(minHeroDist);
+        camPos.copy(camLook).add(toCam);
+      }
+      if (blockerMeshes.length > 0 && dist > 0.01) {
+        const dir = toCam.clone().normalize();
+        _raycaster.set(camLook, dir);
+        _raycaster.far = dist;
+        const hits = _raycaster.intersectObjects(blockerMeshes, true);
+        if (hits.length > 0 && hits[0].distance > minHeroDist * 0.85) {
+          camPos.copy(camLook).addScaledVector(dir, hits[0].distance * 0.88);
+        }
+      }
+      return camPos;
+    }
+
+    // DETERMINISTIC PRNG
+    let _seed = 42197;
+    const rng = () => { _seed = (_seed * 16807) % 2147483647; return (_seed - 1) / 2147483646; };
+
+    // PROCEDURAL EQUIRECTANGULAR REFLECTION ENV MAP
+    function createCoastalEnvMap() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0.0, '#2e5d8d');
+      grad.addColorStop(0.32, '#73a9d2');
+      grad.addColorStop(0.49, '#f1e1c8');
+      grad.addColorStop(0.53, '#4c7585');
+      grad.addColorStop(0.75, '#595a4f');
+      grad.addColorStop(1.0, '#3a342a');
+      g.fillStyle = grad; g.fillRect(0, 0, 256, 128);
+      // Warm sun disc reflection
+      const sun = g.createRadialGradient(185, 42, 1, 185, 42, 28);
+      sun.addColorStop(0, 'rgba(255,248,225,1)');
+      sun.addColorStop(0.35, 'rgba(255,222,168,0.65)');
+      sun.addColorStop(1, 'rgba(255,220,160,0)');
+      g.fillStyle = sun; g.fillRect(150, 10, 70, 65);
+      // Soft cloud bands
+      g.fillStyle = 'rgba(255,250,242,0.38)';
+      for (let i = 0; i < 16; i++) {
+        g.beginPath(); g.ellipse(rng()*256, 22 + rng()*32, 18 + rng()*26, 3 + rng()*5, 0, 0, Math.PI*2); g.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    scene.environment = createCoastalEnvMap();
+
+    // PROCEDURAL 4-CHANNEL TEXTURES (LOW REPEAT 1-3, NO EGG-SPECKLE)
+    function makeCanvas(size = 512) {
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      return [c, c.getContext('2d')];
+    }
+
+    function createSandTextures(mode = 'wet') {
+      const S = 512;
+      const [albC, ag] = makeCanvas(S);
+      const [hC, hg] = makeCanvas(S);
+      const [rC, rg] = makeCanvas(S);
+      const aImg = ag.createImageData(S, S), hImg = hg.createImageData(S, S), rImg = rg.createImageData(S, S);
+      for (let y = 0; y < S; y++) {
+        const v = y / S;
+        for (let x = 0; x < S; x++) {
+          const u = x / S;
+          const p = (y * S + x) * 4;
+          const tau = Math.PI * 2;
+          // Smooth organic tide/wind ripple waves (strictly periodic so zero seams!)
+          const warp = 0.25 * Math.sin(u * tau * 2 + v * tau * 1) + 0.14 * Math.cos(u * tau * 3 - v * tau * 2);
+          const wave = mode === 'quicksand'
+            ? 0.5 + 0.5 * Math.sin(Math.hypot(u - 0.5, v - 0.5) * tau * 5.0 + warp * 2.2)
+            : 0.5 + 0.5 * Math.sin((v * 9.0 + warp * 1.4) * tau * (mode === 'dry' ? 0.85 : 1.0));
+          const wave2 = 0.5 + 0.5 * Math.sin((u * 3.0 + v * 5.0 + warp) * tau);
+          const grain = (Math.sin(u * tau * 29 + v * tau * 13) * 0.5 + Math.cos(u * tau * 17 - v * tau * 31) * 0.5) * 0.035;
+          const hVal = clamp(0.18 + wave * 0.58 + wave2 * 0.18 + grain, 0, 1);
+
+          let r, g, b, rough;
+          if (mode === 'wet') {
+            // Wet tidal sand: warm taupe-olive-grey with glossy puddle troughs
+            r = 126 + wave * 34 + wave2 * 12 + grain * 18;
+            g = 115 + wave * 30 + wave2 * 10 + grain * 16;
+            b = 96  + wave * 24 + wave2 * 8  + grain * 14;
+            rough = 0.16 + wave * 0.34;
+          } else if (mode === 'quicksand') {
+            // Saturated dark glistening quicksand
+            r = 82 + wave * 22 + grain * 10;
+            g = 76 + wave * 20 + grain * 9;
+            b = 64 + wave * 16 + grain * 8;
+            rough = 0.09 + wave * 0.16;
+          } else {
+            // Warm golden-buff dry/firm coastal sand
+            r = 196 + wave * 24 + wave2 * 8 + grain * 14;
+            g = 175 + wave * 22 + wave2 * 7 + grain * 12;
+            b = 136 + wave * 18 + wave2 * 5 + grain * 10;
+            rough = 0.78 + wave * 0.15;
+          }
+          aImg.data[p] = clamp(r, 0, 255); aImg.data[p+1] = clamp(g, 0, 255); aImg.data[p+2] = clamp(b, 0, 255); aImg.data[p+3] = 255;
+          const hb = Math.round(hVal * 255);
+          hImg.data[p] = hb; hImg.data[p+1] = hb; hImg.data[p+2] = hb; hImg.data[p+3] = 255;
+          const rb = Math.round(clamp(rough, 0.05, 0.98) * 255);
+          rImg.data[p] = rb; rImg.data[p+1] = rb; rImg.data[p+2] = rb; rImg.data[p+3] = 255;
+        }
+      }
+      ag.putImageData(aImg, 0, 0); hg.putImageData(hImg, 0, 0); rg.putImageData(rImg, 0, 0);
+      const rep = mode === 'quicksand' ? 1 : (mode === 'dry' ? 2.5 : 2.5);
+      const map = new THREE.CanvasTexture(albC);
+      const roughnessMap = new THREE.CanvasTexture(rC);
+      [map, roughnessMap].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; });
+      map.colorSpace = THREE.SRGBColorSpace;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hC, mode === 'dry' ? 1.8 : 2.3, rep, rep);
+      return { map, roughnessMap, normalMap, aoMap };
+    }
+
+    function createWoodPlankTextures(painted = true) {
+      const S = 512;
+      const [albC, ag] = makeCanvas(S);
+      const [hC, hg] = makeCanvas(S);
+      const planks = 10;
+      const ph = S / planks;
+      for (let i = 0; i < planks; i++) {
+        const y0 = i * ph;
+        const tone = painted ? (212 + (rng() * 24 - 12)) : (122 + (rng() * 28 - 14));
+        const warm = rng() * 14 - 7;
+        ag.fillStyle = painted
+          ? `rgb(${tone|0},${(tone-4+warm*0.3)|0},${(tone-14+warm*0.2)|0})`
+          : `rgb(${tone|0},${(tone-18)|0},${(tone-38)|0})`;
+        ag.fillRect(0, y0, S, ph);
+        hg.fillStyle = 'rgb(205,205,205)';
+        hg.fillRect(0, y0, S, ph);
+        // Grain streaks
+        for (let k = 0; k < 28; k++) {
+          const gy = y0 + rng() * ph;
+          ag.fillStyle = painted ? `rgba(110,104,92,${0.05 + rng()*0.10})` : `rgba(55,42,28,${0.08 + rng()*0.16})`;
+          ag.fillRect(0, gy, S, 1 + rng() * 2);
+          hg.fillStyle = `rgba(160,160,160,${0.2 + rng()*0.25})`;
+          hg.fillRect(0, gy, S, 1.5);
+        }
+        // Subtle chipped salt wear on painted wood
+        if (painted) {
+          for (let k = 0; k < 6; k++) {
+            ag.fillStyle = `rgba(130,118,98,${0.12 + rng()*0.16})`;
+            ag.fillRect(rng()*S, y0 + rng()*ph, 12 + rng()*38, 2 + rng()*5);
+          }
+        }
+        // Plank gap seam
+        ag.fillStyle = 'rgba(38,34,28,0.72)';
+        ag.fillRect(0, y0, S, 3);
+        hg.fillStyle = 'rgb(40,40,40)';
+        hg.fillRect(0, y0, S, 4);
+      }
+      const map = new THREE.CanvasTexture(albC);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hC, 2.8, 1, 1);
+      return { map, normalMap, aoMap };
+    }
+
+    function createStrataTexture() {
+      const S = 512;
+      const [c, g] = makeCanvas(S);
+      const grad = g.createLinearGradient(0, 0, 0, S);
+      grad.addColorStop(0.0, '#786c5a');
+      grad.addColorStop(0.14, '#5a5042');
+      grad.addColorStop(0.32, '#413d37');
+      grad.addColorStop(0.68, '#2d353a');
+      grad.addColorStop(1.0, '#1f262c');
+      g.fillStyle = grad; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 65; i++) {
+        const y = rng() * S;
+        const alpha = 0.08 + rng() * 0.14;
+        g.strokeStyle = i % 3 === 0 ? `rgba(160,145,118,${alpha})` : `rgba(38,48,54,${alpha})`;
+        g.lineWidth = 2 + rng() * 6;
+        g.beginPath();
+        for (let x = 0; x <= S; x += 24) {
+          const yy = y + Math.sin(x * 0.025 + i) * 7;
+          if (x === 0) g.moveTo(x, yy); else g.lineTo(x, yy);
+        }
+        g.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createFabricTexture(baseHex, wetBottom = true) {
+      const S = 256;
+      const [c, g] = makeCanvas(S);
+      g.fillStyle = baseHex; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < S; i += 4) {
+        g.fillStyle = 'rgba(0,0,0,0.06)'; g.fillRect(i, 0, 1, S);
+        g.fillStyle = 'rgba(255,245,230,0.05)'; g.fillRect(0, i, S, 1);
+      }
+      if (wetBottom) {
+        const grad = g.createLinearGradient(0, S * 0.52, 0, S);
+        grad.addColorStop(0, 'rgba(40,32,24,0)');
+        grad.addColorStop(1, 'rgba(32,26,20,0.45)');
+        g.fillStyle = grad; g.fillRect(0, S * 0.52, S, S * 0.48);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createFaceTexture() {
+      const S = 256;
+      const [c, g] = makeCanvas(S);
+      g.fillStyle = '#cf9c78'; g.fillRect(0, 0, S, S);
+      // Warm cheek & brow shading
+      const ch = g.createRadialGradient(84, 152, 6, 84, 152, 34);
+      ch.addColorStop(0, 'rgba(190,104,76,0.28)'); ch.addColorStop(1, 'rgba(190,104,76,0)');
+      g.fillStyle = ch; g.fillRect(40, 110, 90, 90);
+      const ch2 = g.createRadialGradient(172, 152, 6, 172, 152, 34);
+      ch2.addColorStop(0, 'rgba(190,104,76,0.28)'); ch2.addColorStop(1, 'rgba(190,104,76,0)');
+      g.fillStyle = ch2; g.fillRect(126, 110, 90, 90);
+      // Soft stubble along jaw
+      g.fillStyle = 'rgba(58,42,30,0.14)';
+      g.beginPath(); g.ellipse(128, 206, 62, 34, 0, 0, Math.PI * 2); g.fill();
+      // Subtle nose bridge shade
+      g.fillStyle = 'rgba(128,84,58,0.18)'; g.fillRect(118, 108, 20, 48);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const wetSandTex = createSandTextures('wet');
+    const qsTex = createSandTextures('quicksand');
+    const drySandTex = createSandTextures('dry');
+    const whiteWoodTex = createWoodPlankTextures(true);
+    const rawWoodTex = createWoodPlankTextures(false);
+    const strataTex = createStrataTexture();
+
+    // 4-POINT COASTAL GOLDEN-HOUR LIGHTING
+    const hemiLight = new THREE.HemisphereLight('#a9d1ef', '#7f6c53', 1.0);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight('#ffddb0', 2.75);
+    sunLight.position.set(-11, 13, 9);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 48;
+    const sc = 15;
+    sunLight.shadow.camera.left = -sc; sunLight.shadow.camera.right = sc;
+    sunLight.shadow.camera.top = sc; sunLight.shadow.camera.bottom = -sc;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.02;
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight('#b2dbff', 1.25);
+    rimLight.position.set(10, 7, -14);
+    scene.add(rimLight);
+
+    const cutFillLight = new THREE.PointLight('#9fe3ff', 0.0, 6.5, 1.4);
+    cutFillLight.position.set(0, -0.35, 1.55);
+    scene.add(cutFillLight);
+
+    // GLSL SKY DOME (Rich breaking coastal clouds filling upper half of 9:16 frame!)
+    const skyUniforms = { uTime: { value: 0.0 } };
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(120, 48, 28),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: skyUniforms,
+        vertexShader: `varying vec3 vPos; void main(){ vPos = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+        fragmentShader: `
+          varying vec3 vPos;
+          uniform float uTime;
+          float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
+          float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+          float fbm(vec2 p){ float v=0.0, a=0.52; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.05; a*=0.5; } return v; }
+          void main(){
+            float h = clamp(vPos.y, -0.15, 1.0);
+            vec3 zenith = vec3(0.18, 0.36, 0.58);
+            vec3 mid = vec3(0.45, 0.65, 0.80);
+            vec3 horiz = vec3(0.90, 0.84, 0.75);
+            vec3 sky = mix(horiz, mid, smoothstep(0.0, 0.24, h));
+            sky = mix(sky, zenith, smoothstep(0.22, 0.85, h));
+            vec3 sunDir = normalize(vec3(-0.55, 0.32, 0.45));
+            float sunDot = max(dot(vPos, sunDir), 0.0);
+            sky += vec3(1.0, 0.84, 0.58) * pow(sunDot, 12.0) * 0.42;
+            sky += vec3(1.0, 0.96, 0.88) * pow(sunDot, 220.0) * 0.9;
+            if (h > 0.015) {
+              vec2 uv = vPos.xz / (h + 0.20) * 1.45 + vec2(uTime * 0.0045, -uTime * 0.002);
+              float n = fbm(uv);
+              float cov = smoothstep(0.38, 0.74, n) * smoothstep(0.015, 0.14, h);
+              float lit = smoothstep(0.34, 0.78, fbm(uv + sunDir.xz * 0.18));
+              vec3 cloudDark = vec3(0.48, 0.54, 0.62);
+              vec3 cloudLit = vec3(0.99, 0.94, 0.86);
+              vec3 col = mix(cloudDark, cloudLit, 0.32 + 0.68 * lit);
+              sky = mix(sky, col, cov * 0.88);
+            }
+            gl_FragColor = vec4(sky, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(skyDome);
+
+    // =========================================================
+    // BUILD NAMED 3D GROUPS (1:1 REAL-WORLD METRIC SCALE)
+    // =========================================================
+
+    // --- 1. BEACH GROUP ---
+    const beachGroup = new THREE.Group();
+    beachGroup.name = 'beachGroup';
+    scene.add(beachGroup);
+
+    // Terrain with vertex-color blend (wet dark olive-taupe flat <-> golden-tan dry firm sand & dunes)
+    const sandGeo = new THREE.PlaneGeometry(DIMS.dioramaW, DIMS.dioramaD, 128, 128);
+    sandGeo.rotateX(-Math.PI / 2);
+    const posAttr = sandGeo.attributes.position;
+    const sandCols = new Float32Array(posAttr.count * 3);
+    const wetCol = new THREE.Color('#7a7060');
+    const qsCol = new THREE.Color('#4a4339');
+    const firmCol = new THREE.Color('#c8b087');
+    const duneCol = new THREE.Color('#d8c49c');
+    const tmpCol = new THREE.Color();
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const vz = posAttr.getZ(i);
+      const vy = getTerrainHeight(vx, vz);
+      posAttr.setY(i, vy);
+      // Vertex tinting: wet low flat -> darker soft patch -> warm firm sand -> sunlit dune
+      const dryF = smooth(0.08, 0.36, vy);
+      const duneF = smooth(0.42, 1.45, vy);
+      const qF = Math.exp(-((vx / 1.50) ** 2 + (vz / 1.25) ** 2));
+      tmpCol.copy(wetCol).lerp(firmCol, dryF).lerp(duneCol, duneF).lerp(qsCol, qF * 0.65);
+      // Subtle organic tonal drift (no polka dots!)
+      const drift = 0.94 + 0.06 * Math.sin(vx * 0.35 + vz * 0.28);
+      sandCols[i * 3] = tmpCol.r * drift;
+      sandCols[i * 3 + 1] = tmpCol.g * drift;
+      sandCols[i * 3 + 2] = tmpCol.b * drift;
+    }
+    sandGeo.setAttribute('color', new THREE.BufferAttribute(sandCols, 3));
+    sandGeo.setAttribute('uv2', new THREE.BufferAttribute(sandGeo.attributes.uv.array, 2));
+    sandGeo.computeVertexNormals();
+
+    // Hole-free base beach + detachable cutaway lid mask handled via shader discard ONLY when cutOpen > 0.01!
+    const cutUniforms = { uCutOpen: { value: 0.0 } };
+    const wetSandMat = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      vertexColors: true,
+      map: wetSandTex.map,
+      normalMap: wetSandTex.normalMap,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      roughnessMap: wetSandTex.roughnessMap,
+      aoMap: wetSandTex.aoMap,
+      aoMapIntensity: 0.55,
+      roughness: 0.85,
+      metalness: 0.06
+    });
+    wetSandMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uCutOpen = cutUniforms.uCutOpen;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;`)
+        .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed,1.0)).xyz;`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\nuniform float uCutOpen;`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (uCutOpen > 0.05 && vWPos.x > -0.82 && vWPos.x < 0.82 && vWPos.z > -0.26 && vWPos.z < 1.85) discard;`);
+    };
+    const wetRippledSandFlat = new THREE.Mesh(sandGeo, wetSandMat);
+    wetRippledSandFlat.name = 'wetRippledSandFlat';
+    wetRippledSandFlat.receiveShadow = true;
+    beachGroup.add(wetRippledSandFlat);
+
+    // Firm Hard-Packed Sand overlay highlight sheet on +X dry bank for crisp grain contrast
+    const firmHardSand = new THREE.Group();
+    firmHardSand.name = 'firmHardSand';
+    const firmMat = new THREE.MeshStandardMaterial({
+      map: drySandTex.map,
+      normalMap: drySandTex.normalMap,
+      roughnessMap: drySandTex.roughnessMap,
+      aoMap: drySandTex.aoMap,
+      color: '#dec9a0',
+      roughness: 0.90,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false
+    });
+    const firmGeo = new THREE.PlaneGeometry(5.2, 6.2, 24, 28);
+    firmGeo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < firmGeo.attributes.position.count; i++) {
+      const lx = firmGeo.attributes.position.getX(i);
+      const lz = firmGeo.attributes.position.getZ(i);
+      const wx = lx + 4.0, wz = lz - 0.5;
+      firmGeo.attributes.position.setY(i, getTerrainHeight(wx, wz) + 0.006);
+    }
+    firmGeo.computeVertexNormals();
+    const firmMesh = new THREE.Mesh(firmGeo, firmMat);
+    firmMesh.position.set(4.0, 0, -0.5);
+    firmMesh.receiveShadow = true;
+    firmHardSand.add(firmMesh);
+    beachGroup.add(firmHardSand);
+
+    // Subtle darkened drag trail behind James after shuffling (Cue 14-16)
+    const dragTrailMat = new THREE.MeshStandardMaterial({ color: '#4d4438', roughness: 0.25, transparent: true, opacity: 0.0, depthWrite: false });
+    const dragTrailGeo = new THREE.PlaneGeometry(2.55, 0.72, 16, 4);
+    dragTrailGeo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < dragTrailGeo.attributes.position.count; i++) {
+      const wx = dragTrailGeo.attributes.position.getX(i) + 1.32;
+      const wz = dragTrailGeo.attributes.position.getZ(i) + 0.35;
+      dragTrailGeo.attributes.position.setY(i, getTerrainHeight(wx, wz) + 0.012);
+    }
+    const dragTrailMesh = new THREE.Mesh(dragTrailGeo, dragTrailMat);
+    dragTrailMesh.position.set(1.32, 0, 0.35);
+    beachGroup.add(dragTrailMesh);
+
+    // Tidal Channels (reflective sinuous water ribbons in shallow drainage rill)
+    const tidalChannels = new THREE.Group();
+    tidalChannels.name = 'tidalChannels';
+    const puddleMat = new THREE.MeshStandardMaterial({ color: '#5c8191', roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.65 });
+    for (let k = 0; k < 2; k++) {
+      const pts = [];
+      for (let i = 0; i <= 16; i++) {
+        const z = -5.5 + i * 0.62;
+        const x = (k === 0 ? -2.25 : -3.4) + 0.38 * Math.sin(z * 0.45 + k);
+        pts.push(new THREE.Vector3(x, getTerrainHeight(x, z) + 0.016, z));
+      }
+      const chCurve = new THREE.CatmullRomCurve3(pts);
+      const chGeo = new THREE.TubeGeometry(chCurve, 28, k === 0 ? 0.32 : 0.22, 6, false);
+      chGeo.scale(1, 0.08, 1);
+      const chMesh = new THREE.Mesh(chGeo, puddleMat);
+      chMesh.position.y = 0.008;
+      tidalChannels.add(chMesh);
+    }
+    beachGroup.add(tidalChannels);
+
+    // Soft Quicksand Patch (glistening darker saturated oval + sculpted dynamic waist suction collar)
+    const softQuicksandPatch = new THREE.Group();
+    softQuicksandPatch.name = 'softQuicksandPatch';
+    const qsGeo = new THREE.CircleGeometry(1.48, 48);
+    qsGeo.rotateX(-Math.PI / 2);
+    qsGeo.scale(1.12, 1, 0.88);
+    const qsAlphaCanvas = makeCanvas(256);
+    const qaGrad = qsAlphaCanvas[1].createRadialGradient(128, 128, 28, 128, 128, 126);
+    qaGrad.addColorStop(0.0, 'rgba(255,255,255,0.96)');
+    qaGrad.addColorStop(0.62, 'rgba(255,255,255,0.82)');
+    qaGrad.addColorStop(1.0, 'rgba(0,0,0,0.0)');
+    qsAlphaCanvas[1].fillStyle = qaGrad; qsAlphaCanvas[1].fillRect(0, 0, 256, 256);
+    const qsAlphaTex = new THREE.CanvasTexture(qsAlphaCanvas[0]);
+    const qsMat = new THREE.MeshStandardMaterial({
+      map: qsTex.map,
+      normalMap: qsTex.normalMap,
+      roughnessMap: qsTex.roughnessMap,
+      alphaMap: qsAlphaTex,
+      color: '#6e6352',
+      roughness: 0.14,
+      metalness: 0.18,
+      transparent: true,
+      depthWrite: false
+    });
+    qsMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uCutOpen = cutUniforms.uCutOpen;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;`)
+        .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed,1.0)).xyz;`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\nuniform float uCutOpen;`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (uCutOpen > 0.05 && vWPos.x > -0.82 && vWPos.x < 0.82 && vWPos.z > -0.26 && vWPos.z < 1.85) discard;`);
+    };
+    const qsPatchMesh = new THREE.Mesh(qsGeo, qsMat);
+    qsPatchMesh.position.set(0, -0.022, 0);
+    qsPatchMesh.receiveShadow = true;
+    softQuicksandPatch.add(qsPatchMesh);
+
+    // Sculpted wet mud suction collar rising around James's waist when pulling/kicking
+    const collarProfile = [
+      new THREE.Vector2(0.18, 0.0),
+      new THREE.Vector2(0.24, 0.09),
+      new THREE.Vector2(0.32, 0.06),
+      new THREE.Vector2(0.45, 0.015),
+      new THREE.Vector2(0.56, -0.03)
+    ];
+    const collarGeo = new THREE.LatheGeometry(collarProfile, 36);
+    const sandCollar = new THREE.Mesh(collarGeo, new THREE.MeshStandardMaterial({
+      map: qsTex.map, normalMap: qsTex.normalMap, color: '#50473a', roughness: 0.12, metalness: 0.16
+    }));
+    sandCollar.position.set(0, -0.04, 0);
+    sandCollar.receiveShadow = true;
+    sandCollar.castShadow = true;
+    softQuicksandPatch.add(sandCollar);
+    beachGroup.add(softQuicksandPatch);
+
+    // Dynamic ripple rings expanding on sand surface during cues 2, 5, 10
+    const rippleRings = [];
+    for (let i = 0; i < 3; i++) {
+      const rg = new THREE.RingGeometry(0.28 + i * 0.18, 0.34 + i * 0.18, 40);
+      rg.rotateX(-Math.PI / 2);
+      const rm = new THREE.MeshBasicMaterial({ color: '#d9d0bd', transparent: true, opacity: 0.0, depthWrite: false });
+      const rMesh = new THREE.Mesh(rg, rm);
+      rMesh.position.y = -0.008;
+      softQuicksandPatch.add(rMesh);
+      rippleRings.push(rMesh);
+    }
+
+    // Foam Edge Ribbon (hugs exact shoreZ(x, t) curve!)
+    const foamEdge = new THREE.Group();
+    foamEdge.name = 'foamEdge';
+    const foamRibGeo = new THREE.PlaneGeometry(18.0, 0.58, 72, 4);
+    foamRibGeo.rotateX(-Math.PI / 2);
+    const foamRibMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uTime: { value: 0 }, uFrontZ: { value: -2.8 } },
+      vertexShader: `
+        varying vec2 vUv; varying float vWorldX;
+        uniform float uTime, uFrontZ;
+        void main(){
+          vUv = uv;
+          vec3 p = position;
+          float wave = 0.14 * sin(p.x * 0.72 + uTime * 1.4) + 0.06 * cos(p.x * 1.9 - uTime * 2.1);
+          // Bend shore curve seaward gently on +X firm spit so car & safe sand stay clear
+          float spitBend = -0.58 * smoothstep(1.2, 4.2, p.x);
+          p.z += uFrontZ + wave + spitBend;
+          vWorldX = p.x;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec2 vUv; varying float vWorldX;
+        uniform float uTime;
+        float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+        float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+        void main(){
+          float lace = n(vec2(vUv.x * 26.0, vUv.y * 5.0 + uTime * 0.25));
+          float edge = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));
+          float lead = smoothstep(0.68, 0.94, vUv.y);
+          float alpha = clamp((edge * (0.45 + lace * 0.65) + lead * (0.35 + lace * 0.45)), 0.0, 0.92);
+          alpha *= (1.0 - smoothstep(3.2, 6.5, vWorldX));
+          vec3 col = mix(vec3(0.84, 0.91, 0.94), vec3(0.99, 0.98, 0.96), 0.45 + 0.55 * lace);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const foamRibbonMesh = new THREE.Mesh(foamRibGeo, foamRibMat);
+    foamRibbonMesh.position.set(-1.5, 0.025, 0);
+    foamEdge.add(foamRibbonMesh);
+    beachGroup.add(foamEdge);
+
+    // --- 2. SEA GROUP (GLSL LAYERED WAVES + INSTANCED FOAM PARTICLES + SPLASH DROPLETS) ---
+    const seaGroup = new THREE.Group();
+    seaGroup.name = 'seaGroup';
+    scene.add(seaGroup);
+
+    const seaUniforms = {
+      uTime: { value: 0 },
+      uFrontZ: { value: -2.8 },
+      uWaterLevel: { value: 0.04 },
+      uFloodSurge: { value: 0.0 }
+    };
+    const seaGeo = new THREE.PlaneGeometry(56, 36, 128, 72);
+    seaGeo.rotateX(-Math.PI / 2);
+    const seaMat = new THREE.ShaderMaterial({
+      transparent: true,
+      uniforms: seaUniforms,
+      vertexShader: `
+        varying vec3 vWPos;
+        varying float vCrest;
+        varying float vDistToShore;
+        uniform float uTime, uFrontZ, uWaterLevel, uFloodSurge;
+        void main(){
+          vec3 p = position;
+          // Shift ocean plane so its leading edge (local z = +18) aligns dynamically with advancing shore
+          float wx = p.x - 4.0;
+          float waveBend = 0.14 * sin(wx * 0.72 + uTime * 1.4) + 0.06 * cos(wx * 1.9 - uTime * 2.1);
+          float spitBend = -0.58 * smoothstep(1.2, 4.2, wx);
+          float shoreEdgeZ = uFrontZ + waveBend + spitBend;
+          float dist = shoreEdgeZ - (p.z + shoreEdgeZ - 18.0);
+          float wz = p.z + shoreEdgeZ - 18.0;
+          float dIn = max(0.0, shoreEdgeZ - wz);
+          float swell = (sin(wz * 0.65 + uTime * 1.7 + wx * 0.12) * 0.085 + sin(wz * 1.55 + uTime * 2.4 - wx * 0.25) * 0.032) * smoothstep(0.0, 2.2, dIn);
+          float surge = uFloodSurge * 0.055 * sin(wz * 2.2 + uTime * 3.1);
+          // Feather thin leading water wedge down to terrain at exact edge
+          float y = uWaterLevel + swell + surge - (1.0 - smoothstep(0.0, 0.75, dIn)) * 0.04;
+          vWPos = vec3(wx, y, wz);
+          vCrest = clamp((swell + surge) * 6.5, 0.0, 1.0);
+          vDistToShore = dIn;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(vWPos, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vWPos;
+        varying float vCrest;
+        varying float vDistToShore;
+        uniform float uTime;
+        float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+        float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+        void main(){
+          float rip = n(vWPos.xz * 1.8 + vec2(uTime * 0.12, uTime * 0.28));
+          float rip2 = n(vWPos.xz * 4.5 - vec2(uTime * 0.25, uTime * 0.18));
+          vec3 N = normalize(vec3((rip - 0.5) * 0.25 + (rip2 - 0.5) * 0.12, 1.0, (rip2 - 0.5) * 0.25));
+          vec3 V = normalize(cameraPosition - vWPos);
+          vec3 sunDir = normalize(vec3(-0.55, 0.52, 0.45));
+          float fres = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+          vec3 shallowCol = vec3(0.24, 0.48, 0.50);
+          vec3 deepCol = vec3(0.08, 0.24, 0.34);
+          vec3 skyRef = vec3(0.76, 0.85, 0.92);
+          vec3 col = mix(shallowCol, deepCol, smoothstep(0.4, 9.0, vDistToShore));
+          col = mix(col, skyRef, fres * 0.62);
+          float spec = pow(max(dot(reflect(-sunDir, N), V), 0.0), 80.0);
+          col += vec3(1.0, 0.92, 0.78) * spec * 1.15;
+          // Rolling surf crest foam & leading shoreline foam
+          float edgeFoam = (1.0 - smoothstep(0.0, 0.58, vDistToShore)) * (0.55 + 0.45 * rip2);
+          float breakFoam = smoothstep(0.55, 0.92, vCrest) * smoothstep(0.6, 5.0, vDistToShore) * (0.35 + 0.65 * rip);
+          float fAmt = clamp(edgeFoam + breakFoam * 0.72, 0.0, 0.96);
+          col = mix(col, vec3(0.95, 0.97, 0.98), fAmt);
+          // Fade out gracefully over raised dry bank on far right +X
+          float alpha = smoothstep(0.0, 0.18, vDistToShore) * (0.72 + 0.26 * smoothstep(0.0, 2.2, vDistToShore));
+          alpha *= (1.0 - smoothstep(2.0, 4.6, vWPos.x));
+          // Subtle horizon mist fade
+          float fogF = smoothstep(14.0, 42.0, length(vWPos.xz - cameraPosition.xz));
+          col = mix(col, vec3(0.73, 0.81, 0.87), fogF * 0.75);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const layeredWaves = new THREE.Mesh(seaGeo, seaMat);
+    layeredWaves.name = 'layeredWaves';
+    layeredWaves.renderOrder = 3;
+    seaGroup.add(layeredWaves);
+
+    // Instanced Foam Particles along surf edge & flood zone
+    const foamCount = 220;
+    const foamPuffGeo = new THREE.SphereGeometry(0.11, 8, 6);
+    foamPuffGeo.scale(1.4, 0.24, 0.95);
+    const foamPuffMat = new THREE.MeshStandardMaterial({ color: '#f4f7f8', roughness: 0.55, transparent: true, opacity: 0.82 });
+    const foamParticles = new THREE.InstancedMesh(foamPuffGeo, foamPuffMat, foamCount);
+    foamParticles.name = 'foamParticles';
+    const foamSeeds = [];
+    for (let i = 0; i < foamCount; i++) {
+      foamSeeds.push({ x: -6.5 + rng() * 9.8, offZ: rng() * 0.95, s: 0.45 + rng() * 1.15, ph: rng() * Math.PI * 2 });
+    }
+    seaGroup.add(foamParticles);
+
+    // Instanced Mud Splash Droplets (active during panic kick in Cue 5!)
+    const splashCount = 48;
+    const splashGeo = new THREE.SphereGeometry(0.032, 7, 5);
+    const splashMat = new THREE.MeshStandardMaterial({ color: '#4d4437', roughness: 0.16, metalness: 0.12 });
+    const mudSplashes = new THREE.InstancedMesh(splashGeo, splashMat, splashCount);
+    const splashData = Array.from({ length: splashCount }, (_, i) => ({
+      ang: (i / splashCount) * Math.PI * 2 + rng() * 0.3,
+      spd: 0.65 + rng() * 1.15,
+      h: 0.35 + rng() * 0.72,
+      ph: rng()
+    }));
+    mudSplashes.visible = false;
+    scene.add(mudSplashes);
+
+    // --- 3. DUNE GROUP (CURVED GRASS BLADES, ANGULAR ROCKS, RIBBED SHELLS) ---
+    const duneGroup = new THREE.Group();
+    duneGroup.name = 'duneGroup';
+    scene.add(duneGroup);
+
+    // Curved tapered marram grass blade geometry (NOT blobs!)
+    const bladeGeo = new THREE.BufferGeometry();
+    const bVerts = []; const bIdx = [];
+    const segs = 5;
+    for (let i = 0; i <= segs; i++) {
+      const f = i / segs;
+      const w = (1 - f * 0.88) * 0.022;
+      const y = f * DIMS.grassH;
+      const bend = f * f * 0.22;
+      bVerts.push(-w, y, bend, w, y, bend);
+      if (i < segs) {
+        const a = i * 2;
+        bIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+    }
+    bladeGeo.setAttribute('position', new THREE.Float32BufferAttribute(bVerts, 3));
+    bladeGeo.setIndex(bIdx);
+    bladeGeo.computeVertexNormals();
+
+    const grassMat = new THREE.MeshStandardMaterial({ color: '#879465', roughness: 0.78, side: THREE.DoubleSide });
+    const grassCount = 920;
+    const duneGrassBlades = new THREE.InstancedMesh(bladeGeo, grassMat, grassCount);
+    duneGrassBlades.name = 'duneGrassBlades';
+    const grassMeta = [];
+    const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+    const gColorPalette = [new THREE.Color('#6f8252'), new THREE.Color('#8a9862'), new THREE.Color('#a8a56f'), new THREE.Color('#627549')];
+    let gi = 0;
+    for (let tries = 0; tries < 3600 && gi < grassCount; tries++) {
+      const gx = -2.5 + rng() * 14.5;
+      const gz = -18.5 + rng() * 28.0;
+      const gy = getTerrainHeight(gx, gz);
+      // Grow grasses naturally on dune mounds & high flanks (not on wet tidal flat!)
+      if (gy < 0.78) continue;
+      const scG = 0.65 + rng() * 0.72;
+      const ry = rng() * Math.PI * 2;
+      grassMeta.push({ x: gx, y: gy - 0.03, z: gz, s: scG, ry, ph: rng() * Math.PI * 2 });
+      duneGrassBlades.setColorAt(gi, gColorPalette[gi % gColorPalette.length]);
+      gi++;
+    }
+    duneGrassBlades.count = gi;
+    if (duneGrassBlades.instanceColor) duneGrassBlades.instanceColor.needsUpdate = true;
+    duneGroup.add(duneGrassBlades);
+
+    // Coastal Angular Rocks (0.30 - 0.80m real scale, stratified displaced polyhedra)
+    const rockGroup = new THREE.Group(); rockGroup.name = 'rocks';
+    const rockMat = new THREE.MeshStandardMaterial({ color: '#6b675f', roughness: 0.82, metalness: 0.04, normalMap: wetSandTex.normalMap, normalScale: new THREE.Vector2(0.5, 0.5) });
+    const rockSpots = [
+      [-2.1, -3.1, 0.55], [-3.2, -1.2, 0.72], [-1.7, 2.3, 0.42], [2.4, 2.5, 0.48],
+      [4.2, 2.1, 0.66], [4.9, -2.5, 0.78], [5.8, -5.0, 0.62], [3.1, -9.2, 0.74],
+      [1.2, -11.8, 0.52], [6.2, -10.4, 0.80], [-2.8, -6.4, 0.68], [3.9, 4.1, 0.36],
+      [5.5, 0.6, 0.44], [-1.2, -8.5, 0.50], [7.2, -2.2, 0.76], [2.1, 4.6, 0.38]
+    ];
+    rockSpots.forEach(([rx, rz, rs], idx) => {
+      const geo = new THREE.IcosahedronGeometry(rs * 0.5, 2);
+      const pa = geo.attributes.position;
+      for (let i = 0; i < pa.count; i++) {
+        const vx = pa.getX(i), vy = pa.getY(i), vz = pa.getZ(i);
+        const k = 0.82 + 0.24 * Math.sin(vx * 7 + idx) * Math.cos(vz * 6 - idx * 0.7) + 0.12 * Math.sin(vy * 9);
+        pa.setXYZ(i, vx * k * 1.18, vy * k * 0.68, vz * k * 1.04);
+      }
+      geo.computeVertexNormals();
+      const rm = new THREE.Mesh(geo, rockMat);
+      rm.position.set(rx, getTerrainHeight(rx, rz) + rs * 0.08, rz);
+      rm.rotation.set(rng() * 0.3, rng() * Math.PI * 2, rng() * 0.3);
+      rm.castShadow = true; rm.receiveShadow = true;
+      rockGroup.add(rm);
+    });
+    duneGroup.add(rockGroup);
+
+    // Scattered Ribbed Clam & Scallop Shells on foreground wet sand
+    const shellGroup = new THREE.Group(); shellGroup.name = 'shells';
+    const shellGeo = new THREE.SphereGeometry(0.048, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52);
+    shellGeo.scale(1.25, 0.42, 1.0);
+    const shellMat = new THREE.MeshStandardMaterial({ color: '#e6dcc8', roughness: 0.42, metalness: 0.06 });
+    const shells = new THREE.InstancedMesh(shellGeo, shellMat, 36);
+    const shPalette = [new THREE.Color('#efe6d2'), new THREE.Color('#d8b99e'), new THREE.Color('#c8bfb2'), new THREE.Color('#e5d2ba')];
+    for (let i = 0; i < 36; i++) {
+      const sx = -2.4 + rng() * 5.8;
+      const sz = -1.6 + rng() * 4.4;
+      if (Math.hypot(sx, sz) < 0.95) { _m.makeScale(0, 0, 0); shells.setMatrixAt(i, _m); continue; }
+      _p.set(sx, getTerrainHeight(sx, sz) + 0.008, sz);
+      _e.set(rng() * 0.25, rng() * Math.PI * 2, rng() * 0.25);
+      _q.setFromEuler(_e);
+      const ss = 0.6 + rng() * 0.9;
+      _s.set(ss, ss, ss);
+      _m.compose(_p, _q, _s);
+      shells.setMatrixAt(i, _m);
+      shells.setColorAt(i, shPalette[i % shPalette.length]);
+    }
+    shells.receiveShadow = true;
+    shellGroup.add(shells);
+    duneGroup.add(shellGroup);
+
+    // --- 4. LIFEGUARD HUT GROUP (EMPTY, REAL 1:1: FLOOR 2.2m, DOOR 2.0m) ---
+    const lifeguardHutGroup = new THREE.Group();
+    lifeguardHutGroup.name = 'lifeguardHutGroup';
+    const hutX = 3.8, hutZ = -13.2;
+    const hutGroundY = getTerrainHeight(hutX, hutZ);
+    lifeguardHutGroup.position.set(hutX, hutGroundY, hutZ);
+    lifeguardHutGroup.rotation.y = -0.35;
+
+    const rawWoodMat = new THREE.MeshStandardMaterial({ map: rawWoodTex.map, normalMap: rawWoodTex.normalMap, aoMap: rawWoodTex.aoMap, roughness: 0.92, color: '#9c866e' });
+    const whiteWoodMat = new THREE.MeshStandardMaterial({ map: whiteWoodTex.map, normalMap: whiteWoodTex.normalMap, aoMap: whiteWoodTex.aoMap, roughness: 0.85, color: '#eae4d7' });
+    const trimMat = new THREE.MeshStandardMaterial({ color: '#396a7e', roughness: 0.68 });
+    const roofMat = new THREE.MeshStandardMaterial({ map: rawWoodTex.map, normalMap: rawWoodTex.normalMap, color: '#5c5852', roughness: 0.82 });
+    const darkIntMat = new THREE.MeshStandardMaterial({ color: '#222629', roughness: 0.95 });
+
+    // 4 Corner Stilts buried below ground into dune + X-cross bracing
+    const posts = new THREE.Group(); posts.name = 'posts';
+    const postGeo = new THREE.BoxGeometry(0.18, DIMS.hutFloorH + 0.8, 0.18);
+    [[-1.15, -1.15], [1.15, -1.15], [-1.15, 1.15], [1.15, 1.15]].forEach(([px, pz]) => {
+      const p = new THREE.Mesh(postGeo, rawWoodMat);
+      p.position.set(px, (DIMS.hutFloorH - 0.8) * 0.5, pz);
+      p.castShadow = true; p.receiveShadow = true;
+      posts.add(p);
+    });
+    // Cross braces
+    const braceGeo = new THREE.BoxGeometry(0.09, 2.85, 0.09);
+    [-1.15, 1.15].forEach(z => {
+      [-1, 1].forEach(dir => {
+        const b = new THREE.Mesh(braceGeo, rawWoodMat);
+        b.position.set(0, DIMS.hutFloorH * 0.5, z);
+        b.rotation.z = dir * 0.82;
+        b.castShadow = true; posts.add(b);
+      });
+    });
+    lifeguardHutGroup.add(posts);
+
+    // Elevated deck platform at floor = 2.2m + railings
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 3.6), rawWoodMat);
+    deck.position.set(0, DIMS.hutFloorH - 0.09, 0.25);
+    deck.castShadow = true; deck.receiveShadow = true;
+    lifeguardHutGroup.add(deck);
+
+    // Railings around porch
+    const railH = 0.95;
+    const addRailBar = (w, h, d, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), whiteWoodMat);
+      m.position.set(x, DIMS.hutFloorH + y, z); m.castShadow = true; lifeguardHutGroup.add(m);
+    };
+    addRailBar(3.16, 0.08, 0.08, 0, railH, 1.98);
+    addRailBar(0.08, 0.08, 3.56, -1.54, railH, 0.25);
+    addRailBar(0.08, 0.08, 3.56, 1.54, railH, 0.25);
+    for (let rx = -1.5; rx <= 1.5; rx += 0.5) addRailBar(0.06, railH, 0.06, rx, railH * 0.5, 1.98);
+
+    // Empty Cabin Shell (back, sides, dark hollow interior visible through open-shutter front window!)
+    const cabW = 2.35, cabH = 2.32, cabD = 2.20, cabZ = -0.35;
+    const wallBack = new THREE.Mesh(new THREE.BoxGeometry(cabW, cabH, 0.14), whiteWoodMat);
+    wallBack.position.set(0, DIMS.hutFloorH + cabH * 0.5, cabZ - cabD * 0.5); wallBack.castShadow = true;
+    lifeguardHutGroup.add(wallBack);
+    [-1, 1].forEach(s => {
+      // Lower side wall + upper header framing wide empty window opening
+      const lw = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.95, cabD), whiteWoodMat);
+      lw.position.set(s * (cabW * 0.5 - 0.07), DIMS.hutFloorH + 0.475, cabZ); lw.castShadow = true; lifeguardHutGroup.add(lw);
+      const uw = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.35, cabD), whiteWoodMat);
+      uw.position.set(s * (cabW * 0.5 - 0.07), DIMS.hutFloorH + cabH - 0.175, cabZ); lifeguardHutGroup.add(uw);
+      [-1, 1].forEach(p => {
+        const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.16, cabH, 0.26), trimMat);
+        jamb.position.set(s * (cabW * 0.5 - 0.07), DIMS.hutFloorH + cabH * 0.5, cabZ + p * (cabD * 0.5 - 0.13)); lifeguardHutGroup.add(jamb);
+      });
+    });
+    // Front wall with real 2.0m door & observation window (clearly EMPTY inside)
+    const fLow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.95, 0.14), whiteWoodMat);
+    fLow.position.set(-0.55, DIMS.hutFloorH + 0.475, cabZ + cabD * 0.5); lifeguardHutGroup.add(fLow);
+    const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.86, DIMS.hutDoorH, 0.12), trimMat);
+    doorMesh.position.set(0.66, DIMS.hutFloorH + DIMS.hutDoorH * 0.5, cabZ + cabD * 0.5); doorMesh.castShadow = true; lifeguardHutGroup.add(doorMesh);
+    const fTop = new THREE.Mesh(new THREE.BoxGeometry(cabW, 0.32, 0.16), whiteWoodMat);
+    fTop.position.set(0, DIMS.hutFloorH + cabH - 0.16, cabZ + cabD * 0.5); lifeguardHutGroup.add(fTop);
+    // Dark empty interior back shadow panel
+    const intFloor = new THREE.Mesh(new THREE.BoxGeometry(cabW - 0.2, 0.04, cabD - 0.2), darkIntMat);
+    intFloor.position.set(0, DIMS.hutFloorH + 0.02, cabZ); lifeguardHutGroup.add(intFloor);
+    // Propped-open wooden shutter awning over front window
+    const shutter = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.08, 0.98), trimMat);
+    shutter.position.set(-0.55, DIMS.hutFloorH + 1.92, cabZ + cabD * 0.5 + 0.48);
+    shutter.rotation.x = 0.25; shutter.castShadow = true; lifeguardHutGroup.add(shutter);
+
+    // Gabled Shingled Roof
+    const roof = new THREE.Group(); roof.name = 'roof';
+    const rShape = new THREE.Shape();
+    rShape.moveTo(-1.85, 0); rShape.lineTo(0, 0.92); rShape.lineTo(1.85, 0); rShape.closePath();
+    const rGeo = new THREE.ExtrudeGeometry(rShape, { depth: 3.15, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+    rGeo.translate(0, 0, -1.575);
+    const roofMesh = new THREE.Mesh(rGeo, roofMat);
+    roofMesh.position.set(0, DIMS.hutFloorH + cabH, cabZ + 0.20);
+    roofMesh.castShadow = true; roofMesh.receiveShadow = true;
+    roof.add(roofMesh);
+    // Subtle red coastal stripe fascia board
+    const fascia = new THREE.Mesh(new THREE.BoxGeometry(3.72, 0.12, 0.08), new THREE.MeshStandardMaterial({ color: '#b84232', roughness: 0.65 }));
+    fascia.position.set(0, DIMS.hutFloorH + cabH + 0.03, cabZ + 1.80);
+    roof.add(fascia);
+    lifeguardHutGroup.add(roof);
+
+    // Sloped Access Ladder (front-right deck down to sand)
+    const ladder = new THREE.Group(); ladder.name = 'ladder';
+    const ladLen = Math.hypot(DIMS.hutFloorH + 0.3, 1.45);
+    const ladAng = Math.atan2(1.45, DIMS.hutFloorH + 0.3);
+    [-0.28, 0.28].forEach(lx => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, ladLen, 0.10), rawWoodMat);
+      rail.position.set(0.68 + lx, DIMS.hutFloorH * 0.45, 2.58);
+      rail.rotation.x = -ladAng; rail.castShadow = true; ladder.add(rail);
+    });
+    for (let s = 0; s < 7; s++) {
+      const f = (s + 0.5) / 7;
+      const rung = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.06, 0.16), rawWoodMat);
+      rung.position.set(0.68, f * DIMS.hutFloorH, 3.22 - f * 1.25);
+      rung.castShadow = true; ladder.add(rung);
+    }
+    lifeguardHutGroup.add(ladder);
+    scene.add(lifeguardHutGroup);
+
+    // --- 5. CAR GROUP (1:1 REAL-SIZE: 4.4 x 1.8 x 1.5m, 0.65m WHEELS) ---
+    const carGroup = new THREE.Group();
+    carGroup.name = 'carGroup';
+    const carX = 3.2, carZ = -6.0;
+    const carGroundY = getTerrainHeight(carX, carZ);
+    carGroup.position.set(carX, carGroundY, carZ);
+    carGroup.rotation.y = -0.78;
+
+    const carSprungBody = new THREE.Group(); // Pivots/lifts on suspension in Cue 7!
+    carSprungBody.name = 'body';
+    const paintMat = new THREE.MeshStandardMaterial({ color: '#385873', metalness: 0.68, roughness: 0.26 });
+    const trimDarkMat = new THREE.MeshStandardMaterial({ color: '#22262b', roughness: 0.65, metalness: 0.22 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: '#1b2b38', metalness: 0.90, roughness: 0.08, envMapIntensity: 1.5 });
+    const alloyMat = new THREE.MeshStandardMaterial({ color: '#b7c0c8', metalness: 0.85, roughness: 0.24 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: '#1d1e20', roughness: 0.90 });
+
+    // Extruded beveled compact SUV/hatchback side profile (4.40m long x 1.80m wide x 1.50m tall)
+    const cp = new THREE.Shape();
+    cp.moveTo(-2.15, 0.34);
+    cp.lineTo(-2.18, 0.68);
+    cp.lineTo(-2.05, 0.92);
+    cp.lineTo(-1.12, 0.98);
+    cp.lineTo(-0.48, 1.46);
+    cp.lineTo(1.22, 1.48);
+    cp.lineTo(1.96, 1.38);
+    cp.lineTo(2.16, 0.95);
+    cp.lineTo(2.18, 0.38);
+    cp.closePath();
+    const carBodyGeo = new THREE.ExtrudeGeometry(cp, { depth: 1.66, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 3 });
+    carBodyGeo.translate(0, 0, -0.83);
+    const carMainBody = new THREE.Mesh(carBodyGeo, paintMat);
+    carMainBody.castShadow = true; carMainBody.receiveShadow = true;
+    carSprungBody.add(carMainBody);
+
+    // Lower matte bumper cladding
+    const clad = new THREE.Mesh(new THREE.BoxGeometry(4.42, 0.16, 1.78), trimDarkMat);
+    clad.position.set(0, 0.38, 0); carSprungBody.add(clad);
+
+    // Cabin / Windows inset cleanly on sides, front windshield & rear hatch
+    const carCabin = new THREE.Group(); carCabin.name = 'cabin';
+    const winGroup = new THREE.Group(); winGroup.name = 'windows';
+    const sideWinShape = new THREE.Shape();
+    sideWinShape.moveTo(-0.98, 1.00); sideWinShape.lineTo(-0.42, 1.38); sideWinShape.lineTo(1.16, 1.40); sideWinShape.lineTo(1.78, 1.32); sideWinShape.lineTo(1.88, 1.00); sideWinShape.closePath();
+    const swGeo = new THREE.ExtrudeGeometry(sideWinShape, { depth: 1.81, bevelEnabled: false });
+    swGeo.translate(0, 0, -0.905);
+    winGroup.add(new THREE.Mesh(swGeo, glassMat));
+    // Front windshield & rear window
+    const fw = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 1.56), glassMat);
+    fw.position.set(-0.76, 1.21, 0); fw.rotation.z = 0.65; winGroup.add(fw);
+    const rw = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 1.52), glassMat);
+    rw.position.set(1.98, 1.20, 0); rw.rotation.z = -1.12; winGroup.add(rw);
+    // B-pillar dividers
+    [0.35].forEach(bx => {
+      const bp = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.42, 1.83), trimDarkMat);
+      bp.position.set(bx, 1.20, 0); carCabin.add(bp);
+    });
+    // Roof rails
+    [-0.68, 0.68].forEach(rz => {
+      const rr = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.05, 0.05), trimDarkMat);
+      rr.position.set(0.52, 1.53, rz); carCabin.add(rr);
+    });
+    // Headlights & taillights
+    [-0.62, 0.62].forEach(lz => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.34), new THREE.MeshStandardMaterial({ color: '#eef4ff', emissive: '#fff4dd', emissiveIntensity: 0.25, roughness: 0.12 }));
+      hl.position.set(-2.14, 0.78, lz); carSprungBody.add(hl);
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.36), new THREE.MeshStandardMaterial({ color: '#9c2320', roughness: 0.25 }));
+      tl.position.set(2.14, 0.84, lz); carSprungBody.add(tl);
+    });
+    // Side mirrors
+    [-0.96, 0.96].forEach(mz => {
+      const sm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.22), paintMat);
+      sm.position.set(-0.90, 1.00, mz); carSprungBody.add(sm);
+    });
+    carCabin.add(winGroup);
+    carSprungBody.add(carCabin);
+    carGroup.add(carSprungBody);
+
+    // 4 Detailed Wheels (0.65m dia => radius 0.325m)
+    const wheelGroup = new THREE.Group(); wheelGroup.name = 'wheels';
+    const wheelPositions = [[-1.34, 0.80], [-1.34, -0.80], [1.34, 0.80], [1.34, -0.80]];
+    const tireGeo = new THREE.CylinderGeometry(DIMS.wheelDia * 0.5, DIMS.wheelDia * 0.5, 0.24, 24);
+    tireGeo.rotateX(Math.PI / 2);
+    const rimGeo = new THREE.CylinderGeometry(0.205, 0.205, 0.255, 16);
+    rimGeo.rotateX(Math.PI / 2);
+    wheelPositions.forEach(([wx, wz]) => {
+      const wg = new THREE.Group();
+      wg.position.set(wx, DIMS.wheelDia * 0.5 - 0.02, wz);
+      const t = new THREE.Mesh(tireGeo, tireMat); t.castShadow = true; wg.add(t);
+      const r = new THREE.Mesh(rimGeo, alloyMat); wg.add(r);
+      wheelGroup.add(wg);
+    });
+    carGroup.add(wheelGroup);
+    scene.add(carGroup);
+
+    // --- 6. BUCKET GROUP (REAL 0.28m BUCKET + 0.42m TOY SPADE) ---
+    const bucketGroup = new THREE.Group();
+    bucketGroup.name = 'bucketGroup';
+    const bx = -1.24, bz = 1.02;
+    bucketGroup.position.set(bx, getTerrainHeight(bx, bz) - 0.02, bz);
+    bucketGroup.rotation.set(0.18, 0.55, -0.26);
+    const bktMat = new THREE.MeshStandardMaterial({ color: '#cc4b37', roughness: 0.42, metalness: 0.05 });
+    const bktProf = [
+      new THREE.Vector2(0.0, 0.0), new THREE.Vector2(0.095, 0.0),
+      new THREE.Vector2(0.125, DIMS.bucketH - 0.02), new THREE.Vector2(0.138, DIMS.bucketH - 0.015),
+      new THREE.Vector2(0.138, DIMS.bucketH), new THREE.Vector2(0.118, DIMS.bucketH),
+      new THREE.Vector2(0.088, 0.02), new THREE.Vector2(0.0, 0.02)
+    ];
+    const bktMesh = new THREE.Mesh(new THREE.LatheGeometry(bktProf, 28), bktMat);
+    bktMesh.castShadow = true; bktMesh.receiveShadow = true;
+    bucketGroup.add(bktMesh);
+    const bktHandle = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.008, 8, 22, Math.PI), new THREE.MeshStandardMaterial({ color: '#e5e0d5', roughness: 0.45 }));
+    bktHandle.position.y = DIMS.bucketH - 0.02; bktHandle.rotation.x = 0.85;
+    bucketGroup.add(bktHandle);
+    // Spade resting beside bucket
+    const spadeGroup = new THREE.Group();
+    const spMat = new THREE.MeshStandardMaterial({ color: '#2b7a91', roughness: 0.42 });
+    const spBlade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.016, 0.16), spMat);
+    spBlade.position.set(0.22, 0.03, 0.06); spBlade.rotation.set(0.2, -0.4, 0.3); spBlade.castShadow = true;
+    spadeGroup.add(spBlade);
+    const spShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.30, 10), spMat);
+    spShaft.position.set(0.14, 0.12, -0.02); spShaft.rotation.set(0.75, 0.25, 0.65); spShaft.castShadow = true;
+    spadeGroup.add(spShaft);
+    bucketGroup.add(spadeGroup);
+    scene.add(bucketGroup);
+
+    // --- 7. JAMES GROUP (ONE SOLID UNIFIED HUMAN MODEL — 1.75m, ARM SPAN 1.75m, WAIST 0.95m, MITTENS!) ---
+    const jamesGroup = new THREE.Group();
+    jamesGroup.name = 'jamesGroup';
+    const skinMat = new THREE.MeshStandardMaterial({ color: '#cf9c78', roughness: 0.68, metalness: 0.02 });
+    const faceMat = new THREE.MeshStandardMaterial({ map: createFaceTexture(), roughness: 0.66, metalness: 0.02 });
+    const shirtMat = new THREE.MeshStandardMaterial({ map: createFabricTexture('#c9532f', true), roughness: 0.84, metalness: 0.02 });
+    const shortsMat = new THREE.MeshStandardMaterial({ map: createFabricTexture('#37444b', true), roughness: 0.80, metalness: 0.04 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: '#2d2119', roughness: 0.88 });
+    const bootMat = new THREE.MeshStandardMaterial({ color: '#453528', roughness: 0.56, metalness: 0.08 });
+    const wetSoleMat = new THREE.MeshStandardMaterial({ color: '#24211e', roughness: 0.42 });
+
+    // Hips root (hipsPivot sits at waist height = 0.0 when waist-deep, 0.95 when standing on ground)
+    const hipsPivot = new THREE.Group();
+    jamesGroup.add(hipsPivot);
+
+    // Sculpted seamless shorts pelvis volume (overlapping upward into torso & downward over hip sockets)
+    const pelvisGeo = new THREE.SphereGeometry(0.195, 24, 18);
+    pelvisGeo.scale(1.06, 0.72, 0.78);
+    const pelvisMesh = new THREE.Mesh(pelvisGeo, shortsMat);
+    pelvisMesh.position.y = 0.02; pelvisMesh.castShadow = true; pelvisMesh.receiveShadow = true;
+    hipsPivot.add(pelvisMesh);
+
+    // Torso pivot nested deep inside pelvis so bending never cracks a seam!
+    const torsoPivot = new THREE.Group();
+    torsoPivot.position.set(0, 0.06, 0);
+    hipsPivot.add(torsoPivot);
+
+    // Continuous sculpted LatheGeometry torso (waist -> ribcage -> broad chest -> shoulders)
+    const torsoPts = [
+      new THREE.Vector2(0.0, -0.06),
+      new THREE.Vector2(0.17, -0.03),
+      new THREE.Vector2(0.165, 0.08),
+      new THREE.Vector2(0.178, 0.22),
+      new THREE.Vector2(0.212, 0.36),
+      new THREE.Vector2(0.222, 0.44),
+      new THREE.Vector2(0.175, 0.50),
+      new THREE.Vector2(0.095, 0.53),
+      new THREE.Vector2(0.0, 0.54)
+    ];
+    const torsoGeo = new THREE.LatheGeometry(torsoPts, 28);
+    torsoGeo.scale(1.05, 1.0, 0.72);
+    const torsoMesh = new THREE.Mesh(torsoGeo, shirtMat);
+    torsoMesh.castShadow = true; torsoMesh.receiveShadow = true;
+    torsoPivot.add(torsoMesh);
+
+    // Neck overlapping smoothly inside shirt collar & head base
+    const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.14, 18), skinMat);
+    neckMesh.position.y = 0.54; neckMesh.castShadow = true;
+    torsoPivot.add(neckMesh);
+
+    // Head pivot (sculpted cranium + jaw + ears + nose + hair lobes + animated brows & mouth)
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.61, 0.01);
+    torsoPivot.add(headPivot);
+
+    const headPts = [
+      new THREE.Vector2(0.0, -0.01),
+      new THREE.Vector2(0.068, 0.01),
+      new THREE.Vector2(0.095, 0.06),
+      new THREE.Vector2(0.106, 0.13),
+      new THREE.Vector2(0.104, 0.19),
+      new THREE.Vector2(0.082, 0.24),
+      new THREE.Vector2(0.04, 0.265),
+      new THREE.Vector2(0.0, 0.27)
+    ];
+    const headGeo = new THREE.LatheGeometry(headPts, 26);
+    headGeo.scale(0.96, 1.0, 1.08);
+    const headMesh = new THREE.Mesh(headGeo, faceMat);
+    headMesh.castShadow = true;
+    headPivot.add(headMesh);
+
+    // Soft ears & nose bridge (embedded cleanly into head!)
+    [-0.096, 0.096].forEach(ex => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), skinMat);
+      ear.scale.set(0.55, 1.15, 0.78); ear.position.set(ex, 0.13, -0.01);
+      headPivot.add(ear);
+    });
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), skinMat);
+    nose.scale.set(0.78, 1.35, 1.1); nose.position.set(0, 0.125, 0.105);
+    headPivot.add(nose);
+
+    // Thick overlapping hair cap (multiple merged sculpted tufts — NO bare sphere!)
+    const hairMain = new THREE.Mesh(new THREE.SphereGeometry(0.112, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+    hairMain.scale.set(0.99, 1.02, 1.10); hairMain.position.set(0, 0.155, -0.012); hairMain.rotation.x = -0.32;
+    hairMain.castShadow = true; headPivot.add(hairMain);
+    [[-0.04, 0.245, 0.055, 0.055], [0.03, 0.252, 0.045, 0.05], [0.0, 0.23, -0.085, 0.068]].forEach(([hx, hy, hz, hr]) => {
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(hr, 14, 10), hairMat);
+      tuft.scale.set(1.2, 0.75, 1.1); tuft.position.set(hx, hy, hz); tuft.castShadow = true;
+      headPivot.add(tuft);
+    });
+
+    // Expressive inset eyes, animated brows & shouting/calm mouth
+    const eyeMat = new THREE.MeshStandardMaterial({ color: '#1b1d20', roughness: 0.2 });
+    const browL = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.010, 0.014), hairMat);
+    const browR = browL.clone();
+    browL.position.set(-0.036, 0.168, 0.098); browR.position.set(0.036, 0.168, 0.098);
+    headPivot.add(browL, browR);
+    [-0.035, 0.035].forEach(ex => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), eyeMat);
+      eye.position.set(ex, 0.145, 0.098); headPivot.add(eye);
+    });
+    const mouthMesh = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 8), new THREE.MeshStandardMaterial({ color: '#6b3228', roughness: 0.6 }));
+    mouthMesh.scale.set(1.2, 0.28, 0.45); mouthMesh.position.set(0, 0.072, 0.092);
+    headPivot.add(mouthMesh);
+
+    // Unified Thick Arms with Deep Overlapping Shoulders & Elbows + Smooth Rounded Mittens (NO fingers!)
+    function buildArm(side) {
+      const sp = new THREE.Group();
+      sp.position.set(side * 0.195, 0.435, 0);
+      // Shirt-sleeve overlapping shoulder dome
+      const sCap = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 14), shirtMat);
+      sCap.scale.set(1.0, 0.96, 0.92); sCap.castShadow = true; sp.add(sCap);
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.076, 0.13, 18), shirtMat);
+      sleeve.position.y = -0.055; sleeve.castShadow = true; sp.add(sleeve);
+
+      // Upper arm overlapping deep into sleeve
+      const uPts = [new THREE.Vector2(0, -0.29), new THREE.Vector2(0.048, -0.28), new THREE.Vector2(0.056, -0.14), new THREE.Vector2(0.062, -0.02), new THREE.Vector2(0, 0)];
+      const uArm = new THREE.Mesh(new THREE.LatheGeometry(uPts, 18), skinMat);
+      uArm.castShadow = true; sp.add(uArm);
+
+      const elbowPivot = new THREE.Group();
+      elbowPivot.position.set(0, -0.285, 0);
+      sp.add(elbowPivot);
+      const elbowCap = new THREE.Mesh(new THREE.SphereGeometry(0.050, 14, 12), skinMat);
+      elbowCap.castShadow = true; elbowPivot.add(elbowCap);
+
+      // Forearm tapering gently to wrist
+      const fPts = [new THREE.Vector2(0, -0.27), new THREE.Vector2(0.036, -0.26), new THREE.Vector2(0.050, -0.08), new THREE.Vector2(0.049, 0.01), new THREE.Vector2(0, 0.02)];
+      const fArm = new THREE.Mesh(new THREE.LatheGeometry(fPts, 18), skinMat);
+      fArm.castShadow = true; elbowPivot.add(fArm);
+
+      // SMOOTH ROUNDED MITTEN HAND (zero separate fingers!)
+      const hand = new THREE.Group();
+      hand.position.set(0, -0.295, 0.008);
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 12), skinMat);
+      palm.scale.set(0.76, 1.55, 1.05); palm.castShadow = true; hand.add(palm);
+      const thumbLobe = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), skinMat);
+      thumbLobe.scale.set(0.85, 1.35, 0.85);
+      thumbLobe.position.set(-side * 0.022, 0.015, 0.036);
+      thumbLobe.rotation.x = 0.38;
+      hand.add(thumbLobe);
+      elbowPivot.add(hand);
+
+      return { shoulderPivot: sp, elbowPivot, hand };
+    }
+    const armL = buildArm(-1);
+    const armR = buildArm(1);
+    torsoPivot.add(armL.shoulderPivot, armR.shoulderPivot);
+
+    // Unified Thick Legs & Real 0.29m Trail Boots
+    function buildLeg(side) {
+      const hp = new THREE.Group();
+      hp.position.set(side * 0.105, -0.02, 0);
+      // Shorts hem socket overlapping deep into pelvis
+      const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.102, 18, 14), shortsMat);
+      hp.add(hCap);
+      const shortsLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.098, 0.21, 18), shortsMat);
+      shortsLeg.position.y = -0.105; shortsLeg.castShadow = true; hp.add(shortsLeg);
+
+      // Continuous thick thigh emerging from inside shorts
+      const tPts = [new THREE.Vector2(0, -0.46), new THREE.Vector2(0.068, -0.45), new THREE.Vector2(0.080, -0.25), new THREE.Vector2(0.086, -0.10), new THREE.Vector2(0, -0.08)];
+      const thigh = new THREE.Mesh(new THREE.LatheGeometry(tPts, 20), skinMat);
+      thigh.castShadow = true; hp.add(thigh);
+
+      const kneePivot = new THREE.Group();
+      kneePivot.position.set(0, -0.455, 0);
+      hp.add(kneePivot);
+      const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12), skinMat);
+      kneePivot.add(kneeCap);
+
+      // Sculpted calf/shin
+      const sPts = [new THREE.Vector2(0, -0.43), new THREE.Vector2(0.048, -0.41), new THREE.Vector2(0.066, -0.20), new THREE.Vector2(0.067, -0.01), new THREE.Vector2(0, 0.01)];
+      const shin = new THREE.Mesh(new THREE.LatheGeometry(sPts, 20), skinMat);
+      shin.castShadow = true; kneePivot.add(shin);
+
+      // Real 0.29m trail boot overlapping lower ankle
+      const boot = new THREE.Group();
+      boot.position.set(0, -0.41, 0.02);
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.060, 0.10, 16), bootMat);
+      cuff.position.set(0, 0.01, -0.015); cuff.castShadow = true; boot.add(cuff);
+      const upper = new THREE.Mesh(new THREE.SphereGeometry(0.064, 16, 12), bootMat);
+      upper.scale.set(0.95, 0.85, 2.25); upper.position.set(0, -0.032, 0.055); upper.castShadow = true; boot.add(upper);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.116, 0.028, DIMS.bootLen), wetSoleMat);
+      sole.position.set(0, -0.068, 0.058); boot.add(sole);
+      kneePivot.add(boot);
+
+      return { hipPivot: hp, kneePivot, boot };
+    }
+    const legL = buildLeg(-1);
+    const legR = buildLeg(1);
+    hipsPivot.add(legL.hipPivot, legR.hipPivot);
+    scene.add(jamesGroup);
+
+    // --- 8. SAND CUTAWAY GROUP (1:1 SCALE GEOLOGICAL SLICE + GRAINS + WATER THREADS) ---
+    const sandCutawayGroup = new THREE.Group();
+    sandCutawayGroup.name = 'sandCutawayGroup';
+    sandCutawayGroup.visible = false;
+
+    const cutWallMat = new THREE.MeshStandardMaterial({ map: strataTex, roughness: 0.90, side: THREE.FrontSide });
+    const cutW = 1.64, cutD = 2.11, cutH = 1.24; // x:[-0.82, 0.82], z:[-0.26, 1.85], y:[-1.24, 0]
+    // Watertight Back, Left, Right, Bottom walls enclosing James's real buried legs!
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(cutW + 0.08, cutH, 0.08), cutWallMat);
+    backWall.position.set(0, -cutH * 0.5, -0.30); backWall.receiveShadow = true; sandCutawayGroup.add(backWall);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, cutH, cutD + 0.08), cutWallMat);
+    leftWall.position.set(-cutW * 0.5 - 0.04, -cutH * 0.5, 0.795); sandCutawayGroup.add(leftWall);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, cutH, cutD + 0.08), cutWallMat);
+    rightWall.position.set(cutW * 0.5 + 0.04, -cutH * 0.5, 0.795); sandCutawayGroup.add(rightWall);
+    const floorWall = new THREE.Mesh(new THREE.BoxGeometry(cutW + 0.16, 0.08, cutD + 0.16), cutWallMat);
+    floorWall.position.set(0, -cutH - 0.04, 0.795); sandCutawayGroup.add(floorWall);
+
+    // Subtle translucent seawater volume lens filling pore space inside cutaway
+    const poreWaterMat = new THREE.MeshStandardMaterial({ color: '#39889e', roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.34, depthWrite: false });
+    const poreWater = new THREE.Mesh(new THREE.BoxGeometry(cutW - 0.02, cutH - 0.06, 0.92), poreWaterMat);
+    poreWater.position.set(0, -cutH * 0.5 - 0.02, 0.20);
+    poreWater.renderOrder = 2;
+    sandCutawayGroup.add(poreWater);
+
+    // 360 Instanced Sand Grains (visible mineral particles illustrating buoyancy / liquefy / repack lock / seepage!)
+    const grainCount = 360;
+    const grainGeo = new THREE.DodecahedronGeometry(0.036, 0);
+    const grainMat = new THREE.MeshStandardMaterial({ color: '#d8be8f', roughness: 0.52, metalness: 0.05 });
+    const grainParticles = new THREE.InstancedMesh(grainGeo, grainMat, grainCount);
+    grainParticles.name = 'grainParticles';
+    const gColors = [new THREE.Color('#c8a774'), new THREE.Color('#e2cb9f'), new THREE.Color('#9e8868'), new THREE.Color('#b5a080'), new THREE.Color('#7f715d')];
+    const grainMeta = [];
+    for (let i = 0; i < grainCount; i++) {
+      // Half clustered tightly around legs, half filling matrix around them
+      const legSide = i % 2 === 0 ? -0.11 : 0.11;
+      const inRing = i < 200;
+      const ang = rng() * Math.PI * 2;
+      const rad = inRing ? (0.09 + rng() * 0.24) : (0.28 + rng() * 0.45);
+      const y = -0.08 - rng() * 1.06;
+      const bx = inRing ? legSide + Math.cos(ang) * rad : (rng() - 0.5) * 1.48;
+      const bz = inRing ? Math.sin(ang) * rad * 0.85 : -0.18 + rng() * 0.72;
+      grainMeta.push({ bx, y, bz, legSide, ang, rad, s: 0.65 + rng() * 0.82, ph: rng() * Math.PI * 2, rx: rng()*3, ry: rng()*3, inRing });
+      grainParticles.setColorAt(i, gColors[i % gColors.length]);
+    }
+    if (grainParticles.instanceColor) grainParticles.instanceColor.needsUpdate = true;
+    sandCutawayGroup.add(grainParticles);
+
+    // 22 Curved Animated Water Seepage Threads weaving between grains around James's legs (Cue 11!)
+    const waterThreads = new THREE.Group();
+    waterThreads.name = 'waterThreads';
+    const threadMat = new THREE.MeshStandardMaterial({ color: '#6be5ff', emissive: '#38bdf8', emissiveIntensity: 0.65, transparent: true, opacity: 0.0, roughness: 0.15, depthWrite: false });
+    const threadMeshes = [];
+    for (let i = 0; i < 22; i++) {
+      const side = i % 2 === 0 ? -0.11 : 0.11;
+      const ang = (i / 11) * Math.PI * 2;
+      const pts = [];
+      for (let s = 0; s <= 6; s++) {
+        const f = s / 6;
+        const rr = 0.095 + 0.085 * Math.sin(f * Math.PI * 2.2 + i);
+        pts.push(new THREE.Vector3(side + Math.cos(ang + f * 1.6) * rr, -0.05 - f * 0.94, Math.sin(ang + f * 1.6) * rr * 0.9 + 0.08));
+      }
+      const tm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 22, 0.011, 6, false), threadMat);
+      waterThreads.add(tm);
+      threadMeshes.push(tm);
+    }
+    sandCutawayGroup.add(waterThreads);
+    scene.add(sandCutawayGroup);
+
+    // Ambient distant circling coastal gulls (adds rich life in upper sky!)
+    const gulls = [];
+    const gullMat = new THREE.MeshStandardMaterial({ color: '#f3f2ee', roughness: 0.65, side: THREE.DoubleSide });
+    for (let i = 0; i < 4; i++) {
+      const gg = new THREE.Group();
+      const wgL = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.08), gullMat);
+      wgL.position.x = -0.19; wgL.rotation.x = Math.PI / 2;
+      const wgR = wgL.clone(); wgR.position.x = 0.19;
+      gg.add(wgL, wgR);
+      scene.add(gg);
+      gulls.push({ g: gg, wgL, wgR, rad: 6.5 + i * 2.2, y: 4.6 + i * 0.7, spd: 0.18 + i * 0.04, ph: i * 1.7 });
+    }
+
+    // 4. DETERMINISTIC CINEMA DIRECTOR FUNCTION (4 STAGES, 16 EXACT CUES)
+    let simTime = 0;
+    let isPlaying = true;
+    let playbackSpeed = 1.0;
+    let isExportLocked = false;
+    let manualXRay = null;
+    let latestTelemetry = { m1: 0, m2: 0, rpm: 0, out: 0 };
+
+    const hudEl = document.getElementById('physics-hud');
+    const capBarEl = document.getElementById('caption-bar');
+    const capTextEl = document.getElementById('caption-text');
+    const wmEl = document.getElementById('watermark-pill');
+
+    function renderFormattedCaption(text) {
+      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      capTextEl.innerHTML = escaped
+        .replace(/(\[[^\]]+\])/g, '<span class="cap-sfx">$1</span>')
+        .replace(/(\b\d+(?:,\d+)*(?:\.\d+)?\s*(?:kW|MW|Hz|RPM|°C|bar|kPa|m\/s|m|V|A|%))/g, '<span class="cap-accent">$1</span>');
+    }
+
+    // Cue boundaries: exact 16-cue timeline
+    const CUE_TIMES = [0.0, 9.2, 17.8, 26.4, 35.6, 43.4, 52.0, 60.6, 69.2, 77.0, 84.8, 93.4, 101.2, 109.0, 115.6, 123.4, 131.2];
+    function getCueInfo(t) {
+      let idx = 0;
+      for (let i = 0; i < 16; i++) if (t >= CUE_TIMES[i]) idx = i;
+      const t0 = CUE_TIMES[idx], t1 = CUE_TIMES[idx + 1];
+      return { cue: idx + 1, p: clamp((t - t0) / Math.max(0.01, t1 - t0), 0, 1) };
+    }
+
+    // Shore advancing curve (z=0 is trap spot, -Z is sea, +Z is inland)
+    function computeShoreZ(t) {
+      if (t < 9.2)   return lerp(-2.75, -2.15, t / 9.2);
+      if (t < 17.8)  return lerp(-2.15, -1.92, (t - 9.2) / 8.6);
+      if (t < 26.4)  return lerp(-1.92, -1.78, (t - 17.8) / 8.6);
+      if (t < 35.6)  return lerp(-1.78, -1.32, (t - 26.4) / 9.2);
+      if (t < 43.4)  return lerp(-1.32, -1.16, (t - 35.6) / 7.8);
+      if (t < 52.0)  return lerp(-1.16, -1.04, (t - 43.4) / 8.6);
+      if (t < 60.6)  return lerp(-1.04, -0.88, (t - 52.0) / 8.6);
+      if (t < 69.2)  return lerp(-0.88, -0.68, (t - 60.6) / 8.6);
+      if (t < 77.0)  return lerp(-0.68, -0.56, (t - 69.2) / 7.8);
+      if (t < 84.8)  return lerp(-0.56, -0.44, (t - 77.0) / 7.8);
+      if (t < 93.4)  return lerp(-0.44, -0.32, (t - 84.8) / 8.6);
+      if (t < 101.2) return lerp(-0.32, -0.22, smooth(0, 1, (t - 93.4) / 7.8)); // EXACT ~0.20m handspan from hips back!
+      if (t < 109.0) return lerp(-0.22, -0.10, (t - 101.2) / 7.8);
+      if (t < 115.6) return lerp(-0.10, 0.25, (t - 109.0) / 6.6);
+      if (t < 123.4) return lerp(0.25, 1.55, smooth(0, 1, (t - 115.6) / 7.8)); // completely covers trap spot!
+      return 1.55 + Math.sin((t - 123.4) * 1.1) * 0.14;
+    }
+
+    function updatePoseReset() {
+      jamesGroup.position.set(0, 0, 0);
+      jamesGroup.rotation.set(0, 0, 0);
+      hipsPivot.position.set(0, 0.02, 0);
+      hipsPivot.rotation.set(0, 0, 0);
+      torsoPivot.rotation.set(0, 0, 0);
+      headPivot.rotation.set(0, 0, 0);
+      armL.shoulderPivot.rotation.set(0, 0, 0.2); armL.elbowPivot.rotation.set(-0.3, 0, 0);
+      armR.shoulderPivot.rotation.set(0, 0, -0.2); armR.elbowPivot.rotation.set(-0.3, 0, 0);
+      legL.hipPivot.rotation.set(0, 0, 0); legL.kneePivot.rotation.set(0, 0, 0);
+      legR.hipPivot.rotation.set(0, 0, 0); legR.kneePivot.rotation.set(0, 0, 0);
+      browL.rotation.z = 0; browR.rotation.z = 0; mouthMesh.scale.set(1.2, 0.26, 0.45);
+    }
+
+    const camPosV = new THREE.Vector3(), camLookV = new THREE.Vector3();
+
+    function updateDirector(t) {
+      const { cue, p } = getCueInfo(t);
+      const ep = easeOut(p);
+
+      // Update caption strictly from locked CONTENT_DATA
+      capTextEl && renderFormattedCaption(CONTENT_DATA.captions[cue - 1]?.text || '');
+
+      // Shared environmental animation
+      skyUniforms.uTime.value = t;
+      const shoreZ = computeShoreZ(t);
+      const floodSurge = cue >= 15 ? smooth(115.6, 120.5, t) : 0;
+      const waterLevel = lerp(0.018, 0.155, floodSurge);
+      seaUniforms.uTime.value = t;
+      seaUniforms.uFrontZ.value = shoreZ;
+      seaUniforms.uWaterLevel.value = waterLevel;
+      seaUniforms.uFloodSurge.value = floodSurge;
+      foamRibMat.uniforms.uTime.value = t;
+      foamRibMat.uniforms.uFrontZ.value = shoreZ;
+      foamRibbonMesh.position.y = Math.max(0.018, waterLevel + 0.008);
+
+      // Foam particles ride along advancing surf edge
+      for (let i = 0; i < foamCount; i++) {
+        const fs = foamSeeds[i];
+        const bend = -0.58 * smooth(1.2, 4.2, fs.x) + 0.14 * Math.sin(fs.x * 0.72 + t * 1.4);
+        const fz = shoreZ + bend - fs.offZ + Math.sin(t * 1.8 + fs.ph) * 0.08;
+        const fy = Math.max(getTerrainHeight(fs.x, fz) + 0.018, waterLevel + 0.015);
+        _p.set(fs.x, fy, fz);
+        _q.setFromEuler(_e.set(0, fs.ph, 0));
+        const scF = fs.s * (fs.x > 3.2 ? 0 : 1) * (0.85 + 0.25 * Math.sin(t * 2.5 + fs.ph));
+        _s.set(scF, scF, scF);
+        _m.compose(_p, _q, _s);
+        foamParticles.setMatrixAt(i, _m);
+      }
+      foamParticles.instanceMatrix.needsUpdate = true;
+
+      // Wind-swaying dune grass blades (stronger breeze in Cue 8 shout!)
+      const windAmp = cue === 8 ? 0.26 : 0.11;
+      for (let i = 0; i < duneGrassBlades.count; i++) {
+        const gm = grassMeta[i];
+        const sway = Math.sin(t * 1.9 + gm.ph + gm.x * 0.35) * windAmp;
+        _p.set(gm.x, gm.y, gm.z);
+        _e.set(sway, gm.ry, sway * 0.6);
+        _q.setFromEuler(_e);
+        _s.set(gm.s, gm.s, gm.s);
+        _m.compose(_p, _q, _s);
+        duneGrassBlades.setMatrixAt(i, _m);
+      }
+      duneGrassBlades.instanceMatrix.needsUpdate = true;
+
+      // Distant gulls
+      gulls.forEach(gl => {
+        const a = t * gl.spd + gl.ph;
+        gl.g.position.set(Math.cos(a) * gl.rad + 1.5, gl.y + Math.sin(t * 0.9 + gl.ph) * 0.25, Math.sin(a) * gl.rad - 11.5);
+        gl.g.rotation.y = -a;
+        const flap = Math.sin(t * 5.2 + gl.ph) * 0.42;
+        gl.wgL.rotation.z = flap; gl.wgR.rotation.z = -flap;
+      });
+
+      // Cutaway open factor ONLY for Cues 3, 5, 6, 11
+      let cutOpen = 0.0;
+      if (cue === 3) cutOpen = smooth(0, 0.14, p) * (1 - smooth(0.88, 1.0, p));
+      if (cue === 5) cutOpen = smooth(0, 0.12, p);
+      if (cue === 6) cutOpen = 1.0 - smooth(0.90, 1.0, p);
+      if (cue === 11) cutOpen = smooth(0, 0.14, p) * (1 - smooth(0.88, 1.0, p));
+      // Keep cutaway closed smoothly outside 3,5,6,11
+      cutUniforms.uCutOpen.value = cutOpen;
+      sandCutawayGroup.visible = cutOpen > 0.03;
+      cutFillLight.intensity = cutOpen * 1.9;
+
+      // Reset dynamic defaults
+      updatePoseReset();
+      carGroup.visible = (cue === 7); // local QC fix: car analogy only in cue 7
+      carSprungBody.position.set(0, 0, 0);
+      carSprungBody.rotation.set(0, 0, 0);
+      sandCollar.scale.set(1, 0.85, 1);
+      mudSplashes.visible = false;
+      threadMat.opacity = 0.0;
+      dragTrailMat.opacity = 0.0;
+      rippleRings.forEach(r => { r.material.opacity = 0; });
+
+      // Default grain state: dense settled around legs
+      let grainSpread = 0.0, grainShake = 0.0, grainTight = 0.0, grainBob = 0.0;
+
+      // =====================================================
+      // 4 VISUAL STAGES (LOCKED ORDER, 16 CUES)
+      // =====================================================
+      if (cue <= 4) {
+        // STAGE A: Hook Pull, Fear Waist Stop, Density Cutaway, Drowning Danger
+        if (cue === 1) {
+          // Hook: James waist-deep hauling furiously at trapped left leg
+          const surge = Math.sin(p * Math.PI * 6.0);
+          const pull = 0.5 + 0.5 * surge;
+          hipsPivot.position.y = 0.02 + pull * 0.045;
+          torsoPivot.rotation.set(0.46 - pull * 0.16, 0.24, -0.06);
+          headPivot.rotation.set(-0.18 + pull * 0.12, -0.15, 0.04);
+          armL.shoulderPivot.rotation.set(-0.92 + pull * 0.18, 0.18, 0.12);
+          armL.elbowPivot.rotation.set(-0.42 - pull * 0.15, 0, 0);
+          armR.shoulderPivot.rotation.set(-0.88 + pull * 0.18, -0.35, -0.22);
+          armR.elbowPivot.rotation.set(-0.50 - pull * 0.15, 0, 0);
+          legL.hipPivot.rotation.x = -0.18 - pull * 0.08;
+          browL.rotation.z = -0.32; browR.rotation.z = 0.32;
+          mouthMesh.scale.set(1.25, 0.65, 0.45);
+          sandCollar.scale.set(1.0 + pull * 0.06, 1.05 + pull * 0.65, 1.0 + pull * 0.06);
+          // First Frame: hook wide-medium with sea behind + dunes + hut + sky filling upper half!
+          camPosV.set(lerp(-0.62, -0.45, p), lerp(1.18, 1.08, p), lerp(3.95, 3.45, p));
+          camLookV.set(0.24, lerp(0.54, 0.46, p), -1.15);
+        } else if (cue === 2) {
+          // Movie-style fear dip that stops firmly at waist
+          const dip = Math.sin(clamp(p / 0.48, 0, 1) * Math.PI);
+          hipsPivot.position.y = 0.02 - dip * 0.11;
+          torsoPivot.rotation.set(0.18 + dip * 0.12, -0.08 * Math.sin(p * 4), 0);
+          headPivot.rotation.set(0.42, 0.12 * Math.sin(p * 5), 0);
+          armL.shoulderPivot.rotation.set(-0.25, 0.15, 0.62);
+          armR.shoulderPivot.rotation.set(-0.25, -0.15, -0.62);
+          armL.elbowPivot.rotation.set(-0.78, 0, 0);
+          armR.elbowPivot.rotation.set(-0.78, 0, 0);
+          browL.rotation.z = 0.28; browR.rotation.z = -0.28;
+          mouthMesh.scale.set(0.85, 0.72, 0.45);
+          rippleRings.forEach((r, i) => {
+            const rf = ((p * 2.4 + i * 0.33) % 1.0);
+            r.scale.setScalar(1.0 + rf * 1.6);
+            r.material.opacity = (1 - rf) * 0.45;
+          });
+          camPosV.set(lerp(-1.95, -1.65, ep), lerp(1.42, 1.24, ep), lerp(3.65, 3.25, ep));
+          camLookV.set(0.05, 0.42, -0.25);
+        } else if (cue === 3) {
+          // Cutaway buoyancy: dense grains cradle legs & waist, gentle buoyant bob!
+          const bob = Math.sin(t * 2.1) * 0.04;
+          hipsPivot.position.y = 0.03 + bob;
+          torsoPivot.rotation.set(0.08, 0, 0);
+          headPivot.rotation.set(0.32, 0, 0);
+          armL.shoulderPivot.rotation.set(-0.15, 0.1, 0.55); armL.elbowPivot.rotation.set(-0.8, 0, 0);
+          armR.shoulderPivot.rotation.set(-0.15, -0.1, -0.55); armR.elbowPivot.rotation.set(-0.8, 0, 0);
+          grainBob = 0.035; grainSpread = 0.06;
+          camPosV.set(lerp(0.28, 0.10, ep), lerp(0.54, 0.42, ep), lerp(4.55, 4.25, ep));
+          camLookV.set(0.0, -0.26, 0.0);
+        } else {
+          // Cue 4: Wider reveal — incoming sea danger behind trapped James
+          hipsPivot.position.y = 0.02 + Math.sin(t * 3.0) * 0.015;
+          torsoPivot.rotation.set(0.10, -0.35 + Math.sin(p * 3.2) * 0.28, 0);
+          headPivot.rotation.set(-0.08, -0.65 * Math.sin(clamp(p * 1.4, 0, 1)), 0);
+          armL.shoulderPivot.rotation.set(-0.32, 0.1, 0.48); armR.shoulderPivot.rotation.set(-0.32, -0.1, -0.48);
+          browL.rotation.z = 0.22; browR.rotation.z = -0.22;
+          camPosV.set(lerp(-2.15, -2.55, p), lerp(1.65, 2.25, p), lerp(4.45, 5.45, p));
+          camLookV.set(0.25, 0.45, -1.35);
+        }
+      } else if (cue <= 8) {
+        // STAGE B: Panic Kick, Liquefy-Repack Lock, Car Lift Force, Shout Empty Beach
+        if (cue === 5) {
+          // Panic kicking both buried legs + mud splash droplets!
+          const k = Math.sin(p * Math.PI * 16.0);
+          hipsPivot.position.y = 0.01 + Math.abs(k) * 0.03;
+          torsoPivot.rotation.set(0.18 + Math.sin(p * 11) * 0.08, Math.sin(p * 9) * 0.14, k * 0.08);
+          headPivot.rotation.set(0.26, k * 0.18, 0);
+          armL.shoulderPivot.rotation.set(-0.45 + k * 0.35, 0.2, 0.72 + Math.abs(k) * 0.22);
+          armR.shoulderPivot.rotation.set(-0.45 - k * 0.35, -0.2, -0.72 - Math.abs(k) * 0.22);
+          legL.hipPivot.rotation.x = k * 0.48; legL.kneePivot.rotation.x = Math.max(0, -k) * 0.55;
+          legR.hipPivot.rotation.x = -k * 0.48; legR.kneePivot.rotation.x = Math.max(0, k) * 0.55;
+          browL.rotation.z = -0.35; browR.rotation.z = 0.35;
+          mouthMesh.scale.set(1.2, 0.9, 0.45);
+          grainSpread = 0.28 + Math.abs(k) * 0.18; grainShake = 0.075;
+          sandCollar.scale.set(1.18, 1.35 + Math.abs(k) * 0.4, 1.18);
+          // Mud splashes erupt around hips
+          mudSplashes.visible = true;
+          for (let i = 0; i < splashCount; i++) {
+            const sd = splashData[i];
+            const sf = (p * 3.8 + sd.ph) % 1.0;
+            const r = 0.22 + sf * sd.spd * 0.65;
+            const y = Math.max(-0.02, sf * (1 - sf) * 4.0 * sd.h);
+            _p.set(Math.cos(sd.ang) * r, y, Math.sin(sd.ang) * r);
+            const scS = (1 - sf * 0.5) * 1.1;
+            _q.identity(); _s.set(scS, scS, scS); _m.compose(_p, _q, _s);
+            mudSplashes.setMatrixAt(i, _m);
+          }
+          mudSplashes.instanceMatrix.needsUpdate = true;
+          const sh = Math.sin(t * 28) * 0.025;
+          camPosV.set(lerp(-0.48, -0.25, ep) + sh, lerp(0.55, 0.44, ep) + sh * 0.5, lerp(4.15, 3.85, ep));
+          camLookV.set(0.0, -0.22, 0.0);
+        } else if (cue === 6) {
+          // First 42%: grains liquefy apart; last 58%: pack tightly & clamp both legs immobile!
+          const liq = smooth(0, 0.32, p) * (1 - smooth(0.38, 0.58, p));
+          const pack = smooth(0.42, 0.90, p);
+          const wk = (1 - pack) * Math.sin(p * Math.PI * 10);
+          hipsPivot.position.y = 0.01 - pack * 0.035;
+          torsoPivot.rotation.set(0.24, 0, wk * 0.04);
+          headPivot.rotation.set(0.44, 0, 0);
+          armL.shoulderPivot.rotation.set(-0.65, 0.22, 0.25); armL.elbowPivot.rotation.set(-0.45, 0, 0);
+          armR.shoulderPivot.rotation.set(-0.65, -0.22, -0.25); armR.elbowPivot.rotation.set(-0.45, 0, 0);
+          legL.hipPivot.rotation.x = wk * 0.16; legR.hipPivot.rotation.x = -wk * 0.16;
+          grainSpread = liq * 0.38;
+          grainShake = liq * 0.06;
+          grainTight = pack;
+          browL.rotation.z = 0.25; browR.rotation.z = -0.25;
+          camPosV.set(lerp(0.18, 0.02, ep), lerp(0.28, 0.16, ep), lerp(3.45, 3.05, ep));
+          camLookV.set(0.0, -0.44, 0.0);
+        } else if (cue === 7) {
+          // Force comparison: James pulls hard; real-sized car rocks & lifts on its suspension!
+          const heave = Math.max(0, Math.sin(p * Math.PI * 4.5));
+          const lift = heave * heave;
+          hipsPivot.position.y = 0.00 + lift * 0.04;
+          torsoPivot.rotation.set(0.48 - lift * 0.22, 0.18, 0);
+          headPivot.rotation.set(-0.22, -0.1, 0);
+          armL.shoulderPivot.rotation.set(-0.98 + lift * 0.2, 0.12, 0.08);
+          armR.shoulderPivot.rotation.set(-0.98 + lift * 0.2, -0.25, -0.15);
+          browL.rotation.z = -0.35; browR.rotation.z = 0.35;
+          mouthMesh.scale.set(1.3, 0.65, 0.45);
+          sandCollar.scale.set(1.0 + lift * 0.05, 1.0 + lift * 0.72, 1.0 + lift * 0.05);
+          // Car body rises 0.22m & rocks slightly on its suspension synced with each heave!
+          carSprungBody.position.y = lift * 0.22;
+          carSprungBody.rotation.z = -lift * 0.06;
+          carSprungBody.rotation.x = Math.sin(p * Math.PI * 4.5) * 0.025;
+          camPosV.set(lerp(-1.22, -1.05, p), lerp(1.38, 1.32, p), lerp(4.85, 5.15, p));
+          camLookV.set(lerp(0.95, 1.15, p), 0.56, -2.15);
+        } else {
+          // Cue 8: Cupped mitten hands shouting toward empty dunes & empty lifeguard hut!
+          const shout = 0.5 + 0.5 * Math.sin(p * Math.PI * 6.5);
+          torsoPivot.rotation.set(-0.08, -0.95, 0);
+          headPivot.rotation.set(-0.18 - shout * 0.08, -0.35, 0);
+          armL.shoulderPivot.rotation.set(-1.35, 0.38, 0.22); armL.elbowPivot.rotation.set(-1.32, 0, -0.25);
+          armR.shoulderPivot.rotation.set(-1.35, -0.38, -0.22); armR.elbowPivot.rotation.set(-1.32, 0, 0.25);
+          mouthMesh.scale.set(1.05, 0.85 + shout * 0.45, 0.45);
+          camPosV.set(lerp(-0.92, -0.75, ep), lerp(1.32, 1.48, ep), lerp(3.45, 3.85, ep));
+          camLookV.set(lerp(1.45, 2.35, ep), lerp(1.25, 1.85, ep), lerp(-6.8, -11.2, ep));
+        }
+      } else if (cue <= 11) {
+        // STAGE C: Quit Pulling, Lean Back Wide, Spread Weight, Slow Wiggle + Water Threads
+        if (cue === 9) {
+          // Smoothly recline back onto wet sand, spreading both arms wide (1.75m span!)
+          const lean = smooth(0.12, 0.88, p);
+          hipsPivot.position.set(0, lerp(0.02, 0.09, lean), lerp(0, 0.05, lean));
+          hipsPivot.rotation.x = lerp(0, 1.38, lean); // reclines BACK so head points toward +Z, back touches wet sand!
+          torsoPivot.rotation.set(0, 0, 0);
+          headPivot.rotation.set(lerp(0.15, -0.22, lean), 0, 0);
+          armL.shoulderPivot.rotation.set(lerp(-0.35, 0.0, lean), 0, lerp(0.35, 1.48, lean));
+          armR.shoulderPivot.rotation.set(lerp(-0.35, 0.0, lean), 0, lerp(-0.35, -1.48, lean));
+          armL.elbowPivot.rotation.set(lerp(-0.5, -0.06, lean), 0, 0);
+          armR.elbowPivot.rotation.set(lerp(-0.5, -0.06, lean), 0, 0);
+          // Legs remain embedded downward underneath sand while torso reclines
+          legL.hipPivot.rotation.x = lerp(0, -1.32, lean);
+          legR.hipPivot.rotation.x = lerp(0, -1.32, lean);
+          sandCollar.scale.set(1.0 + lean * 0.45, 1.0 - lean * 0.72, 1.0 + lean * 0.45);
+          camPosV.set(lerp(0.55, 0.35, ep), lerp(2.75, 3.85, ep), lerp(3.75, 4.35, ep));
+          camLookV.set(0.0, -0.25, 0.45);
+        } else if (cue === 10) {
+          // Lying spread flat — weight distributes, stops sinking! Subtle calm breathing
+          const br = Math.sin(t * 1.4) * 0.015;
+          hipsPivot.position.set(0, 0.09 + br, 0.05);
+          hipsPivot.rotation.x = 1.38;
+          headPivot.rotation.set(-0.20, 0, 0);
+          armL.shoulderPivot.rotation.set(0, 0, 1.48); armL.elbowPivot.rotation.set(-0.06, 0, 0);
+          armR.shoulderPivot.rotation.set(0, 0, -1.48); armR.elbowPivot.rotation.set(-0.06, 0, 0);
+          legL.hipPivot.rotation.x = -1.32; legR.hipPivot.rotation.x = -1.32;
+          sandCollar.scale.set(1.45, 0.25, 1.45);
+          rippleRings.forEach((r, i) => {
+            const rf = ((p * 1.6 + i * 0.33) % 1.0);
+            r.scale.setScalar(1.5 + rf * 1.8);
+            r.position.z = 0.35;
+            r.material.opacity = (1 - rf) * 0.32;
+          });
+          camPosV.set(lerp(-2.85, -2.05, ep), lerp(1.35, 2.25, ep), lerp(2.65, 3.25, ep));
+          camLookV.set(0.0, 0.02, 0.38);
+        } else {
+          // Cue 11: Cutaway open — slow gentle leg wiggle lets water slip between grains & loosen!
+          const w = Math.sin(p * Math.PI * 5.0) * 0.14;
+          hipsPivot.position.set(0, 0.09, 0.05);
+          hipsPivot.rotation.x = 1.38;
+          headPivot.rotation.set(-0.20, 0, 0);
+          armL.shoulderPivot.rotation.set(0, 0, 1.48); armL.elbowPivot.rotation.set(-0.06, 0, 0);
+          armR.shoulderPivot.rotation.set(0, 0, -1.48); armR.elbowPivot.rotation.set(-0.06, 0, 0);
+          legL.hipPivot.rotation.set(-1.32, 0, w);
+          legR.hipPivot.rotation.set(-1.32, 0, -w);
+          grainSpread = 0.16 + smooth(0.15, 0.92, p) * 0.30;
+          grainBob = 0.02;
+          threadMat.opacity = smooth(0.10, 0.45, p) * 0.85 * (1 - smooth(0.88, 1.0, p));
+          threadMeshes.forEach((tm, i) => { tm.position.y = Math.sin(t * 2.2 + i) * 0.04; });
+          camPosV.set(lerp(0.32, 0.12, ep), lerp(0.50, 0.36, ep), lerp(4.05, 3.55, ep));
+          camLookV.set(0.0, -0.32, -0.05);
+        }
+      } else {
+        // STAGE D: Leg 1 Free (Handspan Sea), Leg 2 Free, Shuffle Flat, Flood Trap, Payoff
+        if (cue === 12) {
+          // Right leg slides slowly free onto sand while foam edge stops EXACT handspan (~0.20m) behind hips!
+          const rel = smooth(0.12, 0.88, p);
+          const w = Math.sin(p * Math.PI * 4.5) * 0.11;
+          hipsPivot.position.set(0, 0.09, 0.05);
+          hipsPivot.rotation.x = 1.38;
+          headPivot.rotation.set(-0.18, -0.22, 0);
+          armL.shoulderPivot.rotation.set(0, 0, 1.48); armL.elbowPivot.rotation.set(-0.06, 0, 0);
+          armR.shoulderPivot.rotation.set(0, 0, -1.48); armR.elbowPivot.rotation.set(-0.06, 0, 0);
+          // Right leg (+X side) lifts gently out of sand onto surface!
+          legR.hipPivot.rotation.set(lerp(-1.32, 0.08, rel), 0, -0.18 * rel);
+          legR.kneePivot.rotation.set(lerp(0, 0.25 * Math.sin(rel * Math.PI), rel), 0, 0);
+          // Left leg still buried, slow gentle wiggle
+          legL.hipPivot.rotation.set(-1.32, 0, w);
+          browL.rotation.z = 0.12; browR.rotation.z = -0.12;
+          sandCollar.scale.set(1.4, 0.22, 1.4);
+          camPosV.set(lerp(-1.05, -0.78, ep), lerp(3.05, 2.75, ep), lerp(3.45, 3.15, ep));
+          camLookV.set(0.0, -0.20, 0.22);
+        } else if (cue === 13) {
+          // Second (left) leg slides free smoothly as well!
+          const rel = smooth(0.15, 0.86, p);
+          hipsPivot.position.set(0, 0.09, 0.05);
+          hipsPivot.rotation.x = 1.38;
+          headPivot.rotation.set(-0.16, 0.12, 0);
+          armL.shoulderPivot.rotation.set(0, 0, 1.48); armL.elbowPivot.rotation.set(-0.06, 0, 0);
+          armR.shoulderPivot.rotation.set(0, 0, -1.48); armR.elbowPivot.rotation.set(-0.06, 0, 0);
+          legR.hipPivot.rotation.set(0.08, 0, -0.18);
+          legL.hipPivot.rotation.set(lerp(-1.32, 0.08, rel), 0, 0.14 * rel);
+          legL.kneePivot.rotation.set(lerp(0, 0.28 * Math.sin(rel * Math.PI), rel), 0, 0);
+          sandCollar.scale.set(1.3, 0.12, 1.3);
+          camPosV.set(lerp(1.45, 0.95, ep), lerp(2.25, 2.65, ep), lerp(3.15, 3.55, ep));
+          camLookV.set(0.0, -0.08, 0.15);
+        } else if (cue === 14) {
+          // Shuffle flat sideways onto elevated dry golden-tan firm packed sand!
+          const mv = smooth(0.05, 0.95, p);
+          const jx = lerp(0.0, 2.62, mv);
+          const jz = lerp(0.05, 0.35, mv);
+          const shimmy = Math.sin(p * Math.PI * 8.0) * 0.07 * (1 - smooth(0.85, 1.0, p));
+          jamesGroup.position.set(jx, getTerrainHeight(jx, jz) + 0.06, jz);
+          hipsPivot.position.set(0, 0.09, 0);
+          hipsPivot.rotation.set(1.38, shimmy, 0);
+          armL.shoulderPivot.rotation.set(0, 0, 1.38 + shimmy * 2);
+          armR.shoulderPivot.rotation.set(0, 0, -1.38 + shimmy * 2);
+          legL.hipPivot.rotation.set(0.08, 0, 0.12 + shimmy);
+          legR.hipPivot.rotation.set(0.08, 0, -0.12 - shimmy);
+          sandCollar.scale.set(1.15, 0.08, 1.15);
+          dragTrailMat.opacity = smooth(0.15, 0.85, p) * 0.55;
+          camPosV.set(lerp(1.05, 2.15, ep), lerp(2.45, 2.35, ep), lerp(5.45, 6.25, ep));
+          camLookV.set(lerp(0.95, 1.55, ep), 0.15, 0.10);
+        } else if (cue === 15) {
+          // Tide completely floods & covers trap spot (0,0) while James rests safe on dry firm sand!
+          const jx = 2.62, jz = 0.35;
+          const jy = getTerrainHeight(jx, jz);
+          const prop = smooth(0.15, 0.75, p);
+          jamesGroup.position.set(jx, jy + 0.06, jz);
+          hipsPivot.position.set(0, 0.09, 0);
+          hipsPivot.rotation.set(lerp(1.38, 0.85, prop), -0.45 * prop, 0);
+          headPivot.rotation.set(-0.22, -0.42 * prop, 0);
+          armL.shoulderPivot.rotation.set(-0.25 * prop, 0, lerp(1.38, 0.55, prop));
+          armR.shoulderPivot.rotation.set(-0.35 * prop, 0, lerp(-1.38, -0.42, prop));
+          legL.hipPivot.rotation.set(-0.85 * prop + 0.08 * (1 - prop), 0, 0.12);
+          legR.hipPivot.rotation.set(-0.85 * prop + 0.08 * (1 - prop), 0, -0.12);
+          sandCollar.scale.set(0.01, 0.01, 0.01);
+          dragTrailMat.opacity = 0.35 * (1 - smooth(0.2, 0.7, p));
+          camPosV.set(lerp(1.35, 1.55, ep), lerp(2.35, 2.25, ep), lerp(6.85, 7.25, ep));
+          camLookV.set(1.85, -0.10, 0.0); // local QC fix: keep James in frame
+        } else {
+          // Cue 16: PAYOFF — James safe on firm sand calmly watching flooded trap spot
+          const jx = 2.62, jz = 0.35;
+          const jy = getTerrainHeight(jx, jz);
+          const br = Math.sin(t * 1.2) * 0.018;
+          jamesGroup.position.set(jx, jy + 0.06, jz);
+          hipsPivot.position.set(0, 0.10 + br, 0);
+          hipsPivot.rotation.set(0.72, -0.58, 0);
+          headPivot.rotation.set(-0.20, -0.32, 0);
+          armL.shoulderPivot.rotation.set(-0.32, 0.15, 0.48); armL.elbowPivot.rotation.set(-0.62, 0, 0);
+          armR.shoulderPivot.rotation.set(-0.32, -0.15, -0.48); armR.elbowPivot.rotation.set(-0.62, 0, 0);
+          legL.hipPivot.rotation.set(-0.72, 0, 0.10); legR.hipPivot.rotation.set(-0.72, 0, -0.10);
+          sandCollar.scale.set(0.01, 0.01, 0.01);
+          mouthMesh.scale.set(1.35, 0.18, 0.45);
+          camPosV.set(lerp(1.95, 2.15, ep), lerp(1.65, 1.85, ep), lerp(4.85, 5.45, ep));
+          camLookV.set(2.15, 0.25, -0.35); // local QC fix: payoff James in frame
+        }
+      }
+
+      // Animate cutaway sand grains whenever visible
+      if (sandCutawayGroup.visible) {
+        for (let i = 0; i < grainCount; i++) {
+          const gm = grainMeta[i];
+          const tightPull = gm.inRing ? (1.0 - grainTight * 0.48) : (1.0 - grainTight * 0.15);
+          const expand = gm.inRing ? (1.0 + grainSpread * 1.35) : (1.0 + grainSpread * 0.4);
+          const rx = Math.sin(t * 22 + gm.ph) * grainShake;
+          const ry = Math.sin(t * 2.1 + gm.ph) * grainBob + Math.cos(t * 19 + gm.ph) * grainShake;
+          const rz = Math.cos(t * 21 + gm.ph) * grainShake;
+          const dx = gm.bx - gm.legSide;
+          const gx = gm.inRing ? gm.legSide + dx * tightPull * expand + rx : gm.bx + rx;
+          const gz = gm.inRing ? gm.bz * tightPull * expand + rz : gm.bz + rz;
+          _p.set(gx, gm.y + ry, gz);
+          _e.set(gm.rx + t * grainShake * 6, gm.ry + t * grainShake * 5, 0);
+          _q.setFromEuler(_e);
+          const gs = gm.s * (1.0 + grainTight * 0.08);
+          _s.set(gs, gs, gs);
+          _m.compose(_p, _q, _s);
+          grainParticles.setMatrixAt(i, _m);
+        }
+        grainParticles.instanceMatrix.needsUpdate = true;
+      }
+
+      // Apply camera direction with clearance guard (Orbit mode overrides cleanly when toggled!)
+      if (!controls.enabled) {
+        enforceCameraClearance(camPosV, camLookV, 1.85);
+        camera.position.copy(camPosV);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(camLookV);
+      } else {
+        controls.update();
+      }
+
+      // Retain connector X-Ray hook cleanly (defaults to 0 so James & beach stay solid)
+      const finalLayer1XRay = manualXRay !== null ? manualXRay : 0.0;
+      applyXRayState(finalLayer1XRay, 0.0);
+    }
+
+    function handleResize() {
+      if (isExportLocked) return;
+      const rect = shell.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — NO BUILT-IN AUDIO)
+    const STUDIO_SANDBOX = {
+      getMetadata: () => ({
+        ...CONTENT_DATA.meta,
+        scenes: CONTENT_DATA.scenes,
+        captions: CONTENT_DATA.captions,
+        sfxCues: CONTENT_DATA.sfxCues,
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+      }),
+      getContent: () => structuredClone(CONTENT_DATA),
+      setContent(patch = {}) {
+        if (patch.meta) Object.assign(CONTENT_DATA.meta, patch.meta);
+        if (Array.isArray(patch.scenes)) CONTENT_DATA.scenes = patch.scenes;
+        if (Array.isArray(patch.captions)) {
+          CONTENT_DATA.captions = patch.captions;
+          CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+        }
+        if (Array.isArray(patch.sfxCues)) CONTENT_DATA.sfxCues = patch.sfxCues;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      getState: () => ({
+        time: simTime,
+        duration: TOTAL_DURATION,
+        isPlaying,
+        playbackSpeed,
+        orbitMode: controls.enabled,
+        telemetry: latestTelemetry
+      }),
+      play: () => { isPlaying = true; },
+      pause: () => { isPlaying = false; },
+      seek: (sec) => {
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      stepFrame: (sec) => {
+        isPlaying = false;
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      setSpeed: (spd) => { playbackSpeed = spd; },
+      setOrbit: (val) => { controls.enabled = Boolean(val); },
+      setXRay: (val) => { manualXRay = val === null ? null : THREE.MathUtils.clamp(Number(val), 0, 1); updateDirector(simTime); renderer.render(scene, camera); },
+      setAudio: () => {},
+      setOverlays(opts = {}) {
+        if (typeof opts.telemetry === 'boolean' && hudEl) hudEl.style.display = opts.telemetry ? '' : 'none';
+        if (typeof opts.captions === 'boolean' && capBarEl) capBarEl.style.display = opts.captions ? '' : 'none';
+        if (typeof opts.watermarkText === 'string' && wmEl) wmEl.textContent = opts.watermarkText;
+        if (typeof opts.watermark === 'boolean' && wmEl) wmEl.style.display = opts.watermark ? 'inline-block' : 'none';
+      },
+      setExportResolution(w = 1080, h = 1920) {
+        isExportLocked = true;
+        renderer.setPixelRatio(1);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      },
+      restorePreviewResolution() {
+        isExportLocked = false;
+        handleResize();
+      },
+      three: { THREE, scene, camera, renderer, controls, canvas }
+    };
+
+    window.STUDIO_SANDBOX = STUDIO_SANDBOX;
+    window.CONTENT_DATA = CONTENT_DATA;
+    if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {
+      __studio.registerSandbox(STUDIO_SANDBOX);
+    }
+
+    // 6. MAIN ANIMATION LOOP CONNECTED TO __studio
+    let lastNow = performance.now();
+    let lastRenderedSimTime = -1;
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+
+      const studioPlaying = typeof __studio !== 'undefined' && typeof __studio.isPlaying === 'function' ? __studio.isPlaying() : isPlaying;
+      if (typeof __studio !== 'undefined' && typeof __studio.getTime === 'function') {
+        simTime = __studio.getTime();
+      } else if (isPlaying) {
+        simTime = (simTime + dt * playbackSpeed) % TOTAL_DURATION;
+      }
+
+      if (studioPlaying || controls.enabled || simTime !== lastRenderedSimTime) {
+        lastRenderedSimTime = simTime;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

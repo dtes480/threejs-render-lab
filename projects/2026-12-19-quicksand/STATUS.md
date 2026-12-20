@@ -1,0 +1,73 @@
+# #8 quicksand — Stuck in Quicksand as the Tide Returned
+
+## Produksi sejak awal alur persis referensi 2026-12-20
+Sumber: Grasfam KQogBmBr7JY, transkrip id-orig KQogBmBr7JY.id-orig.vtt.
+Aturan: alur sama 100% urutannya dengan referensi, beda hanya grafis buatan
+sendiri; kalimat Inggris tulisan sendiri mengikuti makna tiap beat sedekat
+mungkin, bukan salinan/terjemahan kata per kata. Nama Taka diganti James.
+Detail audit per cue: audit-alur-referensi.md di folder konten
+grasfam-quicksand-content.
+
+Deviasi naskah lama (11 cue, 135 kata, 72,2s) per cue:
+- Cue1 lama membocorkan mekanisme ngunci di hook ("quicksand only grips
+  tighter"); referensi hook hanya tarik sekuat tenaga + air laut naik, ngunci
+  baru setelah panik nendang. Karakter Taka hilang.
+- Cue2 lama takut ketelan kayak film + amblas pinggang terkompres jadi
+  pernyataan generik; rasa takut Taka hilang.
+- Cue3 lama menambah klaim "sand floating in water"; beat asli pasir dua kali
+  lebih padat dari badan sehingga badan ketahan.
+- Cue4 lama syarat kaki tidak lepas juga -> bisa tenggelam hilang eksplisit.
+- Cue5 lama panik nendang + encer lalu padat ngunci digabung satu cue.
+- Cue6 lama tenaga angkat mobil ditambah pengulangan payoff ngunci.
+- Cue7 lama air dekat + pantai kosong tanpa teriak minta tolong.
+- Cue8 lama rebahan buka tangan + berat nyebar digabung satu cue.
+- Cue9 lama satu kaki lepas + air tinggal sejengkal hilang.
+- Cue10 lama mengompres satu kaki lepas/tetap pelan/kaki lain/geser rebahan
+  jadi "rolls onto hard sand"; tempat terjebak kerendam hilang.
+- Cue11 lama payoff generik plus frasa "one grain at a time" yang tidak di
+  referensi; kontras tarikan sekuat tenaga vs gerakan pelan-pelan sebagai
+  penutup setelah tempatnya kerendam hilang.
+Naskah lama tidak dipakai apa adanya.
+
+Perbaikan: naskah baru 16 cue 200 kata mengikuti 16 beat referensi persis
+urutannya (tarik kaki air naik -> takut ketelan film cuma pinggang -> pasir
+2x padat badan ketahan -> tidak ketelan tapi bisa tenggelam -> panik nendang
+-> encer sebentar lalu padat ngunci -> tenaga angkat mobil -> teriak tolong
+pantai kosong -> berhenti rebahan buka tangan -> berat nyebar tidak amblas
+-> goyang pelan air masuk sela longgar -> satu kaki lepas air sejengkal ->
+tetap pelan kaki lain lepas -> geser rebahan pasir keras -> tempat terjebak
+kerendam -> lolos bukan tarikan kuat tapi gerakan pelan).
+- Durasi 72,2s (11 cue lama) -> 131,2s, window kata/1,6 + 0,3s jeda bulat
+  ke atas 0,2s.
+- Scene digenerate sejak awal brief alur persis: Gemini ahsiap480 Plus
+  Helium Sangat menyeluruh (menu Tinggi/Sangat menyeluruh terverifikasi
+  screenshot), baris pertama persis (send result as file .html), type
+  camofox-agent --trace, kirim tombol "Kirim pesan". Error Gemini 3x,
+  attempt 4 berhasil, tidak turun Menengah. 119094 byte, node --check modul
+  lolos (2.358+ newline, bukan HTML satu baris). Fix lokal: 2 syntax error
+  exponent unary Gemini diperbaiki mekanis, mobil hanya tampil cue7 (sebelumnya
+  mendominasi semua cue), kamera cue15-16 digeser agar James masuk frame payoff.
+- Caption = lirik + tag SFX bracket pendek (3 tag/cue, maks 2 kata/tag)
+  16/16, elevenLabsText/ttsText kosong 16/16, sfxCues selaras tag yang sama.
+- Rasio 1:1 meter di DIMS scene: James 1,75m arm span 1,75m waist 0,95m
+  boot 0,29m, bucket 0,28m, hut floor 2,20m door 2,00m, mobil
+  4,40x1,80x1,50m wheel dia 0,65m, grass 0,60m, rocks 0,30-0,80m,
+  handspan 0,20m. James satu model utuh padat tampil semua cue, tangan
+  mitten membulat tanpa jari terpisah, tanpa tangan/jari segmented.
+- QC studio sandbox 16 frame midpoint cue studio-shots-flow/ (readout
+  02:11) + menu 3.1 pill VO saja 16/16, input start persis window baru
+  end 131,2. VO Damar belum masuk VM, verifikasi akhir nol pill amber
+  setelah VO masuk.
+- Lemah jujur: disc pasir isap hitam kotak-kotak seperti trampolin di
+  cue1-8; cutaway cue3/5/6/11 separuh bawah frame kosong cokelat/abu dengan
+  kerucut cahaya putih, butiran pasir seperti kerikil/telur besar; foam laut
+  blob putih flat; hut lifeguard mendominasi latar cue1/7/8; mobil cue7
+  melayang di lereng dune; ember merah besar cue4/10; cue9-14 kamera
+  top-down James kecil dan terlihat tengkurap, kaki kebanyakan tersembunyi
+  (cue13 satu kaki terbaca); cue15-16 bidang transparan persegi di pasir
+  keras + batu telur foreground, James duduk aman terbaca tapi kecil;
+  lengan James agak panjang lurus, rambut seperti sanggul. Grafis belum
+  rich merata semua elemen, tapi alur/beat terbaca dan manusia utuh tanpa
+  segmented.
+- VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
+  tidak upload, tidak generate VO.
