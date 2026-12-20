@@ -58,16 +58,34 @@ kerendam -> lolos bukan tarikan kuat tapi gerakan pelan).
   02:11) + menu 3.1 pill VO saja 16/16, input start persis window baru
   end 131,2. VO Damar belum masuk VM, verifikasi akhir nol pill amber
   setelah VO masuk.
-- Lemah jujur: disc pasir isap hitam kotak-kotak seperti trampolin di
-  cue1-8; cutaway cue3/5/6/11 separuh bawah frame kosong cokelat/abu dengan
-  kerucut cahaya putih, butiran pasir seperti kerikil/telur besar; foam laut
-  blob putih flat; hut lifeguard mendominasi latar cue1/7/8; mobil cue7
-  melayang di lereng dune; ember merah besar cue4/10; cue9-14 kamera
-  top-down James kecil dan terlihat tengkurap, kaki kebanyakan tersembunyi
-  (cue13 satu kaki terbaca); cue15-16 bidang transparan persegi di pasir
-  keras + batu telur foreground, James duduk aman terbaca tapi kecil;
-  lengan James agak panjang lurus, rambut seperti sanggul. Grafis belum
-  rich merata semua elemen, tapi alur/beat terbaca dan manusia utuh tanpa
-  segmented.
+- Fix grafis #8 sampai nol kelemahan 2026-12-21 (audit full-size 16 cue
+  studio sandbox, folder konten grasfam-quicksand-content/studio-qc-fix8/,
+  1080x1920 + menu 3.1): disc trampolin hitam diganti patch pasir basah
+  matte tepi irregular menyatu terrain; tekstur pasir ripple directional
+  halus (zebra/glossy metalik hilang, roughness naik, env reflection turun);
+  foam pancake dikecilkan/dipudarkan; sheet transparan persegi pasir keras
+  dihapus (vertex color yang membawa); tidal channel yang terbaca papan
+  abu di laut dihapus; cutaway cue3/5/6/11 dinding belakang strata hangat
+  rapat, butiran 900 kecil warna pasir basah, threads tipis, collar
+  disembunyikan saat cutaway, kamera lebih tinggi/dekat (void bawah +
+  kerucut cahaya hilang, boot terbaca); splash cue5 butiran pasir basah
+  kecil arc rendah (bola hitam melayang hilang); mobil cue7 di pad parkir
+  rata (tidak melayang di lereng), roda rim+spoke+hub, door seam/handle,
+  contact shadow, utuh dalam frame; hut digeser jauh (tidak mendominasi),
+  tiang/tangga sampai tanah; bucket keluar foreground; James rambut cap
+  menutup wajar tanpa sanggul dan mata terbaca, leher pendek + collar
+  baju, bahu/siku/lutut seam tertutup, forearm proporsional, tangan mitten
+  utuh tanpa jari segmented; cue9-14 rebahan BENAR di punggung (putar
+  menghadap laut lalu lean back, kepala ke darat wajah ke atas, bukan
+  tengkurap), kamera diagonal depan (lengan buka lebar terbaca cue10,
+  kaki lepas cue12/13 terbaca jelas terangkat ke arah laut, shuffle cue14
+  dua boot terbaca); cue15 tempat terjebak kerendam + James utuh dalam
+  frame di pasir firm; cue16 duduk aman kaki terbaca. Caption/timing
+  tidak berubah: blok caption baris 268-285 md5
+  9f58cade193995314ce75113f41aa1bf identik sebelum/sesudah,
+  elevenLabsText kosong 16/16, preset md5 dc820dd651268ef31e4d3037e6296e23
+  tidak berubah, menu 3.1 pill VO 16/16 input start persis window end
+  131,2, node --check modul lolos, pkg tersinkron (scene.html identik,
+  scene-local hanya beda importmap). QC jujur akhir: nol kelemahan.
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
   tidak upload, tidak generate VO.
