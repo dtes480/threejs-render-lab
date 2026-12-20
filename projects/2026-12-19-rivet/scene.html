@@ -382,7 +382,7 @@
     };
 
     const BENCH_X = 12.0;
-    const STAGE_B_POS = new THREE.Vector3(-0.10, 0.226, 0.05);
+    const STAGE_B_POS = new THREE.Vector3(-0.10, 0.252, 0.05);
     const BENCH_MACRO_POS = new THREE.Vector3(BENCH_X - 0.12, DIMS.benchH + 0.115, 0.06);
 
     // 3. THREE.JS RENDERER & SCENE
@@ -393,7 +393,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.02;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.localClippingEnabled = false;
 
@@ -565,20 +565,20 @@
 
     // 3E. PROCEDURAL PBR MATERIALS (LOW REPEAT 1-3, NO NOISY WALLPAPER)
     const matRedSteel = buildPBR({
-      strength: 1.5, rx: 1, ry: 1, metalness: 0.42, roughness: 0.46, envMapIntensity: 1.25,
+      strength: 1.5, rx: 1, ry: 1, metalness: 0.06, roughness: 0.62, envMapIntensity: 0.5,
       draw: (c, h, r, W, H) => {
         const g = c.createLinearGradient(0, 0, W, H);
-        g.addColorStop(0, '#c02820'); g.addColorStop(0.5, '#a81e17'); g.addColorStop(1, '#8c1712');
+        g.addColorStop(0, '#6e120c'); g.addColorStop(0.5, '#5c0f0a'); g.addColorStop(1, '#450b07');
         c.fillStyle = g; c.fillRect(0, 0, W, H);
         h.fillStyle = '#808080'; h.fillRect(0, 0, W, H);
         r.fillStyle = '#5e5e5e'; r.fillRect(0, 0, W, H);
         // Edge wear & subtle dark bevel vignette
-        c.strokeStyle = 'rgba(185,192,200,0.55)'; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6);
+        c.strokeStyle = 'rgba(185,192,200,0.22)'; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6);
         r.strokeStyle = '#383838'; r.lineWidth = 8; r.strokeRect(4, 4, W - 8, H - 8);
         // Brushed paint sheen & tasteful workshop scratches
-        for (let i = 0; i < 42; i++) {
+        for (let i = 0; i < 20; i++) {
           const x = hash2(i, 1, 7) * W, y = hash2(i, 2, 7) * H, len = 14 + hash2(i, 3, 7) * 52, ang = (hash2(i, 4, 7) - 0.5) * 0.4;
-          c.strokeStyle = i < 16 ? 'rgba(205,212,220,0.42)' : 'rgba(65,10,8,0.20)';
+          c.strokeStyle = i < 8 ? 'rgba(205,212,220,0.20)' : 'rgba(65,10,8,0.14)';
           c.lineWidth = i < 16 ? 1.1 : 1.8;
           c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); c.stroke();
           h.strokeStyle = '#525252'; h.lineWidth = 1.2;
@@ -595,9 +595,9 @@
     });
 
     const matGalvPlate = buildPBR({
-      strength: 1.4, rx: 1, ry: 1, metalness: 0.78, roughness: 0.42, envMapIntensity: 1.3,
+      strength: 1.4, rx: 1, ry: 1, metalness: 0.72, roughness: 0.46, envMapIntensity: 0.95,
       draw: (c, h, r, W, H) => {
-        c.fillStyle = '#aeb6be'; c.fillRect(0, 0, W, H);
+        c.fillStyle = '#7e8891'; c.fillRect(0, 0, W, H);
         h.fillStyle = '#808080'; h.fillRect(0, 0, W, H);
         r.fillStyle = '#686868'; r.fillRect(0, 0, W, H);
         // Large low-contrast zinc spangle crystals (never noisy)
@@ -624,10 +624,10 @@
     });
 
     const matAluminum = buildPBR({
-      strength: 1.0, rx: 1, ry: 1, metalness: 0.88, roughness: 0.28, envMapIntensity: 1.45,
+      strength: 1.0, rx: 1, ry: 1, metalness: 0.85, roughness: 0.38, envMapIntensity: 0.95,
       draw: (c, h, r, W, H) => {
         const g = c.createLinearGradient(0, 0, W, 0);
-        g.addColorStop(0, '#cfd6de'); g.addColorStop(0.5, '#e2e8ef'); g.addColorStop(1, '#c4cdd6');
+        g.addColorStop(0, '#8d99a4'); g.addColorStop(0.5, '#a8b3bd'); g.addColorStop(1, '#7e8a95');
         c.fillStyle = g; c.fillRect(0, 0, W, H);
         h.fillStyle = '#808080'; h.fillRect(0, 0, W, H);
         r.fillStyle = '#484848'; r.fillRect(0, 0, W, H);
@@ -640,15 +640,15 @@
       }
     });
 
-    const matCutAlum = new THREE.MeshStandardMaterial({ color: '#dbe2ea', metalness: 0.72, roughness: 0.36, envMapIntensity: 1.2 });
-    const matCutSteel = new THREE.MeshStandardMaterial({ color: '#9aa4b0', metalness: 0.84, roughness: 0.34, envMapIntensity: 1.3 });
-    const matCutRed = new THREE.MeshStandardMaterial({ color: '#b4231c', metalness: 0.38, roughness: 0.50 });
+    const matCutAlum = new THREE.MeshStandardMaterial({ color: '#97a4af', metalness: 0.70, roughness: 0.42, envMapIntensity: 0.9 });
+    const matCutSteel = new THREE.MeshStandardMaterial({ color: '#7d8792', metalness: 0.82, roughness: 0.40, envMapIntensity: 0.95 });
+    const matCutRed = new THREE.MeshStandardMaterial({ color: '#8c1a13', metalness: 0.30, roughness: 0.55 });
 
     const matSteel = buildPBR({
-      strength: 1.2, rx: 1, ry: 1, metalness: 0.92, roughness: 0.22, envMapIntensity: 1.55,
+      strength: 1.2, rx: 1, ry: 1, metalness: 0.90, roughness: 0.30, envMapIntensity: 1.05,
       draw: (c, h, r, W, H) => {
         const g = c.createLinearGradient(0, 0, W, H);
-        g.addColorStop(0, '#8d96a2'); g.addColorStop(0.5, '#bcc4ce'); g.addColorStop(1, '#7a828c');
+        g.addColorStop(0, '#646e78'); g.addColorStop(0.5, '#8b959f'); g.addColorStop(1, '#565f68');
         c.fillStyle = g; c.fillRect(0, 0, W, H);
         h.fillStyle = '#808080'; h.fillRect(0, 0, W, H);
         r.fillStyle = '#383838'; r.fillRect(0, 0, W, H);
@@ -659,15 +659,15 @@
     });
 
     const matDarkIron = buildPBR({
-      strength: 2.0, rx: 2, ry: 2, metalness: 0.65, roughness: 0.62, envMapIntensity: 0.95,
+      strength: 1.4, rx: 1, ry: 1, metalness: 0.62, roughness: 0.66, envMapIntensity: 0.8,
       draw: (c, h, r, W, H) => {
         c.fillStyle = '#363b42'; c.fillRect(0, 0, W, H);
         h.fillStyle = '#787878'; h.fillRect(0, 0, W, H);
         r.fillStyle = '#9c9c9c'; r.fillRect(0, 0, W, H);
-        for (let i = 0; i < 65; i++) {
+        for (let i = 0; i < 26; i++) {
           const x = hash2(i, 1, 51) * W, y = hash2(i, 2, 51) * H, rad = 6 + hash2(i, 3, 51) * 18;
           const v = 46 + Math.round(hash2(i, 4, 51) * 28);
-          c.fillStyle = `rgba(${v},${v + 3},${v + 7},0.28)`; c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.fill();
+          c.fillStyle = `rgba(${v},${v + 3},${v + 7},0.06)`; c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.fill();
           h.fillStyle = `rgba(${100 + Math.round(hash2(i, 5, 51) * 60)},${100 + Math.round(hash2(i, 5, 51) * 60)},${100 + Math.round(hash2(i, 5, 51) * 60)},0.25)`;
           h.beginPath(); h.arc(x, y, rad, 0, 6.283); h.fill();
         }
@@ -710,13 +710,13 @@
     const matFenceWood = buildPBR({
       strength: 2.2, rx: 1, ry: 1, metalness: 0.0, roughness: 0.84, envMapIntensity: 0.45,
       draw: (c, h, r, W, H) => {
-        c.fillStyle = '#9c7248'; c.fillRect(0, 0, W, H);
+        c.fillStyle = '#86603c'; c.fillRect(0, 0, W, H);
         h.fillStyle = '#808080'; h.fillRect(0, 0, W, H);
         r.fillStyle = '#d2d2d2'; r.fillRect(0, 0, W, H);
         for (let x = 0; x < W; x += 2) {
           const n = fbm(x * 0.08, 0.5, 71, 3);
           const lum = 0.78 + n * 0.42;
-          c.fillStyle = `rgb(${Math.round(145 * lum)},${Math.round(104 * lum)},${Math.round(64 * lum)})`;
+          c.fillStyle = `rgb(${Math.round(128 * lum)},${Math.round(90 * lum)},${Math.round(54 * lum)})`;
           c.fillRect(x, 0, 2, H);
           const hv = Math.round(90 + n * 75);
           h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(x, 0, 2, H);
@@ -734,7 +734,7 @@
     });
 
     const matSiding = buildPBR({
-      strength: 2.0, rx: 2, ry: 2, metalness: 0.0, roughness: 0.78, envMapIntensity: 0.5,
+      strength: 2.0, rx: 3, ry: 4, metalness: 0.0, roughness: 0.80, envMapIntensity: 0.45,
       draw: (c, h, r, W, H) => {
         const planks = 8, ph = H / planks;
         for (let p = 0; p < planks; p++) {
@@ -776,7 +776,7 @@
     });
 
     const matGrass = buildPBR({
-      strength: 1.6, rx: 3, ry: 3, metalness: 0.0, roughness: 0.94, envMapIntensity: 0.35,
+      strength: 1.6, rx: 26, ry: 26, metalness: 0.0, roughness: 0.96, envMapIntensity: 0.3,
       draw: (c, h, r, W, H) => {
         const img = c.createImageData(W, H), hImg = h.createImageData(W, H), rImg = r.createImageData(W, H);
         for (let y = 0; y < H; y++) {
@@ -786,9 +786,9 @@
             const n1 = Math.sin(u * 6.283) * 0.25 + Math.cos(v * 6.283) * 0.25 + fbm(u * 4, v * 4, 101, 3) * 0.6;
             const n2 = fbm(u * 7.5 + 3.2, v * 7.5 + 1.7, 109, 2);
             const dry = THREE.MathUtils.clamp((n1 - 0.45) * 1.3, 0, 1);
-            const cr = Math.round(68 + dry * 48 + n2 * 18);
-            const cg = Math.round(108 + n1 * 32 - dry * 12 + n2 * 22);
-            const cb = Math.round(44 + dry * 12 + n2 * 8);
+            const cr = Math.round(44 + dry * 38 + n2 * 14);
+            const cg = Math.round(72 + n1 * 24 - dry * 9 + n2 * 16);
+            const cb = Math.round(32 + dry * 10 + n2 * 7);
             const i = (y * W + x) * 4;
             img.data[i] = cr; img.data[i + 1] = cg; img.data[i + 2] = cb; img.data[i + 3] = 255;
             const hv = Math.round(100 + n2 * 70);
@@ -806,7 +806,7 @@
         const strips = 6, sh = H / strips;
         for (let s = 0; s < strips; s++) {
           const y = s * sh, dt = (hash2(s, 7, 111) - 0.5) * 32;
-          c.fillStyle = `rgb(${168 + dt},${124 + dt * 0.7},${76 + dt * 0.5})`; c.fillRect(0, y, W, sh);
+          c.fillStyle = `rgb(${138 + dt},${100 + dt * 0.7},${60 + dt * 0.5})`; c.fillRect(0, y, W, sh);
           for (let ly = 0; ly < sh; ly += 3) {
             const n = fbm(s * 2.1, (y + ly) * 0.06, 115, 2);
             c.fillStyle = `rgba(92,58,28,${0.08 + n * 0.14})`; c.fillRect(0, y + ly, W, 1.5);
@@ -839,16 +839,16 @@
     });
 
     const matPegboard = buildPBR({
-      strength: 2.0, rx: 2, ry: 2, metalness: 0.0, roughness: 0.85, envMapIntensity: 0.35,
+      strength: 1.6, rx: 6, ry: 4, metalness: 0.0, roughness: 0.88, envMapIntensity: 0.3,
       draw: (c, h, r, W, H) => {
-        c.fillStyle = '#7e6244'; c.fillRect(0, 0, W, H);
+        c.fillStyle = '#5a4230'; c.fillRect(0, 0, W, H);
         h.fillStyle = '#b8b8b8'; h.fillRect(0, 0, W, H);
         r.fillStyle = '#d4d4d4'; r.fillRect(0, 0, W, H);
         const sp = 32;
         for (let y = sp / 2; y < H; y += sp) {
           for (let x = sp / 2; x < W; x += sp) {
-            c.fillStyle = '#2d2116'; c.beginPath(); c.arc(x, y, 3.8, 0, 6.283); c.fill();
-            h.fillStyle = '#181818'; h.beginPath(); h.arc(x, y, 4.2, 0, 6.283); h.fill();
+            c.fillStyle = '#241a10'; c.beginPath(); c.arc(x, y, 1.7, 0, 6.283); c.fill();
+            h.fillStyle = '#181818'; h.beginPath(); h.arc(x, y, 2.0, 0, 6.283); h.fill();
           }
         }
       }
@@ -857,7 +857,7 @@
     const matConcrete = buildPBR({
       strength: 1.5, rx: 2, ry: 1, metalness: 0.0, roughness: 0.88, envMapIntensity: 0.35,
       draw: (c, h, r, W, H) => {
-        c.fillStyle = '#9a968e'; c.fillRect(0, 0, W, H);
+        c.fillStyle = '#716c63'; c.fillRect(0, 0, W, H);
         h.fillStyle = '#808080'; h.fillRect(0, 0, W, H);
         r.fillStyle = '#dedede'; r.fillRect(0, 0, W, H);
         for (let i = 0; i < 36; i++) {
@@ -885,7 +885,7 @@
     const matTrim = new THREE.MeshStandardMaterial({ color: '#f1ede3', roughness: 0.62 });
     const matShutter = new THREE.MeshStandardMaterial({ color: '#2f5348', roughness: 0.66 });
     const matDoor = new THREE.MeshStandardMaterial({ color: '#6b3e26', roughness: 0.58 });
-    const matWindowGlass = new THREE.MeshStandardMaterial({ color: '#2d4b5e', metalness: 0.85, roughness: 0.10, envMapIntensity: 1.7 });
+    const matWindowGlass = new THREE.MeshStandardMaterial({ color: '#40687c', metalness: 0.80, roughness: 0.16, envMapIntensity: 1.35 });
     const matDrillBody = new THREE.MeshStandardMaterial({ color: '#1f5a8c', roughness: 0.44, metalness: 0.15 });
     const matWeldBead = new THREE.MeshStandardMaterial({ color: '#6e7680', metalness: 0.82, roughness: 0.54, envMapIntensity: 1.1 });
     const matDieSteel = new THREE.MeshStandardMaterial({ color: '#3b414a', metalness: 0.85, roughness: 0.36, envMapIntensity: 1.3 });
@@ -939,10 +939,10 @@
     scene.add(skyDome);
 
     // 3H. LIGHTING RIG (WARM SUN + SOFT SHADOWS + COOL SKY HEMI + RIM + WORKSHOP LAMP)
-    const hemi = new THREE.HemisphereLight('#a8d2ff', '#536139', 0.95);
+    const hemi = new THREE.HemisphereLight('#a8d2ff', '#4a5636', 0.78);
     scene.add(hemi);
 
-    const sunLight = new THREE.DirectionalLight('#fff0d2', 2.45);
+    const sunLight = new THREE.DirectionalLight('#ffe9c4', 2.05);
     sunLight.position.set(5.5, 8.2, 6.0);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
@@ -980,11 +980,11 @@
     scene.add(yardGround);
 
     // Curved stepping stones toward neighbor's house door
-    const stoneGeo = new THREE.CylinderGeometry(0.18, 0.21, 0.032, 9);
+    const stoneGeo = new THREE.CylinderGeometry(0.145, 0.175, 0.042, 11);
     for (let i = 0; i < 8; i++) {
       const f = i / 7;
       const st = new THREE.Mesh(stoneGeo, matConcrete);
-      st.position.set(THREE.MathUtils.lerp(-0.15, 1.45, f) + Math.sin(f * 3.1) * 0.14, 0.008, THREE.MathUtils.lerp(0.65, -2.55, f));
+      st.position.set(THREE.MathUtils.lerp(0.25, 1.85, f) + Math.sin(f * 3.1) * 0.13, 0.010, THREE.MathUtils.lerp(0.45, -2.9, f));
       st.scale.set(0.9 + hash2(i, 1, 201) * 0.45, 1, 0.72 + hash2(i, 2, 201) * 0.35);
       st.rotation.y = hash2(i, 3, 201) * 3.14;
       st.receiveShadow = true;
@@ -995,14 +995,14 @@
     {
       const bladeShape = new THREE.BufferGeometry();
       const bVerts = new Float32Array([
-        -0.012, 0, 0,  0.012, 0, 0,  0.006, 0.055, 0.010,
-        -0.012, 0, 0,  0.006, 0.055, 0.010, -0.006, 0.055, 0.010,
-        -0.006, 0.055, 0.010, 0.006, 0.055, 0.010, 0.0, 0.105, 0.032
+        -0.007, 0, 0,  0.007, 0, 0,  0.0035, 0.038, 0.007,
+        -0.007, 0, 0,  0.0035, 0.038, 0.007, -0.0035, 0.038, 0.007,
+        -0.0035, 0.038, 0.007, 0.0035, 0.038, 0.007, 0.0, 0.074, 0.022
       ]);
       bladeShape.setAttribute('position', new THREE.BufferAttribute(bVerts, 3));
       bladeShape.computeVertexNormals();
-      const grassMat = new THREE.MeshStandardMaterial({ color: '#588238', roughness: 0.9, side: THREE.DoubleSide });
-      const count = 900;
+      const grassMat = new THREE.MeshStandardMaterial({ color: '#47702f', roughness: 0.92, side: THREE.DoubleSide });
+      const count = 1700;
       const grassIM = new THREE.InstancedMesh(bladeShape, grassMat, count);
       const dummy = new THREE.Object3D();
       const col = new THREE.Color();
@@ -1013,11 +1013,11 @@
         if (Math.hypot(px + 0.1, pz - 0.05) < 0.28) continue;
         dummy.position.set(px, 0, pz);
         dummy.rotation.set((hash2(i, 3, 211) - 0.5) * 0.28, hash2(i, 4, 211) * 6.283, 0);
-        const s = 0.6 + hash2(i, 5, 211) * 0.9;
+        const s = 0.5 + hash2(i, 5, 211) * 0.65;
         dummy.scale.set(s, s, s);
         dummy.updateMatrix();
         grassIM.setMatrixAt(placed, dummy.matrix);
-        col.setHSL(0.24 + (hash2(i, 6, 211) - 0.5) * 0.06, 0.44, 0.28 + hash2(i, 7, 211) * 0.14);
+        col.setHSL(0.24 + (hash2(i, 6, 211) - 0.5) * 0.06, 0.46, 0.22 + hash2(i, 7, 211) * 0.12);
         grassIM.setColorAt(placed, col);
         placed++;
       }
@@ -1056,14 +1056,17 @@
       }
       leafAnchors.push(new THREE.Vector3(0, 3.8 * scale, 0));
 
-      const leafGeo = new THREE.PlaneGeometry(0.46 * scale, 0.34 * scale);
+      const leafShape = new THREE.Shape();
+      leafShape.moveTo(0, -0.13 * scale); leafShape.quadraticCurveTo(0.11 * scale, -0.02 * scale, 0, 0.13 * scale);
+      leafShape.quadraticCurveTo(-0.11 * scale, -0.02 * scale, 0, -0.13 * scale);
+      const leafGeo = new THREE.ShapeGeometry(leafShape, 6);
       const leafMat = new THREE.MeshStandardMaterial({ color: '#4c7a36', roughness: 0.85, side: THREE.DoubleSide });
-      const lc = leafAnchors.length * 18;
+      const lc = leafAnchors.length * 36;
       const leaves = new THREE.InstancedMesh(leafGeo, leafMat, lc);
       const dm = new THREE.Object3D(), cl = new THREE.Color();
       let idx = 0;
       for (const a of leafAnchors) {
-        for (let k = 0; k < 18; k++) {
+        for (let k = 0; k < 36; k++) {
           dm.position.set(
             a.x + (hash2(idx, 1, seed + 5) - 0.5) * 1.15 * scale,
             a.y + (hash2(idx, 2, seed + 5) - 0.4) * 0.82 * scale,
@@ -1090,27 +1093,30 @@
 
     // Flowering shrubs along fence (dense layered leaf cards + tiny blooms)
     {
-      const lGeo = new THREE.PlaneGeometry(0.18, 0.14);
+      const lShape = new THREE.Shape();
+      lShape.moveTo(0, -0.045); lShape.quadraticCurveTo(0.034, -0.008, 0, 0.045);
+      lShape.quadraticCurveTo(-0.034, -0.008, 0, -0.045);
+      const lGeo = new THREE.ShapeGeometry(lShape, 6);
       const lMat = new THREE.MeshStandardMaterial({ color: '#3f6e30', roughness: 0.88, side: THREE.DoubleSide });
-      const bGeo = new THREE.IcosahedronGeometry(0.025, 0);
+      const bGeo = new THREE.IcosahedronGeometry(0.012, 1);
       const bMat = new THREE.MeshStandardMaterial({ color: '#e26a5a', roughness: 0.75 });
       const centers = [[-1.35, -1.05], [-0.85, -1.08], [2.45, -1.05], [3.15, -1.02], [-1.95, -0.45]];
-      const sIM = new THREE.InstancedMesh(lGeo, lMat, centers.length * 42);
-      const flIM = new THREE.InstancedMesh(bGeo, bMat, centers.length * 9);
+      const sIM = new THREE.InstancedMesh(lGeo, lMat, centers.length * 190);
+      const flIM = new THREE.InstancedMesh(bGeo, bMat, centers.length * 14);
       const dm = new THREE.Object3D(), cl = new THREE.Color();
       let li = 0, fi = 0;
       for (const [cx, cz] of centers) {
-        for (let k = 0; k < 42; k++) {
-          const r = Math.pow(hash2(li, 1, 301), 0.6) * 0.36;
+        for (let k = 0; k < 190; k++) {
+          const r = Math.pow(hash2(li, 1, 301), 0.6) * 0.40;
           const a = hash2(li, 2, 301) * 6.283;
-          dm.position.set(cx + Math.cos(a) * r, 0.08 + hash2(li, 3, 301) * 0.42, cz + Math.sin(a) * r * 0.65);
+          dm.position.set(cx + Math.cos(a) * r, 0.05 + hash2(li, 3, 301) * 0.44, cz + Math.sin(a) * r * 0.62);
           dm.rotation.set(hash2(li, 4, 301) * 3.14, hash2(li, 5, 301) * 3.14, 0);
-          dm.scale.setScalar(0.8 + hash2(li, 6, 301) * 0.6);
+          dm.scale.setScalar(0.5 + hash2(li, 6, 301) * 0.45);
           dm.updateMatrix(); sIM.setMatrixAt(li, dm.matrix);
           cl.setHSL(0.26 + (hash2(li, 7, 301) - 0.5) * 0.05, 0.45, 0.25 + hash2(li, 8, 301) * 0.14);
           sIM.setColorAt(li, cl); li++;
         }
-        for (let k = 0; k < 9; k++) {
+        for (let k = 0; k < 14; k++) {
           dm.position.set(cx + (hash2(fi, 1, 309) - 0.5) * 0.5, 0.24 + hash2(fi, 2, 309) * 0.26, cz + (hash2(fi, 3, 309) - 0.35) * 0.38);
           dm.rotation.set(0, 0, 0); dm.scale.setScalar(0.8 + hash2(fi, 4, 309) * 0.5);
           dm.updateMatrix(); flIM.setMatrixAt(fi, dm.matrix); fi++;
@@ -1182,7 +1188,7 @@
     // 3K. NEIGHBOR HOUSE GROUP (2.0 m door, clapboard siding, shingle gable roof, porch, windows, chimney)
     const neighborHouseGroup = new THREE.Group();
     neighborHouseGroup.name = 'neighborHouseGroup';
-    neighborHouseGroup.position.set(0.65, 0, -4.45);
+    neighborHouseGroup.position.set(0.65, 0, -5.85);
 
     const walls = new THREE.Group(); walls.name = 'walls';
     const found = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.30, 5.0), matConcrete);
@@ -1493,6 +1499,23 @@
     }
     const hasp = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.038, 0.012), matSteel);
     hasp.position.set(0, 0.178, DIMS.toolboxD / 2 + 0.008); latches.add(hasp);
+    for (const lx of [-0.145, 0.145]) {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0028, 8, 18), matSteel);
+      loop.position.set(lx, 0.162, DIMS.toolboxD / 2 + 0.013); latches.add(loop);
+      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.034, 10), matDarkIron);
+      hinge.rotation.z = Math.PI / 2; hinge.position.set(lx, 0.196, DIMS.toolboxD / 2 + 0.008); latches.add(hinge);
+    }
+    // Rolled corner protectors + dark lid seam + embossed badge stripes
+    for (const cx of [-1, 1]) for (const cz of [-1, 1]) {
+      const corner = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.175, 10), matCutRed);
+      corner.position.set(cx * (DIMS.toolboxW / 2 - 0.002), 0.096, cz * (DIMS.toolboxD / 2 - 0.002)); redSteelBody.add(corner);
+    }
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(DIMS.toolboxW + 0.012, 0.004, DIMS.toolboxD + 0.012), matDarkIron);
+    seam.position.y = 0.183; closedLid.add(seam);
+    for (let i = 0; i < 3; i++) {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.082 - i * 0.018, 0.0035, 0.002), matCutRed);
+      stripe.position.set(0, 0.112 - i * 0.008, DIMS.toolboxD / 2 + 0.005); redSteelBody.add(stripe);
+    }
 
     // Handle Assembly (detaches cleanly during Cue 1 tear, reattaches in Cue 11!)
     const handleRipGroup = new THREE.Group();
@@ -1524,19 +1547,19 @@
     const holeMat = new THREE.MeshBasicMaterial({ color: '#141619' });
     for (const bx of [-DIMS.handleLen / 2, DIMS.handleLen / 2]) {
       for (const bz of [-0.013, 0.013]) {
-        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.003, 10), holeMat);
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.0072, 0.0072, 0.0035, 12), holeMat);
         hole.position.set(bx, 0.2235, bz); tornScrewHoles.add(hole);
         // Jagged upward torn metal petals
         for (let k = 0; k < 5; k++) {
           const ang = (k / 5) * 6.283 + bx * 10;
-          const shard = new THREE.Mesh(new THREE.ConeGeometry(0.0035, 0.0085, 3), matGalvPlate);
-          shard.position.set(bx + Math.cos(ang) * 0.006, 0.226, bz + Math.sin(ang) * 0.006);
+          const shard = new THREE.Mesh(new THREE.ConeGeometry(0.0048, 0.013, 3), matGalvPlate);
+          shard.position.set(bx + Math.cos(ang) * 0.0075, 0.228, bz + Math.sin(ang) * 0.0075);
           shard.rotation.z = -Math.cos(ang) * 0.65; shard.rotation.x = Math.sin(ang) * 0.65;
           tornScrewHoles.add(shard);
         }
         // Pulled-out crooked sheet metal screw
-        const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0014, 0.014, 8), matSteel);
-        screw.position.set(bx + (bz > 0 ? 0.006 : -0.004), 0.231, bz + (bz > 0 ? 0.004 : -0.003));
+        const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.0018, 0.021, 8), matSteel);
+        screw.position.set(bx + (bz > 0 ? 0.008 : -0.005), 0.234, bz + (bz > 0 ? 0.005 : -0.004));
         screw.rotation.set(bz * 28, 0, bx * 2.2);
         tornScrewHoles.add(screw);
       }
@@ -1563,9 +1586,10 @@
     // Workshop shed floor & walls (rich backdrop behind ALL Stage C/D macro shots!)
     const shedFloor = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 4.5), matConcrete);
     shedFloor.rotation.x = -Math.PI / 2; shedFloor.receiveShadow = true; workbenchGroup.add(shedFloor);
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.8, 0.12), matFenceWood);
+    const matShedWall = matFenceWood.clone(); matShedWall.color.set('#9a7c5c');
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.8, 0.12), matShedWall);
     backWall.position.set(0, 1.4, -0.44); backWall.receiveShadow = true; workbenchGroup.add(backWall);
-    const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.8, 3.2), matFenceWood);
+    const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.8, 3.2), matShedWall);
     sideWall.position.set(-2.3, 1.4, 1.1); workbenchGroup.add(sideWall);
     // Sunlit shed window showing soft sky glow behind right side of bench
     const winFrame = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.08), matTrim);
@@ -1588,43 +1612,43 @@
 
     // Cast-iron bench vise gripping the macro work fixture
     const vise = new THREE.Group(); vise.name = 'vise';
-    vise.position.set(-0.12, DIMS.benchH, 0.06);
+    vise.position.set(-0.12, DIMS.benchH, 0.015);
     const vBase = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.082, 0.024, 16), matDarkIron);
     vBase.position.y = 0.012; vise.add(vBase);
     const vFixed = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.085, 0.048), matDarkIron);
     vFixed.position.set(0, 0.058, -0.038); vise.add(vFixed);
     const vMove = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.085, 0.036), matDarkIron);
     vMove.position.set(0, 0.058, 0.032); vise.add(vMove);
-    const vJawL = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.028, 0.014), matSteel);
+    const vJawL = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.024, 0.014), matDieSteel);
     vJawL.position.set(0, 0.092, -0.018); vise.add(vJawL);
-    const vJawR = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.028, 0.014), matSteel);
+    const vJawR = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.024, 0.014), matDieSteel);
     vJawR.position.set(0, 0.092, 0.018); vise.add(vJawR);
     const vScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.09, 10), matSteel);
-    vScrew.rotation.x = Math.PI / 2; vScrew.position.set(0, 0.055, 0.08); vise.add(vScrew);
+    vScrew.rotation.x = Math.PI / 2; vScrew.position.set(0, 0.055, 0.062); vise.add(vScrew);
     const vBar = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 8), matSteel);
-    vBar.position.set(0, 0.055, 0.12); vBar.rotation.z = 0.65; vise.add(vBar);
+    vBar.position.set(0, 0.055, 0.078); vBar.rotation.z = 0.65; vise.add(vBar);
     workbenchGroup.add(vise);
 
     // Rich wall pegboard, hanging tools, shelf, jars, paint cans & gooseneck lamp
     const tools = new THREE.Group(); tools.name = 'tools';
     const peg = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.86, 0.018), matPegboard);
-    peg.position.set(-0.08, DIMS.benchH + 0.56, -0.355); tools.add(peg);
+    peg.position.set(-0.08, DIMS.benchH + 0.34, -0.355); tools.add(peg);
     const pegFrame = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.90, 0.012), matFenceWood);
-    pegFrame.position.set(-0.08, DIMS.benchH + 0.56, -0.365); tools.add(pegFrame);
+    pegFrame.position.set(-0.08, DIMS.benchH + 0.34, -0.365); tools.add(pegFrame);
     // Hanging wrenches & screwdrivers
     for (let i = 0; i < 4; i++) {
-      const wx = -0.58 + i * 0.11;
+      const wx = -0.42 + i * 0.105;
       const wShaft = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.18 + i * 0.03, 0.008), matSteel);
-      wShaft.position.set(wx, DIMS.benchH + 0.54, -0.338); tools.add(wShaft);
+      wShaft.position.set(wx, DIMS.benchH + 0.19, -0.338); tools.add(wShaft);
       const wRing = new THREE.Mesh(new THREE.TorusGeometry(0.020, 0.006, 6, 12), matSteel);
-      wRing.position.set(wx, DIMS.benchH + 0.64 + i * 0.015, -0.338); tools.add(wRing);
+      wRing.position.set(wx, DIMS.benchH + 0.29 + i * 0.015, -0.338); tools.add(wRing);
     }
     for (let i = 0; i < 3; i++) {
-      const sx = 0.08 + i * 0.085;
+      const sx = -0.02 + i * 0.085;
       const sdH = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.095, 10), i === 1 ? matDrillBody : matRedSteel);
-      sdH.position.set(sx, DIMS.benchH + 0.56, -0.335); tools.add(sdH);
+      sdH.position.set(sx, DIMS.benchH + 0.21, -0.335); tools.add(sdH);
       const sdS = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.14, 8), matSteel);
-      sdS.position.set(sx, DIMS.benchH + 0.45, -0.335); tools.add(sdS);
+      sdS.position.set(sx, DIMS.benchH + 0.10, -0.335); tools.add(sdS);
     }
     // Shelf & cans/jars
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.032, 0.22), matBenchWood);
@@ -1643,12 +1667,20 @@
     bulb.position.set(-0.05, DIMS.benchH + 0.61, 0.06); tools.add(bulb);
     // Forming tray & spare aluminum rivets on bench
     const tray = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.016, 0.12), matDarkIron);
-    tray.position.set(0.28, DIMS.benchH + 0.008, 0.12); tools.add(tray);
+    tray.position.set(0.10, DIMS.benchH + 0.008, 0.16); tools.add(tray);
     for (let i = 0; i < 6; i++) {
       const rv = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.012, 8), matAluminum);
-      rv.rotation.z = 1.57; rv.position.set(0.25 + (i % 3) * 0.028, DIMS.benchH + 0.018, 0.09 + Math.floor(i / 3) * 0.035);
+      rv.rotation.z = 1.57; rv.position.set(0.07 + (i % 3) * 0.028, DIMS.benchH + 0.018, 0.13 + Math.floor(i / 3) * 0.035);
       tools.add(rv);
     }
+    const oilCan = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.11, 14), matCopper);
+    oilCan.position.set(-0.38, DIMS.benchH + 0.055, 0.10); tools.add(oilCan);
+    const oilSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.007, 0.09, 8), matBrass);
+    oilSpout.position.set(-0.365, DIMS.benchH + 0.14, 0.10); oilSpout.rotation.z = -0.5; tools.add(oilSpout);
+    const benchWrench = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.008, 0.026), matSteel);
+    benchWrench.position.set(0.22, DIMS.benchH + 0.006, -0.10); benchWrench.rotation.y = 0.5; tools.add(benchWrench);
+    const wrenchRing = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.007, 8, 16), matSteel);
+    wrenchRing.rotation.x = Math.PI / 2; wrenchRing.position.set(0.305, DIMS.benchH + 0.008, -0.145); tools.add(wrenchRing);
     workbenchGroup.add(tools);
     scene.add(workbenchGroup);
 
@@ -1751,14 +1783,29 @@
     cavityBack.position.set(0, -0.005, -0.0138);
     // Forming die block (Cue 6 on workbench)
     const formingDie = new THREE.Group();
-    const dieBlock = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 0.018), matDieSteel);
+    const dieBlock = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.011, 0.016), matDieSteel);
     dieBlock.position.set(0, -0.006, -0.006); formingDie.add(dieBlock);
-    const diePunch = new THREE.Mesh(new THREE.ConeGeometry(0.0048, 0.012, 18), matSteel);
-    diePunch.rotation.x = Math.PI; diePunch.position.set(0, 0.016, 0); formingDie.add(diePunch);
-    const diePunchStem = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.018, 14), matSteel);
-    diePunchStem.position.set(0, 0.029, 0); formingDie.add(diePunchStem);
+    const diePunch = new THREE.Mesh(new THREE.ConeGeometry(0.0027, 0.008, 18), matSteel);
+    diePunch.rotation.x = Math.PI; diePunch.position.set(0, 0.013, 0); formingDie.add(diePunch);
+    const dieCollar = new THREE.Mesh(new THREE.TorusGeometry(0.0029, 0.0008, 8, 20), matSteel);
+    dieCollar.rotation.x = Math.PI / 2; dieCollar.position.set(0, 0.0002, 0); formingDie.add(dieCollar);
+    const dieBasePlate = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.003, 0.026), matDarkIron);
+    dieBasePlate.position.set(0, -0.013, -0.004); formingDie.add(dieBasePlate);
+    for (const bx of [-0.013, 0.013]) for (const bz of [-0.013, 0.005]) {
+      const db = new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.0015, 0.0020, 6), matSteel);
+      db.position.set(bx, -0.0105, bz); formingDie.add(db);
+    }
+    const diePunchStem = new THREE.Mesh(new THREE.CylinderGeometry(0.0017, 0.0017, 0.020, 14), matSteel);
+    diePunchStem.position.set(0, 0.026, 0); formingDie.add(diePunchStem);
 
-    panelCutawayGroup.add(frontPlate, backPlate, innerSealedPlate, innerDrilledPlate, weldSeam, cavityBack, formingDie);
+    const sectionBlock = new THREE.Group(); sectionBlock.name = 'sectionBlock';
+    const secBase = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.0035, 0.020), matRedSteel);
+    secBase.position.set(0, -0.0165, -0.006); sectionBlock.add(secBase);
+    for (const sx of [-1, 1]) {
+      const secFoot = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.008, 0.016), matDarkIron);
+      secFoot.position.set(sx * 0.015, -0.022, -0.006); sectionBlock.add(secFoot);
+    }
+    panelCutawayGroup.add(frontPlate, backPlate, innerSealedPlate, innerDrilledPlate, weldSeam, cavityBack, formingDie, sectionBlock);
     macroRig.add(panelCutawayGroup);
 
     // BLIND RIVET GROUP (exact 1:1 parametric solid half-section aluminum tube + flared head + steel mandrel!)
@@ -1801,10 +1848,11 @@
         const s = i / TUBE_SEGS;
         let y, rOut, rIn = 0.00105;
         if (s < 0.24) {
-          // Flared head dome (top down to seat at topY)
+          // Flared head: flat flange disc (top face, rolled edge, seat at topY)
           const u = s / 0.24;
           y = topY + hFl * (1 - u);
-          rOut = THREE.MathUtils.lerp(0.0020, domeR, Math.pow(u, 0.48));
+          rOut = u < 0.45 ? THREE.MathUtils.lerp(domeR * 0.90, domeR, u / 0.45)
+                           : THREE.MathUtils.lerp(domeR, Math.max(0.0020, domeR * 0.86), (u - 0.45) / 0.55);
         } else if (s < 0.50) {
           // Straight shank inside clamped bracket + outer lid plate (topY down to 0.000)
           const u = (s - 0.24) / 0.26;
@@ -1904,25 +1952,29 @@
 
     // Retainer nosepiece (pressed onto flared head in Cue 8-10, slides into rivet gun in Cue 11!)
     const macroRetainer = new THREE.Group();
-    const noseOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0044, 0.014, 18, 1, false, Math.PI, Math.PI), matDarkIron);
-    noseOuter.position.y = 0.0128;
-    const noseCap = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, 0.001, 18, 1, false, Math.PI, Math.PI), matCutSteel);
-    noseCap.position.y = 0.0058;
-    // Two solid side cut walls showing inner bore cleanly
-    for (const sx of [-1, 1]) {
-      const nw = new THREE.Mesh(new THREE.BoxGeometry(0.0031, 0.014, 0.0001), matCutSteel);
-      nw.position.set(sx * 0.0031, 0.0128, 0.0);
-      macroRetainer.add(nw);
-    }
+    const noseOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.0048, 0.0043, 0.012, 22), matDarkIron);
+    noseOuter.position.y = 0.0118;
+    const noseCap = new THREE.Mesh(new THREE.CylinderGeometry(0.0046, 0.0042, 0.0016, 22), matCutSteel);
+    noseCap.position.y = 0.0052;
     macroRetainer.add(noseOuter, noseCap);
+    for (let i = 0; i < 3; i++) {
+      const knurl = new THREE.Mesh(new THREE.TorusGeometry(0.00485, 0.00042, 8, 24), matSteel);
+      knurl.rotation.x = Math.PI / 2; knurl.position.y = 0.0088 + i * 0.0032; macroRetainer.add(knurl);
+    }
+    const noseBore = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.016, 12), holeMat);
+    noseBore.position.y = 0.0118; macroRetainer.add(noseBore);
     macroRig.add(macroRetainer);
 
     // Workshop flat file (Cue 10 thins the break neck!)
     const metalFile = new THREE.Group();
-    const fileBlade = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.0016, 0.0032), matFileSteel);
+    const fileBlade = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.0018, 0.0036), matFileSteel);
     fileBlade.position.set(0.012, 0, 0.0022); metalFile.add(fileBlade);
-    const fileTang = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.0028, 0.0038), matHickory);
-    fileTang.position.set(0.026, 0, 0.0022); metalFile.add(fileTang);
+    const fileTang = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.0032, 0.0042), matDoor);
+    fileTang.position.set(0.027, 0, 0.0022); metalFile.add(fileTang);
+    for (let i = 0; i < 7; i++) {
+      const groove = new THREE.Mesh(new THREE.BoxGeometry(0.00045, 0.0019, 0.0037), matDarkIron);
+      groove.position.set(0.005 + i * 0.0026, 0, 0.0022); groove.rotation.z = 0.5; metalFile.add(groove);
+    }
     macroRig.add(metalFile);
 
     // 3P. TOOLS: BOLT+NUT, SOLID RIVET, DRILL (0.28m), HAMMER (0.30m), PLIERS (0.20m), RIVET GUN (0.25m)
@@ -1955,49 +2007,72 @@
 
     // Cordless drill (0.28 m long real scale!)
     const drillGroup = new THREE.Group(); drillGroup.name = 'drillGroup';
-    const dBody = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.035, 0.16, 14), matDrillBody);
-    dBody.position.set(0, 0.115, -0.03); dBody.castShadow = true; drillGroup.add(dBody);
-    const dGrip = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.125, 0.056), matGrip);
-    dGrip.position.set(0, 0.11, -0.10); dGrip.rotation.x = 0.25; drillGroup.add(dGrip);
-    const dBat = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.048, 0.088), matDarkIron);
-    dBat.position.set(0, 0.11, -0.17); drillGroup.add(dBat);
-    const dChuck = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.048, 16), matDarkIron);
-    dChuck.position.set(0, 0.026, 0); drillGroup.add(dChuck);
+    const dBody = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.034, 0.15, 16), matDrillBody);
+    dBody.rotation.x = Math.PI / 2; dBody.position.set(0, 0.082, -0.085); dBody.castShadow = true; drillGroup.add(dBody);
+    const dNose = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.028, 0.035, 14), matDarkIron);
+    dNose.rotation.x = Math.PI / 2; dNose.position.set(0, 0.082, -0.012); drillGroup.add(dNose);
+    const dVent = new THREE.Mesh(new THREE.CylinderGeometry(0.0345, 0.0345, 0.018, 16), matGrip);
+    dVent.rotation.x = Math.PI / 2; dVent.position.set(0, 0.082, -0.148); drillGroup.add(dVent);
+    const dGrip = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.115, 0.052), matGrip);
+    dGrip.position.set(0, 0.012, -0.125); dGrip.rotation.x = 0.18; drillGroup.add(dGrip);
+    const dTrig = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.030, 0.012), new THREE.MeshStandardMaterial({ color: '#e8b13a', roughness: 0.5 }));
+    dTrig.position.set(0, 0.045, -0.096); drillGroup.add(dTrig);
+    const dBat = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.042, 0.085), matDarkIron);
+    dBat.position.set(0, -0.052, -0.135); drillGroup.add(dBat);
+    const dChuck = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.016, 0.034, 16), matDarkIron);
+    dChuck.position.set(0, 0.045, 0); drillGroup.add(dChuck);
+    const dCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.012, 16), matSteel);
+    dCollar.position.set(0, 0.066, 0); drillGroup.add(dCollar);
     const drillBit = new THREE.Group();
     const dbShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.036, 10), matSteel);
-    dbShaft.position.y = -0.018; drillBit.add(dbShaft);
+    dbShaft.position.y = 0.010; drillBit.add(dbShaft);
     const flPts = [];
-    for (let i = 0; i <= 22; i++) flPts.push(new THREE.Vector3(Math.cos(i * 1.4) * 0.0019, -0.034 + i * 0.0014, Math.sin(i * 1.4) * 0.0019));
+    for (let i = 0; i <= 22; i++) flPts.push(new THREE.Vector3(Math.cos(i * 1.4) * 0.0019, -0.006 + i * 0.0014, Math.sin(i * 1.4) * 0.0019));
     drillBit.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(flPts), 22, 0.0005, 5, false), matDarkIron));
     drillGroup.add(drillBit);
     macroRig.add(drillGroup);
 
     // Claw hammer (0.30 m real scale!)
     const hammerGroup = new THREE.Group(); hammerGroup.name = 'hammerGroup';
-    const hmHead = new THREE.Group();
-    const hmCore = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.028, 0.026), matSteel);
-    const hmBell = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.013, 0.032, 12), matSteel);
-    hmBell.rotation.z = Math.PI / 2; hmBell.position.x = -0.030;
-    const hmClaw = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.010, 0.024), matSteel);
-    hmClaw.position.set(0.028, -0.004, 0); hmClaw.rotation.z = -0.35;
-    hmHead.add(hmCore, hmBell, hmClaw);
-    const hmHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 0.27, 12), matHickory);
-    hmHandle.position.set(0, -0.14, 0); hmHandle.rotation.z = 0.0;
-    hammerGroup.add(hmHead, hmHandle);
-    hammerGroup.rotation.z = -Math.PI / 2;
+    const hmBell = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0125, 0.030, 14), matSteel);
+    hmBell.rotation.z = Math.PI / 2; hmBell.position.set(-0.016, 0, 0); hammerGroup.add(hmBell);
+    const hmFace = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.004, 14), matCutSteel);
+    hmFace.rotation.z = Math.PI / 2; hmFace.position.set(-0.032, 0, 0); hammerGroup.add(hmFace);
+    const hmCore = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.027, 0.025), matSteel);
+    hammerGroup.add(hmCore);
+    const hmClaw = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.009, 0.022), matSteel);
+    hmClaw.position.set(0.030, 0.008, 0); hmClaw.rotation.z = 0.38; hammerGroup.add(hmClaw);
+    const hmHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.27, 12), matHickory);
+    hmHandle.rotation.z = Math.PI / 2 - 0.10; hmHandle.position.set(0.145, -0.013, 0); hammerGroup.add(hmHandle);
+    const hmGripEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.055, 12), matGrip);
+    hmGripEnd.rotation.z = Math.PI / 2 - 0.10; hmGripEnd.position.set(0.262, -0.025, 0); hammerGroup.add(hmGripEnd);
+    hammerGroup.traverse(o => { if (o.isMesh) o.castShadow = true; });
     macroRig.add(hammerGroup);
 
     // Forged steel pliers (0.20 m real scale!)
     const pliersGroup = new THREE.Group(); pliersGroup.name = 'pliersGroup';
-    const pPivot = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 12), matSteel);
+    const pPivot = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.013, 16), matDarkIron);
     pPivot.rotation.x = Math.PI / 2; pliersGroup.add(pPivot);
+    const pBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.016, 6), matSteel);
+    pBolt.rotation.x = Math.PI / 2; pliersGroup.add(pBolt);
     const pJawL = new THREE.Group(), pJawR = new THREE.Group();
-    const mkJaw = (s) => {
+    const mkJaw = (sgn) => {
       const g = new THREE.Group();
-      const j = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.044, 0.009), matSteel);
-      j.position.set(s * 0.004, -0.022, 0); g.add(j);
-      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0075, 0.145, 10), matGrip);
-      h.position.set(s * 0.014, 0.072, 0); h.rotation.z = s * -0.10; g.add(h);
+      const jawShape = new THREE.Shape();
+      jawShape.moveTo(sgn * 0.0015, 0.004); jawShape.lineTo(sgn * 0.010, 0.002);
+      jawShape.lineTo(sgn * 0.0045, -0.046); jawShape.lineTo(sgn * 0.0012, -0.046);
+      jawShape.closePath();
+      const j = new THREE.Mesh(new THREE.ExtrudeGeometry(jawShape, { depth: 0.009, bevelEnabled: false }), matSteel);
+      j.position.z = -0.0045; g.add(j);
+      for (let i = 0; i < 5; i++) {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.0022, 0.0016, 0.0095), matDarkIron);
+        tooth.position.set(sgn * 0.0016, -0.034 - i * 0.0028, 0); g.add(tooth);
+      }
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0078, 0.145, 12), matGrip);
+      h.position.set(sgn * 0.016, 0.074, 0); h.rotation.z = sgn * -0.13; g.add(h);
+      const shank = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.045, 0.009), matSteel);
+      shank.position.set(sgn * 0.008, 0.020, 0); shank.rotation.z = sgn * -0.13; g.add(shank);
+      g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
     };
     pJawL.add(mkJaw(-1)); pJawR.add(mkJaw(1));
@@ -2015,8 +2090,8 @@
 
     const clampJaws = new THREE.Group(); clampJaws.name = 'clampJaws';
     for (const s of [-1, 1]) {
-      const cj = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.032, 0.010), matSteel);
-      cj.position.set(s * 0.0055, 0.048, 0); clampJaws.add(cj);
+      const cj = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.024, 0.010), matSteel);
+      cj.position.set(s * 0.0055, 0.056, 0); clampJaws.add(cj);
     }
     const jawHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.014, 0.056, 14), matGunBody);
     jawHousing.position.set(0, 0.056, 0); clampJaws.add(jawHousing);
@@ -2027,20 +2102,19 @@
 
     const twoHandles = new THREE.Group(); twoHandles.name = 'twoHandles';
     const fixedHandle = new THREE.Group();
-    const fhArm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.145, 0.018), matGunBody);
-    fhArm.position.set(0.004, 0.125, 0); fhArm.rotation.z = -0.35; fixedHandle.add(fhArm);
-    const fhGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.125, 12), matGrip);
-    fhGrip.position.set(0.045, 0.185, 0); fhGrip.rotation.z = -0.35; fixedHandle.add(fhGrip);
+    const fhArm = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.150, 0.016), matGunBody);
+    fhArm.position.set(-0.020, 0.118, 0); fhArm.rotation.z = 0.30; fixedHandle.add(fhArm);
+    const fhGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0115, 0.115, 12), matGrip);
+    fhGrip.position.set(-0.042, 0.178, 0); fhGrip.rotation.z = 0.30; fixedHandle.add(fhGrip);
 
     const movingHandle = new THREE.Group();
     movingHandle.position.set(0.014, 0.052, 0); // pivots cleanly at pivotBolt!
-    const mhArm = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.135, 0.016), matGunBody);
-    mhArm.position.set(0.032, 0.068, 0); mhArm.rotation.z = -0.78; movingHandle.add(mhArm);
-    const mhGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.011, 0.120, 12), matGrip);
-    mhGrip.position.set(0.088, 0.122, 0); mhGrip.rotation.z = -0.78; movingHandle.add(mhGrip);
-    // Return spring bar
-    const gunSpring = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.042, 8), matSteel);
-    gunSpring.position.set(0.038, 0.055, 0); gunSpring.rotation.z = 1.2; movingHandle.add(gunSpring);
+    const mhArm = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.140, 0.015), matGunBody);
+    mhArm.position.set(0.034, 0.056, 0); mhArm.rotation.z = -0.62; movingHandle.add(mhArm);
+    const mhGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.011, 0.112, 12), matGrip);
+    mhGrip.position.set(0.068, 0.108, 0); mhGrip.rotation.z = -0.62; movingHandle.add(mhGrip);
+    const gunSpring = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.040, 8), matSteel);
+    gunSpring.position.set(0.030, 0.030, 0); gunSpring.rotation.z = 1.15; movingHandle.add(gunSpring);
 
     twoHandles.add(fixedHandle, movingHandle);
     rivetGunGroup.add(noseRetainer, clampJaws, pivotBolt, twoHandles);
@@ -2129,7 +2203,7 @@
       formingDie.visible = false;
       frontPlate.visible = false; backPlate.visible = false;
       innerSealedPlate.visible = false; innerDrilledPlate.visible = false;
-      weldSeam.visible = false; cavityBack.visible = false;
+      weldSeam.visible = false; cavityBack.visible = false; sectionBlock.visible = false;
       frontPlate.userData.applyDent(0); backPlate.userData.applyDent(0); innerDrilledPlate.userData.applyDent(0);
       blindRivetGroup.visible = false;
       mandrelUpper.position.set(0, 0, 0); mandrelUpper.rotation.set(0, 0, 0);
@@ -2205,19 +2279,20 @@
             catGroup.rotation.set(0, Math.PI - 0.35, 0);
           } else {
             const runT = t - 1.72;
-            const hop = runT < 0.45 ? Math.sin((runT / 0.45) * Math.PI) * 0.16 : Math.abs(Math.sin(runT * 11)) * 0.045;
-            const cx = 0.36 + runT * 1.45;
-            const cz = 0.14 - Math.min(0.6, runT * 0.22);
+            const runK = eOut(Math.min(1, runT / 1.55));
+            const hop = runT < 0.45 ? Math.sin((runT / 0.45) * Math.PI) * 0.16 : Math.abs(Math.sin(runT * 11)) * 0.045 * (1 - runK);
+            const cx = 0.36 + runK * 0.36;
+            const cz = 0.14 - runK * 0.42;
             catGroup.position.set(cx, hop, cz);
-            catGroup.rotation.set(0, -0.15, Math.sin(runT * 11) * 0.05);
-            catGroup.userData.catUniforms.uStride.value = runT * 18.0;
-            if (cx > 4.2) catGroup.visible = false;
+            const lookBack = eIO(Math.max(0, Math.min(1, (runT - 1.55) / 0.9)));
+            catGroup.rotation.set(0, THREE.MathUtils.lerp(-0.15, -2.45, lookBack), Math.sin(runT * 11) * 0.05 * (1 - runK));
+            catGroup.userData.catUniforms.uStride.value = runT * 18.0 * (1 - lookBack);
           }
         }
         // Opening hook frame -> gradual push toward fallen toolbox
-        const p = eIO((t - 4.0) / 4.2);
-        camPos.lerpVectors(new THREE.Vector3(0.46, 0.62, 2.08), new THREE.Vector3(0.28, 0.44, 1.05), p);
-        camLook.lerpVectors(new THREE.Vector3(0.08, 0.48, -0.55), new THREE.Vector3(-0.08, 0.18, 0.02), p);
+        const p = eIO((t - 3.4) / 4.8);
+        camPos.lerpVectors(new THREE.Vector3(0.62, 0.92, 2.95), new THREE.Vector3(0.50, 0.74, 2.22), p);
+        camLook.lerpVectors(new THREE.Vector3(0.20, 0.42, -0.55), new THREE.Vector3(0.20, 0.32, -0.35), p);
       } else if (t < 17.8) {
         // STAGE A — CUE 2 (8.6–17.8s): Fence tilts & rattles, then close-up torn screw holes on closed lid
         const u = (t - 8.6) / 9.2;
@@ -2228,12 +2303,12 @@
         looseFencePanel.rotation.z = -eOut(Math.min(1, u * 1.9)) * 0.115 + rattle;
         looseFencePanel.rotation.x = Math.sin(u * Math.PI * 10) * 0.015;
         if (u < 0.48) {
-          camPos.lerpVectors(new THREE.Vector3(0.55, 0.72, 1.75), new THREE.Vector3(0.42, 0.85, 1.35), u / 0.48);
-          camLook.lerpVectors(new THREE.Vector3(0.30, 0.56, -1.25), new THREE.Vector3(0.55, 0.75, -1.35), u / 0.48);
+          camPos.lerpVectors(new THREE.Vector3(0.58, 0.82, 2.05), new THREE.Vector3(0.46, 0.88, 1.70), u / 0.48);
+          camLook.lerpVectors(new THREE.Vector3(0.28, 0.58, -0.95), new THREE.Vector3(0.34, 0.62, -1.05), u / 0.48);
         } else {
           const zU = eIO((u - 0.48) / 0.52);
-          camPos.lerpVectors(new THREE.Vector3(0.42, 0.62, 1.05), new THREE.Vector3(-0.02, 0.39, 0.42), zU);
-          camLook.lerpVectors(new THREE.Vector3(-0.10, 0.20, 0.05), new THREE.Vector3(-0.10, 0.225, 0.05), zU);
+          camPos.lerpVectors(new THREE.Vector3(0.46, 0.72, 1.60), new THREE.Vector3(0.40, 0.66, 1.56), zU);
+          camLook.lerpVectors(new THREE.Vector3(0.04, 0.36, -0.42), new THREE.Vector3(0.04, 0.34, -0.44), zU);
           minDist = 0.20;
         }
       } else if (t < 44.2) {
@@ -2247,44 +2322,44 @@
         macroRig.position.copy(STAGE_B_POS);
         macroRig.rotation.set(0, 0, 0);
         backPlate.visible = true; backPlate.position.y = 0.0;
-        weldSeam.visible = true; cavityBack.visible = true;
+        weldSeam.visible = true; cavityBack.visible = true; sectionBlock.visible = true;
         macroKey.position.set(STAGE_B_POS.x + 0.08, STAGE_B_POS.y + 0.22, STAGE_B_POS.z + 0.24);
-        macroKey.target.position.copy(STAGE_B_POS); macroKey.intensity = 1.6;
+        macroKey.target.position.copy(STAGE_B_POS); macroKey.intensity = 0.85;
 
         if (t < 26.4) {
           // CUE 3: Nut tries to enter sealed double-plate cavity -> blocked by weldSeam!
           const u = (t - 17.8) / 8.6;
           innerSealedPlate.visible = true;
           boltNutGroup.visible = true; boltMesh.visible = false; nutMesh.visible = true;
-          if (u < 0.5) {
-            const k = u / 0.5;
-            const approach = Math.sin(k * Math.PI * 2) * 0.008;
-            nutMesh.position.set(0.028 - Math.abs(Math.sin(k * Math.PI)) * 0.0085 + approach * 0.15, -0.005, 0.001);
-            nutMesh.rotation.set(0.3, k * 3.0, Math.PI / 2);
+          if (u < 0.58) {
+            const k = u / 0.58;
+            const press = eIO(Math.min(1, k / 0.72)) + Math.sin(Math.max(0, k - 0.72) * Math.PI * 3) * 0.06 * Math.max(0, k - 0.72);
+            nutMesh.position.set(THREE.MathUtils.lerp(0.046, 0.0235, Math.min(1, press)), -0.006, 0.002);
+            nutMesh.rotation.set(Math.PI / 2, 0, k * 2.2);
           } else {
-            const k = (u - 0.5) / 0.5;
-            nutMesh.position.set(THREE.MathUtils.lerp(0.022, 0.0, k), -0.022 + Math.sin(k * Math.PI) * 0.007, 0.001);
-            nutMesh.rotation.set(0, k * 2.5, 0);
+            const k = eIO((u - 0.58) / 0.42);
+            nutMesh.position.set(THREE.MathUtils.lerp(0.0235, 0.011, k), THREE.MathUtils.lerp(-0.006, 0.0042, k) + Math.sin(k * Math.PI) * 0.010, 0.002);
+            nutMesh.rotation.set(THREE.MathUtils.lerp(Math.PI / 2, 0, k), k * 2.0, 0);
           }
-          camPos.set(STAGE_B_POS.x + Math.sin(u * 1.4 - 0.6) * 0.032, STAGE_B_POS.y + 0.012, STAGE_B_POS.z + 0.115);
-          camLook.set(STAGE_B_POS.x + 0.003, STAGE_B_POS.y - 0.004, STAGE_B_POS.z);
+          camPos.set(STAGE_B_POS.x + 0.034 + Math.sin(u * 1.2) * 0.008, STAGE_B_POS.y + 0.040, STAGE_B_POS.z + 0.122);
+          camLook.set(STAGE_B_POS.x + 0.004, STAGE_B_POS.y - 0.004, STAGE_B_POS.z);
         } else if (t < 35.0) {
           // CUE 4: Drill bores straight down through BOTH welded plates, bolt tightens & dents lid!
           const u = (t - 26.4) / 8.6;
-          innerDrilledPlate.visible = u > 0.25;
-          innerSealedPlate.visible = u <= 0.25;
-          if (u < 0.44) {
+          innerDrilledPlate.visible = u > 0.20;
+          innerSealedPlate.visible = u <= 0.20;
+          if (u < 0.36) {
             drillGroup.visible = true;
-            const du = u / 0.44;
+            const du = u / 0.36;
             const dip = du < 0.72 ? eIO(du / 0.72) : 1 - eIO((du - 0.72) / 0.28);
-            drillGroup.position.set(0, 0.056 - dip * 0.044, 0.002);
+            drillGroup.position.set(0, 0.030 - dip * 0.026, 0.002);
             drillBit.rotation.y = u * 160;
             if (du > 0.2 && du < 0.74) updateParticles(new THREE.Vector3(STAGE_B_POS.x, STAGE_B_POS.y + 0.002, STAGE_B_POS.z + 0.002), (u * 4.5) % 0.45, 'chip', 0.0012);
           } else {
             boltNutGroup.visible = true; boltMesh.visible = true; nutMesh.visible = true;
-            const bu = (u - 0.44) / 0.56;
-            const slide = eOut(Math.min(1, bu / 0.35));
-            const tight = Math.max(0, (bu - 0.40) / 0.60);
+            const bu = (u - 0.36) / 0.64;
+            const slide = eOut(Math.min(1, bu / 0.30));
+            const tight = Math.max(0, (bu - 0.22) / 0.78);
             const dent = tight * 0.0026;
             backPlate.userData.applyDent(dent);
             innerDrilledPlate.userData.applyDent(-dent * 0.6);
@@ -2293,31 +2368,32 @@
             nutMesh.position.set(0, THREE.MathUtils.lerp(-0.026, -0.0135 + dent * 0.5, slide), 0);
             nutMesh.rotation.y = -tight * 8;
           }
-          camPos.set(STAGE_B_POS.x + 0.036, STAGE_B_POS.y + 0.042, STAGE_B_POS.z + 0.145);
-          camLook.set(STAGE_B_POS.x, STAGE_B_POS.y - 0.002, STAGE_B_POS.z);
+          const camD = u < 0.36 ? 0.165 : THREE.MathUtils.lerp(0.165, 0.118, eIO(Math.min(1, (u - 0.36) / 0.30)));
+          camPos.set(STAGE_B_POS.x + 0.034, STAGE_B_POS.y + 0.040, STAGE_B_POS.z + camD);
+          camLook.set(STAGE_B_POS.x, STAGE_B_POS.y - 0.001, STAGE_B_POS.z);
         } else {
           // CUE 5: Hammered solid rivet flattens tail hidden inside -> flips & pull reverses outward!
           const u = (t - 35.0) / 9.2;
-          innerSealedPlate.visible = false; weldSeam.visible = false; cavityBack.visible = true;
+          innerSealedPlate.visible = true; weldSeam.visible = false; cavityBack.visible = true;
           solidRivet.visible = true;
-          if (u < 0.52) {
+          if (u < 0.58) {
             hammerGroup.visible = true;
-            const hu = u / 0.52;
-            const strike = Math.abs(Math.sin(hu * Math.PI * 2.5));
-            hammerGroup.position.set(0.035 + strike * 0.025, -0.020 - strike * 0.015, 0.004);
-            hammerGroup.rotation.z = -1.55 - strike * 0.42;
-            const flat = Math.min(1, hu * 1.4);
+            const hu = u / 0.58;
+            const strike = Math.abs(Math.sin(hu * Math.PI * 3));
+            hammerGroup.position.set(0.040 + strike * 0.014, -0.004 + strike * 0.013, 0.012);
+            hammerGroup.rotation.set(0, -0.18, 0.42 + strike * 0.34);
+            const flat = Math.min(1, hu * 1.35);
             srTail.scale.set(1 + flat * 1.15, 1 - flat * 0.55, 1 + flat * 1.15);
             srTail.position.y = -0.0075 + flat * 0.0022;
-            camPos.set(STAGE_B_POS.x + 0.045, STAGE_B_POS.y - 0.004, STAGE_B_POS.z + 0.135);
-            camLook.set(STAGE_B_POS.x + 0.005, STAGE_B_POS.y - 0.004, STAGE_B_POS.z);
+            camPos.set(STAGE_B_POS.x + 0.042, STAGE_B_POS.y + 0.040, STAGE_B_POS.z + 0.168);
+            camLook.set(STAGE_B_POS.x + 0.010, STAGE_B_POS.y - 0.003, STAGE_B_POS.z);
           } else {
-            const fu = (u - 0.52) / 0.48;
+            const fu = (u - 0.58) / 0.42;
             srTail.scale.set(2.15, 0.45, 2.15); srTail.position.y = -0.0053;
             solidRivet.rotation.z = eIO(Math.min(1, fu / 0.55)) * Math.PI;
             solidRivet.position.y = fu > 0.55 ? Math.sin(((fu - 0.55) / 0.45) * Math.PI * 2) * 0.004 + 0.003 : 0;
-            camPos.set(STAGE_B_POS.x + THREE.MathUtils.lerp(0.045, -0.035, fu), STAGE_B_POS.y + 0.018, STAGE_B_POS.z + 0.115);
-            camLook.set(STAGE_B_POS.x, STAGE_B_POS.y + 0.0, STAGE_B_POS.z);
+            camPos.set(STAGE_B_POS.x + THREE.MathUtils.lerp(0.042, -0.032, fu), STAGE_B_POS.y + 0.038, STAGE_B_POS.z + 0.122);
+            camLook.set(STAGE_B_POS.x, STAGE_B_POS.y - 0.001, STAGE_B_POS.z);
           }
         }
         minDist = 0.025; minY = STAGE_B_POS.y - 0.04;
@@ -2328,7 +2404,7 @@
         macroRig.position.copy(BENCH_MACRO_POS);
         macroRig.rotation.set(0, 0, 0);
         macroKey.position.set(BENCH_MACRO_POS.x + 0.09, BENCH_MACRO_POS.y + 0.18, BENCH_MACRO_POS.z + 0.25);
-        macroKey.target.position.copy(BENCH_MACRO_POS); macroKey.intensity = 2.0;
+        macroKey.target.position.copy(BENCH_MACRO_POS); macroKey.intensity = 1.05;
 
         if (t < 52.8) {
           // CUE 6: Bench close-up — flare aluminum tube on forming die + slide steel rod inside!
@@ -2339,14 +2415,14 @@
           updateRivetTubeGeometry(flare, 0.0, 0.004);
           // Punch taps down to flare top
           const pDip = u < 0.56 ? Math.sin(Math.min(1, u / 0.56) * Math.PI) : 0;
-          diePunch.position.y = 0.024 - pDip * 0.013;
-          diePunchStem.position.y = 0.037 - pDip * 0.013;
+          diePunch.position.y = 0.020 - pDip * 0.010;
+          diePunchStem.position.y = 0.033 - pDip * 0.010;
           // Mandrel rod with wider head slides up smoothly inside bore from below
           const rSlide = eIO(Math.max(0, Math.min(1, (u - 0.54) / 0.38)));
           const rOffY = THREE.MathUtils.lerp(-0.024, -0.0056, rSlide);
           mandrelUpper.position.y = rOffY; mandrelLower.position.y = rOffY;
-          camPos.set(BENCH_MACRO_POS.x + 0.026, BENCH_MACRO_POS.y + 0.020, BENCH_MACRO_POS.z + 0.098);
-          camLook.set(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.004, BENCH_MACRO_POS.z);
+          camPos.set(BENCH_MACRO_POS.x + 0.042, BENCH_MACRO_POS.y + 0.034, BENCH_MACRO_POS.z + 0.132);
+          camLook.set(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.014, BENCH_MACRO_POS.z);
         } else if (t < 60.6) {
           // CUE 7: Rivet pushed into bracket hole + pliers grip rod and pull -> WHOLE TUBE SLIPS OUT!
           const u = (t - 52.8) / 7.8;
@@ -2358,26 +2434,27 @@
           pliersGroup.visible = true;
 
           let rivY = 0;
+          pliersGroup.rotation.set(0, -0.22, -0.42);
           if (u < 0.30) {
             rivY = THREE.MathUtils.lerp(0.018, 0.0, eIO(u / 0.30));
-            pliersGroup.position.set(0.048, 0.056, 0.0);
-            pJawL.rotation.z = -0.18; pJawR.rotation.z = 0.18;
+            pliersGroup.position.set(0.062, 0.074, 0.0);
+            pJawL.rotation.z = -0.16; pJawR.rotation.z = 0.16;
           } else if (u < 0.52) {
             const k = (u - 0.30) / 0.22;
-            pliersGroup.position.set(THREE.MathUtils.lerp(0.048, 0.0, eIO(k)), THREE.MathUtils.lerp(0.056, 0.062, k), 0.0);
-            pJawL.rotation.z = -0.18 * (1 - k); pJawR.rotation.z = 0.18 * (1 - k);
+            pliersGroup.position.set(THREE.MathUtils.lerp(0.062, 0.019, eIO(k)), THREE.MathUtils.lerp(0.074, 0.058, k), 0.0);
+            pJawL.rotation.z = -0.16 * (1 - k); pJawR.rotation.z = 0.16 * (1 - k);
           } else {
             const k = eIO((u - 0.52) / 0.42);
             rivY = k * 0.022;
-            pliersGroup.position.set(0.0, 0.062 + rivY, 0.0);
-            pliersGroup.rotation.z = k > 0.7 ? (k - 0.7) * 0.45 : 0;
-            blindRivetGroup.rotation.z = pliersGroup.rotation.z * 0.5;
+            pliersGroup.position.set(0.019 + k * 0.009, 0.058 + rivY, 0.0);
+            pliersGroup.rotation.z = -0.42 - (k > 0.7 ? (k - 0.7) * 0.35 : 0);
+            blindRivetGroup.rotation.z = (k > 0.7 ? (k - 0.7) * 0.18 : 0);
             pJawL.rotation.z = 0; pJawR.rotation.z = 0;
           }
           blindRivetGroup.position.y = rivY;
           mandrelUpper.position.y = -0.0056; mandrelLower.position.y = -0.0056;
-          camPos.set(BENCH_MACRO_POS.x + 0.032, BENCH_MACRO_POS.y + 0.034, BENCH_MACRO_POS.z + 0.145);
-          camLook.set(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.008, BENCH_MACRO_POS.z);
+          camPos.set(BENCH_MACRO_POS.x + 0.058, BENCH_MACRO_POS.y + 0.062, BENCH_MACRO_POS.z + 0.215);
+          camLook.set(BENCH_MACRO_POS.x + 0.008, BENCH_MACRO_POS.y + 0.030, BENCH_MACRO_POS.z);
         } else if (t < 69.8) {
           // CUE 8: Retainer holds flared head against front plate while rod head BULGES aluminum behind plate!
           const u = (t - 60.6) / 9.2;
@@ -2394,8 +2471,8 @@
           updateRivetTubeGeometry(1.0, bulge, 0.0048);
           const mOff = -0.0056 + pull * 0.0038;
           mandrelUpper.position.y = mOff; mandrelLower.position.y = mOff;
-          camPos.set(BENCH_MACRO_POS.x + 0.016, BENCH_MACRO_POS.y + 0.004, BENCH_MACRO_POS.z + THREE.MathUtils.lerp(0.095, 0.068, seat));
-          camLook.set(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.001, BENCH_MACRO_POS.z);
+          camPos.set(BENCH_MACRO_POS.x + 0.036, BENCH_MACRO_POS.y + 0.024, BENCH_MACRO_POS.z + THREE.MathUtils.lerp(0.140, 0.118, seat));
+          camLook.set(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.012, BENCH_MACRO_POS.z);
         } else if (t < 79.0) {
           // CUE 9: Bulge becomes full second head clamping handle bracket tight & sealed!
           const u = (t - 69.8) / 9.2;
@@ -2412,8 +2489,8 @@
           updateRivetTubeGeometry(1.0, bulge, 0.004 + gap);
           const mOff = -0.0018 + tight * 0.0022;
           mandrelUpper.position.y = mOff; mandrelLower.position.y = mOff;
-          camPos.set(BENCH_MACRO_POS.x + Math.sin(u * 0.9 - 0.3) * 0.022, BENCH_MACRO_POS.y + 0.003, BENCH_MACRO_POS.z + 0.064);
-          camLook.set(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.001, BENCH_MACRO_POS.z);
+          camPos.set(BENCH_MACRO_POS.x + 0.032 + Math.sin(u * 0.9 - 0.3) * 0.010, BENCH_MACRO_POS.y + 0.022, BENCH_MACRO_POS.z + 0.112);
+          camLook.set(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.012, BENCH_MACRO_POS.z);
         } else {
           // CUE 10: Long rod still sticking out -> thinned behind head -> tension -> SNAP!
           const u = (t - 79.0) / 9.2;
@@ -2425,18 +2502,19 @@
           updateRivetTubeGeometry(1.0, 1.0, 0.004);
           const baseM = 0.0004;
 
-          if (u < 0.44) {
+          if (u < 0.66) {
             // File strokes across break neck behind mandrel head
             metalFile.visible = true;
-            const fu = u / 0.44;
-            metalFile.position.set(0.002 + Math.sin(fu * Math.PI * 6) * 0.006, 0.0009, 0.0008);
+            const fu = u / 0.66;
+            metalFile.position.set(0.000 + Math.sin(fu * Math.PI * 6) * 0.005, -0.0012, 0.0038);
+            metalFile.rotation.z = -0.06;
             const thin = THREE.MathUtils.lerp(1.45, 0.65, fu);
             thinnedNeck.scale.set(thin, 1, thin);
             mandrelUpper.position.y = baseM; mandrelLower.position.y = baseM;
             updateParticles(new THREE.Vector3(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.001, BENCH_MACRO_POS.z + 0.001), (u * 5) % 0.35, 'chip', 0.0008);
-          } else if (u < 0.70) {
+          } else if (u < 0.84) {
             // Tension builds, warm glow & elastic shudder right at thinned neck!
-            const tu = (u - 0.44) / 0.26;
+            const tu = (u - 0.66) / 0.18;
             thinnedNeck.scale.set(0.62 - tu * 0.14, 1 + tu * 0.28, 0.62 - tu * 0.14);
             neckMat.emissive.set('#ff6b2b'); neckMat.emissiveIntensity = tu * 1.4;
             const sh = Math.sin(t * 90) * 0.0003 * tu;
@@ -2444,7 +2522,7 @@
             mandrelLower.position.y = baseM + tu * 0.0004;
           } else {
             // SNAP! Upper stem shoots cleanly upward out of bore, head stays locked inside bulb!
-            const su = (u - 0.70) / 0.30;
+            const su = (u - 0.84) / 0.16;
             thinnedNeck.scale.set(0.45, 0.45, 0.45);
             mandrelLower.position.y = baseM;
             mandrelUpper.position.set(su * 0.004, baseM + 0.002 + eOut(su) * 0.032, su * 0.002);
@@ -2452,8 +2530,8 @@
             if (su < 0.25) flashEl.style.opacity = String((1 - su / 0.25) * 0.24);
             updateParticles(new THREE.Vector3(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.004, BENCH_MACRO_POS.z + 0.001), su * 1.1, 'spark', 0.0016);
           }
-          camPos.set(BENCH_MACRO_POS.x + 0.024, BENCH_MACRO_POS.y + 0.016, BENCH_MACRO_POS.z + 0.095);
-          camLook.set(BENCH_MACRO_POS.x, BENCH_MACRO_POS.y + 0.010, BENCH_MACRO_POS.z);
+          camPos.set(BENCH_MACRO_POS.x + 0.044, BENCH_MACRO_POS.y + 0.030, BENCH_MACRO_POS.z + 0.142);
+          camLook.set(BENCH_MACRO_POS.x + 0.004, BENCH_MACRO_POS.y + 0.014, BENCH_MACRO_POS.z);
         }
         minDist = 0.022; minY = DIMS.benchH + 0.04;
       } else if (t < 96.8) {
@@ -2469,8 +2547,8 @@
           pivotBolt.position.set(0, 0, (1 - au) * 0.055);
           twoHandles.position.set((1 - au) * 0.075, (1 - au) * 0.02, 0);
           movingHandle.rotation.z = Math.sin(au * Math.PI) * 0.25;
-          camPos.set(BENCH_X - 0.02, DIMS.benchH + 0.22, 0.62);
-          camLook.set(BENCH_X - 0.06, DIMS.benchH + 0.20, 0.0);
+          camPos.set(BENCH_X + 0.22, DIMS.benchH + 0.40, 0.92);
+          camLook.set(BENCH_X - 0.08, DIMS.benchH + 0.20, -0.02);
         } else {
           // Back to yard: squeeze rivet gun onto handle bracket on CLOSED red toolbox lid!
           const ru = (u - 0.48) / 0.52;
@@ -2489,16 +2567,16 @@
             flashEl.style.opacity = String((1 - (ru - 0.66) / 0.14) * 0.14);
             updateParticles(new THREE.Vector3(-0.02, 0.232, 0.05), (ru - 0.66) * 4.5, 'spark', 0.004);
           }
-          camPos.set(0.24, 0.52, 0.82);
-          camLook.set(-0.06, 0.29, 0.05);
+          camPos.set(0.58, 0.78, 1.78);
+          camLook.set(0.04, 0.38, -0.08);
         }
       } else {
         // STAGE E2 — CUE 12 (96.8–105.4s): PAYOFF! Toolbox lifted by repaired handle heading next door, cat safe on fence!
         const u = (t - 96.8) / 8.6;
         const lift = eIO(Math.min(1, u / 0.32));
         const walk = eIO(Math.max(0, (u - 0.28) / 0.72));
-        const tx = THREE.MathUtils.lerp(-0.10, 1.38, walk);
-        const tz = THREE.MathUtils.lerp(0.05, -0.95, walk);
+        const tx = THREE.MathUtils.lerp(-0.10, 1.22, walk);
+        const tz = THREE.MathUtils.lerp(0.05, -0.62, walk);
         const bob = walk > 0.01 ? Math.sin(u * 22) * 0.018 : 0;
         toolboxGroup.position.set(tx, lift * 0.42 + bob, tz);
         toolboxGroup.rotation.set(0, THREE.MathUtils.lerp(0.22, -0.35, walk), Math.sin(u * 11) * 0.012 * walk);
@@ -2510,12 +2588,12 @@
         looseFencePanel.rotation.z = -0.02; // lightly straightened next to neighbor
         // Cat sits calmly and safely perched on top of the wooden fence rail watching!
         catGroup.visible = true;
-        catGroup.position.set(0.68, DIMS.fenceH, -1.35);
+        catGroup.position.set(0.38, DIMS.fenceH, -1.35);
         catGroup.rotation.set(0, -0.35, 0);
         catGroup.userData.catUniforms.uStride.value = Math.sin(t * 2.2) * 0.02;
 
-        camPos.lerpVectors(new THREE.Vector3(0.45, 0.65, 2.05), new THREE.Vector3(0.72, 0.92, 1.85), walk);
-        camLook.lerpVectors(new THREE.Vector3(0.15, 0.56, -0.65), new THREE.Vector3(0.75, 0.85, -1.45), walk);
+        camPos.lerpVectors(new THREE.Vector3(0.66, 0.94, 3.00), new THREE.Vector3(0.92, 1.10, 2.92), walk);
+        camLook.lerpVectors(new THREE.Vector3(0.36, 0.62, -0.90), new THREE.Vector3(0.52, 0.70, -1.05), walk);
       }
 
       // Sync shadow camera & lens near/far cleanly for razor-sharp shadows at BOTH scales!
