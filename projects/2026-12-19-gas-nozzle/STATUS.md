@@ -54,3 +54,29 @@ QC studio sandbox 18 frame midpoint di folder konten `studio-shots-gas-fix/`
 (+ contact-sheet.png), readout 02:22. Kelemahan jujur sisa: pohon low-poly flat,
 tangki motor silinder merah kasar, cue8 separuh bawah lantai kosong saat transisi,
 cue5 rig arm masih terlihat. VO+render manual Damar, agen tidak render/VO/upload.
+
+## Fix tuntas sisa kelemahan (Damar 2026-12-20 22:10 WIB "fix kan sampai tuntas baru lanjut")
+Berhenti di #1, #2 tidak disentuh. Caption/lirik/timing 18 cue 142,2s tidak diubah
+(diff caption+times identik), node --check lolos, menu 3.1 pill VO 18/18.
+1. Pohon: dodecahedron flat diganti batang bertingkat+akar, cabang/ranting tube,
+   280 cluster daun instanced berlapis gelap-dalam terang-luar per pohon, pohon
+   digeser menjauh, bukit mundur+terang berkabut.
+2. Tangki motor: silinder merah kasar dideformasi profil teardrop 1:1 0,45m
+   (gemuk depan, menyempit ke jok, punggung melengkung, lantai rata, lekuk lutut),
+   cat clearcoat, emblem chrome, karet lutut, neck/cap ukuran realistis, cairan
+   mengikuti profil dalam. Jok kulit gelap terdeformasi, mesin crankcase membulat
+   + cover chrome, sirip/head tidak balok raksasa.
+3. Cue8: separuh bawah lantai kosong hilang — kamera tetap depan counter, tray
+   kayu berdinding+sekat, tumpukan koin emas/perak/tembaga+uang kertas terbaca,
+   counter depan+slat+papan harga mengisi bawah frame, lalu mundur ke luber.
+4. Re-audit 18 cue: cue9 bor dibangun utuh (bit tepat di hole, chuck, badan,
+   grip, baterai, lengan penopang nyambung, bukan silinder emas melayang);
+   kamera cue1/3 subjek utuh, cue6 antrean tidak mendominasi foreground,
+   sign mundur/mengecil, botol kaca terang, rig botol mundur ke belakang.
+QC studio sandbox 18 frame midpoint + menu 3.1 di folder konten
+`studio-shots-gas-fix5/` (+ contact-sheet.png), readout 02:22, 3 iterasi
+perbaikan dari hasil QC (fix3/fix4/fix5).
+Kelemahan jujur sisa: sirip mesin masih dominan di close-up mekanisme,
+cutaway cairan cue14-17 tampak teriris saat xray penuh (mekanisme tetap terbaca),
+tepi sign terpotong di cue dekat, bukit latar masih bidang pucat sederhana.
+VO+render manual Damar, agen tidak render/VO/upload. Menunggu perintah sebelum #2.

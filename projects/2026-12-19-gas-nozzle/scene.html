@@ -646,12 +646,12 @@
     const mBraidHose = new THREE.MeshStandardMaterial({ map: braidTex.map, normalMap: braidTex.normalMap, roughness: 0.78, metalness: 0.08 });
     const mWood = new THREE.MeshStandardMaterial({ map: woodTex.map, normalMap: woodTex.normalMap, roughness: 0.86, metalness: 0.03 });
     const mRoof = new THREE.MeshStandardMaterial({ map: roofTex.map, normalMap: roofTex.normalMap, roughness: 0.62, metalness: 0.45 });
-    const mRedPaint = new THREE.MeshStandardMaterial({ map: paintRedTex.map, roughness: 0.18, metalness: 0.36 });
+    const mRedPaint = new THREE.MeshPhysicalMaterial({ map: paintRedTex.map, roughness: 0.16, metalness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.22 });
     const mPumpTeal = new THREE.MeshStandardMaterial({ color: '#216873', normalMap: aluTex.normalMap, roughness: 0.34, metalness: 0.42 });
     const mPumpCream = new THREE.MeshStandardMaterial({ color: '#e8dec4', roughness: 0.45, metalness: 0.15 });
-    const mTankFrontX = registerXRayMaterial(new THREE.MeshStandardMaterial({ map: paintRedTex.map, roughness: 0.20, metalness: 0.35 }), 2, '#f7c56b');
-    const mLeather = new THREE.MeshStandardMaterial({ color: '#6b3f24', normalMap: gripTex.normalMap, roughness: 0.74, metalness: 0.04 });
-    const mGlass = new THREE.MeshPhysicalMaterial({ color: '#eef7fa', roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.32, depthWrite: false });
+    const mTankFrontX = registerXRayMaterial(new THREE.MeshPhysicalMaterial({ map: paintRedTex.map, roughness: 0.18, metalness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.25 }), 2, '#f7c56b');
+    const mLeather = new THREE.MeshStandardMaterial({ color: '#3d2718', roughness: 0.58, metalness: 0.04 });
+    const mGlass = new THREE.MeshPhysicalMaterial({ color: '#d9ecec', roughness: 0.06, metalness: 0.0, transparent: true, opacity: 0.24, depthWrite: false });
     const mFuel = new THREE.MeshStandardMaterial({ color: '#e89217', emissive: '#b85c06', emissiveIntensity: 0.42, roughness: 0.12, metalness: 0.08, transparent: true, opacity: 0.78 });
     const mFuelGlow = new THREE.MeshStandardMaterial({ color: '#d97a10', emissive: '#6e3402', emissiveIntensity: 0.38, roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.86 });
     const mRubber = new THREE.MeshStandardMaterial({ color: '#1a8b87', roughness: 0.62, metalness: 0.08, emissive: '#093836', emissiveIntensity: 0.28, side: THREE.DoubleSide });
@@ -791,8 +791,8 @@
     }
 
     // Distant rolling hills for atmospheric depth
-    const hillMat = new THREE.MeshStandardMaterial({ color: '#5b7168', roughness: 0.95 });
-    [[-16, -24, 18, 6.2], [6, -28, 22, 8.0], [22, -22, 16, 5.5], [-30, -20, 15, 4.8]].forEach(([x, z, r, h]) => {
+    const hillMat = new THREE.MeshStandardMaterial({ color: '#7e9a7c', roughness: 0.97 });
+    [[-20, -38, 20, 6.2], [8, -42, 24, 8.0], [28, -36, 18, 5.5], [-36, -34, 17, 4.8]].forEach(([x, z, r, h]) => {
       const hill = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), hillMat);
       hill.scale.set(1.4, h / r, 0.8); hill.position.set(x, -0.6, z); envGroup.add(hill);
     });
@@ -800,31 +800,66 @@
     // Detailed branching trees (tapered trunks + limbs + layered faceted foliage tufts)
     function createTree(x, z, scale = 1, seed = 1) {
       const tg = new THREE.Group(); tg.position.set(x, 0, z); tg.scale.setScalar(scale);
-      const barkMat = new THREE.MeshStandardMaterial({ map: woodTex.map, color: '#58412f', roughness: 0.94 });
-      const leafPalette = ['#4b6b38', '#5c7c41', '#3d582e', '#6f8746'];
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.21, 2.2, 8), barkMat);
-      trunk.position.y = 1.1; trunk.rotation.z = (seededNoise(seed) - 0.5) * 0.12; trunk.castShadow = true; tg.add(trunk);
-      const branches = [[0.5, 2.0, 0.2, 0.7], [-0.45, 2.15, -0.25, 0.65], [0.1, 2.35, -0.45, 0.6], [-0.2, 2.5, 0.4, 0.55]];
-      branches.forEach(([bx, by, bz, len], bi) => {
-        const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, len * 1.4, 6), barkMat);
-        limb.position.set(bx * 0.55, by, bz * 0.55);
-        limb.lookAt(bx * 1.8 + x, by + 0.6, bz * 1.8 + z);
-        limb.rotateX(Math.PI / 2); limb.castShadow = true; tg.add(limb);
-        for (let f = 0; f < 5; f++) {
-          const lm = new THREE.MeshStandardMaterial({ color: leafPalette[(bi + f + Math.floor(seed)) % 4], roughness: 0.86, flatShading: true });
-          const tuft = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42 + seededNoise(seed * 7 + bi * 5 + f) * 0.26, 0), lm);
-          tuft.scale.set(1.15, 0.72, 1.05);
-          tuft.position.set(bx * 1.1 + (seededNoise(f * 3 + seed) - 0.5) * 0.7, by + 0.45 + (seededNoise(f * 9 + bi) - 0.3) * 0.55, bz * 1.1 + (seededNoise(f * 13 + bi) - 0.5) * 0.7);
-          tuft.rotation.set(f * 0.6, bi * 0.9, seed * 0.4); tuft.castShadow = true; tg.add(tuft);
+      const barkMat = new THREE.MeshStandardMaterial({ map: woodTex.map, color: '#5d4632', roughness: 0.96 });
+      // Batang bertingkat miring alami + akar menjalar di tanah
+      let px = 0, py = 0;
+      for (let s = 0; s < 4; s++) {
+        const segH = 0.62 - s * 0.05;
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.16 - s * 0.028, 0.20 - s * 0.028, segH, 10), barkMat);
+        seg.position.set(px, py + segH / 2, 0); seg.rotation.z = (seededNoise(seed + s * 3) - 0.5) * 0.16;
+        seg.castShadow = true; tg.add(seg); px += Math.sin(seg.rotation.z) * -segH * 0.7; py += segH * 0.96;
+      }
+      for (let r = 0; r < 5; r++) {
+        const a = (r / 5) * Math.PI * 2 + seed;
+        const root = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.055, 0.55, 7), barkMat);
+        root.position.set(Math.cos(a) * 0.24, 0.05, Math.sin(a) * 0.24);
+        root.rotation.set(Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15); tg.add(root);
+      }
+      // Cabang utama + ranting, ujungnya jadi pusat rumpun daun
+      const crowns = [];
+      const branches = [[0.75, 2.15, 0.25], [-0.70, 2.30, -0.30], [0.15, 2.60, -0.55], [-0.30, 2.75, 0.45], [0.45, 2.95, -0.10], [-0.05, 3.15, 0.05]];
+      branches.forEach(([bx, by, bz], bi) => {
+        const from = new THREE.Vector3(px * 0.6, 1.55 + bi * 0.16, 0);
+        const to = new THREE.Vector3(bx, by, bz);
+        const mid = from.clone().lerp(to, 0.55); mid.y += 0.14;
+        const limb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from, mid, to]), 8, 0.045 - bi * 0.003, 7), barkMat);
+        limb.castShadow = true; tg.add(limb);
+        for (let tw = 0; tw < 3; tw++) {
+          const ta = seededNoise(seed * 11 + bi * 7 + tw) * Math.PI * 2;
+          const tip = to.clone().add(new THREE.Vector3(Math.cos(ta) * 0.42, 0.22 + seededNoise(tw + bi) * 0.25, Math.sin(ta) * 0.42));
+          const twig = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([to, to.clone().lerp(tip, 0.5).add(new THREE.Vector3(0, 0.08, 0)), tip]), 6, 0.016, 6), barkMat);
+          tg.add(twig); crowns.push(tip);
         }
+        crowns.push(to.clone().add(new THREE.Vector3(0, 0.30, 0)));
       });
+      // Daun: 170 cluster kecil instanced berlapis (gelap di dalam, terang kena matahari di luar-atas)
+      const leafGeo = new THREE.IcosahedronGeometry(0.085, 1);
+      const leafMat = new THREE.MeshStandardMaterial({ roughness: 0.92, flatShading: true });
+      const leaves = new THREE.InstancedMesh(leafGeo, leafMat, 280);
+      const ld = new THREE.Object3D(); const lc = new THREE.Color();
+      const dark = new THREE.Color('#38582c'), midC = new THREE.Color('#5a7f3e'), lite = new THREE.Color('#8fae54');
+      for (let i = 0; i < 280; i++) {
+        const c = crowns[i % crowns.length];
+        const th = seededNoise(seed * 31 + i * 3) * Math.PI * 2;
+        const ph = Math.acos(2 * seededNoise(seed * 17 + i * 5) - 1);
+        const rr = 0.16 + Math.pow(seededNoise(seed * 7 + i * 13), 0.6) * 0.46;
+        ld.position.set(c.x + Math.sin(ph) * Math.cos(th) * rr * 1.15, c.y + Math.cos(ph) * rr * 0.72, c.z + Math.sin(ph) * Math.sin(th) * rr);
+        const sc = 0.65 + seededNoise(i * 19 + seed) * 0.85;
+        ld.scale.set(sc * 1.25, sc * 0.72, sc);
+        ld.rotation.set(seededNoise(i) * 3, seededNoise(i + 40) * 3, seededNoise(i + 80) * 3);
+        ld.updateMatrix(); leaves.setMatrixAt(i, ld.matrix);
+        const sun = clamp((ld.position.y - 2.1) / 1.6, 0, 1) * 0.7 + clamp(rr / 0.62, 0, 1) * 0.3;
+        lc.copy(dark).lerp(midC, clamp(sun * 1.4, 0, 1)).lerp(lite, clamp((sun - 0.55) * 1.6, 0, 1));
+        leaves.setColorAt(i, lc);
+      }
+      leaves.castShadow = true; tg.add(leaves);
       return tg;
     }
-    envGroup.add(createTree(-4.8, -4.6, 1.35, 1));
-    envGroup.add(createTree(4.4, -4.2, 1.25, 3));
-    envGroup.add(createTree(7.2, -6.5, 1.55, 7));
-    envGroup.add(createTree(-8.4, -5.8, 1.4, 11));
-    envGroup.add(createTree(1.2, -8.8, 1.65, 13));
+    envGroup.add(createTree(-6.6, -6.8, 1.25, 1));
+    envGroup.add(createTree(6.4, -6.6, 1.15, 3));
+    envGroup.add(createTree(7.6, -7.2, 1.45, 7));
+    envGroup.add(createTree(-8.8, -6.4, 1.3, 11));
+    envGroup.add(createTree(1.4, -9.6, 1.55, 13));
 
     // Utility pole & drooping wire line
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 6.2, 10), mWood);
@@ -871,9 +906,9 @@
       const purlin = new THREE.Mesh(new THREE.BoxGeometry(4.92, 0.07, 0.08), mWood);
       purlin.position.set(0, 2.86 - (rz + 1.55) * Math.tan(0.11) - 0.07, rz); stallGroup.add(purlin);
     });
-    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.68, 0.07),
+    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.58, 0.07),
       [mDarkMetal, mDarkMetal, mDarkMetal, mDarkMetal, new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.45 }), mDarkMetal]);
-    signBoard.position.set(0, 2.38, -0.38); signBoard.castShadow = true; stallGroup.add(signBoard);
+    signBoard.position.set(0, 2.52, -1.65); signBoard.scale.setScalar(0.88); signBoard.castShadow = true; stallGroup.add(signBoard);
 
     // Warm pendant lamp under canopy
     const lampCord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.35, 6), mDarkMetal);
@@ -944,19 +979,64 @@
     // 3J. COIN TRAY GROUP (MECHANICAL SLIDE-OUT FOR CUE 8)
     const coinTrayGroup = new THREE.Group(); coinTrayGroup.name = 'coinTrayGroup';
     coinTrayGroup.position.set(1.05, 0.91, -1.68);
-    const traySlide = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.26), mSteel);
-    coinTrayGroup.add(traySlide);
-    const trayRim = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.042, 0.26), mWood);
-    trayRim.position.y = 0.024; coinTrayGroup.add(trayRim);
-    const trayWell = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.032, 0.20), new THREE.MeshStandardMaterial({ color: '#2b574c', roughness: 0.85 }));
-    trayWell.position.y = 0.032; coinTrayGroup.add(trayWell);
+    // Rel geser baja + alas kayu + dinding tray empat sisi + alas beludru hijau
+    [-0.13, 0.13].forEach(rx => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.018, 0.62), mSteel);
+      rail.position.set(rx, -0.012, -0.16); coinTrayGroup.add(rail);
+    });
+    const trayBase = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.022, 0.28), mWood);
+    trayBase.castShadow = true; coinTrayGroup.add(trayBase);
+    const trayWell = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.010, 0.22),
+      new THREE.MeshStandardMaterial({ color: '#1e4d3e', roughness: 0.98 }));
+    trayWell.position.y = 0.014; coinTrayGroup.add(trayWell);
+    [[0, 0.135, 0.40, 0.018], [0, -0.135, 0.40, 0.018]].forEach(([wx, wz, ww, wd]) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.045, wd), mWood);
+      wall.position.set(wx, 0.028, wz); wall.castShadow = true; coinTrayGroup.add(wall);
+    });
+    [-0.195, 0.195].forEach(wx => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.045, 0.28), mWood);
+      wall.position.set(wx, 0.028, 0); coinTrayGroup.add(wall);
+    });
+    // Sekat kompartemen + tumpukan koin emas/perak/tembaga yang terbaca + uang kertas
+    [-0.06, 0.06].forEach(dx => {
+      const div = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.030, 0.21), mWood);
+      div.position.set(dx, 0.024, 0); coinTrayGroup.add(div);
+    });
     const coins = [];
-    for (let i = 0; i < 9; i++) {
-      const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.004, 14), i % 2 === 0 ? mBrass : mChrome);
-      coin.position.set(-0.08 + (i % 3) * 0.075, 0.052 + Math.floor(i / 3) * 0.005, -0.05 + Math.floor(i / 3) * 0.045);
-      coinTrayGroup.add(coin); coins.push(coin);
+    const coinMats = [mBrass, mChrome, new THREE.MeshStandardMaterial({ color: '#b87333', roughness: 0.3, metalness: 0.85 })];
+    for (let stack = 0; stack < 6; stack++) {
+      const sx = -0.125 + (stack % 3) * 0.125, sz = stack < 3 ? -0.055 : 0.055;
+      const n = 3 + (stack * 2) % 5;
+      for (let i = 0; i < n; i++) {
+        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.0035, 20), coinMats[stack % 3]);
+        coin.position.set(sx + (seededNoise(stack * 9 + i) - 0.5) * 0.006, 0.021 + i * 0.0038, sz + (seededNoise(stack * 4 + i * 7) - 0.5) * 0.006);
+        coin.rotation.y = seededNoise(i + stack) * 3;
+        coinTrayGroup.add(coin); coins.push(coin);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const bill = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.0016, 0.065),
+        new THREE.MeshStandardMaterial({ color: i % 2 ? '#cfe0c0' : '#e8dcc0', roughness: 0.9 }));
+      bill.position.set(0.0, 0.020 + i * 0.0018, 0.0); bill.rotation.y = (i - 1.5) * 0.09;
+      coinTrayGroup.add(bill);
     }
     stallGroup.add(coinTrayGroup);
+    // Counter depan warung: panel kayu + papan harga + botol bawah, mengisi separuh bawah cue8
+    const counterFront = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.86, 0.07), mWood);
+    counterFront.position.set(1.05, 0.45, -1.80); counterFront.castShadow = true; counterFront.receiveShadow = true;
+    stallGroup.add(counterFront);
+    for (let i = 0; i < 7; i++) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.80, 0.02), mDarkMetal);
+      slat.position.set(0.18 + i * 0.29, 0.45, -1.755); stallGroup.add(slat);
+    }
+    const priceBoard = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.34, 0.025),
+      new THREE.MeshStandardMaterial({ color: '#20312b', roughness: 0.85 }));
+    priceBoard.position.set(0.58, 0.52, -1.74); priceBoard.rotation.z = -0.03; stallGroup.add(priceBoard);
+    for (let i = 0; i < 4; i++) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(0.38 - i * 0.05, 0.018, 0.006),
+        new THREE.MeshStandardMaterial({ color: '#f2e7c8', roughness: 0.8 }));
+      line.position.set(0.58, 0.62 - i * 0.075, -1.722); stallGroup.add(line);
+    }
 
     // 3K. HERO MOTORCYCLE GROUP (2.0m LONG, 1.1m TALL, 0.45m TANK WITH CUTAWAY FRONT)
     function buildMotorcycle(paintMat = mRedPaint, isHero = false) {
@@ -1009,23 +1089,43 @@
       });
 
       // Tufted leather saddle
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.10, 0.24), mLeather);
+      const seatGeo = new THREE.BoxGeometry(0.62, 0.10, 0.24, 12, 3, 6);
+      { const sp = seatGeo.attributes.position;
+        for (let vi = 0; vi < sp.count; vi++) {
+          const vx = sp.getX(vi), vy = sp.getY(vi), vz = sp.getZ(vi);
+          const tt = clamp(vx / 0.62 + 0.5, 0, 1);
+          sp.setXYZ(vi, vx, vy - 0.028 * Math.sin(Math.PI * tt) + (vy > 0 ? 0.012 * Math.cos(vz / 0.24 * Math.PI) : 0), vz * (0.72 + 0.28 * Math.sin(Math.PI * Math.pow(tt, 0.8))));
+        } seatGeo.computeVertexNormals(); }
+      const seat = new THREE.Mesh(seatGeo, mLeather);
       seat.position.set(-0.34, 0.76, 0); seat.castShadow = true; mg.add(seat);
       const seatHump = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.24, 12), mLeather);
-      seatHump.rotation.x = Math.PI / 2; seatHump.position.set(-0.62, 0.76, 0); mg.add(seatHump);
+      seatHump.rotation.x = Math.PI / 2; seatHump.scale.set(1, 1, 0.62); seatHump.position.set(-0.62, 0.74, 0); mg.add(seatHump);
 
       // Finned air-cooled engine block & chrome exhaust pipe
       const engineGroup = new THREE.Group(); engineGroup.name = 'engineGroup';
       engineGroup.position.set(0.02, 0.43, 0);
-      const crankcase = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.19, 0.24), mAlu);
+      const crankGeo = new THREE.BoxGeometry(0.38, 0.19, 0.24, 8, 6, 6);
+      { const cp = crankGeo.attributes.position;
+        for (let vi = 0; vi < cp.count; vi++) {
+          const vx = cp.getX(vi), vy = cp.getY(vi), vz = cp.getZ(vi);
+          const round = 1 - 0.30 * Math.pow(Math.abs(vx) / 0.19, 3);
+          cp.setXYZ(vi, vx, vy * round, vz * (1 - 0.22 * Math.pow(Math.abs(vy) / 0.095, 2)));
+        } crankGeo.computeVertexNormals(); }
+      const crankcase = new THREE.Mesh(crankGeo, mAlu);
       crankcase.castShadow = true; engineGroup.add(crankcase);
+      [-1, 1].forEach(side => {
+        const cover = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.018, 24), mChrome);
+        cover.rotation.x = Math.PI / 2; cover.position.set(-0.02, -0.01, side * 0.118); engineGroup.add(cover);
+        const boltRing = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.006, 8, 24), mDarkMetal);
+        boltRing.position.set(-0.02, -0.01, side * 0.128); engineGroup.add(boltRing);
+      });
       const cylCore = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.082, 0.22, 14), mDarkMetal);
       cylCore.position.set(0.04, 0.16, 0); engineGroup.add(cylCore);
       for (let f = 0; f < 8; f++) {
-        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.008, 0.19), mAlu);
+        const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.084, 0.006, 20), mDarkMetal);
         fin.position.set(0.04, 0.08 + f * 0.022, 0); fin.castShadow = true; engineGroup.add(fin);
       }
-      const headCap = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.055, 0.17), mChrome);
+      const headCap = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.086, 0.05, 20), mAlu);
       headCap.position.set(0.04, 0.275, 0); engineGroup.add(headCap);
       const exhCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(0.14, 0.18, 0.11), new THREE.Vector3(0.28, 0.08, 0.15),
@@ -1041,21 +1141,37 @@
       // Sculpted 0.45m Teardrop Motorcycle Tank (solid watertight back + X-ray front window for hero)
       const tankGroup = new THREE.Group(); tankGroup.name = 'tankGroup';
       tankGroup.position.set(0.05, 0.85, 0);
+      // Profil teardrop 1:1 (0.45m): depan gemuk membulat, belakang menyempit ke jok,
+      // punggung melengkung turun, bawah rata mengikuti rangka. Bukan silinder.
+      const sculptTank = (geo, len) => {
+        const pos = geo.attributes.position;
+        for (let vi = 0; vi < pos.count; vi++) {
+          let vx = pos.getX(vi), vy = pos.getY(vi), vz = pos.getZ(vi);
+          const tt = clamp(vx / len + 0.5, 0, 1); // 0 belakang, 1 depan
+          const prof = 0.72 + 0.40 * Math.sin(Math.PI * Math.pow(tt, 1.35)) ** 0.85 - 0.05 * tt;
+          vy *= prof; vz *= prof * (0.92 + 0.16 * tt);
+          vy += 0.018 * Math.sin(Math.PI * tt) - 0.030 * (1 - tt) * (1 - tt); // punggung naik tengah, turun ke jok
+          if (vy < -0.055) vy = -0.055 + (vy + 0.055) * 0.45; // lantai tangki rata
+          // lekuk lutut (knee dent) di sisi belakang
+          const dent = Math.exp(-Math.pow((tt - 0.22) / 0.16, 2)) * Math.exp(-Math.pow((vy + 0.01) / 0.07, 2));
+          vz *= 1 - 0.16 * dent;
+          pos.setXYZ(vi, vx, vy, vz);
+        }
+        geo.computeVertexNormals(); return geo;
+      };
       if (isHero) {
-        // Back shell (opaque) + bottom floor + side cap walls
-        const backGeo = new THREE.CylinderGeometry(0.115, 0.098, DIMS.tankLen, 20, 1, false, Math.PI, Math.PI);
-        backGeo.rotateZ(Math.PI / 2); backGeo.scale(1.0, 0.92, 1.05);
+        const backGeo = new THREE.CylinderGeometry(0.115, 0.098, DIMS.tankLen, 36, 12, false, Math.PI, Math.PI);
+        backGeo.rotateZ(Math.PI / 2); backGeo.scale(1.0, 0.92, 1.05); sculptTank(backGeo, DIMS.tankLen);
         const backTank = new THREE.Mesh(backGeo, paintMat); backTank.castShadow = true; tankGroup.add(backTank);
-        const frontGeo = new THREE.CylinderGeometry(0.115, 0.098, DIMS.tankLen, 20, 1, false, 0, Math.PI);
-        frontGeo.rotateZ(Math.PI / 2); frontGeo.scale(1.0, 0.92, 1.05);
+        const frontGeo = new THREE.CylinderGeometry(0.115, 0.098, DIMS.tankLen, 36, 12, false, 0, Math.PI);
+        frontGeo.rotateZ(Math.PI / 2); frontGeo.scale(1.0, 0.92, 1.05); sculptTank(frontGeo, DIMS.tankLen);
         const frontTank = new THREE.Mesh(frontGeo, mTankFrontX); frontTank.castShadow = true; tankGroup.add(frontTank);
-        // Dark interior lining so rising amber liquid reads sharply
-        const linerGeo = new THREE.CylinderGeometry(0.105, 0.09, DIMS.tankLen - 0.025, 18, 1, false, Math.PI, Math.PI);
-        linerGeo.rotateZ(Math.PI / 2); linerGeo.scale(1.0, 0.9, 1.02);
+        const linerGeo = new THREE.CylinderGeometry(0.105, 0.09, DIMS.tankLen - 0.025, 30, 10, false, Math.PI, Math.PI);
+        linerGeo.rotateZ(Math.PI / 2); linerGeo.scale(1.0, 0.9, 1.02); sculptTank(linerGeo, DIMS.tankLen - 0.025);
         tankGroup.add(new THREE.Mesh(linerGeo, new THREE.MeshStandardMaterial({ color: '#1b2025', roughness: 0.72, side: THREE.DoubleSide })));
         // Dynamic rising amber fuel volume inside tank cutaway
-        const liqGeo = new THREE.CylinderGeometry(0.096, 0.086, DIMS.tankLen - 0.07, 24);
-        liqGeo.rotateZ(Math.PI / 2); liqGeo.scale(1.0, 0.92, 1.0); liqGeo.translate(0, 0.088, 0);
+        const liqGeo = new THREE.CylinderGeometry(0.096, 0.086, DIMS.tankLen - 0.07, 32, 10);
+        liqGeo.rotateZ(Math.PI / 2); liqGeo.scale(1.0, 0.92, 1.0); sculptTank(liqGeo, DIMS.tankLen - 0.07); liqGeo.translate(0, 0.088, 0);
         const tankLiquid = new THREE.Mesh(liqGeo, mFuelGlow);
         tankLiquid.position.set(0, -0.088, 0);
         tankGroup.add(tankLiquid);
@@ -1066,16 +1182,47 @@
         tankGroup.userData.liquid = tankLiquid;
         tankGroup.userData.meniscus = meniscus;
       } else {
-        const wholeTank = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.098, DIMS.tankLen, 16), paintMat);
-        wholeTank.rotation.z = Math.PI / 2; wholeTank.scale.set(1.0, 0.92, 1.05); wholeTank.castShadow = true; tankGroup.add(wholeTank);
+        const wholeGeo = new THREE.CylinderGeometry(0.115, 0.098, DIMS.tankLen, 36, 12);
+        wholeGeo.rotateZ(Math.PI / 2); wholeGeo.scale(1.0, 0.92, 1.05); sculptTank(wholeGeo, DIMS.tankLen);
+        const wholeTank = new THREE.Mesh(wholeGeo, paintMat);
+        wholeTank.castShadow = true; tankGroup.add(wholeTank);
       }
+      // Striping krem + garis pinstripe mengikuti profil badan (bukan band silinder kaku)
+      [].forEach(([sx, sw, scol]) => {
+        const sg = new THREE.CylinderGeometry(0.1165, 0.1145, sw, 36, 1, true);
+        sg.rotateZ(Math.PI / 2); sg.scale(1.0, 0.92, 1.05); sg.translate(sx, 0, 0);
+        // geser strip ke posisi x-nya lalu sculpt dengan acuan panjang tangki penuh
+        const sp = sg.attributes.position;
+        for (let vi = 0; vi < sp.count; vi++) {
+          const vx = sp.getX(vi); let vy = sp.getY(vi), vz = sp.getZ(vi);
+          const tt = clamp(vx / DIMS.tankLen + 0.5, 0, 1);
+          const prof = 0.72 + 0.40 * Math.sin(Math.PI * Math.pow(tt, 1.35)) ** 0.85 - 0.05 * tt;
+          vy = vy * prof + 0.018 * Math.sin(Math.PI * tt) - 0.030 * (1 - tt) * (1 - tt);
+          vz *= prof * (0.92 + 0.16 * tt);
+          if (vy < -0.055) vy = -0.055 + (vy + 0.055) * 0.45;
+          sp.setXYZ(vi, vx, vy, vz);
+        }
+        sg.computeVertexNormals();
+        tankGroup.add(new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: scol, roughness: 0.25, clearcoat: 0.7, side: THREE.DoubleSide })));
+      });
+      // Emblem oval chrome + karet lutut bertekstur di kedua sisi
+      [-1, 1].forEach(side => {
+        const badge = new THREE.Mesh(new THREE.SphereGeometry(0.024, 18, 12), mChrome);
+        badge.scale.set(1.25, 0.5, 0.22); badge.position.set(0.10, 0.02, side * 0.127); badge.rotation.x = side * 0.18;
+        tankGroup.add(badge);
+        const pad = new THREE.Mesh(new THREE.SphereGeometry(0.038, 18, 12), mGrip);
+        pad.scale.set(1.3, 0.8, 0.35); pad.position.set(-0.125, -0.005, side * 0.092); pad.rotation.z = -0.25;
+        tankGroup.add(pad);
+      });
       // Chrome filler neck & hinged open cap (centered at tank x=0.05 -> world x=0.10, y=0.955, z=0)
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.040, 0.042, 18, 1, true), mChrome);
-      neck.position.set(0.05, 0.11, 0); tankGroup.add(neck);
-      const neckBore = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.045, 16), new THREE.MeshStandardMaterial({ color: '#14171a', roughness: 0.9 }));
-      neckBore.position.set(0.05, 0.106, 0); tankGroup.add(neckBore);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.014, 18), mChrome);
-      cap.position.set(0.01, 0.135, 0); cap.rotation.z = isHero ? 1.1 : 0; tankGroup.add(cap);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.031, 0.034, 20, 1, true), mChrome);
+      neck.position.set(0.05, 0.104, 0); tankGroup.add(neck);
+      const neckLip = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0045, 8, 20), mChrome);
+      neckLip.rotation.x = Math.PI / 2; neckLip.position.set(0.05, 0.121, 0); tankGroup.add(neckLip);
+      const neckBore = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.038, 18), new THREE.MeshStandardMaterial({ color: '#14171a', roughness: 0.9 }));
+      neckBore.position.set(0.05, 0.100, 0); tankGroup.add(neckBore);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.011, 20), mChrome);
+      cap.position.set(0.018, 0.128, 0); cap.rotation.z = isHero ? 1.15 : 0; tankGroup.add(cap);
       mg.add(tankGroup); mg.tankGroup = tankGroup;
       return addShadow(mg);
     }
@@ -1102,7 +1249,7 @@
     spillPool.rotation.x = -Math.PI / 2; spillPool.position.set(0.10, 0.009, 0.24); scene.add(spillPool);
 
     // 3L. BOTTLE GROUP ON ARTICULATED RIG ARM (NO HANDS!)
-    const rigArmBottle = createRigArm(new THREE.Vector3(-0.34, 0.0, 0.34));
+    const rigArmBottle = createRigArm(new THREE.Vector3(-0.62, 0.0, -0.62));
     scene.add(rigArmBottle);
     const bottlePack = createFuelBottleMesh(0.88);
     const bottleGroup = bottlePack.group; bottleGroup.name = 'bottleGroup';
@@ -1420,10 +1567,34 @@
     rigArmDrill.userData.claw.add(drillBit);
     scene.add(rigArmDrill);
     const drillTool = new THREE.Group(); drillTool.name='drillTool';
-    const dtBody=new THREE.Mesh(new THREE.CylinderGeometry(0.020,0.024,0.10,14),mRigAccent);
-    dtBody.rotation.z=Math.PI/2-0.35; dtBody.position.set(0.055,0.018,0); drillTool.add(dtBody);
-    const dtBit=new THREE.Mesh(new THREE.CylinderGeometry(0.0022,0.0008,0.055,8),mChrome);
-    dtBit.rotation.z=Math.PI/2-0.35; dtBit.position.set(-0.008,-0.002,0); drillTool.add(dtBit);
+    // Origin = ujung mata bor. Sumbu alat miring mengikuti permukaan spout, badan di belakang chuck.
+    const dtAxis = new THREE.Group(); dtAxis.rotation.z = -0.62; drillTool.add(dtAxis);
+    const dtBit = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0007, 0.045, 8), mChrome);
+    dtBit.rotation.z = Math.PI / 2; dtBit.position.x = 0.022; dtAxis.add(dtBit);
+    const dtChuck = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.030, 14), mDarkMetal);
+    dtChuck.rotation.z = Math.PI / 2; dtChuck.position.x = 0.058; dtAxis.add(dtChuck);
+    for (let gi = 0; gi < 3; gi++) {
+      const gripRing = new THREE.Mesh(new THREE.TorusGeometry(0.0135, 0.0022, 6, 14), mChrome);
+      gripRing.rotation.y = Math.PI / 2; gripRing.position.x = 0.050 + gi * 0.008; dtAxis.add(gripRing);
+    }
+    const dtBody = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.025, 0.105, 18),
+      new THREE.MeshStandardMaterial({ color: '#175e63', roughness: 0.42, metalness: 0.3 }));
+    dtBody.rotation.z = Math.PI / 2; dtBody.position.x = 0.125; dtBody.castShadow = true; dtAxis.add(dtBody);
+    const dtVent = new THREE.Mesh(new THREE.CylinderGeometry(0.0255, 0.0255, 0.018, 18), mDarkMetal);
+    dtVent.rotation.z = Math.PI / 2; dtVent.position.x = 0.168; dtAxis.add(dtVent);
+    const dtGrip = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.085, 0.026), mGrip);
+    dtGrip.position.set(0.145, -0.052, 0); dtGrip.rotation.z = 0.22; dtAxis.add(dtGrip);
+    const dtTrigger = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.026, 0.012), mRigAccent);
+    dtTrigger.position.set(0.128, -0.030, 0); dtAxis.add(dtTrigger);
+    const dtBattery = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.028, 0.034), mDarkMetal);
+    dtBattery.position.set(0.152, -0.102, 0); dtAxis.add(dtBattery);
+    // Lengan penopang dari atas-kanan ke badan bor, tidak melayang bebas
+    const dtArm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.105, -0.055, -0.01), new THREE.Vector3(0.22, 0.10, -0.04), new THREE.Vector3(0.36, 0.32, -0.08)
+    ]), 10, 0.011, 8), mRigMetal);
+    drillTool.add(dtArm);
+    const dtJoint = new THREE.Mesh(new THREE.SphereGeometry(0.020, 14, 10), mRigAccent);
+    dtJoint.position.set(0.105, -0.055, -0.01); drillTool.add(dtJoint);
     drillTool.position.set(0.16,0.95,0.055); drillTool.visible=false; scene.add(drillTool);
 
     // Instanced metal shavings (Cue 9) & fuel splash droplets (Cues 1, 3, 14, 15)
@@ -1443,7 +1614,7 @@
     const queueBikes = [];
     for (let i = 0; i < 4; i++) {
       const qb = buildMotorcycle(qColors[i], false);
-      qb.position.set(-1.85 - i * 1.18, 0, 1.05 + (i % 2) * 0.38);
+      qb.position.set(-2.05 - i * 1.22, 0, 0.62 + (i % 2) * 0.34);
       qb.rotation.y = 0.22 - i * 0.05;
       queueGroup.add(qb); queueBikes.push(qb);
     }
@@ -1561,8 +1732,8 @@
           w.scale.setScalar(0.6 + wt * 1.45);
           w.material.opacity = (1 - wt) * 0.42;
         });
-        camPos.set(lerp(0.55, 0.30, easeIO(p)), lerp(1.32, 1.18, easeIO(p)), lerp(3.9, 2.85, easeIO(p)));
-        camLook.set(0.08, 1.05, -0.35);
+        camPos.set(lerp(0.62, 0.42, easeIO(p)), lerp(1.38, 1.24, easeIO(p)), lerp(4.3, 3.45, easeIO(p)));
+        camLook.set(0.02, 0.98, -0.30);
       } else if (cueIdx === 1) {
         // CUE 2 (8.6-18.4s): Stage B — Small pump builds, soil cutaway reveals underground steel tank & racing bubbles
         const p = (t - 8.6) / 9.8;
@@ -1590,8 +1761,8 @@
         spillPool.visible = p > 0.38;
         spillScale = lerp(0.15, 1.0, easeOut(clamp((p - 0.38) / 0.62, 0, 1)));
         splashIntensity = p > 0.36 ? 0.65 : 0;
-        camPos.set(lerp(0.85, 1.55, easeIO(p)), lerp(1.5, 1.85, easeIO(p)), lerp(4.65, 5.15, easeIO(p)));
-        camLook.set(0.05, 0.72, -0.15);
+        camPos.set(lerp(0.70, 1.15, easeIO(p)), lerp(1.38, 1.58, easeIO(p)), lerp(3.85, 4.35, easeIO(p)));
+        camLook.set(0.0, 0.74, -0.15);
       } else if (cueIdx === 3) {
         // CUE 4 (27.6-35.4s): Lever handle & iron pipe spout install on hose end by rig
         const p = (t - 27.6) / 7.8;
@@ -1621,8 +1792,8 @@
         clockMin.rotation.z = -(t * 8.5);
         clockHour.rotation.z = -(t * 0.85);
         tankFill = lerp(0.3, 0.82, p);
-        camPos.set(lerp(-0.35, -1.05, easeIO(p)), lerp(1.65, 1.95, easeIO(p)), lerp(4.6, 6.0, easeIO(p)));
-        camLook.set(-1.15, 0.72, -0.10);
+        camPos.set(lerp(-0.35, -0.95, easeIO(p)), lerp(1.62, 1.88, easeIO(p)), lerp(4.8, 6.6, easeIO(p)));
+        camLook.set(-0.95, 0.74, -0.10);
       } else if (cueIdx === 6) {
         // CUE 7 (50.4-57.0s): Latch clip snaps onto lever hands-free, rig withdraws
         const p = (t - 50.4) / 6.6;
@@ -1638,7 +1809,8 @@
         const p = (t - 57.0) / 8.6;
         leverAmt = 0.95; valveLift = 0.95; latchOn = 1; fuelFlow = 1; spoutJet.visible = true;
         const slide = easeIO(clamp(p / 0.28, 0, 1));
-        coinTrayGroup.position.z = lerp(-1.68, -1.28, slide);
+        coinTrayGroup.position.z = lerp(-1.68, -1.30, slide);
+        coinTrayGroup.position.x = lerp(1.05, 0.98, slide);
         coins.forEach((c, i) => { c.rotation.x = Math.sin(t * 9 + i) * (p < 0.55 ? 0.15 : 0); });
         tankFill = lerp(0.75, 1.0, clamp(p / 0.35, 0, 1));
         tankOverflowStream.visible = p > 0.38;
@@ -1647,12 +1819,12 @@
         splashIntensity = p > 0.42 ? 0.75 : 0;
         if (p < 0.62) {
           const pp = easeIO(p / 0.62);
-          camPos.set(lerp(0.30, 1.02, pp), lerp(1.42, 1.24, pp), lerp(3.4, -0.30, pp));
-          camLook.set(lerp(0.1, 1.05, pp), lerp(0.95, 0.92, pp), lerp(-0.1, -1.32, pp));
+          camPos.set(lerp(0.30, 0.98, pp), lerp(1.42, 1.26, pp), lerp(3.4, -0.18, pp));
+          camLook.set(lerp(0.1, 0.98, pp), lerp(0.95, 0.80, pp), lerp(-0.1, -1.42, pp));
         } else {
           const pp = easeIO((p - 0.62) / 0.38);
-          camPos.set(lerp(1.02, 0.72, pp), lerp(1.24, 1.48, pp), lerp(-0.30, 3.7, pp));
-          camLook.set(lerp(1.05, 0.08, pp), lerp(0.92, 0.70, pp), lerp(-1.32, 0.05, pp));
+          camPos.set(lerp(0.98, 0.72, pp), lerp(1.26, 1.48, pp), lerp(-0.18, 3.7, pp));
+          camLook.set(lerp(0.98, 0.08, pp), lerp(0.80, 0.70, pp), lerp(-1.42, 0.05, pp));
         }
       } else if (cueIdx === 8) {
         // CUE 9 (65.6-72.8s): Close on spout tip — rig drill bores one small sensing hole, shavings fall!
@@ -1660,8 +1832,8 @@
         drillTool.visible = true;
         const plunge = p < 0.62 ? easeIO(clamp(p / 0.35, 0, 1)) : 1 - easeIO(clamp((p - 0.62) / 0.3, 0, 1));
         nozzleGroup.position.y = 1.06 + 0.20 * easeOut(clamp(p / 0.25, 0, 1));
-        drillTool.position.set(lerp(0.20, 0.095, plunge), lerp(1.19, 1.14, plunge), 0.055);
-        drillTool.rotation.x = Math.sin(t*42)*0.04;
+        drillTool.position.set(lerp(0.155, 0.088, plunge), lerp(1.185, 1.132, plunge), 0.030);
+        drillTool.rotation.x = Math.sin(t*42)*0.015;
         shavings.visible = p > 0.24 && p < 0.88;
         for (let i = 0; i < 24; i++) {
           const sp = ((t * 1.4 + i * 0.17) % 1.0);
@@ -1671,7 +1843,7 @@
         }
         shavings.instanceMatrix.needsUpdate = true;
         holeGlow.material.opacity = clamp((p - 0.35) * 1.5, 0, 0.85);
-        camPos.set(0.02, 1.10, 1.15); camLook.set(0.0, 1.04, 0.0);
+        camPos.set(0.04, 1.12, 1.28); camLook.set(0.02, 1.03, 0.0);
       } else if (cueIdx === 9) {
         // CUE 10 (72.8-80.6s): Cutaway handle — glowing air channel runs from hole to thin rubber sheet
         const p = (t - 72.8) / 7.8;
