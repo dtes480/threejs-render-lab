@@ -1,49 +1,63 @@
 # A Hillside House Fights the Whole Slope
-Source: Grasfam https://www.youtube.com/shorts/i9tUBfSYy8g "Bangun Rumah di Lereng Curam" id-orig transcript downloaded 2026-12-19. ATM beat-per-beat own English words.
-VO: Dialoq only, ahsiap key, Charon both speakers, consistent.
-1. A steep slope house gets the best view, if slope lets it stay.
-2. Set it flat, and gravity wins: the whole house slides toward the valley.
-3. Lift on concrete stilts, short uphill, tall downhill, until floor sits level.
-4. Heavy rain sends slope water downhill, carving soil from under every stilt.
-5. Catch water above, walk it down stepped channels, slowing step by step.
-6. The slope creeps downhill yearly, dragging stilts until they lean and bend.
-7. Drill bored piles through loose soil, anchoring every pile into solid bedrock.
-8. Days of rain soak it heavy; slope slips, buries the house.
-9. Nail the slope with steel bars, spray concrete, pipe trapped water out.
-10. Only climb remains: stairs longer than house height, one wet slip from disaster.
-11. Inclined lift, cable pulled on rails, reaches door. View yours. Slope loses.
+Source: Grasfam https://www.youtube.com/shorts/i9tUBfSYy8g id-orig transcript i9tUBfSYy8g.id-orig.vtt.
+Audit alur Damar 2026-12-20 08:11 WIB: alur WAJIB sama 100% urutannya dengan referensi, beda hanya grafis buatan sendiri. Naskah di bawah mengikuti beat referensi satu per satu dalam urutan persis (bayangin rumah lereng curam pemandangan juara -> cuma ditaruh bukan kamu lihat lembah -> rumah meluncur ke lembah -> naikin tiang beton -> tiang atas pendek bawah tinggi banget lantai datar -> hujan deras air seluruh lereng ngalir turun -> ngikis tanah kaki tiang kehilangan pijakan -> rumah jadi seluncuran -> saluran beton di atas rumah nangkap air -> dibloking ke saluran berundak -> turun undak demi undak aliran melambat -> seluruh lereng merayap turun pelan tiap tahun -> tiang terseret miring bengkok -> ganti tiang bor -> lubang dibor dalam tembus tanah gembur tertanam batuan dasar -> hujan berhari-hari tanah di atas rumah jenuh -> longsor rumah ketimbun -> lereng dipaku batang baja ditanam dalam -> permukaan disemprot beton pipa drainase dipasang -> pipa ngalirin air keluar dari dalam lereng -> tiap pulang belanja naik tangga panjang banget -> suatu hari kaki meleset -> pasang lift miring rel sepanjang lereng -> mesin derek di atas narik kabin pakai kabel -> selamat rumah lereng akhirnya jadi -> selanjutnya bahas apa tulis komentar), kalimat Inggris tulisan sendiri, bukan salinan/terjemahan kata per kata transkrip.
+VO: digenerate MANUAL oleh Damar via ElevenLabs/Gemini dari lirik final di bawah. Agen tidak generate VO. Window cue = kata/1,6 + 0,3s jeda bulat ke atas 0,2s (koreksi Damar 2026-12-20 07:33-07:37 WIB). SFX: elevenLabsText/ttsText kosong, tag bracket pendek maks ~4 kata di dalam caption text bersama lirik.
 
-VO lyric safe limit (Damar 2026-12-19 22:33 WIB): tiap cue maks 2,0 kata/detik terencana (plafon 2,2), ideal 10-14 kata, maks mutlak 16; window = kata/2,0 + 0,4 detik jeda, dibulatkan ke atas ke 0,2 detik terdekat; atempo target 1,00x maks 1,05x; angka dihitung kata ucapannya. Total durasi 140.6 detik mengikuti VO asli Damar ~1,05 kata/detik (cue2 13 kata = 12,4s VO, window 13,6s), window = kata/1,0 + 0,6s jeda. VO manual Damar ElevenLabs/Gemini, cek menu 3.1 nol pill amber setelah VO masuk.
+## Naskah final audit alur (26 cue, 184.4s)
+1. Imagine your house perched on a steep slope, with a champion view. [hillside wind] [birds chirping]
+2. But simply set it there, and you will not be viewing the valley. [soil cracking] [timber creaking]
+3. Your house itself will slide all the way down into it. [house sliding] [stones rolling]
+4. So we raise the house onto concrete stilts above the slope. [stilts locking] [timber creaking]
+5. Uphill stilts stay short, downhill stilts grow very tall, keeping floor level. [concrete thudding] [level clicking]
+6. But heavy rain sends water from the whole slope rushing downward. [heavy rain] [water rushing]
+7. It scours soil from around the stilt feet, stealing their footing. [soil eroding] [water splashing]
+8. With nothing holding them, your house turns into a giant slide. [house sliding] [mud splashing]
+9. So above the house, we build a concrete channel catching that water. [concrete pouring] [water diverting]
+10. We divert it into a stepped channel beside the house. [water cascading] [foam splashing]
+11. Dropping step by step, the rushing flow gradually slows down. [water cascading] [gentle splashing]
+12. But the entire slope is also creeping downhill, very slowly, every year. [soil creeping] [trees creaking]
+13. The stilts get dragged along until they lean and bend. [concrete cracking] [soil grinding]
+14. So we replace those stilts with deeply bored piles instead. [rig clanking] [drill starting]
+15. Each hole is drilled through loose soil, anchoring into bedrock below. [drill boring] [concrete pouring]
+16. But after days of rain, soil above the house becomes saturated. [heavy rain] [water seeping]
+17. The slope gives way, landslides down, and buries your house. [mudslide roaring] [soil slumping]
+18. So we nail the slope with steel bars planted deep inside. [drill drilling] [steel clanking]
+19. We spray its surface with concrete, then add drainage pipes. [shotcrete spraying] [pipes clicking]
+20. Those pipes carry trapped water out from inside the slope. [water trickling] [gentle rain]
+21. But now every grocery trip ends with an extremely long staircase. [grocery bags rustling] [footsteps climbing]
+22. And one day, your foot slips on those endless steps. [foot slipping] [bag tumbling]
+23. So we install an inclined lift running along the slope. [rails clanking] [cabin locking]
+24. Rails guide the cabin while a winch above pulls its cable. [winch whirring] [cable pulling]
+25. Congratulations, your hillside house is finally finished and standing firm. [lift arriving] [birds chirping]
+26. What should we tackle next? Tell us in the comments. [hillside wind] [gentle chime]
 
+## Timing
 | Cue | Kata | Window (s) | Start-End (s) |
 |---|---|---|---|
-| 1 | 13 | 13.6 | 0.0-13.6 |
-| 2 | 13 | 13.6 | 13.6-27.2 |
-| 3 | 12 | 12.6 | 27.2-39.8 |
-| 4 | 12 | 12.6 | 39.8-52.4 |
-| 5 | 12 | 12.6 | 52.4-65.0 |
-| 6 | 12 | 12.6 | 65.0-77.6 |
-| 7 | 12 | 12.6 | 77.6-90.2 |
-| 8 | 11 | 11.6 | 90.2-101.8 |
-| 9 | 12 | 12.6 | 101.8-114.4 |
-| 10 | 13 | 13.6 | 114.4-128.0 |
-| 11 | 12 | 12.6 | 128.0-140.6 |
-| **Total** | **134** | **140.6** | **0.0-140.6** |
-
-## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
-Data test ElevenLabs studio #3: cue1 13 kata VO 8,1s, cue2 14 kata VO 8,3s (~1,6-1,7 kata/detik); window kata/1,0+0,6 menyisakan gap kosong 5,5s. Window baru = kata/1,6 + 0,3s jeda, bulat ke atas 0,2s. Durasi 140.6s -> 87.6s. Lirik final tidak diubah.
-
-| Cue | Kata | Window (s) | Start-End (s) |
-|---|---|---|---|
-| 1 | 13 | 8.6 | 0.0-8.6 |
-| 2 | 13 | 8.6 | 8.6-17.2 |
-| 3 | 12 | 7.8 | 17.2-25.0 |
-| 4 | 12 | 7.8 | 25.0-32.8 |
-| 5 | 12 | 7.8 | 32.8-40.6 |
-| 6 | 12 | 7.8 | 40.6-48.4 |
-| 7 | 12 | 7.8 | 48.4-56.2 |
-| 8 | 11 | 7.2 | 56.2-63.4 |
-| 9 | 12 | 7.8 | 63.4-71.2 |
-| 10 | 13 | 8.6 | 71.2-79.8 |
-| 11 | 12 | 7.8 | 79.8-87.6 |
-| Total | 134 | 87.6 | 0.0-87.6 |
+| 1 | 12 | 7.8 | 0.0-7.8 |
+| 2 | 13 | 8.6 | 7.8-16.4 |
+| 3 | 11 | 7.2 | 16.4-23.6 |
+| 4 | 11 | 7.2 | 23.6-30.8 |
+| 5 | 12 | 7.8 | 30.8-38.6 |
+| 6 | 11 | 7.2 | 38.6-45.8 |
+| 7 | 11 | 7.2 | 45.8-53.0 |
+| 8 | 11 | 7.2 | 53.0-60.2 |
+| 9 | 12 | 7.8 | 60.2-68.0 |
+| 10 | 10 | 6.6 | 68.0-74.6 |
+| 11 | 10 | 6.6 | 74.6-81.2 |
+| 12 | 12 | 7.8 | 81.2-89.0 |
+| 13 | 10 | 6.6 | 89.0-95.6 |
+| 14 | 10 | 6.6 | 95.6-102.2 |
+| 15 | 11 | 7.2 | 102.2-109.4 |
+| 16 | 11 | 7.2 | 109.4-116.6 |
+| 17 | 10 | 6.6 | 116.6-123.2 |
+| 18 | 11 | 7.2 | 123.2-130.4 |
+| 19 | 10 | 6.6 | 130.4-137.0 |
+| 20 | 10 | 6.6 | 137.0-143.6 |
+| 21 | 11 | 7.2 | 143.6-150.8 |
+| 22 | 10 | 6.6 | 150.8-157.4 |
+| 23 | 10 | 6.6 | 157.4-164.0 |
+| 24 | 11 | 7.2 | 164.0-171.2 |
+| 25 | 10 | 6.6 | 171.2-177.8 |
+| 26 | 10 | 6.6 | 177.8-184.4 |
+| Total | 281 | 184.4 | 0.0-184.4 |

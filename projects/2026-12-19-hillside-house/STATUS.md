@@ -1,13 +1,22 @@
 # #4 A Hillside House Fights the Whole Slope
-- Scene v2 regenerate Gemini ahsiap480 Plus, 140.6 detik, 11 cue.
-- Window mengikuti VO asli Damar ~1.05 kata/detik: cue2 13 kata VO 12.4s, window 13.6s. Window = kata/1.0 + 0.6s jeda. Lirik final di script.md, caption scene persis kata per kata 11/11 terverifikasi.
-- Grafis diperbaiki dari v1: pohon pinus berlapis bukan cone polos, gunung bergerigi berstrata bukan poligon flat. QC studio 11 frame, readout 02:20. Lemah jujur: foreground rumput blur di bawah frame, tekstur tanah blok-blok.
-- Bukti menu 3.1: input start 0.0-128.0 end 140.6, pill hanya VO. VO Damar belum masuk VM, verifikasi akhir nol pill amber setelah VO masuk.
-- VO manual Damar via ElevenLabs/Gemini. Render oleh Damar. Jangan dispatch GitHub Actions.
 
-## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
-- Data test ElevenLabs langsung studio #3: cue1 13 kata VO 8,1s (window lama 13,6s, gap kosong 5,5s), cue2 14 kata VO 8,3s, laju terukur ~1,6-1,7 kata/detik. Window lama kata/1,0+0,6 terlalu panjang; animasi mengikuti konteks cue jadi tidak salah, yang salah window.
-- Durasi 140,6s -> 87,6s. Window tiap cue = kata lirik/1,6 + 0,3s jeda, bulat ke atas 0,2s (angka dihitung kata ucapannya; P-trap = 2 kata ucap). Window: [8.6, 8.6, 7.8, 7.8, 7.8, 7.8, 7.8, 7.2, 7.8, 8.6, 7.8]. Start: 0.0, 8.6, 17.2, 25.0, 32.8, 40.6, 48.4, 56.2, 63.4, 71.2, 79.8, end 87.6. Lirik final tidak diubah, caption = lirik + tag SFX bracket pendek 11/11, elevenLabsText/ttsText kosong (koreksi 07:23 tetap).
-- Timeline animasi di-warp piecewise-linear per cue mengikuti window baru (captions/scenes/sfxCues/TOTAL_DURATION konsisten, node --check modul lolos), aksi tetap sinkron konteks cue-nya.
-- QC ulang studio sandbox: frame midpoint cue 1/4/8/11 + screenshot menu 3.1 di folder produksi `studio-shots-retime16/` (readout total 01:27), input start/end 3.1 = window baru, pill VO saja tanpa fitted/amber di QC lokal; caption sinkron. Verifikasi akhir nol pill amber setelah VO Damar masuk.
+## Audit alur 2026-12-20 (perintah Damar 08:11 WIB, alur sama 100% referensi, beda hanya grafis)
+Deviasi naskah lama 11 cue vs referensi i9tUBfSYy8g per cue:
+- Cue1 lama: payoff rumah jadi di hook (scene finished house + piles + drain + nails + lift), beat bayangin rumahmu/pemandangan juara terkompres, pertanyaan hilang.
+- Cue2 lama: joke inversi bukan kamu yang lihat lembah hilang, langsung gravity wins rumah meluncur.
+- Cue3 lama: dekat referensi (tiang beton atas pendek bawah tinggi lantai datar), hanya kata banget hilang.
+- Cue4 lama: air seluruh lereng + kikis kaki tiang ada, tapi tiang kehilangan pijakan dan rumah jadi seluncuran hilang.
+- Cue5 lama: saluran di atas + berundak + melambat terkompres satu cue, beat nangkap lalu dibloking tidak terpisah.
+- Cue6 lama: dekat referensi (merayap tiap tahun, tiang terseret miring bengkok), kata pelan banget/seluruh lereng terkompres.
+- Cue7 lama: tiang diganti tiang bor tidak disebut, lubang dibor dalam banget terkompres.
+- Cue8 lama: dekat referensi (hujan berhari-hari, jenuh, longsor, ketimbun), tanah di atas rumah terkompres.
+- Cue9 lama: paku baja dalam + semprot beton + pipa drainase keluar terkompres satu cue.
+- Cue10 lama: pulang belanja hilang, kaki meleset suatu hari diganti generik one wet slip from disaster, tangga panjang banget jadi longer than house height (bukan referensi).
+- Cue11 lama: mesin derek di atas narik kabin pakai kabel terkompres, selamat rumah lereng akhirnya jadi hilang, CTA selanjutnya bahas apa tulis komentar hilang total, diganti payoff karangan View yours. Slope loses.
+Perbaikan: naskah baru 26 cue 281 kata mengikuti beat referensi satu per satu urutan persis (bayangin/pemandangan juara -> cuma ditaruh bukan lihat lembah -> rumah meluncur ke lembah -> tiang beton -> atas pendek bawah sangat tinggi lantai datar -> hujan deras air seluruh lereng turun -> kikis kaki tiang kehilangan pijakan -> rumah jadi seluncuran -> saluran beton di atas nangkap -> dibloking berundak -> undak demi undak melambat -> lereng merayap pelan tiap tahun -> tiang terseret miring bengkok -> ganti tiang bor -> bor dalam tembus tanah gembur tertanam batuan dasar -> hujan berhari-hari tanah atas jenuh -> longsor ketimbun -> paku batang baja dalam -> semprot beton + pipa drainase -> air keluar dari dalam lereng -> pulang belanja tangga sangat panjang -> suatu hari kaki meleset -> lift miring rel sepanjang lereng -> derek di atas tarik kabel -> selamat rumah akhirnya jadi -> bahas apa berikutnya komentar), kalimat Inggris tulisan sendiri mengikuti makna tiap beat, bukan salinan/terjemahan kata per kata.
+- Durasi 87,6s -> 184,4s, window kata/1,6 + 0,3s jeda bulat ke atas 0,2s.
+- Scene DI-REGENERATE (urutan visual lama payoff-first menyimpang): Gemini ahsiap480 Plus Helium Sangat menyeluruh, baris pertama (send result as file .html), type camofox-agent --trace, kirim persis Kirim pesan, error 1x sebelum berhasil attempt 2, tidak turun Menengah, 126.535 karakter raw, node --check lolos. Fix lokal: shader dithering include newline, exposure/hemi naik, pohon foreground +Z dan flanking yang menutupi kamera cue10/11 dihapus (sisa hutan uphill), warna mudslide dicerahkan. Caption = lirik + tag SFX bracket pendek 26/26, elevenLabsText/ttsText kosong 26/26.
+- Rasio 1:1 meter di brief: rumah ~8m, manusia 1,7m satu model utuh mitten tanpa tangan segmented, tiang 0,35m, tiang bor dia 0,6m, undak drain 0,5m, nail 6m, tangga tread 0,28/rise 0,17m, kabin lift 1,2x2,1m.
+- QC studio sandbox 26 frame midpoint cue studio-shots-flow/ (readout 03:04) + menu 3.1 pill VO saja 26/26, input start persis window baru end 184,4. VO Damar belum masuk VM, verifikasi akhir nol pill amber setelah VO masuk.
+- Lemah jujur: cue1 rumah kepotong kiri, foreground cutaway tanah cokelat flat besar di banyak cue, batu hitam kasar, cue9 saluran interceptor kecil melayang, cue16/17 mudslide blob cokelat berpori bukan aliran tanah, cue19/20 slab shotcrete melayang miring, cue6 air biru flat di bawah rumah, gunung latar gelap flat.
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions, tidak upload.
