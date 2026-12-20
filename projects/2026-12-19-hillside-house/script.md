@@ -29,3 +29,21 @@ VO lyric safe limit (Damar 2026-12-19 22:33 WIB): tiap cue maks 2,0 kata/detik t
 | 10 | 13 | 13.6 | 114.4-128.0 |
 | 11 | 12 | 12.6 | 128.0-140.6 |
 | **Total** | **134** | **140.6** | **0.0-140.6** |
+
+## Retime 1,6 kata/detik (koreksi Damar 2026-12-20 07:33-07:37 WIB)
+Data test ElevenLabs studio #3: cue1 13 kata VO 8,1s, cue2 14 kata VO 8,3s (~1,6-1,7 kata/detik); window kata/1,0+0,6 menyisakan gap kosong 5,5s. Window baru = kata/1,6 + 0,3s jeda, bulat ke atas 0,2s. Durasi 140.6s -> 87.6s. Lirik final tidak diubah.
+
+| Cue | Kata | Window (s) | Start-End (s) |
+|---|---|---|---|
+| 1 | 13 | 8.6 | 0.0-8.6 |
+| 2 | 13 | 8.6 | 8.6-17.2 |
+| 3 | 12 | 7.8 | 17.2-25.0 |
+| 4 | 12 | 7.8 | 25.0-32.8 |
+| 5 | 12 | 7.8 | 32.8-40.6 |
+| 6 | 12 | 7.8 | 40.6-48.4 |
+| 7 | 12 | 7.8 | 48.4-56.2 |
+| 8 | 11 | 7.2 | 56.2-63.4 |
+| 9 | 12 | 7.8 | 63.4-71.2 |
+| 10 | 13 | 8.6 | 71.2-79.8 |
+| 11 | 12 | 7.8 | 79.8-87.6 |
+| Total | 134 | 87.6 | 0.0-87.6 |

@@ -68,7 +68,8 @@
  "final_url": "https://gemini.google.com/app/e88e36f3c2d9d8e5",
  "final_title": "This is a harmless educational engineering animation about how a house is safely built on a steep hi - Google Gemini",
  "title": "A Hillside House Fights the Whole Slope",
- "durationSec": 140.6,
+ "durationSec": 87.6,
  "status": "scene ready v2 VO-pace windows, VO manual Damar, render Damar",
- "vo": "manual Damar ElevenLabs/Gemini, cek 3.1 nol pill amber"
+ "vo": "manual Damar ElevenLabs/Gemini, cek 3.1 nol pill amber",
+ "timing": "retime 2026-12-20 07:33 WIB: window kata/1.6 + 0.3s jeda bulat ke atas 0.2s (test ElevenLabs studio #3 cue1 13 kata VO 8.1s, cue2 14 kata VO 8.3s), durasi 140.6s -> 87.6s, lirik tidak diubah, warp piecewise per cue"
 }
