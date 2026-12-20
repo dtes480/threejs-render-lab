@@ -1,0 +1,10 @@
+{
+ "title": "This Rivet Locks Where No Hand Fits",
+ "durationSec": 105.4,
+ "cueCount": 12,
+ "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md 160 kata, caption scene persis kata per kata + tag SFX bracket pendek di caption text 12/12, elevenLabsText/ttsText kosong 12/12; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
+ "lyricSafeLimit": "audit alur 2026-12-20: 12 cue 160 kata, window kata/1.6 + 0.3s jeda bulat ke atas 0.2s, durasi 87.0s -> 105.4s",
+ "sceneSource": "gemini-result-flow.html (regenerate Gemini ahsiap480 Plus Helium Sangat menyeluruh, baris pertama (send result as file .html), alur persis referensi RnZ1VVt3VBQ, 137458 byte, node --check lolos; QC dilanjutkan setelah agen sebelumnya mati restart drain, tanpa regenerate ulang)",
+ "scale": "1:1 meter DIMS: toolbox 0.45x0.20x0.22m, handle 0.16m, kucing 0.45x0.30m satu model utuh, pagar 1.20m, pintu 2.00m, bench 0.90m, rivet OD 0.004m panjang 0.012m, plat 0.002m, gun 0.25m, tang 0.20m"
+}
