@@ -23,5 +23,5 @@ to start a new one.
 | 14 | [14-2026-12-21-dujiangyan](14-2026-12-21-dujiangyan/) | The Ancient Dam That Floods Cannot Break | 112.8s | 16 |
 | 15 | [15-2026-12-21-bottle-water-lens](15-2026-12-21-bottle-water-lens/) | A Water Lens That Starts Fire | 58.8s | 9 |
 | 16 | [16-2026-12-21-well-hideout](16-2026-12-21-well-hideout/) | Congratulations, You've Built a Secret Hideout Inside a Well | 138.6s | 21 |
-| 17 | [17-2026-12-21-electric-motor](17-2026-12-21-electric-motor/) | You Built an Electric Motor Piece by Piece | 211.2s | 32 |
+| 17-1 | [17-1-2026-12-21-electric-motor](17-1-2026-12-21-electric-motor/) | You Built an Electric Motor Piece by Piece | 211.2s | 32 |
 | 17-2 | [17-2-2026-12-21-electric-motor-anime-v2](17-2-2026-12-21-electric-motor-anime-v2/) | You Built an Electric Motor Piece by Piece (Anime v2) | 211.2s | 32 |
