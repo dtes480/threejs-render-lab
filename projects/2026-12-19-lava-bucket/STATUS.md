@@ -60,16 +60,26 @@ duluan dari lava beku di ember).
   02:32) + menu 3.1 pill VO saja 21/21, input start persis window baru
   end 152,8. VO Damar belum masuk VM, verifikasi akhir nol pill amber
   setelah VO masuk.
-- Lemah jujur: baju peneliti berusuk seperti Michelin/astronaut, cue2
-  peneliti kepotong tepi atas, cue4/9/10/21 bucket close-up kebesaran
-  memenuhi frame (rasio visual macro belum ketat), tanah cokelat flat
-  berstrip cue1/5, cue6/17 kolom magma krem seperti pilar lilin di strata
-  merah flat, cue7/8/16 disc magnesium seperti pizza merah kubus putih +
-  cone hijau segitiga, cue11 gelap kosong peneliti kecil, cue12/13
-  perumahan gelap rumah kecil, cue15 strata merah gelap magma lama nyaris
-  tak terbaca, cue18/20 fountain jet krem kurus rumah sangat kecil di kaki
-  (rasio 80m vs 5m benar tapi rumah tak terbaca), cue19 lava seperti slab
-  atap oranye. Grafis belum rich merata semua elemen, tapi alur/beat
-  terbaca dan manusia utuh tanpa segmented.
+- Fix grafis sekelas #3 2026-12-21 (audit ulang 21 cue full-size direct
+  studio-qc-fix9/ + studio sandbox studio-qc-fix9-studio/): suit aluminized
+  tanpa rusuk Michelin + hardware dada/belt, terrain basalt bertekstur
+  vertex-color + levee boulder/pebble/scrub, cone shield volcano lebih
+  dekat ber-gully, lava shader crusty, bucket fill/top shader liquid
+  terbaca + chunk beku di dalam bucket, jug jerry-can fisik dipegang
+  mitten + stream air/droplet/splash/steam nyambung, sample chunk gelap
+  kristal olivine hijau embedded (bukan pizza), bench field-lab canopy/
+  crates/cooler/spectrometer, cutaway strata tileable + conduit/dike/
+  chamber magma terbaca + arrow, neighborhood rumah porch/window/driveway/
+  mailbox/power pole, fountain 80m cluster strand oranye + droplet +
+  pool dengan rumah skala terbaca, lobe lava + smoke cue19, kamera/FOV
+  per cue close 1:1 momentum terbaca, tanpa HUD, tanpa segmented hands.
+  QC akhir: 21/21 frame direct + 21/21 frame studio sandbox (readout
+  02:32, semua frame beda), menu 3.1 pill VO 21/21 input start persis
+  0,0-144,2 end 152,8, caption/timing md5 blok caption tidak berubah
+  964f7debd788e771ab8c95d1016da061, elevenLabsText/ttsText kosong 21/21,
+  preset md5 tidak berubah a90ef0095bf4bb5c4f72c08029edd83e, node --check
+  modul lolos, pkg scene.html sinkron identik lab. Nol kelemahan menurut
+  QC jujur agen. VO Damar belum masuk VM, verifikasi akhir nol pill amber
+  setelah VO masuk.
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
   tidak upload, tidak generate VO.
