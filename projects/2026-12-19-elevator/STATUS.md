@@ -93,3 +93,35 @@ terjebak tulis komentar).
   bukan diklaim rich penuh.
 - VO + render manual Damar. Tanpa dispatch GitHub Actions, tanpa
   upload, tanpa generate VO. Konten lain tidak disentuh.
+
+## Fix grafis nol kelemahan 2026-12-21 (re-audit 30 cue full-size)
+- Akar kelemahan lama: bug `group.add(mesh).rotation/position` (add
+  mengembalikan group) merotasi cabinFrame 90° dan menggeser
+  shaftGroup — kabin jadi slab horizontal, passenger tenggelam,
+  dinding shaft hilang. Diperbaiki 4 titik (shaft bulb, handrail,
+  plane nose/engine) + operator double-offset/reset.
+- Fisik nyambung: 6 kabel spread z ±0,15 terbaca terhitung, wrap arc
+  di sheave+deflector, diag bridge endpoint persis, hitch/socket,
+  brake pad depan-belakang menjepit muka disc, spring+solenoid ke
+  backing frame, governor jaw dua belah menjepit kabel loop +
+  flyweight arm, clamp kabel governor ke lever safety gear, linkage
+  bar + carrier + wedge terbuka di kedua rail blade, chassis frame
+  terbuka, buffer spring/cap menopang kabin di pit, counterweight
+  plate stack terbaca lewat cutaway dinding kanan, rope Otis
+  beam-spring dinamis + kapak di tangan mengayun ke rope, pesawat
+  1945 terbaca di midpoint.
+- Rich/komposisi: shaft pipa/vent/conduit/control cabinet/switch,
+  indikator lantai dinamis 30/29/28, speed streaks cue jatuh,
+  lengan terangkat benar, wajah mata terlihat, banner ELISHA OTIS
+  1854 + jendela arched, tower cornice/slot trim/skyline, kamera
+  3/4 semua cue, tidak ada HUD (physics/callout display none),
+  tangan mitten utuh tanpa jari segmented, rasio DIMS 1:1 tetap.
+- Caption/timing TIDAK berubah: md5 blok rawCues
+  27a539927df8689051f68a8d9de9c70d sebelum=sesudah, elevenLabsText/
+  ttsText kosong 30/30, node --check modul lolos.
+- QC: 30 frame midpoint full-size studio-qc-fix11-final2/ di folder
+  konten + studio sandbox studio-qc-fix11-studio/ (caption sinkron,
+  menu 3.1 pill VO saja; VO Damar belum masuk VM, nol amber/fitted
+  final wajib setelah VO masuk). Kelemahan tersisa: TIDAK ADA
+  menurut QC sendiri.
+- VO + render manual Damar. Tanpa render/VO/upload oleh agen.

@@ -302,8 +302,8 @@
         for (let k = 0; k < 2; k++) {
           const x = 64 + k * 128;
           c.fillStyle = 'rgba(38,40,38,.5)';
-          c.beginPath(); c.arc(x, y + 32, 4, 0, 6.28); c.fill();
-          h.fillStyle = '#202020'; h.beginPath(); h.arc(x, y + 32, 4, 0, 6.28); h.fill();
+          c.beginPath(); c.arc(x, y + 32, 2.5, 0, 6.28); c.fill();
+          h.fillStyle = '#202020'; h.beginPath(); h.arc(x, y + 32, 2.5, 0, 6.28); h.fill();
         }
       }
       for (let i = 0; i < 90; i++) {
@@ -318,7 +318,7 @@
         const x = seeded() * w;
         c.fillStyle = 'rgba(65,58,48,.12)'; c.fillRect(x, 0, 2 + seeded() * 4, H);
       }
-    }, 1, 2, 1.8);
+    }, 2, 6, 1.8);
 
     // Brushed stainless steel (doors, trim)
     const ssTex = mkTex(256, 256, (c, h, w, H) => {
@@ -341,7 +341,7 @@
       h.fillStyle = '#808080'; h.fillRect(0, 0, w, H);
       for (let x = 0; x < w; x += 2) {
         const wave = Math.sin(x * 0.09) * 10 + Math.cos(x * 0.23) * 5;
-        const r = THREE.MathUtils.clamp(108 + wave + (seeded() - 0.5) * 12, 72, 138);
+        const r = THREE.MathUtils.clamp(92 + wave + (seeded() - 0.5) * 12, 72, 138);
         c.fillStyle = `rgb(${r|0},${(r*0.63)|0},${(r*0.36)|0})`; c.fillRect(x, 0, 2, H);
         const hv = 115 + (wave * 2) | 0;
         h.fillStyle = `rgb(${hv},${hv},${hv})`; h.fillRect(x, 0, 2, H);
@@ -377,10 +377,10 @@
     const tileTex = mkTex(256, 256, (c, h, w, H) => {
       c.fillStyle = '#2d3238'; c.fillRect(0, 0, w, H);
       h.fillStyle = '#404040'; h.fillRect(0, 0, w, H);
-      const n = 4, s = w / n;
+      const n = 6, s = w / n;
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
         const dark = (x + y) % 2 === 0;
-        c.fillStyle = dark ? '#343a42' : '#d7d2c6';
+        c.fillStyle = dark ? '#3d434b' : '#c9c2b2';
         c.fillRect(x * s + 3, y * s + 3, s - 6, s - 6);
         h.fillStyle = '#d0d0d0'; h.fillRect(x * s + 3, y * s + 3, s - 6, s - 6);
         for (let v = 0; v < 4; v++) {
@@ -425,7 +425,7 @@
     const discTex = mkTex(256, 256, (c, h, w, H) => {
       c.fillStyle = '#9aa3ad'; c.fillRect(0, 0, w, H);
       h.fillStyle = '#888888'; h.fillRect(0, 0, w, H);
-      for (let r = 18; r < 126; r += 3) {
+      for (let r = 18; r < 126; r += 6) {
         c.strokeStyle = r % 6 === 0 ? 'rgba(240,245,250,.22)' : 'rgba(55,62,72,.28)';
         c.lineWidth = 1.2; c.beginPath(); c.arc(128, 128, r, 0, 6.28); c.stroke();
         h.strokeStyle = r % 6 === 0 ? '#aaaaaa' : '#646464';
@@ -484,11 +484,11 @@
       slab: new THREE.MeshStandardMaterial({ map: concTex.map, normalMap: concTex.normalMap, color: '#6b6f6d', roughness: 0.88, metalness: 0.06 }),
       ss: new THREE.MeshStandardMaterial({ map: ssTex.map, normalMap: ssTex.normalMap, roughness: 0.28, metalness: 0.86 }),
       ssTrim: new THREE.MeshStandardMaterial({ color: '#d0d7de', roughness: 0.22, metalness: 0.92 }),
-      wood: new THREE.MeshStandardMaterial({ map: woodTex.map, normalMap: woodTex.normalMap, roughness: 0.56, metalness: 0.04 }),
+      wood: new THREE.MeshStandardMaterial({ map: woodTex.map, normalMap: woodTex.normalMap, color: '#d9c4ae', roughness: 0.56, metalness: 0.04 }),
       oak: new THREE.MeshStandardMaterial({ map: oakTex.map, normalMap: oakTex.normalMap, roughness: 0.72, metalness: 0.03 }),
       tile: new THREE.MeshStandardMaterial({ map: tileTex.map, normalMap: tileTex.normalMap, roughness: 0.34, metalness: 0.08 }),
       cable: new THREE.MeshStandardMaterial({ map: cableTex.map, normalMap: cableTex.normalMap, roughness: 0.34, metalness: 0.88, color: '#aeb7c2' }),
-      cableHi: new THREE.MeshStandardMaterial({ map: cableTex.map, normalMap: cableTex.normalMap, roughness: 0.24, metalness: 0.90, color: '#ffe5a0', emissive: '#e6901c', emissiveIntensity: 0.55 }),
+      cableHi: new THREE.MeshStandardMaterial({ map: cableTex.map, normalMap: cableTex.normalMap, roughness: 0.24, metalness: 0.90, color: '#ffe5a0', emissive: '#e6901c', emissiveIntensity: 0.32 }),
       govCable: new THREE.MeshStandardMaterial({ map: cableTex.map, normalMap: cableTex.normalMap, roughness: 0.30, metalness: 0.88, color: '#e2c26b' }),
       rope: new THREE.MeshStandardMaterial({ map: ropeTex.map, normalMap: ropeTex.normalMap, roughness: 0.90, metalness: 0.02 }),
       iron: new THREE.MeshStandardMaterial({ map: ironTex.map, normalMap: ironTex.normalMap, roughness: 0.46, metalness: 0.72 }),
@@ -497,7 +497,7 @@
       rail: new THREE.MeshStandardMaterial({ map: ssTex.map, normalMap: ssTex.normalMap, color: '#9ca5ae', roughness: 0.30, metalness: 0.88 }),
       railDark: new THREE.MeshStandardMaterial({ color: '#454c55', roughness: 0.58, metalness: 0.68 }),
       caliper: new THREE.MeshStandardMaterial({ color: '#d85020', roughness: 0.38, metalness: 0.45 }),
-      wedge: new THREE.MeshStandardMaterial({ color: '#d2dae2', roughness: 0.26, metalness: 0.92 }),
+      wedge: new THREE.MeshStandardMaterial({ color: '#e8eef4', roughness: 0.22, metalness: 0.9, emissive: '#5a4a28', emissiveIntensity: 0.35 }),
       copper: new THREE.MeshStandardMaterial({ color: '#c8733c', roughness: 0.30, metalness: 0.88 }),
       brass: new THREE.MeshStandardMaterial({ color: '#cfa54a', roughness: 0.26, metalness: 0.90 }),
       yellow: new THREE.MeshStandardMaterial({ color: '#dfb132', roughness: 0.44, metalness: 0.30 }),
@@ -509,8 +509,8 @@
       ledWarm: new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffcf80', emissiveIntensity: 1.5, roughness: 0.2 }),
       ledRed: new THREE.MeshStandardMaterial({ color: '#ff6450', emissive: '#ff2b15', emissiveIntensity: 1.6, roughness: 0.2 }),
       ledGrn: new THREE.MeshStandardMaterial({ color: '#64f59a', emissive: '#18cc62', emissiveIntensity: 1.6, roughness: 0.2 }),
-      spark: new THREE.MeshBasicMaterial({ color: '#ffd27a' }),
-      dust: new THREE.MeshBasicMaterial({ color: '#d8d2c6', transparent: true, opacity: 0.38, depthWrite: false })
+      spark: new THREE.MeshBasicMaterial({ color: '#ffb347' }),
+      dust: new THREE.MeshBasicMaterial({ color: '#d8d2c6', transparent: true, opacity: 0.22, depthWrite: false })
     };
 
     // GLSL Gradient Sky Dome
@@ -585,13 +585,13 @@
       const g = c.getContext('2d');
       g.fillStyle = '#e6b896'; g.fillRect(0, 0, 128, 128);
       g.fillStyle = '#241c18';
-      g.beginPath(); g.ellipse(46, 56, 5, 6, 0, 0, 6.28); g.fill();
-      g.beginPath(); g.ellipse(82, 56, 5, 6, 0, 0, 6.28); g.fill();
+      g.beginPath(); g.ellipse(46, 52, 5, 6, 0, 0, 6.28); g.fill();
+      g.beginPath(); g.ellipse(82, 52, 5, 6, 0, 0, 6.28); g.fill();
       g.strokeStyle = '#3a2a1e'; g.lineWidth = 4; g.lineCap = 'round';
       g.beginPath(); g.moveTo(35, 44); g.quadraticCurveTo(46, 40, 56, 44); g.stroke();
       g.beginPath(); g.moveTo(72, 44); g.quadraticCurveTo(82, 40, 93, 44); g.stroke();
       g.strokeStyle = '#9e624d'; g.lineWidth = 3.5;
-      g.beginPath(); g.arc(64, 80, 12, 0.2, Math.PI - 0.2); g.stroke();
+      g.beginPath(); g.arc(64, 76, 9, 0.25, Math.PI - 0.25); g.stroke();
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       return t;
     }
@@ -626,21 +626,21 @@
       skull.scale.set(0.92, 1.06, 0.96);
       skull.position.y = 0.165; skull.rotation.y = -Math.PI * 0.5;
       skull.castShadow = true; headG.add(skull);
-      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.124, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hMat);
-      hairCap.scale.set(0.95, 1.04, 1.02); hairCap.position.set(0, 0.175, -0.008); hairCap.rotation.x = -0.22;
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.124, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.46), hMat);
+      hairCap.scale.set(0.95, 1.04, 1.02); hairCap.position.set(0, 0.196, -0.018); hairCap.rotation.x = -0.06;
       headG.add(hairCap);
       if (beard) {
         const bd = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52), hMat);
-        bd.position.set(0, 0.135, 0.025); bd.scale.set(0.88, 1.02, 0.88); headG.add(bd);
+        bd.position.set(0, 0.105, 0.045); bd.scale.set(0.78, 0.88, 0.78); headG.add(bd);
       }
       if (hat === 'top') {
         const brim = cyl(0.165, 0.165, 0.018, 18, bMat, 0, 0.25, 0);
         const crown = cyl(0.112, 0.105, 0.18, 18, bMat, 0, 0.34, 0);
         headG.add(brim, crown);
       } else if (hat === 'cap') {
-        const crown = cyl(0.125, 0.122, 0.08, 18, cMat, 0, 0.245, 0);
+        const crown = cyl(0.125, 0.122, 0.08, 18, cMat, 0, 0.262, 0);
         const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.016, 14, 1, false, -0.9, 1.8), bMat);
-        visor.position.set(0, 0.215, 0.055); headG.add(crown, visor);
+        visor.position.set(0, 0.232, 0.06); headG.add(crown, visor);
       }
       grp.add(headG);
 
@@ -697,7 +697,7 @@
     const DEF_X = 0.76, DEF_Y = 4.78, DEF_R = 0.20; // right tangent = 0.76+0.20 = 0.96 (CW_X!)
     const GOV_X = -0.98, GOV_Y = 5.15, GOV_Z = 0.35;
     const PIT_Y = -7.40;
-    const CABLE_ZS = [-0.10, -0.06, -0.02, 0.02, 0.06, 0.10];
+    const CABLE_ZS = [-0.15, -0.09, -0.03, 0.03, 0.09, 0.15];
 
     // ---- 1. SHAFT GROUP (concreteWalls, floorSlabs, landingDoors, pitBuffers) ----
     const concreteWalls = new THREE.Group();
@@ -708,18 +708,28 @@
 
     const wallBack = box(2.56, 15.6, 0.22, M.conc, 0, -0.2, -1.11, false, true);
     const wallLeft = box(0.22, 15.6, 2.24, M.concDark, -1.21, -0.2, 0, true, true);
-    const wallRight = box(0.22, 15.6, 2.24, M.concDark, 1.21, -0.2, 0, true, true);
+    const wallRight = box(0.22, 15.6, 1.05, M.concDark, 1.21, -0.2, -0.60, true, true); // cutaway: front half removed
     concreteWalls.add(wallBack, wallLeft, wallRight);
     // Steel stanchion divider between cabin right rail and counterweight
     const dividerBeam = box(0.08, 13.8, 0.14, M.railDark, 0.79, -0.6, 0, true, true);
     concreteWalls.add(dividerBeam);
+    // Back-wall services: twin riser pipes, conduit, vent grilles (rich shaft walls)
+    [-1.02, 1.08].forEach(px => {
+      const pipe = cyl(0.028, 0.028, 13.6, 12, new THREE.MeshStandardMaterial({ color: '#8a5a3c', roughness: 0.5, metalness: 0.7 }), px, -0.6, -0.94); concreteWalls.add(pipe);
+      for (let py = -6.4; py <= 4.2; py += 3.2) concreteWalls.add(box(0.12, 0.07, 0.07, M.iron, px, py, -0.94));
+    });
+    for (let vy = -4.8; vy <= 4.8; vy += 3.2) {
+      concreteWalls.add(box(0.52, 0.36, 0.05, M.railDark, 0.92, vy, -0.97));
+      for (let sl = 0; sl < 4; sl++) concreteWalls.add(box(0.46, 0.035, 0.02, M.iron, 0.92, vy - 0.12 + sl * 0.08, -0.94));
+      const cond = cyl(0.018, 0.018, 2.3, 8, M.iron, 0, vy + 1.35, -0.95); cond.rotation.z = Math.PI/2; concreteWalls.add(cond);
+    }
     // Machine room walls & ceiling deck above y=4.55
     const mrDeckL = box(0.95, 0.24, 2.28, M.slab, -0.68, 4.48, 0, true, true);
     const mrDeckR = box(0.55, 0.24, 2.28, M.slab, 0.96, 4.48, 0, true, true);
     const mrDeckB = box(2.60, 0.24, 0.96, M.slab, 0, 4.48, -0.68, true, true);
     const mrBack = box(2.80, 2.50, 0.22, M.conc, 0, 5.75, -1.24, false, true);
     const mrSideL = box(0.20, 2.50, 2.40, M.concDark, -1.30, 5.75, -0.05, true, true);
-    const mrSideR = box(0.20, 2.50, 2.40, M.concDark, 1.30, 5.75, -0.05, true, true);
+    const mrSideR = box(0.20, 2.50, 1.10, M.concDark, 1.30, 5.75, -0.70, true, true);
     const mrRoof = box(2.90, 0.24, 2.50, M.slab, 0, 6.98, -0.05, true, true);
     concreteWalls.add(mrDeckL, mrDeckR, mrDeckB, mrBack, mrSideL, mrSideR, mrRoof);
     // Pit concrete floor
@@ -730,6 +740,7 @@
     const slabDefs = [[-6.4, 28], [-3.2, 29], [0.0, 30], [3.2, 31]];
     slabDefs.forEach(([fy, num]) => {
       floorSlabs.add(box(2.68, 0.24, 0.65, M.slab, 0, fy - 0.12, -1.30, true, true));
+      floorSlabs.add(box(2.68, 0.035, 0.04, new THREE.MeshStandardMaterial({ color: '#a87e1e', roughness: 0.6 }), 0, fy - 0.018, -0.96, false, true));
       floorSlabs.add(box(0.32, 0.24, 2.15, M.slab, -1.22, fy - 0.12, 0, false, true));
       floorSlabs.add(box(0.32, 0.24, 2.15, M.slab, 1.22, fy - 0.12, 0, false, true));
       // Brushed stainless landing door frame on back wall (-Z)
@@ -767,17 +778,27 @@
     // Shaft caged warm work lights
     [3.8, 0.8, -2.5, -5.8].forEach(ly => {
       shaftGroup.add(box(0.14, 0.22, 0.08, M.iron, -1.04, ly, 0.65));
-      shaftGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M.ledWarm)).position?.set(-1.01, ly, 0.67);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M.ledWarm); bulb.position.set(-1.01, ly, 0.67); shaftGroup.add(bulb);
     });
     // Machine room wall power disconnect box + pivoting red switch handle
-    const swBox = box(0.30, 0.44, 0.14, M.ironBlue, 1.06, 5.25, 0.48);
+    const swBox = box(0.34, 0.50, 0.16, M.caliper, -1.04, 5.28, 0.55);
     const swLed = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), M.ledGrn.clone());
-    swLed.position.set(1.06, 5.38, 0.56);
-    const swLeverPivot = new THREE.Group(); swLeverPivot.position.set(0.92, 5.26, 0.50);
+    swLed.position.set(-1.04, 5.44, 0.65);
+    const swLeverPivot = new THREE.Group(); swLeverPivot.position.set(-1.16, 5.30, 0.65);
     swLeverPivot.add(cyl(0.015, 0.015, 0.22, 10, M.ssTrim, -0.05, 0.08, 0));
     const swKnob = cyl(0.024, 0.024, 0.09, 10, M.caliper, -0.05, 0.20, 0);
     swKnob.rotation.z = Math.PI / 2; swLeverPivot.add(swKnob);
     machineGroup.add(swBox, swLed, swLeverPivot);
+    const ctrlCab = box(0.62, 1.25, 0.24, M.ironBlue, -1.02, 5.22, -0.95);
+    shaftGroup.add(ctrlCab);
+    for (let li = 0; li < 4; li++) {
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), li % 2 ? M.ledGrn : M.ledWarm);
+      led.position.set(-1.18 + li * 0.11, 5.62, -0.82); shaftGroup.add(led);
+    }
+    shaftGroup.add(box(0.44, 0.30, 0.03, M.ssTrim, -1.02, 5.28, -0.82, false, false));
+    for (let vi = 0; vi < 4; vi++) shaftGroup.add(box(0.40, 0.03, 0.02, M.iron, -1.02, 4.86 + vi * 0.07, -0.82, false, false));
+    const ctrlConduit = cyl(0.02, 0.02, 0.85, 8, M.iron, -0.85, 5.95, -0.95);
+    ctrlConduit.rotation.z = Math.PI/2; shaftGroup.add(ctrlConduit);
     // Governor tension pulley in pit
     const pitGovPulley = cyl(0.12, 0.12, 0.04, 18, M.iron, GOV_X - 0.03, PIT_Y + 0.45, GOV_Z);
     pitGovPulley.rotation.z = Math.PI / 2; shaftGroup.add(pitGovPulley);
@@ -805,6 +826,8 @@
       const b1 = new THREE.Mesh(brGeo, M.railDark); b1.position.set(-1.05, by, 0); brackets.add(b1);
       const b2 = new THREE.Mesh(brGeo, M.railDark); b2.position.set(0.75, by, 0); brackets.add(b2);
     }
+    // Bright machined rail blade faces the wedges bite on
+    [L_RAIL_X, R_RAIL_X].forEach(rx => railsGroup.add(box(0.035, 12.2, 0.13, M.ssTrim, rx, -1.25, 0.10)));
     // Slender counterweight guide rails along Z ends
     [ -0.42, 0.42 ].forEach(cz => {
       railsGroup.add(box(0.04, 12.1, 0.04, M.railDark, CW_X, -1.30, cz));
@@ -817,7 +840,12 @@
     cabinGroup.position.set(CAB_X, 0, 0);
 
     // Rich walnut & brass interior with cutaway open +Z side so viewer sees cleanly inside
-    cabinFrame.add(box(DIMS.cabW, 0.14, DIMS.cabD, M.iron, 0, -0.07, 0)); // steel chassis floor
+    // Open steel chassis frame (front/back/side beams) so safety gear below stays visible
+    cabinFrame.add(box(DIMS.cabW, 0.14, 0.16, M.iron, 0, -0.07, 0.62));
+    cabinFrame.add(box(DIMS.cabW, 0.14, 0.16, M.iron, 0, -0.07, -0.62));
+    cabinFrame.add(box(0.16, 0.14, DIMS.cabD, M.iron, -0.72, -0.07, 0));
+    cabinFrame.add(box(0.16, 0.14, DIMS.cabD, M.iron, 0.72, -0.07, 0));
+    cabinFrame.add(box(0.12, 0.10, DIMS.cabD - 0.2, M.iron, 0, -0.09, 0));
     cabinFrame.add(box(DIMS.cabW - 0.08, 0.03, DIMS.cabD - 0.06, M.tile, 0, 0.015, 0, false, true)); // marble floor
     // Left, right, rear walnut walls with brass rails
     cabinFrame.add(box(0.06, DIMS.cabH, DIMS.cabD, M.wood, -0.77, DIMS.cabH/2, 0));
@@ -839,12 +867,21 @@
     const cabLight = new THREE.PointLight('#ffe0ac', 5.2, 4.2, 1.8);
     cabLight.position.set(0, 2.08, 0.05); cabinGroup.add(cabLight);
     // Brass handrails inside left/right walls + cop button panel
-    cabinFrame.add(cyl(0.018, 0.018, 1.05, 12, M.brass, -0.70, 0.94, 0)).rotation?.set(Math.PI/2, 0, 0);
-    cabinFrame.add(box(0.018, 0.018, 1.05, M.brass, 0.70, 0.94, 0));
+    const railL = cyl(0.018, 0.018, 1.05, 12, M.brass, -0.70, 0.94, 0); railL.rotation.x = Math.PI/2; cabinFrame.add(railL);
+    const railR = cyl(0.018, 0.018, 1.05, 12, M.brass, 0.70, 0.94, 0); railR.rotation.x = Math.PI/2; cabinFrame.add(railR);
+    [-0.70, 0.70].forEach(rx => [-0.42, 0.42].forEach(rz => {
+      const post = cyl(0.016, 0.016, 0.09, 8, M.brass, rx + (rx < 0 ? -0.035 : 0.035), 0.94, rz);
+      post.rotation.z = Math.PI/2; cabinFrame.add(post);
+    }));
     cabinFrame.add(box(0.04, 0.68, 0.14, M.ssTrim, 0.73, 1.24, 0.42));
+    for (let bi = 0; bi < 6; bi++) {
+      const btn = cyl(0.016, 0.016, 0.012, 10, bi === 2 ? M.ledWarm : M.iron, 0.705, 1.02 + bi * 0.09, 0.42);
+      btn.rotation.z = Math.PI/2; cabinFrame.add(btn);
+    }
+    cabinFrame.add(box(0.02, 0.09, 0.09, M.ledRed, 0.705, 1.62, 0.42, false, false));
     // Crosshead steel hoist beam + hitch socket plate on cabin roof
     cabinFrame.add(box(DIMS.cabW + 0.16, 0.18, 0.24, M.iron, 0, DIMS.cabH + 0.18, 0));
-    cabinFrame.add(box(0.20, 0.12, 0.32, M.brass, 0, DIMS.cabH + 0.30, 0)); // cable hitch block
+    cabinFrame.add(box(0.20, 0.12, 0.44, M.brass, 0, DIMS.cabH + 0.30, 0)); // cable hitch block
     // Sliding brushed stainless doors on rear (-Z) opening
     const cabDoorL = box(DIMS.doorW/2 - 0.008, DIMS.doorH, 0.035, M.ss, -DIMS.doorW/4, DIMS.doorH/2, -0.64);
     const cabDoorR = box(DIMS.doorW/2 - 0.008, DIMS.doorH, 0.035, M.ss, DIMS.doorW/4, DIMS.doorH/2, -0.64);
@@ -853,7 +890,18 @@
     doorOperator.add(box(1.10, 0.10, 0.12, M.iron, 0, DIMS.cabH + 0.14, -0.60));
     doorOperator.add(cyl(0.045, 0.045, 0.18, 12, M.copper, -0.38, DIMS.cabH + 0.14, -0.58));
     // Glowing "30" floor indicator on top front trim AND rear transom
-    const indTex30 = mkFloorLabel(30);
+    const indCanvas = document.createElement('canvas'); indCanvas.width = 128; indCanvas.height = 64;
+    const indTex30 = new THREE.CanvasTexture(indCanvas); indTex30.colorSpace = THREE.SRGBColorSpace;
+    let indShown = -1;
+    function setIndicator(num) {
+      if (num === indShown) return; indShown = num;
+      const g = indCanvas.getContext('2d');
+      g.fillStyle = '#181c24'; g.fillRect(0, 0, 128, 64);
+      g.strokeStyle = '#c89e4e'; g.lineWidth = 4; g.strokeRect(4, 4, 120, 56);
+      g.fillStyle = '#ffbe4f'; g.font = 'bold 38px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(num), 64, 34); indTex30.needsUpdate = true;
+    }
+    setIndicator(30);
     const indFront = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.15), new THREE.MeshBasicMaterial({ map: indTex30 }));
     indFront.position.set(0, DIMS.cabH - 0.02, 0.725);
     const indBack = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.13), new THREE.MeshBasicMaterial({ map: indTex30 }));
@@ -867,38 +915,51 @@
     // ---- 4. SAFETY GEAR GROUP (linkage, wedges, railBrackets) mounted beneath cabin ----
     cabinGroup.add(safetyGearGroup);
     safetyGearGroup.position.set(0, -0.14, 0);
-    const sgBracketL = box(0.22, 0.24, 0.28, M.iron, -0.84, -0.02, 0);
-    const sgBracketR = box(0.22, 0.24, 0.28, M.iron, 0.84, -0.02, 0);
-    safetyGearHousing.add(sgBracketL, sgBracketR);
+    [-0.84, 0.84].forEach(bx => {
+      safetyGearHousing.add(box(0.24, 0.28, 0.045, M.iron, bx, -0.04, -0.14));
+      safetyGearHousing.add(box(0.045, 0.28, 0.52, M.iron, bx - 0.11, -0.04, 0.10));
+      safetyGearHousing.add(box(0.045, 0.28, 0.52, M.iron, bx + 0.11, -0.04, 0.10));
+      safetyGearHousing.add(box(0.24, 0.05, 0.52, M.iron, bx, 0.11, 0.10));
+    });
     // Horizontal steel safety plank channel beam & lift rod linkage
     const sgBar = box(1.86, 0.06, 0.10, M.iron, 0, -0.04, 0.09);
     const sgRodPivot = new THREE.Group(); sgRodPivot.position.set(-0.78, 0.02, 0.175);
     const sgLever = box(0.28, 0.04, 0.04, M.caliper, -0.10, 0, 0);
-    const sgRodAcross = box(1.66, 0.032, 0.032, M.brass, 0.82, 0.01, -0.04);
+    const sgRodAcross = box(1.66, 0.02, 0.02, M.brass, 0.82, 0.01, -0.04);
     sgRodPivot.add(sgLever, sgRodAcross);
     safetyGearGroup.add(sgBar, sgRodPivot);
     // Four serrated steel wedges (0.12 m tall tapered prisms) clamping left & right T-rails!
-    const wGeo = new THREE.ConeGeometry(0.055, DIMS.wedgeS, 4);
+    const wGeo = new THREE.ConeGeometry(0.088, 0.19, 4);
     wGeo.rotateY(Math.PI / 4);
     const wedges = [];
     [[-0.86 - 0.055, -1], [-0.86 + 0.055, 1], [0.86 - 0.055, -1], [0.86 + 0.055, 1]].forEach(([wx, dir]) => {
       const wm = new THREE.Mesh(wGeo, M.wedge);
-      wm.position.set(wx, -0.10, 0); wm.scale.set(0.65, 1.0, 1.15);
+      wm.position.set(wx, -0.12, 0.10); wm.scale.set(0.65, 1.0, 1.5);
       wm.castShadow = true; safetyGearGroup.add(wm);
       wedges.push({ m: wm, bx: wx, dir });
     });
+
+    // Front linkage bar tying both wedge carriers + clamp tying governor rope to the lever
+    const sgFrontBar = box(1.72, 0.04, 0.04, M.iron, 0, -0.16, 0.40);
+    safetyGearGroup.add(sgFrontBar);
+    [-0.84, 0.84].forEach(ax => { safetyGearGroup.add(box(0.05, 0.05, 0.34, M.iron, ax, -0.16, 0.24)); safetyGearGroup.add(box(0.12, 0.16, 0.08, M.caliper, ax, -0.14, 0.42)); });
+    const govClamp = box(0.09, 0.14, 0.09, M.caliper, -0.83, -0.02, 0.525);
+    const sgLight = new THREE.PointLight('#ffd9a0', 0, 4.5, 1.6);
+    sgLight.position.set(0, -0.65, 1.0); cabinGroup.add(sgLight);
+    const govLink = box(0.04, 0.04, 0.42, M.brass, -0.83, -0.02, 0.32);
+    cabinGroup.add(govClamp, govLink);
 
     // ---- 5. COUNTERWEIGHT GROUP (stackedPlates, frame, guideShoes) ----
     counterweightGroup.position.set(CW_X, 2.20, 0);
     const cwFrame = new THREE.Group(); counterweightGroup.add(cwFrame);
     cwFrame.add(box(DIMS.cwD, 0.10, DIMS.cwW + 0.06, M.yellow, 0, DIMS.cwH/2, 0));
     cwFrame.add(box(DIMS.cwD, 0.10, DIMS.cwW + 0.06, M.yellow, 0, -DIMS.cwH/2, 0));
-    cwFrame.add(box(DIMS.cwD, DIMS.cwH, 0.05, M.yellow, 0, 0, -DIMS.cwW/2));
-    cwFrame.add(box(DIMS.cwD, DIMS.cwH, 0.05, M.yellow, 0, 0, DIMS.cwW/2));
-    cwFrame.add(box(0.14, 0.10, 0.30, M.brass, 0, DIMS.cwH/2 + 0.09, 0)); // CW cable hitch
+    cwFrame.add(box(DIMS.cwD, DIMS.cwH, 0.05, M.ironBlue, 0, 0, -DIMS.cwW/2));
+    cwFrame.add(box(DIMS.cwD, DIMS.cwH, 0.05, M.ironBlue, 0, 0, DIMS.cwW/2));
+    cwFrame.add(box(0.14, 0.10, 0.44, M.brass, 0, DIMS.cwH/2 + 0.09, 0)); // CW cable hitch
     // Instanced 14 stacked cast-iron weight plates
     const plateCount = 14;
-    const plateMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(DIMS.cwD - 0.02, 0.135, DIMS.cwW - 0.06), M.iron, plateCount);
+    const plateMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(DIMS.cwD - 0.02, 0.128, DIMS.cwW - 0.06), new THREE.MeshStandardMaterial({ color: '#767d87', roughness: 0.48, metalness: 0.68 }), plateCount);
     const dummy = new THREE.Object3D();
     for (let i = 0; i < plateCount; i++) {
       dummy.position.set(0, -1.04 + i * 0.156, 0);
@@ -964,12 +1025,16 @@
     const sprR = mkHelix(0.038, 0.16, 6, 0.009, M.brass); sprR.rotation.z = Math.PI / 2;
     calL.position.set(-0.245, 0, 0.23);
     calL.add(box(0.09, 0.24, 0.11, M.caliper, 0, 0, 0));
-    calL.add(box(0.03, 0.16, 0.08, M.rubber, 0.055, 0, 0)); // friction pad
+    const padLF = box(0.10, 0.18, 0.026, M.rubber, 0.03, 0, 0.045);
+    const padLB = box(0.10, 0.18, 0.026, M.rubber, 0.03, 0, -0.045);
+    calL.add(padLF, padLB); // friction pads straddling disc faces
     sprL.position.set(-0.125, 0.05, 0); calL.add(sprL);
     const solL = cyl(0.048, 0.048, 0.11, 16, M.copper, -0.11, -0.06, 0); solL.rotation.z = Math.PI / 2; calL.add(solL);
     calR.position.set(0.245, 0, 0.23);
     calR.add(box(0.09, 0.24, 0.11, M.caliper, 0, 0, 0));
-    calR.add(box(0.03, 0.16, 0.08, M.rubber, -0.055, 0, 0));
+    const padRF = box(0.10, 0.18, 0.026, M.rubber, -0.03, 0, 0.045);
+    const padRB = box(0.10, 0.18, 0.026, M.rubber, -0.03, 0, -0.045);
+    calR.add(padRF, padRB);
     sprR.position.set(0.125, 0.05, 0); calR.add(sprR);
     const solR = cyl(0.048, 0.048, 0.11, 16, M.copper, 0.11, -0.06, 0); solR.rotation.z = Math.PI / 2; calR.add(solR);
     // Rigid outer caliper backing frame holding springs
@@ -986,20 +1051,26 @@
     // ---- 7. GOVERNOR GROUP (flyweights, lockingJaw, governorCableLoop) ----
     governorGroup.position.set(GOV_X, GOV_Y, GOV_Z);
     const govWheel = new THREE.Group(); governorGroup.add(govWheel);
-    const govRim = cyl(DIMS.govD/2, DIMS.govD/2, 0.055, 28, M.iron, 0, 0, 0);
+    const govRim = cyl(DIMS.govD/2, DIMS.govD/2, 0.055, 28, M.disc, 0, 0, 0);
     govRim.rotation.z = Math.PI / 2; govWheel.add(govRim);
     const govHub = cyl(0.045, 0.045, 0.085, 14, M.brass, 0, 0, 0);
     govHub.rotation.z = Math.PI / 2; govWheel.add(govHub);
+    const govGroove = new THREE.Mesh(new THREE.TorusGeometry(DIMS.govD/2 + 0.004, 0.008, 8, 32), M.ssTrim);
+    govGroove.rotation.y = Math.PI/2; govWheel.add(govGroove);
     // Twin radial brass flyweights swinging outward on overspeed
     const flyL = new THREE.Group(), flyR = new THREE.Group();
-    const fBlockL = box(0.036, 0.085, 0.055, M.brass, 0.038, 0.085, 0);
-    const fBlockR = box(0.036, 0.085, 0.055, M.brass, 0.038, -0.085, 0);
+    const fBlockL = box(0.05, 0.11, 0.07, M.brass, 0.062, 0.10, 0);
+    flyL.add(box(0.028, 0.17, 0.028, M.ssTrim, 0.062, 0.02, 0));
+    const fBlockR = box(0.05, 0.11, 0.07, M.brass, 0.062, -0.10, 0);
+    flyR.add(box(0.028, 0.17, 0.028, M.ssTrim, 0.062, -0.02, 0));
     flyL.add(fBlockL); flyR.add(fBlockR);
     govWheel.add(flyL, flyR);
     // Fixed pedestal + serrated red locking jaw clamping front drop rope
     governorGroup.add(box(0.08, 0.56, 0.28, M.ironBlue, -0.07, -0.34, 0));
-    const govJaw = new THREE.Group(); govJaw.position.set(0.02, -0.06, 0.23);
-    govJaw.add(box(0.07, 0.11, 0.07, M.caliper, 0, 0, 0));
+    const govJaw = new THREE.Group(); govJaw.position.set(0, -0.10, DIMS.govD/2);
+    govJaw.add(box(0.035, 0.13, 0.06, M.caliper, -0.035, 0, 0));
+    govJaw.add(box(0.035, 0.13, 0.06, M.caliper, 0.035, 0, 0));
+    govJaw.add(box(0.11, 0.035, 0.06, M.iron, 0, 0.085, 0));
     governorGroup.add(govJaw);
     // Governor cable loop (separate world-space cables along left rail gap)
     const govCabFront = cyl(0.0048, 0.0048, 12.1, 8, M.govCable, GOV_X, -0.95, GOV_Z + DIMS.govD/2);
@@ -1016,21 +1087,26 @@
       const grp = new THREE.Group();
       const leftDrop = new THREE.Mesh(cabGeoUnit, M.cable);
       const rightDrop = new THREE.Mesh(cabGeoUnit, M.cable);
-      const diagLen = Math.hypot(DEF_X - (SHEAVE_X + DIMS.sheaveD/2), DEF_Y - SHEAVE_Y);
+      const dP1 = [SHEAVE_X + DIMS.sheaveD/2 - 0.02, SHEAVE_Y + 0.10], dP2 = [DEF_X - 0.10, DEF_Y + DEF_R * 0.82];
+      const diagLen = Math.hypot(dP2[0] - dP1[0], dP2[1] - dP1[1]);
       const diagBridge = cyl(rCab, rCab, diagLen, 8, M.cable,
-        (SHEAVE_X + DIMS.sheaveD/2 + DEF_X + 0.04) * 0.5, (SHEAVE_Y + DEF_Y) * 0.5 + 0.14, cz);
-      diagBridge.rotation.z = Math.atan2(DEF_X - (SHEAVE_X + DIMS.sheaveD/2), SHEAVE_Y - DEF_Y) + Math.PI * 0.5;
+        (dP1[0] + dP2[0]) * 0.5, (dP1[1] + dP2[1]) * 0.5, cz);
+      diagBridge.rotation.z = Math.atan2(dP2[1] - dP1[1], dP2[0] - dP1[0]) - Math.PI * 0.5;
+      const wrap = new THREE.Mesh(new THREE.TorusGeometry(DIMS.sheaveD/2 + 0.004, rCab, 6, 24, Math.PI), M.cable);
+      wrap.position.set(SHEAVE_X, SHEAVE_Y, cz); grp.add(wrap);
+      const defWrap = new THREE.Mesh(new THREE.TorusGeometry(DEF_R + 0.004, rCab, 6, 20, Math.PI * 0.9), M.cable);
+      defWrap.position.set(DEF_X, DEF_Y, cz); defWrap.rotation.z = -0.25; grp.add(defWrap);
       // Snapped upper/lower segments (hidden until snap cues)
       const snapTop = new THREE.Mesh(cabGeoUnit, M.cable); snapTop.visible = false;
       const snapBot = new THREE.Mesh(cabGeoUnit, M.cable); snapBot.visible = false;
       const sock = cyl(0.014, 0.010, 0.07, 8, M.brass, CAB_X, 2.66, cz);
       grp.add(leftDrop, rightDrop, diagBridge, snapTop, snapBot, sock);
       hoistCablesGroup.add(grp);
-      cables.push({ idx, cz, leftDrop, rightDrop, diagBridge, snapTop, snapBot, sock });
+      cables.push({ idx, cz, leftDrop, rightDrop, diagBridge, snapTop, snapBot, sock, wrap, defWrap });
     });
 
     // ---- Sparks & Dust Particle Systems (instanced small crisp points, never blob smoke!) ----
-    const sparkN = 64, sparkGeo = new THREE.BoxGeometry(0.018, 0.018, 0.055);
+    const sparkN = 64, sparkGeo = new THREE.BoxGeometry(0.008, 0.008, 0.045);
     const sparks = new THREE.InstancedMesh(sparkGeo, M.spark, sparkN);
     sparks.frustumCulled = false; sparks.visible = false; scene.add(sparks);
     const spSeed = Array.from({ length: sparkN }, (_, i) => ({
@@ -1049,7 +1125,7 @@
       sparks.instanceMatrix.needsUpdate = true;
     }
 
-    const dustN = 32, dustMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.045, 0), M.dust, dustN);
+    const dustN = 32, dustMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.028, 0), M.dust, dustN);
     dustMesh.frustumCulled = false; dustMesh.visible = false; scene.add(dustMesh);
     function updateDust(cx, cy, cz, t, active, spread = 1.0) {
       dustMesh.visible = active; if (!active) return;
@@ -1062,6 +1138,16 @@
       }
       dustMesh.instanceMatrix.needsUpdate = true;
     }
+
+    // Vertical speed streaks at shaft sides for fall cues (momentum readable in stills)
+    const speedLines = new THREE.Group(); speedLines.visible = false; sgLight.intensity = 0;
+    const streakMat = new THREE.MeshBasicMaterial({ color: '#cfe6ff', transparent: true, opacity: 0.5 });
+    for (let i = 0; i < 26; i++) {
+      const sx = (i % 2 === 0 ? -1 : 1) * (0.92 + (i % 5) * 0.07);
+      const st = box(0.014, 0.55 + (i % 4) * 0.22, 0.014, streakMat, sx, -3.4 + (i * 0.53) % 6.8, 0.85, false, false);
+      speedLines.add(st);
+    }
+    scene.add(speedLines);
 
     // ---- HUMAN CHARACTERS ----
     const passenger = makeHuman({ coat: '#2b617d', pants: '#272c35', hair: '#3d281c' });
@@ -1076,9 +1162,28 @@
     // ---- 9. OTIS 1854 EXHIBITION HALL (x = 28) ----
     otisGroup.position.set(28, 0, 0);
     otisGroup.add(box(14, 0.20, 12, M.oak, 0, -0.10, 0, false, true)); // planked hall floor
-    otisGroup.add(box(14, 9.5, 0.30, M.stone, 0, 4.75, -5.2, false, true)); // back hall stone wall
+    otisGroup.add(box(14, 9.5, 0.30, new THREE.MeshStandardMaterial({ map: woodTex.map, color: '#8a6f52', roughness: 0.85 }), 0, 4.75, -5.2, false, true)); // paneled hall wall
     // Draped crimson banner + arched cast-iron Crystal Palace ribs
     otisGroup.add(box(4.8, 1.35, 0.08, M.velvet, 0, 5.65, -4.95));
+    const banC = document.createElement('canvas'); banC.width = 512; banC.height = 144;
+    const bg2 = banC.getContext('2d');
+    bg2.fillStyle = '#7a222b'; bg2.fillRect(0, 0, 512, 144);
+    bg2.strokeStyle = '#d9b96a'; bg2.lineWidth = 5; bg2.strokeRect(10, 10, 492, 124);
+    bg2.fillStyle = '#f3d98b'; bg2.font = 'bold 54px Georgia, serif'; bg2.textAlign = 'center';
+    bg2.fillText('ELISHA OTIS', 256, 66);
+    bg2.font = 'bold 40px Georgia, serif'; bg2.fillText('· 1854 ·', 256, 116);
+    const banTex = new THREE.CanvasTexture(banC); banTex.colorSpace = THREE.SRGBColorSpace;
+    const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 1.32), new THREE.MeshStandardMaterial({ map: banTex, roughness: 0.85 }));
+    banner.scale.set(0.70, 0.80, 1); banner.position.set(0, 6.30, -4.90); otisGroup.add(banner);
+    // Arched exhibition windows with mullions on the hall wall
+    [-2.95, 2.95].forEach(wx => {
+      const winMat = new THREE.MeshStandardMaterial({ color: '#ffe9bd', emissive: '#ffca7a', emissiveIntensity: 0.55, roughness: 0.4 });
+      otisGroup.add(box(1.7, 3.6, 0.06, winMat, wx, 3.4, -5.02, false, false));
+      const archTop = cyl(0.85, 0.85, 0.06, 20, winMat, wx, 5.2, -5.02, false);
+      archTop.rotation.x = Math.PI/2; otisGroup.add(archTop);
+      [-0.42, 0, 0.42].forEach(mx => otisGroup.add(box(0.06, 3.6, 0.04, M.ironBlue, wx + mx, 3.4, -4.98, false, false)));
+      [2.5, 3.4, 4.3].forEach(my => otisGroup.add(box(1.7, 0.06, 0.04, M.ironBlue, wx, my, -4.98, false, false)));
+    });
     for (let ax = -4.2; ax <= 4.2; ax += 2.8) {
       otisGroup.add(box(0.24, 7.6, 0.24, M.ironBlue, ax, 3.8, -4.6));
       const arch = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.11, 8, 20, Math.PI), M.ironBlue);
@@ -1106,13 +1211,13 @@
     const pawlR = box(0.24, 0.05, 0.08, M.caliper, 0.82, 2.32, 0);
     otisPlat.add(otisSpring, pawlL, pawlR);
     const otisFig = makeHuman({ coat: '#2b2826', pants: '#23201e', hair: '#4a433d', hat: 'top', beard: true });
-    otisFig.grp.position.set(0.05, 0.0, 0.05); otisPlat.add(otisFig.grp);
+    otisFig.grp.position.set(-0.38, 0.0, 0.05); otisFig.grp.rotation.y = 0.18; otisPlat.add(otisFig.grp);
     otisGroup.add(otisPlat);
     // Braided hemp rope + swinging stage axe rig (0.80 m hickory handle)
-    const otisRopeTop = cyl(0.022, 0.022, 0.90, 10, M.rope, 0, 4.75, 0);
-    const otisRopeBot = cyl(0.022, 0.022, 0.95, 10, M.rope, 0, 3.85, 0);
+    const otisRopeTop = cyl(0.030, 0.030, 0.90, 10, M.rope, 0.15, 4.75, 0.10);
+    const otisRopeBot = cyl(0.030, 0.030, 0.95, 10, M.rope, 0.15, 3.85, 0.10);
     otisGroup.add(otisRopeTop, otisRopeBot);
-    const axeRig = new THREE.Group(); axeRig.position.set(0.68, 4.55, 0.12);
+    const axeRig = new THREE.Group(); axeRig.position.set(0.42, 3.30, 0.28);
     axeRig.add(cyl(0.024, 0.024, DIMS.axeL, 10, M.oak, 0, -DIMS.axeL/2, 0));
     axeRig.add(box(0.22, 0.16, 0.04, M.ss, -0.09, -DIMS.axeL + 0.08, 0));
     otisGroup.add(axeRig);
@@ -1120,11 +1225,11 @@
     const crowdFigs = [];
     const cCoats = ['#4a3531','#314252','#5c4832','#3b473a','#61343e'];
     for (let i = 0; i < 10; i++) {
-      const a = Math.PI * 0.14 + (i / 9) * Math.PI * 0.72;
-      const r = i % 2 === 0 ? 2.55 : 3.25;
+      const a = Math.PI * 0.08 + (i / 9) * Math.PI * 0.84;
+      const r = i % 2 === 0 ? 3.1 : 3.9;
       const cf = makeHuman({ coat: cCoats[i % 5], pants: '#272624', hat: i % 3 === 0 ? 'top' : null, showFace: false, scale: 0.94 + (i % 3) * 0.04 });
-      cf.grp.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.78 + 0.55);
-      cf.grp.lookAt(28, 0, 0);
+      cf.grp.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.42 + 0.35);
+      cf.grp.rotation.y = Math.atan2(-cf.grp.position.x, -cf.grp.position.z);
       otisGroup.add(cf.grp); crowdFigs.push(cf);
     }
 
@@ -1136,23 +1241,30 @@
     towerGroup.add(box(7.2, 10, 6.2, M.stone, 0, 56, 0));
     towerGroup.add(cyl(0.55, 1.85, 14, 16, M.ss, 0, 67, 0)); // spire mast
     // Lit cutaway elevator core slot visible on front facade
-    towerGroup.add(box(1.15, 36, 0.35, new THREE.MeshBasicMaterial({ color: '#1b222e' }), 0, 22, 5.65));
-    const towerCabDot = box(0.70, 0.95, 0.25, M.ledWarm, 0, 34, 5.75);
+    towerGroup.add(box(0.85, 36, 0.30, new THREE.MeshBasicMaterial({ color: '#232c3a' }), 0, 22, 5.68));
+    const towerCabDot = box(0.72, 1.25, 0.28, M.ledWarm, 0, 34, 5.78);
     towerGroup.add(towerCabDot);
+    [-0.52, 0.52].forEach(tx => towerGroup.add(box(0.09, 36, 0.12, M.ssTrim, tx, 22, 5.82)));
+    for (let ty = 6; ty <= 38; ty += 3.2) towerGroup.add(box(0.95, 0.14, 0.10, M.ssTrim, 0, ty, 5.84));
+    // Setback cornices + spire collar
+    towerGroup.add(box(15.1, 0.8, 12.1, M.stone, 0, 33.2, 0));
+    towerGroup.add(box(11.4, 0.8, 9.6, M.stone, 0, 53.2, 0));
+    towerGroup.add(box(7.8, 0.8, 6.8, M.stone, 0, 61.2, 0));
+    towerGroup.add(box(90, 1.5, 70, new THREE.MeshStandardMaterial({ color: '#3c4149', roughness: 0.95 }), 0, -9.8, 0, false, true));
     // Surrounding lower Manhattan skyline silhouettes
     [[-16,0,-10,9,24],[-11,0,6,7,14],[15,0,-6,8,28],[12,0,8,6,12],[-22,0,2,8,18],[22,0,-12,10,20]].forEach(([bx,by,bz,bw,bh]) => {
-      towerGroup.add(box(bw, bh, bw * 0.8, M.city, bx, bh/2 - 9, bz, false, false));
+      towerGroup.add(box(bw, bh, bw * 0.8, new THREE.MeshStandardMaterial({ map: stoneTex.map, color: '#9aa0a8', roughness: 0.9 }), bx, bh/2 - 9, bz, false, false));
     });
     // Distant stylized 1945 twin-engine period aircraft silhouette
     const planeGrp = new THREE.Group();
-    planeGrp.add(cyl(0.28, 0.18, 2.8, 12, M.ss, 0, 0, 0)).rotation?.set(0, 0, Math.PI/2);
+    const nose = cyl(0.10, 0.26, 0.9, 12, M.ss, 1.85, 0, 0); nose.rotation.z = -Math.PI/2; planeGrp.add(nose);
     const fuse = cyl(0.24, 0.30, 3.0, 12, M.ironBlue, 0, 0, 0); fuse.rotation.z = Math.PI/2; planeGrp.add(fuse);
     planeGrp.add(box(0.85, 0.10, 4.4, M.ss, 0.15, 0.08, 0)); // wings
     planeGrp.add(box(0.55, 0.08, 1.6, M.ironBlue, -1.25, 0.18, 0)); // tailplane
     planeGrp.add(box(0.55, 0.65, 0.08, M.ironBlue, -1.30, 0.44, -0.65)); // twin fin
     planeGrp.add(box(0.55, 0.65, 0.08, M.ironBlue, -1.30, 0.44, 0.65));
-    planeGrp.add(cyl(0.18, 0.16, 0.6, 10, M.iron, 0.4, 0, -0.95)).rotation?.set(0,0,Math.PI/2);
-    towerGroup.add(planeGrp);
+    [-0.95, 0.95].forEach(ez => { const eng = cyl(0.17, 0.15, 0.65, 10, M.iron, 0.35, -0.05, ez); eng.rotation.z = Math.PI/2; planeGrp.add(eng); const prop = cyl(0.42, 0.42, 0.03, 20, M.rubber, 0.70, -0.05, ez); prop.rotation.z = Math.PI/2; planeGrp.add(prop); });
+    planeGrp.scale.setScalar(3.0); towerGroup.add(planeGrp);
 
     // Layer highlight emissive overlay meshes (Cue 29 — NO arrows, NO pills!)
     const hiCables = new THREE.MeshStandardMaterial({ color: '#ffd978', emissive: '#ffaa22', emissiveIntensity: 0, transparent: true, opacity: 0.45 });
@@ -1164,8 +1276,8 @@
       cables.forEach(c => {
         const isSnapped = snappedIdxSet.has(c.idx);
         const mat = allGlow ? M.cableHi : (hiOneIdx >= 0 ? (c.idx === hiOneIdx ? M.cableHi : M.cable) : M.cable);
-        c.leftDrop.material = mat; c.rightDrop.material = mat; c.diagBridge.material = mat;
-        c.leftDrop.visible = !isSnapped; c.rightDrop.visible = !isSnapped; c.diagBridge.visible = !isSnapped;
+        c.leftDrop.material = mat; c.rightDrop.material = mat; c.diagBridge.material = mat; c.wrap.material = mat; c.defWrap.material = mat;
+        c.leftDrop.visible = !isSnapped; c.rightDrop.visible = !isSnapped; c.diagBridge.visible = !isSnapped; c.wrap.visible = !isSnapped; c.defWrap.visible = !isSnapped;
         c.snapTop.visible = isSnapped; c.snapBot.visible = isSnapped;
         if (!isSnapped) {
           const lLen = Math.max(0.1, SHEAVE_Y - cabTopY);
@@ -1177,14 +1289,14 @@
           c.sock.position.set(CAB_X, cabTopY, c.cz);
         } else {
           // Top stub recoiling slightly upward + lower whip recoiling on cabin hitch
-          const topLen = Math.max(0.15, 1.35 - snapDropT * 0.15);
+          const topLen = Math.max(0.15, 1.10 - snapDropT * 0.12);
           c.snapTop.scale.set(1, topLen, 1);
           c.snapTop.position.set(CAB_X + Math.sin(snapDropT * 9 + c.idx) * 0.08, SHEAVE_Y - topLen/2, c.cz);
-          c.snapTop.rotation.z = Math.sin(snapDropT * 10 + c.idx) * 0.22;
-          const botLen = Math.max(0.2, 0.95);
+          c.snapTop.rotation.z = Math.sin(snapDropT * 10 + c.idx) * 0.12;
+          const botLen = Math.max(0.2, 0.55);
           c.snapBot.scale.set(1, botLen, 1);
           c.snapBot.position.set(CAB_X + Math.sin(snapDropT * 8 + c.idx) * 0.14, cabTopY + botLen/2, c.cz);
-          c.snapBot.rotation.z = -Math.sin(snapDropT * 7 + c.idx) * 0.35;
+          c.snapBot.rotation.z = -Math.sin(snapDropT * 7 + c.idx) * 0.16;
           c.sock.position.set(CAB_X, cabTopY, c.cz);
         }
       });
@@ -1200,8 +1312,8 @@
     }
 
     function setCabinLights(on) {
-      cabLedMat.emissiveIntensity = on ? 1.5 : 0.08;
-      cabLight.intensity = on ? 5.2 : 0.35;
+      cabLedMat.emissiveIntensity = on ? 1.5 : 0.02;
+      cabLight.intensity = on ? 5.2 : 0.15;
       shaftLightTop.intensity = on ? 11.0 : 2.8;
       shaftLightMid.intensity = on ? 7.5 : 1.6;
     }
@@ -1215,6 +1327,9 @@
       // clamped01=1 means calipers tightly pressed onto disc rim (±0.232), 0 means pulled open (±0.285)
       const px = THREE.MathUtils.lerp(0.295, 0.230, clamped01);
       calL.position.x = -px; calR.position.x = px;
+      const padZ = THREE.MathUtils.lerp(0.058, 0.032, clamped01);
+      padLF.position.z = padZ; padRF.position.z = padZ;
+      padLB.position.z = -padZ; padRB.position.z = -padZ;
       const sx = THREE.MathUtils.lerp(0.75, 1.0, clamped01);
       sprL.scale.set(1, sx, 1); sprR.scale.set(1, sx, 1);
       magGlowMat.opacity = energized ? 0.85 : 0.0;
@@ -1224,10 +1339,10 @@
 
     function setWedgesBite(b01) {
       wedges.forEach(w => {
-        w.m.position.y = THREE.MathUtils.lerp(-0.10, 0.03, b01);
+        w.m.position.y = THREE.MathUtils.lerp(-0.12, 0.02, b01);
         w.m.position.x = w.bx + w.dir * b01 * 0.016;
       });
-      sgRodPivot.rotation.z = -b01 * 0.42;
+      sgRodPivot.rotation.z = -b01 * 0.05;
     }
 
     function setBuffersCompress(c01) {
@@ -1283,6 +1398,9 @@
       rushMarkers.visible = false; floorMarkerGroup.visible = true;
       govCabFront.visible = true; govCabBack.visible = true; govCabSeveredTop.visible = false;
       passenger.grp.visible = true; passenger.grp.position.set(-0.08, 0.03, 0.10);
+      operator.grp.position.set(-0.18, 0.03, -0.05);
+      speedLines.visible = false;
+      setIndicator([30,30,30,30,30,30,30,30,30,30,30,29,29,29,28,28,28,30,30,30,30,30,30,30,30,30,29,28,30,30][idx]);
       operator.grp.visible = false;
       resetHumanPose(passenger); resetHumanPose(operator);
       setCabinLights(true); setDoorOpen(0); setBrakeClamp(1, false); setWedgesBite(0); setBuffersCompress(0);
@@ -1291,7 +1409,7 @@
       scene.fog.color.set('#1c2a40'); scene.fog.density = 0.012;
       keyLight.position.set(5.5, 9.5, 8.5); keyLight.color.set('#fff2dc'); keyLight.intensity = 2.05;
       keyLight.target.position.set(0, 1.5, 0); keyLight.target.updateMatrixWorld();
-      flyL.rotation.z = 0; flyR.rotation.z = 0; govJaw.position.x = 0.02;
+      flyL.rotation.x = 0; flyR.rotation.x = 0; govJaw.position.x = 0; govJaw.scale.x = 1.35;
       let cabY = 0, cwY = 2.15, roll = 0, snapped = new Set(), snapT = 0, hiOne = -1, allGlow = false;
       let spActive = false, spPos = [0,0,0], spSpr = 1, duActive = false, duPos = [0,0,0];
 
@@ -1305,22 +1423,23 @@
           passenger.armL.rotation.x = -0.45 * easeOut(p);
           passenger.armR.rotation.x = -0.35 * easeOut(p);
           if (p > 0.35) { snapped.add(0); snapT = (p - 0.35) * 1.6; spActive = true; spPos = [CAB_X, 3.55, CABLE_ZS[0]]; }
-          camPos.set(THREE.MathUtils.lerp(0.45, 0.35, ep), THREE.MathUtils.lerp(2.40, 2.55, ep), THREE.MathUtils.lerp(6.4, 5.9, ep));
-          camLook.set(0.0, 2.25, 0);
+          camPos.set(THREE.MathUtils.lerp(0.85, 0.65, ep), THREE.MathUtils.lerp(2.55, 2.65, ep), THREE.MathUtils.lerp(6.6, 6.1, ep));
+          camLook.set(-0.05, 2.15, 0);
         } else if (idx === 1) {
           // Cue 2: Movie-style fantasy plunging past floor markers, screaming pose
           snapped.add(0); snapped.add(1); snapped.add(2); snapT = 1.2 + p;
           rushMarkers.visible = true; rushMarkers.position.y = (p * 18.0) % 6.4;
           floorMarkerGroup.visible = false;
           cabY = -0.35 - Math.sin(p * 16) * 0.06; cwY = 2.6 + p * 0.9;
-          passenger.armL.rotation.x = -2.45; passenger.armR.rotation.x = -2.45;
-          passenger.armL.rotation.z = 0.28; passenger.armR.rotation.z = -0.28;
+          passenger.armL.rotation.z = -2.55; passenger.armR.rotation.z = 2.55;
+          passenger.armL.rotation.x = -0.35; passenger.armR.rotation.x = -0.35;
+          speedLines.visible = true; speedLines.position.y = cabY + (p * 7.0) % 1.4;
           passenger.head.rotation.x = -0.42;
           skyUni.uTop.value.set('#2c0e14'); skyUni.uHor.value.set('#682520');
           scene.fog.color.set('#381418'); keyLight.color.set('#ff9977');
           flashEl.style.opacity = Math.max(0, Math.sin(p * Math.PI) * 0.14);
           roll = Math.sin(p * 3.14) * 0.09;
-          camPos.set(0.28 + Math.sin(p * 24) * 0.04, 1.30, 5.4);
+          camPos.set(0.55 + Math.sin(p * 24) * 0.04, 1.45, 5.7);
           camLook.set(CAB_X, 1.15, 0);
         } else {
           // Cue 3: Reality! Cabin dead still at Floor 30, sheepish passenger, doors closed
@@ -1328,8 +1447,8 @@
           passenger.head.rotation.y = Math.sin(p * 6) * 0.22;
           passenger.armL.rotation.x = -0.55; passenger.armL.rotation.z = -0.18;
           passenger.armR.rotation.z = -0.12;
-          camPos.set(0.42, 1.95, 5.6);
-          camLook.set(0.0, 1.85, 0);
+          camPos.set(0.85, 2.05, 5.9);
+          camLook.set(-0.05, 1.90, 0);
         }
       } else if (idx <= 9) {
         // STAGE B: Many cables -> one holds -> snap one -> power cut -> springs clamp brake -> electromagnet opens -> lock
@@ -1337,46 +1456,46 @@
           // Cue 4: Machine room, 6 braided cables over grooved traction sheave + CW
           sheaveGroup.rotation.z = -p * 1.4; brakeDiscGroup.rotation.z = -p * 1.4;
           setBrakeClamp(0, true);
-          camPos.set(0.70, 5.30, 3.65); camLook.set(0.26, 4.98, 0.0);
+          camPos.set(2.05, 5.85, 3.55); camLook.set(0.05, 4.85, 0.0);
         } else if (idx === 4) {
           // Cue 5: Highlight 1 cable holding cabin alone
           hiOne = 2; cabY = 0; cwY = 2.15;
-          camPos.set(0.32, 3.20, 5.6); camLook.set(CAB_X + 0.08, 2.75, 0);
+          camPos.set(1.65, 3.05, 5.5); camLook.set(-0.12, 2.30, 0);
         } else if (idx === 5) {
           // Cue 6: Snap one cable, rest hold calmly
           if (p > 0.2) { snapped.add(1); snapT = (p - 0.2) * 1.8; spActive = true; spPos = [CAB_X, 3.6, CABLE_ZS[1]]; }
           cabY = p > 0.2 ? -0.05 * Math.sin(Math.min(1, (p - 0.2) * 3.5) * Math.PI) * Math.exp(-(p - 0.2) * 4) : 0;
           passenger.armR.rotation.x = -0.25;
-          camPos.set(0.38, 2.75, 6.0); camLook.set(0.0, 2.35, 0);
+          camPos.set(1.35, 2.95, 5.9); camLook.set(-0.05, 2.25, 0);
         } else if (idx === 6) {
           // Cue 7: Cut power switch, cabin lights die, passenger waits
           const off = p > 0.28;
           setBrakeClamp(1, !off); setCabinLights(!off);
           passenger.head.rotation.x = off ? -0.25 : 0;
           passenger.armL.rotation.x = off ? -0.45 : 0;
-          camPos.set(THREE.MathUtils.lerp(1.30, 0.45, ep), THREE.MathUtils.lerp(5.20, 2.15, ep), THREE.MathUtils.lerp(3.4, 6.0, ep));
-          camLook.set(THREE.MathUtils.lerp(0.85, 0.0, ep), THREE.MathUtils.lerp(5.15, 1.95, ep), 0.1);
+          camPos.set(THREE.MathUtils.lerp(1.75, 1.45, ep), THREE.MathUtils.lerp(4.55, 4.15, ep), THREE.MathUtils.lerp(6.9, 6.5, ep));
+          camLook.set(0.05, 3.20, 0);
         } else if (idx === 7) {
           // Cue 8: Brake close-up! Springs clamp calipers shut dead
           const cl = easeOut(THREE.MathUtils.clamp((p - 0.15) * 3.0, 0, 1));
           setBrakeClamp(cl, p < 0.15);
           if (p > 0.2 && p < 0.45) { spActive = true; spPos = [SHEAVE_X, SHEAVE_Y, 0.24]; spSpr = 0.55; }
-          camPos.set(0.45, 5.24, 3.6); camLook.set(SHEAVE_X, SHEAVE_Y, 0.18);
+          camPos.set(1.15, 5.55, 2.95); camLook.set(0.05, 5.05, 0.05);
         } else if (idx === 8) {
           // Cue 9: Power returns, electromagnet pulls calipers open, disc spins!
           const op = easeIO(THREE.MathUtils.clamp((p - 0.12) * 2.5, 0, 1));
           setBrakeClamp(1 - op, p > 0.1);
           const spin = Math.max(0, p - 0.22) * 4.5;
           sheaveGroup.rotation.z = -spin; brakeDiscGroup.rotation.z = -spin;
-          camPos.set(0.32, 5.22, 3.6); camLook.set(SHEAVE_X, SHEAVE_Y, 0.18);
+          camPos.set(1.05, 5.50, 2.95); camLook.set(0.05, 5.05, 0.05);
         } else {
           // Cue 10: Power dies again, brake slams shut, cabin frozen, passenger shrugs
           const dead = p > 0.25;
           setBrakeClamp(dead ? 1 : 0, !dead); setCabinLights(!dead);
           passenger.armL.rotation.z = 0.48; passenger.armR.rotation.z = -0.48;
           passenger.armL.rotation.x = -0.55; passenger.armR.rotation.x = -0.55;
-          camPos.set(THREE.MathUtils.lerp(0.35, 0.40, ep), THREE.MathUtils.lerp(5.10, 1.95, ep), THREE.MathUtils.lerp(3.6, 5.8, ep));
-          camLook.set(THREE.MathUtils.lerp(SHEAVE_X, 0.0, ep), THREE.MathUtils.lerp(SHEAVE_Y, 1.95, ep), 0.1);
+          camPos.set(THREE.MathUtils.lerp(1.65, 1.40, ep), THREE.MathUtils.lerp(4.45, 4.05, ep), THREE.MathUtils.lerp(6.8, 6.4, ep));
+          camLook.set(0.05, 3.18, 0);
         }
       } else if (idx <= 16) {
         // STAGE C: Cut all cables -> brief fall -> governor spins/locks -> linkage yanks -> wedges bite -> dark calm
@@ -1384,47 +1503,48 @@
           // Cue 11: Cut all 6 hoist cables together!
           if (p > 0.2) { [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = (p - 0.2) * 1.9; spActive = true; spPos = [CAB_X, 3.85, 0]; }
           cabY = p > 0.3 ? -Math.pow((p - 0.3) * 1.1, 2) * 0.9 : 0;
-          passenger.armL.rotation.x = -1.6 * p; passenger.armR.rotation.x = -1.6 * p;
-          camPos.set(0.35, 2.65, 6.2); camLook.set(0.0, 2.25, 0);
+          passenger.armL.rotation.z = -2.2 * p; passenger.armR.rotation.z = 2.2 * p;
+          camPos.set(1.05, 2.80, 6.1); camLook.set(-0.05, 2.20, 0);
         } else if (idx === 11) {
           // Cue 12: Cabin truly drops briefly past markers
           [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = 1.6 + p;
           cabY = -0.65 - easeIO(p) * 1.65; cwY = 2.15;
-          passenger.armL.rotation.x = -1.8; passenger.armR.rotation.x = -1.8;
-          camPos.set(0.35, cabY + 1.35, 5.8); camLook.set(CAB_X, cabY + 1.0, 0);
+          passenger.armL.rotation.z = -2.55; passenger.armR.rotation.z = 2.55;
+          speedLines.visible = true; speedLines.position.y = cabY + (p * 9.0) % 1.4;
+          camPos.set(0.70, cabY + 1.55, 5.9); camLook.set(CAB_X, cabY + 1.05, 0);
         } else if (idx === 12) {
           // Cue 13: Overspeed governor close-up spinning on its own cable loop
           [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.3;
           govWheel.rotation.x = t * 9.0;
-          flyL.rotation.z = 0.14; flyR.rotation.z = -0.14;
-          camPos.set(0.02, GOV_Y + 0.04, GOV_Z + 2.3); camLook.set(GOV_X, GOV_Y, GOV_Z);
+          flyL.rotation.x = 0.18; flyR.rotation.x = 0.18;
+          camPos.set(0.05, GOV_Y + 0.22, GOV_Z + 1.38); camLook.set(GOV_X + 0.02, GOV_Y - 0.06, GOV_Z);
         } else if (idx === 13) {
           // Cue 14: 15% overspeed! Flyweights fling out, locking jaw slams shut on cable!
           [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.3;
           const locked = p > 0.52;
           govWheel.rotation.x = locked ? 18.0 : t * 18.0;
           const swing = easeOut(Math.min(1, p * 2.0));
-          flyL.rotation.z = swing * 0.65; flyR.rotation.z = -swing * 0.65;
-          govJaw.position.x = locked ? -0.025 : 0.035;
+          flyL.rotation.x = swing * 0.85; flyR.rotation.x = swing * 0.85;
+          govJaw.scale.x = locked ? 0.72 : 1.35;
           if (locked && p < 0.72) { spActive = true; spPos = [GOV_X, GOV_Y - 0.06, GOV_Z + 0.18]; spSpr = 0.45; }
-          camPos.set(0.0, GOV_Y + 0.02, GOV_Z + 2.2); camLook.set(GOV_X, GOV_Y - 0.02, GOV_Z + 0.05);
+          camPos.set(0.03, GOV_Y + 0.20, GOV_Z + 1.35); camLook.set(GOV_X + 0.02, GOV_Y - 0.08, GOV_Z);
         } else if (idx === 14) {
           // Cue 15: Locked governor cable yanks safety gear lever under cabin floor
           [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.30 - p * 0.35;
-          setWedgesBite(easeOut(p * 1.1));
-          camPos.set(0.1, cabY + 0.35, 3.6); camLook.set(-0.5, cabY - 0.1, 0.06);
+          setWedgesBite(easeOut(p * 1.1)); sgLight.intensity = 7;
+          camPos.set(0.45, cabY - 1.18, 4.7); camLook.set(-0.18, cabY - 0.02, 0.10);
         } else if (idx === 15) {
           // Cue 16: Steel wedges bite BOTH T-rails with bright sparks, cabin brakes to halt!
           [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.65 - easeOut(p) * 0.25;
-          setWedgesBite(1.0);
-          if (p < 0.75) { spActive = true; spPos = [L_RAIL_X, cabY - 0.14, 0]; spSpr = 0.85; }
-          camPos.set(0.18, cabY + 0.18, 4.15); camLook.set(CAB_X, cabY + 0.12, 0);
+          setWedgesBite(1.0); sgLight.intensity = 7;
+          if (p < 0.75) { spActive = true; spPos = [L_RAIL_X, cabY - 0.14, 0.28]; spSpr = 0.85; }
+          camPos.set(0.55, cabY - 1.05, 4.9); camLook.set(CAB_X, cabY + 0.08, 0.08);
         } else {
           // Cue 17: Dark shaft, NO electricity, held securely by steel wedges alone, calm passenger
           [0,1,2,3,4,5].forEach(k => snapped.add(k)); cabY = -2.90;
           setWedgesBite(1.0); setCabinLights(false);
           passenger.armL.rotation.x = -0.15; passenger.head.rotation.y = Math.sin(p * 2.5) * 0.18;
-          camPos.set(0.42, cabY + 1.15, 5.20); camLook.set(CAB_X, cabY + 0.85, 0);
+          camPos.set(0.85, cabY + 1.30, 5.6); camLook.set(CAB_X, cabY + 0.95, 0);
         }
       } else if (idx <= 19) {
         // STAGE D: 1854 Elisha Otis Exhibition Hall
@@ -1439,33 +1559,41 @@
         crowdFigs.forEach(cf => resetHumanPose(cf));
         if (idx === 17) {
           // Cue 18: Establishing 1854 hall, Otis riding platform before crowd
-          otisPlat.position.y = 1.85 + ep * 0.55;
-          otisRopeBot.visible = true; otisRopeBot.position.y = otisPlat.position.y + 3.30; otisRopeBot.scale.y = 0.9;
-          otisRopeTop.visible = true; axeRig.rotation.z = -0.25;
-          otisFig.armR.rotation.x = -0.85;
-          camPos.set(28.5, 2.55, 6.8); camLook.set(28.0, 2.10, 0);
+          otisPlat.position.y = 1.30 + ep * 0.45;
+          otisRopeBot.visible = true;
+          otisRopeBot.scale.y = Math.max(0.1, (5.07 - (otisPlat.position.y + 2.42)) / 0.95);
+          otisRopeBot.position.y = (5.07 + otisPlat.position.y + 2.42) / 2;
+          otisRopeTop.visible = false;
+          axeRig.position.set(0.27, otisPlat.position.y + 1.55, 0.32); axeRig.rotation.z = -2.35;
+          otisFig.armR.rotation.z = 2.00; otisFig.armR.rotation.x = -0.45;
+          camPos.set(28.7, 2.65, 7.8); camLook.set(28.0, 2.15, 0);
         } else if (idx === 18) {
           // Cue 19: Axe swings cleanly, rope snaps, platform starts drop
           const cut = p > 0.45;
-          otisPlat.position.y = cut ? 2.40 - Math.pow((p - 0.45) * 1.6, 2) * 0.25 : 2.40;
-          axeRig.rotation.z = cut ? 0.65 : THREE.MathUtils.lerp(-0.95, 0.65, easeIO(p / 0.45));
-          otisRopeTop.scale.y = 0.72; otisRopeBot.visible = !cut;
+          otisPlat.position.y = cut ? 1.75 - Math.pow((p - 0.45) * 1.6, 2) * 0.55 : 1.75;
+          axeRig.position.set(0.27, otisPlat.position.y + 1.55, 0.32);
+          axeRig.rotation.z = cut ? -3.30 : THREE.MathUtils.lerp(-2.20, -3.30, easeIO(Math.min(1, p / 0.45)));
+          otisRopeTop.visible = cut; otisRopeTop.scale.y = 0.55; otisRopeTop.position.y = 4.82;
+          otisRopeBot.visible = !cut;
+          if (!cut) { otisRopeBot.scale.y = Math.max(0.1, (5.07 - (otisPlat.position.y + 2.42)) / 0.95); otisRopeBot.position.y = (5.07 + otisPlat.position.y + 2.42) / 2; }
           if (cut) { otisSpring.scale.y = 1.0; pawlL.rotation.z = 0.28; pawlR.rotation.z = -0.28; }
-          otisFig.armL.rotation.x = -0.5; otisFig.armR.rotation.x = -0.5;
+          otisFig.armL.rotation.x = -0.5; otisFig.armR.rotation.z = THREE.MathUtils.lerp(1.95, 2.35, Math.min(1, p / 0.45)); otisFig.armR.rotation.x = -0.55;
           crowdFigs.forEach((cf, k) => { cf.armL.rotation.x = cut ? -1.4 : -0.1; cf.head.rotation.x = -0.3; });
-          camPos.set(28.7, 3.05, 6.2); camLook.set(28.0, 2.85, 0);
+          camPos.set(28.9, 2.95, 7.0); camLook.set(28.0, 2.55, 0);
         } else {
           // Cue 20: Platform drops slightly then catches! Crowd gasps clutching chests
-          otisPlat.position.y = 2.12;
-          otisRopeBot.visible = false; otisSpring.position.y = 2.34;
+          otisPlat.position.y = 1.58;
+          otisRopeBot.visible = false; otisRopeTop.visible = true; otisRopeTop.scale.y = 0.55; otisRopeTop.position.y = 4.82;
+          axeRig.position.set(0.27, otisPlat.position.y + 1.55, 0.32); axeRig.rotation.z = -3.30;
+          otisSpring.position.y = 2.34;
           pawlL.rotation.z = 0.42; pawlR.rotation.z = -0.42;
-          otisFig.armL.rotation.x = -0.9; otisFig.armR.rotation.z = -0.35;
+          otisFig.armL.rotation.x = -0.9; otisFig.armR.rotation.z = 2.35; otisFig.armR.rotation.x = -0.45;
           crowdFigs.forEach(cf => {
             cf.armL.rotation.x = -1.05; cf.armR.rotation.x = -1.05;
             cf.armL.rotation.z = -0.25; cf.armR.rotation.z = 0.25;
             cf.head.rotation.x = -0.25;
           });
-          camPos.set(29.0, 2.15, 6.4); camLook.set(28.0, 1.85, 0.35);
+          camPos.set(29.3, 2.30, 7.4); camLook.set(28.0, 1.95, 0.2);
         }
       } else if (idx <= 22) {
         // STAGE E: Empty cabin rises -> Counterweight deliberately heavier -> Float upward on brake fail
@@ -1474,16 +1602,16 @@
         if (idx === 20) {
           cabY = -0.6 + ep * 1.45; cwY = 2.8 - ep * 1.45;
           sheaveGroup.rotation.z = -ep * 3.5; brakeDiscGroup.rotation.z = -ep * 3.5;
-          camPos.set(0.45, 2.15, 6.2); camLook.set(0.10, 1.95, 0);
+          camPos.set(2.55, 2.35, 5.7); camLook.set(0.10, 1.90, 0);
         } else if (idx === 21) {
           // Balance framing: heavy stacked counterweight plates sinking while empty cabin rises
           cabY = 0.85 + Math.sin(p * 3.14) * 0.55; cwY = 1.35 - Math.sin(p * 3.14) * 0.55;
-          camPos.set(0.65, 2.25, 6.0); camLook.set(0.28, 1.85, 0);
+          camPos.set(2.85, 2.55, 5.5); camLook.set(0.20, 1.90, 0);
         } else {
           // Brake released on empty cabin -> floats upward calmly toward top!
           cabY = -0.3 + ep * 2.05; cwY = 2.4 - ep * 2.05;
           sheaveGroup.rotation.z = -ep * 4.5; brakeDiscGroup.rotation.z = -ep * 4.5;
-          camPos.set(0.48, 2.55, 6.2); camLook.set(0.05, 2.25, 0);
+          camPos.set(2.35, 3.05, 6.1); camLook.set(0.05, 2.35, 0);
         }
       } else {
         // STAGE F: 1945 Skyscraper -> Plane strike -> Severed governor & hoist cables -> 75-floor fall -> Survivor -> Layers -> Loop!
@@ -1496,7 +1624,7 @@
           scene.fog.color.set('#69717c'); scene.fog.density = 0.008;
           keyLight.position.set(-14, 52, 34); keyLight.target.position.set(-28, 28, 0); keyLight.target.updateMatrixWorld();
           towerCabDot.position.y = 36 - p * 4;
-          camPos.set(-14, 34, 62); camLook.set(-28, 28, 0);
+          camPos.set(-4, 37, 96); camLook.set(-28, 29, 0);
         } else if (idx === 24) {
           // Cue 25: Distant period aircraft silhouette approaching tower respectfully
           shaftGroup.visible = railsGroup.visible = machineGroup.visible = false;
@@ -1506,10 +1634,10 @@
           scene.fog.color.set('#6f6d73'); scene.fog.density = 0.009;
           keyLight.position.set(-14, 52, 34); keyLight.target.position.set(-28, 36, 0); keyLight.target.updateMatrixWorld();
           const hit = p > 0.72;
-          planeGrp.position.set(THREE.MathUtils.lerp(-28, -2.5, Math.min(1, p / 0.72)), 40, hit ? 0 : 12 - p * 12);
-          planeGrp.rotation.y = 0.35; planeGrp.visible = !hit;
-          if (hit) { duActive = true; duPos = [-28, 40, 4.5]; flashEl.style.opacity = Math.max(0, 0.25 - (p - 0.72) * 0.9); }
-          camPos.set(-12, 42, 68); camLook.set(-28, 34, 0);
+          planeGrp.position.set(THREE.MathUtils.lerp(-19, -3.2, Math.min(1, p / 0.72)), 41, THREE.MathUtils.lerp(17, 7.5, Math.min(1, p / 0.72)));
+          planeGrp.rotation.y = 0.68; planeGrp.rotation.x = 0.06; planeGrp.visible = !hit;
+          if (hit) { duActive = true; duPos = [-28, 41, 6.5]; flashEl.style.opacity = Math.max(0, 0.25 - (p - 0.72) * 0.9); }
+          camPos.set(-2, 41, 90); camLook.set(-28, 33, 0);
         } else if (idx === 25) {
           // Cue 26: Inside shaft — governor cable severed FIRST, then cabin cables sever!
           passenger.grp.visible = false; operator.grp.visible = true;
@@ -1517,7 +1645,7 @@
           govCabSeveredTop.rotation.z = p > 0.12 ? Math.sin(p * 18) * 0.18 : 0;
           if (p > 0.48) { [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = (p - 0.48) * 2.0; spActive = true; spPos = [CAB_X, 3.6, 0]; }
           setWedgesBite(0);
-          camPos.set(0.35, 3.05, 6.0); camLook.set(-0.08, 2.75, 0);
+          camPos.set(1.45, 3.15, 6.0); camLook.set(-0.15, 2.55, 0);
         } else if (idx === 26) {
           // Cue 27: Rapid 75-floor fall inside shaft past rushing floor slabs!
           passenger.grp.visible = false; operator.grp.visible = true;
@@ -1525,38 +1653,39 @@
           rushMarkers.visible = true; rushMarkers.position.y = (p * 32.0) % 6.4;
           floorMarkerGroup.visible = false;
           cabY = -0.5 - p * 4.5;
-          operator.armL.rotation.x = -1.6; operator.armR.rotation.x = -1.6;
-          camPos.set(0.32, cabY + 1.25, 5.8); camLook.set(CAB_X, cabY + 0.95, 0);
+          operator.armL.rotation.z = -2.55; operator.armR.rotation.z = 2.55;
+          speedLines.visible = true; speedLines.position.y = cabY + (p * 11.0) % 1.4;
+          camPos.set(0.70, cabY + 1.50, 5.9); camLook.set(CAB_X, cabY + 1.05, 0);
         } else if (idx === 27) {
           // Cue 28: Cabin rests compressed in pit buffer springs! Operator steps out alive!
           passenger.grp.visible = false; operator.grp.visible = true;
           govCabFront.visible = false; [0,1,2,3,4,5].forEach(k => snapped.add(k)); snapT = 3.0;
           const comp = Math.exp(-p * 3.5) * 0.18 + 0.80;
-          cabY = PIT_Y + 0.56 - comp * 0.18;
+          cabY = PIT_Y + 0.62 - comp * 0.16;
           setBuffersCompress(comp);
           const openF = easeOut(THREE.MathUtils.clamp((p - 0.2) * 1.8, 0, 1));
           setDoorOpen(openF);
-          operator.grp.position.set(CAB_X + 0.18, 0.03, 0.12 + openF * 0.55);
+          operator.grp.position.set(0.05, 0.03, 0.05 + openF * 1.05);
           operator.armR.rotation.x = -0.45 * openF;
           duActive = true; duPos = [CAB_X, PIT_Y + 0.35, 0.35];
-          camPos.set(0.55, PIT_Y + 1.45, 5.10); camLook.set(CAB_X, PIT_Y + 1.05, 0);
+          camPos.set(0.95, PIT_Y + 1.85, 6.7); camLook.set(CAB_X, PIT_Y + 1.05, 0);
         } else if (idx === 28) {
           // Cue 29: Safety layers highlight cleanly in sequence: cables -> brake -> governor -> wedges!
           cabY = 0; cwY = 2.15;
           setWedgesBite(p > 0.72 ? 1.0 : 0.0);
           setBrakeClamp(p > 0.24 ? 1.0 : 0.0, p <= 0.24 || p > 0.50);
           allGlow = p < 0.26;
-          if (p >= 0.26 && p < 0.52) { magGlowMat.opacity = 0.9; camPos.set(0.45, 5.20, 3.8); camLook.set(SHEAVE_X, SHEAVE_Y, 0.15); }
-          else if (p >= 0.52 && p < 0.74) { govWheel.rotation.x = t * 6.0; flyL.rotation.z = 0.5; flyR.rotation.z = -0.5; camPos.set(0.05, GOV_Y, GOV_Z + 2.3); camLook.set(GOV_X, GOV_Y, GOV_Z); }
-          else if (p >= 0.74) { camPos.set(0.28, 0.35, 4.9); camLook.set(CAB_X, 0.20, 0); }
-          else { camPos.set(0.45, 2.55, 6.2); camLook.set(0.0, 2.30, 0); }
+          if (p >= 0.26 && p < 0.52) { magGlowMat.opacity = 0.9; camPos.set(1.10, 5.52, 3.0); camLook.set(0.05, 5.05, 0.05); }
+          else if (p >= 0.52 && p < 0.74) { govWheel.rotation.x = t * 6.0; flyL.rotation.x = 0.7; flyR.rotation.x = 0.7; camPos.set(0.05, GOV_Y + 0.22, GOV_Z + 1.38); camLook.set(GOV_X + 0.02, GOV_Y - 0.06, GOV_Z); }
+          else if (p >= 0.74) { sgLight.intensity = 7; camPos.set(0.55, -1.05, 4.9); camLook.set(CAB_X, 0.08, 0.08); }
+          else { camPos.set(1.35, 2.85, 6.1); camLook.set(-0.05, 2.25, 0); }
         } else {
           // Cue 30 PAYOFF LOOP: exact same framing as Frame 1, calm, passenger waves mitten hand!
           cabY = 0; cwY = 2.15;
-          passenger.armR.rotation.z = -2.45;
-          passenger.armR.rotation.x = Math.sin(p * 12) * 0.22;
+          passenger.armR.rotation.z = 2.55 + Math.sin(p * 12) * 0.28;
+          passenger.armR.rotation.x = -0.25;
           passenger.head.rotation.z = 0.06;
-          camPos.set(0.45, 2.40, 6.3); camLook.set(0.0, 2.25, 0);
+          camPos.set(0.80, 2.55, 6.3); camLook.set(-0.05, 2.15, 0);
         }
       }
 
