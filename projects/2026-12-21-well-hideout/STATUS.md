@@ -58,3 +58,20 @@ QC: node --check lolos; headless Chromium 21 frame midpoint 540x960;
 META caps21 elevenLabsText/ttsText kosong, durasi 138.6, sfx63.
 Kelemahan grafis tersisa: nol menurut QC full-size. Belum QC studio
 sandbox/menu 3.1 (VO Damar belum masuk). VO + render manual Damar.
+
+Fix2 audit independen 2026-12-21 (full-size 21 midpoint + start/end tiap cue,
+contact-sheet-16-fix2.png; caption/lirik/timing tidak berubah): cue1 kedua
+tentara masuk frame penuh profil lari, stagger start; cue2 mitten di sisi
+badan terlihat; cue3/4/10/13 sekop digenggam dua mitten, blade ke tanah/
+ke atas, ring di depan badan/pinggang, kaki menapak step/ledge; cue7 batu
+vent tiba di lantai dekat pria; cue9/11/17/18 subjek masuk frame (tanpa
+sliver pria cue17); hujan cue11/12 hanya di atas tanah, tidak masuk ruang;
+channel ventilasi terlihat tipis di muka cutaway; cue13 pria menggali lalu
+duduk platform tetap memegang sekop (tidak melayang kanan bawah); cue14-16
+tentara masuk frame penuh sejak start, tombak menempel badan arah pintu,
+mengikuti turun tali; cue19 pria duduk bed lebih besar/rendah; cue20 dua
+tangan di pintu; tanah strata makin lunak (band alpha rendah + clod rapat),
+tidak bergaris keras. QC: node qc.mjs 21 frame + transisi start/end 42
+frame, META caps21 elevenLabsText/ttsText kosong durasi 138.6 sfx63.
+Kelemahan grafis tersisa: nol menurut QC full-size midpoint+transisi.
+Belum QC studio/menu 3.1 (VO Damar belum masuk). VO+render manual Damar.
