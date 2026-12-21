@@ -1,0 +1,11 @@
+{
+ "title": "Congratulations, You've Built a Secret Hideout Inside a Well",
+ "durationSec": 138.6,
+ "cueCount": 21,
+ "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "source": "video upload Damar 2026-12-21 90.4s VO Indonesia, ATM flow 100% own English wording not verbatim",
+ "vo": "manual oleh Damar, lirik script.md 210 kata, caption scene persis + tag SFX bracket pendek 21/21, elevenLabsText/ttsText kosong 21/21; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
+ "lyricSafeLimit": "21 cue x 10 kata, window 6.6s = kata/1.6 + 0.3s jeda bulat ke atas 0.2s, durasi 138.6s",
+ "sceneSource": "three.js cutaway lokal pola #12 steam (importmap unpkg three 0.169.0, CONTENT_DATA/STUDIO_SANDBOX/PROJECT_META), node --check lolos, QC headless Chromium 21 frame + contact-sheet-16.png",
+ "scale": "1:1 meter: man 1.72, soldier 1.75, well inner dia 0.90 depth 4.2, bucket dia 0.30, spear 1.9, grenade 0.11, bed 1.55, table h0.7, lamp h0.28; unified mitten humans"
+}
