@@ -20,3 +20,15 @@ contact-sheet-13.png, readout 01:06, menu 3.1 pill VO saja 10/10,
 end terakhir 66.0. VO belum masuk VM, nol amber final setelah VO masuk.
 Kelemahan tersisa: TIDAK ADA menurut QC sendiri setelah fix kamera/flame.
 VO + render manual Damar. Tanpa render/VO/upload oleh agen.
+
+Fix tangan/botol 2026-12-21 (perintah Damar): tangan diganti gaya #12
+steam engine — mitten ovoid melengkung tidak rata, thumb bump, wrist +
+elbow sphere blend (sendi padat tidak kopong), forearm menekuk ada
+lekukan, kiri/kanan simetris persis. Pose semua cue diperbaiki: lengan
+tidak lagi menyilang ke dalam. Cue5 botol dipegang palm membungkus
+barrel di sumbu miringnya (sebelumnya melayang lepas dari tangan),
+kamera mundur sedikit. Audit 10 cue: cue1 pegang kaleng, cue3 palm di
+pushpin, cue4 dua tangan simetris menekan cup, cue6 pegang korek,
+cue9 tangan di handle panci; cue2/7/8/10 tanpa tangan dan tidak ada
+objek melayang. QC studio 10 frame studio-qc-hands/ +
+contact-sheet-13-hands.png. Caption/timing tidak berubah.
