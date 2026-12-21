@@ -1,8 +1,8 @@
 // Headless renderer for three.js / studio HTML scenes.
 //
 // Usage:
-//   PROJECT=2026-12-19-gas-nozzle node renderer/render.mjs
-//   node renderer/render.mjs 2026-12-19-gas-nozzle
+//   PROJECT=01-2026-12-19-gas-nozzle node renderer/render.mjs
+//   node renderer/render.mjs 01-2026-12-19-gas-nozzle
 //
 // The project folder must exist under projects/ and contain scene.html
 // (preset.json is optional). The studio page in renderer/studio.html is

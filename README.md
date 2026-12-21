@@ -37,7 +37,7 @@ Pushing never starts a render.
 ## Rendering
 
 On GitHub: **Actions → Render → Run workflow**, enter the project
-folder name (e.g. `2026-12-19-gas-nozzle`). When the run finishes,
+folder name (e.g. `01-2026-12-19-gas-nozzle`). When the run finishes,
 download the `out-<project>` artifact — it contains `out.mp4` and
 `result.json`. Renders of the same project are queued, not cancelled,
 via a per-project concurrency group.
@@ -47,7 +47,7 @@ Locally (Node.js 22+):
 ```bash
 npm ci
 npx playwright install msedge
-PROJECT=2026-12-19-gas-nozzle npm run render
+PROJECT=01-2026-12-19-gas-nozzle npm run render
 ```
 
 Optional environment overrides: `FIT_LEVEL` (default `0`),
