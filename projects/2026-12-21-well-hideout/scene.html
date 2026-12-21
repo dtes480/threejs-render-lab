@@ -77,10 +77,16 @@ function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
 function speckle(x,w,h,n,cols,s=3){for(let i=0;i<n;i++){x.fillStyle=cols[Math.floor(rnd()*cols.length)];x.globalAlpha=.12+rnd()*.25;
 x.fillRect(rnd()*w,rnd()*h,1+rnd()*s,1+rnd()*s);}x.globalAlpha=1;}
-const soilTex=canvasTex(512,512,(x,w,h)=>{const bands=['#6e4f33','#735538','#68492e','#775a3a','#63452c','#705334'];
-bands.forEach((b,i)=>{x.fillStyle=b;x.fillRect(0,i*h/6,w,h/6+2);});speckle(x,w,h,2600,['#2e1d12','#a67c4e','#c9a06a','#3d2817'],5);
-for(let i=0;i<70;i++){x.strokeStyle='rgba(40,26,15,.5)';x.lineWidth=1+rnd()*2;x.beginPath();let px=rnd()*w,py=rnd()*h;x.moveTo(px,py);
-x.lineTo(px+(rnd()-.5)*70,py+rnd()*40);x.stroke();}},3,2);
+const soilTex=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#6d4f34';x.fillRect(0,0,w,h);
+/* soft wavy strata: low-alpha irregular bands, never hard stripes */
+for(let i=0;i<9;i++){const by=i*h/9+(rnd()-.5)*22;x.fillStyle=i%2?'rgba(133,98,62,.20)':'rgba(84,58,36,.20)';
+x.beginPath();x.moveTo(0,by);for(let px=0;px<=w;px+=32)x.lineTo(px,by+Math.sin(px*.02+i*2.1)*9+(rnd()-.5)*7);
+x.lineTo(w,by+h/9+16);x.lineTo(0,by+h/9+16);x.closePath();x.fill();}
+for(let i=0;i<240;i++){const cx=rnd()*w,cy=rnd()*h,cr=5+rnd()*22; /* soft clods break banding */
+x.fillStyle=rnd()>.5?'rgba(146,110,70,.16)':'rgba(66,44,26,.16)';x.beginPath();x.ellipse(cx,cy,cr,cr*.55,rnd()*3,0,7);x.fill();}
+speckle(x,w,h,5200,['#2e1d12','#a67c4e','#c9a06a','#3d2817','#8a6844'],4);
+for(let i=0;i<90;i++){x.strokeStyle='rgba(40,26,15,.34)';x.lineWidth=1+rnd()*1.6;x.beginPath();let px=rnd()*w,py=rnd()*h;x.moveTo(px,py);
+x.lineTo(px+(rnd()-.5)*70,py+rnd()*40);x.stroke();}},2,1.4);
 const stoneTex=canvasTex(512,256,(x,w,h)=>{x.fillStyle='#4c4a44';x.fillRect(0,0,w,h);const rows=4,cols=4;
 for(let r=0;r<rows;r++)for(let c=-1;c<cols;c++){const bw=w/cols,bh=h/rows,bx=c*bw+(r%2)*bw/2,by=r*bh,v=rnd();
 x.fillStyle=`rgb(${118+v*38},${114+v*32},${102+v*26})`;x.beginPath();x.roundRect(bx+4,by+4,bw-8,bh-8,12);x.fill();}
@@ -164,7 +170,7 @@ s.scale.y=.55;s.castShadow=false;}clouds.push(g);}
    tunnel y~-3.05 from well to x=0.75 then slope up to room. */
 const world=new THREE.Group();scene.add(world);
 /* soil back wall behind everything */
-mesh(box(9.6,4.9,0.35),M.soilDark,world,0,-2.42,-0.95);
+mesh(box(9.6,6.4,0.35),M.soilDark,world,0,-3.05,-0.95);
 /* soil masses around cavities (front faces z=0.28) */
 function soilBlock(x,y,w,h){return mesh(box(w,h,1.15),M.soil,world,x,y,-0.3);}
 /* left of well */ soilBlock(-2.85,-2.3,2.5,4.6);
@@ -182,6 +188,7 @@ if(py>-3.45&&py<-2.7&&px>-0.6&&px<1.1)continue;
 const p=mesh(sph(.03+rnd()*.06,10,8),rnd()>.5?M.stoneDark:M.soilDark,world,px,py,0.29);p.scale.z=.45;}
 for(let i=0;i<26;i++){const rx=-3.8+rnd()*7.4;if(rx>-1.7&&rx<-0.1)continue;
 const root=mesh(cyl(.008,.016,.35+rnd()*.5,6),M.trunk,world,rx,-0.35-rnd()*.5,0.3);root.rotation.z=(rnd()-.5)*.7;}
+soilBlock(0,-5.1,9.6,1.3); /* deep earth fills low cameras, no sky void */
 /* grass surface strip */
 mesh(box(9.6,0.22,1.7),M.grass,world,0,-0.11,-0.15);
 for(let i=0;i<130;i++){const gx=-4.6+rnd()*9.2;if(Math.abs(gx+0.9)<0.85)continue;
@@ -291,8 +298,8 @@ const blastWater=mesh(box(.82,.45,.8),M.water,blastG,0.62,-4.18,-0.18);
 const room=new THREE.Group();scene.add(room);
 mesh(box(1.95,1.78,.1),M.cave,room,1.9,-1.1,-0.68);
 mesh(box(1.95,.1,.95),M.wood,room,1.9,-1.98,-0.18);           /* floor planks */
-mesh(box(1.95,.12,.95),M.woodDark,room,1.9,-0.2,-0.18);        /* ceiling beams slab */
-[-0.6,0,0.6].forEach(bx=>mesh(box(.12,.14,.95),M.woodDark,room,1.9+bx,-0.3,-0.18));
+mesh(box(1.95,.1,.95),M.woodDark,room,1.9,-0.13,-0.18);        /* ceiling slab, bottom -0.18 */
+[-0.6,0,0.6].forEach(bx=>mesh(box(.12,.1,.95),M.woodDark,room,1.9+bx,-0.22,-0.18));
 mesh(box(.1,1.78,.95),M.cave,room,2.9,-1.1,-0.18);             /* right wall */
 /* rug, bed, table, lamp, shelf, supplies */
 const rug=mesh(box(1.15,.025,.62),new THREE.MeshStandardMaterial({color:'#7a4a8c',roughness:1}),room,1.95,-1.92,0.02);
@@ -325,10 +332,13 @@ mesh(cyl(.075,.075,.03,12),M.woodDark,room,2.35+jx,-0.39,-0.5);});
 const ladder=new THREE.Group();ladder.position.set(1.18,-2.55,0.12);ladder.rotation.z=-0.32;room.add(ladder);
 [-0.16,0.16].forEach(lx=>mesh(cyl(.025,.025,1.5,8),M.wood,ladder,lx,0,0));
 for(let i=0;i<5;i++)mesh(cyl(.018,.018,.34,8),M.woodDark,ladder,0,-0.6+i*0.3,0).rotation.z=Math.PI/2;
+/* dug climb steps on slope (cue4+, support under man's feet) */
+const climbG=new THREE.Group();scene.add(climbG);
+[[0.92,-3.18],[1.18,-2.76],[1.44,-2.34]].forEach(([sx,sy])=>mesh(box(.36,.14,.55),M.soilDark,climbG,sx,sy,0.18));
 /* raised steps + upper platform (cue13+) */
-const stepsG=new THREE.Group();scene.add(stepsG);
-for(let i=0;i<3;i++)mesh(box(.42,.15,.8),M.soilDark,stepsG,1.3+i*0.36,-1.86+i*0.17,-0.18);
-mesh(box(1.0,.13,.9),M.wood,stepsG,2.42,-1.36,-0.18);
+const stepsG=new THREE.Group();stepsG.position.z=0.22;scene.add(stepsG);
+for(let i=0;i<3;i++)mesh(box(.42,.15,.55),M.soilDark,stepsG,1.3+i*0.36,-1.86+i*0.17,-0.18);
+mesh(box(1.0,.13,.6),M.wood,stepsG,2.42,-1.36,-0.18);
 const floodWater=mesh(box(1.9,.16,.9),M.water,room,1.9,-1.86,-0.15);floodWater.visible=false;
 /* ventilation channel: room ceiling -> bend -> upper well stone */
 const ventG=new THREE.Group();scene.add(ventG);
@@ -361,7 +371,7 @@ parts.legL=new THREE.Group();parts.legL.position.set(-0.1,0.86,0);g.add(parts.le
 parts.legR=new THREE.Group();parts.legR.position.set(0.1,0.86,0);g.add(parts.legR);
 [parts.legL,parts.legR].forEach(leg=>{
 const th=mesh(cap(.072,.5),pants,leg,0,-0.36,0);th.scale.set(1.05,1,1.08);
-const boot=mesh(sph(.088,16,12),M.boot,leg,0,-0.79,0.045);boot.scale.set(.95,.72,1.5);});
+const boot=mesh(sph(.088,16,12),M.boot,leg,0,-0.755,0.032);boot.scale.set(.95,.78,1.38);});
 const upper=new THREE.Group();upper.position.set(0,0.85,0);g.add(upper);parts.upper=upper;
 const torsoPts=[[0.001,0.8],[0.165,0.82],[0.185,0.96],[0.168,1.08],[0.195,1.24],[0.228,1.38],[0.19,1.44],[0.082,1.465],[0.001,1.47]]
 .map(p=>new THREE.Vector2(p[0],p[1]));
@@ -440,7 +450,7 @@ m.position.set(x,y,z);m.scale.set(s,s,s);m.material.opacity=op;m.material.color.
 function stream(t,count,rate,fn){for(let i=0;i<count;i++){const a=((t*rate+i/count)%1+1)%1;fn(a,i);}}
 /* rain */
 const RAIN=420,rainPos=new Float32Array(RAIN*6),rainSeed=[];
-for(let i=0;i<RAIN;i++)rainSeed.push({x:-4.8+rnd()*9.6,y:rnd()*5,z:-0.8+rnd()*1.6});
+for(let i=0;i<RAIN;i++)rainSeed.push({x:-4.8+rnd()*9.6,y:rnd()*5,z:-1.15+rnd()*0.85});
 const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
 const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:'#bcd9f2',transparent:true,opacity:.75}));
 rain.visible=false;scene.add(rain);
@@ -460,13 +470,13 @@ const t0=cueTimes[idx],t1=idx<20?cueTimes[idx+1]:TOTAL_DURATION;
 return{idx,u:clamp((t-t0)/(t1-t0),0,1)};}
 const capEl=document.getElementById('caption-text');
 const CAMS=[
-[[-1.85,.45],[-1.7,1.05,8.4]],[[-0.9,-2.95],[-0.65,-2.35,5.3]],[[0.25,-3.0],[0.3,-2.45,5.5]],
-[[1.35,-2.05],[1.3,-1.35,5.9]],[[1.95,-1.35],[1.9,-0.95,4.7]],[[1.95,-1.3],[1.9,-0.9,4.7]],
-[[1.05,-0.85],[1.05,-0.3,7.2]],[[1.15,-1.0],[1.15,-0.45,6.6]],[[0.0,-0.05],[0.0,0.75,9.4]],
-[[1.0,-0.4],[1.0,0.25,7.4]],[[0.15,-0.7],[0.2,0.15,8.8]],[[1.35,-1.75],[1.25,-1.1,6.3]],
-[[1.8,-1.5],[1.75,-0.9,5.7]],[[-0.45,-2.55],[-0.3,-1.95,6.4]],[[0.1,-3.0],[0.15,-2.4,5.7]],
-[[-0.25,-2.95],[-0.05,-2.35,5.1]],[[-0.55,0.8],[-0.35,1.35,6.7]],[[0.35,-2.95],[0.4,-2.3,6.7]],
-[[1.0,-2.95],[1.0,-2.35,7.3]],[[-0.05,-3.1],[0.0,-2.55,4.9]],[[0.7,-1.0],[0.7,-0.15,8.4]]];
+[[-2.0,.4],[-1.9,1.0,8.6]],[[-0.9,-2.95],[-0.65,-2.35,5.3]],[[0.2,-2.95],[0.25,-2.4,5.2]],
+[[1.25,-2.2],[1.25,-1.55,5.6]],[[1.95,-1.35],[1.9,-0.95,4.7]],[[1.95,-1.3],[1.9,-0.9,4.7]],
+[[0.95,-0.95],[0.95,-0.35,7.6]],[[1.1,-1.0],[1.1,-0.45,6.6]],[[0.15,-0.05],[0.15,0.7,9.0]],
+[[0.95,-0.5],[0.95,0.15,7.2]],[[0.35,-0.7],[0.4,0.15,9.0]],[[1.35,-1.75],[1.25,-1.1,6.3]],
+[[1.75,-1.45],[1.7,-0.9,5.4]],[[-0.35,-2.45],[-0.2,-1.9,6.2]],[[0.0,-2.9],[0.05,-2.35,5.8]],
+[[-0.1,-2.9],[0.05,-2.35,5.6]],[[-0.35,0.75],[-0.2,1.3,6.9]],[[0.75,-2.15],[0.75,-1.55,6.6]],
+[[0.7,-2.35],[0.7,-1.75,6.8]],[[0.15,-3.05],[0.2,-2.5,5.2]],[[1.15,-0.95],[1.15,-0.2,6.8]]];
 function place(h,x,y,z=0.05,ry=0.35,lean=0){h.g.position.set(x,y,z);h.g.rotation.set(0,ry,lean);h.g.visible=true;
 h.legL.rotation.set(0,0,0);h.legR.rotation.set(0,0,0);h.upper.rotation.set(0,0,0);h.head.rotation.set(0,0,0);}
 function runPose(h,t,amp=1){const s=Math.sin(t*9)*0.75*amp;h.legL.rotation.x=s;h.legR.rotation.x=-s;
@@ -503,7 +513,7 @@ if(cue===4){const k=seg(u,.1,.8);roomPlug.visible=k<1;roomPlug.scale.y=1-k;roomP
 digPlug.visible=false;}
 tunnelG.visible=cue>=3;room.visible=cue>=4;
 ventG.visible=cue>=7;ventStone.visible=cue===7||cue===8;ventStraight.visible=cue>=7&&cue<10;ventBent.visible=cue>=10;
-stepsG.visible=cue>=13;if(cue===13)stepsG.scale.y=0.25+seg(u,.05,.7)*0.75;else stepsG.scale.y=1;
+climbG.visible=cue>=4;stepsG.visible=cue>=13;if(cue===13)stepsG.scale.y=0.25+seg(u,.05,.7)*0.75;else stepsG.scale.y=1;
 blastG.visible=true;blastPlug.visible=cue<19;
 doorPivot.visible=cue>=15;camoStones.visible=cue>=20;
 if(cue===20)camoStones.children.forEach((s,i)=>s.visible=u>i/15);
@@ -552,20 +562,26 @@ const mx=lerp(-3.55,-1.72,run)+dive*0.82,my=dive<1?Math.sin(dive*Math.PI)*0.75-d
 place(man,mx,Math.max(my,-2.55),0.28,0.55,-dive*2.55);
 if(dive<0.05)runPose(man,t);else{pose(man,-2.9,0.25,-0.15,-2.9,-0.25,-0.15);
 man.legL.rotation.x=0.25;man.legR.rotation.x=-0.15;}
-place(soldierA,lerp(-4.1,-2.7,seg(u,.05,.8)),0,0.12,0.55);runPose(soldierA,t+0.4);
-place(soldierB,lerp(-4.7,-3.3,seg(u,.12,.9)),0,-0.18,0.55);runPose(soldierB,t+1.1);
+place(soldierA,lerp(-3.55,-2.4,seg(u,.05,.8)),0,0.12,0.55);runPose(soldierA,t+0.4);
+place(soldierB,lerp(-4.0,-2.95,seg(u,.12,.9)),0,-0.18,0.55);runPose(soldierB,t+1.1);
 if(u>0.78)stream(t,30,2.4,(a,i)=>{const ang=i*2.4;emit(WELL_X+Math.cos(ang)*a*0.5,-2.5+a*0.85,0.15+Math.sin(ang)*a*0.2,0.1+a*0.22,(1-a)*0.75,'#cfeeff');});
 }
 else if(cue===2){place(man,WELL_X,-4.08+Math.sin(t*1.6)*0.05,0.08,0.25);
 man.legL.rotation.x=-0.85;man.legR.rotation.x=-0.6;man.upper.rotation.x=0.22;
 pose(man,-0.5,0.75,-0.9,-0.5,-0.75,-0.9);man.mouth.scale.set(1.25,1.25,1);
 stream(t,30,1.3,(a,i)=>emit(WELL_X+Math.sin(i*2.9+a*7)*0.2,-3.9+a*1.25,0.3,0.045+a*0.06,(1-a)*0.8,'#dff4ff'));}
-else if(cue===3){const mx=lerp(-0.15,0.45,seg(u,.05,.9));place(man,mx,-4.02,0.12,1.15);
-digPose(man,t);man.upper.rotation.x=0.72+Math.sin(t*5.2)*0.12;shovel.position.set(mx+0.45,-3.35,0.3);shovel.rotation.z=-0.85+Math.sin(t*5.2)*0.4;
+else if(cue===3){const mx=lerp(-0.15,0.3,seg(u,.05,.9));place(man,mx,-4.12,0.14,1.15);
+digPose(man,t);man.legL.rotation.x=-0.7;man.legR.rotation.x=-1.3;man.upper.rotation.x=0.62+Math.sin(t*5.2)*0.1;
+pose(man,-1.05+Math.sin(t*5.2)*0.3,0.08,-0.3,-0.8+Math.sin(t*5.2)*0.3,-0.08,-0.5);
+shovel.position.set(mx+0.2,-3.02+Math.sin(t*5.2)*0.05,0.34);shovel.rotation.z=1.18+Math.sin(t*5.2)*0.14;
 stream(t,22,2.2,(a,i)=>emit(mx+0.66,-3.3+a*0.35-a*a*0.7,0.35,0.07+a*0.1,(1-a)*0.55,'#8a6844'));}
-else if(cue===4){const k=seg(u,.05,.9);place(man,lerp(0.8,1.5,k),lerp(-3.85,-1.93,k),0.12,1.0);
-digPose(man,t);man.upper.rotation.x=lerp(0.65,0.35,k);shovel.position.set(lerp(1.12,1.72,k),lerp(-3.2,-1.55,k),0.3);
-shovel.rotation.z=-0.4+Math.sin(t*5.2)*0.35;
+else if(cue===4){const k=seg(u,.05,.9);
+const mx=k<0.6?lerp(0.8,1.24,k/0.6):lerp(1.24,1.55,(k-0.6)/0.4);
+const my=k<0.6?lerp(-3.66,-2.86,k/0.6):lerp(-2.86,-1.93,(k-0.6)/0.4); /* feet on dug climb steps */
+place(man,mx,my,0.3,1.0);
+digPose(man,t);man.legL.rotation.x=-0.42;man.legR.rotation.x=0.38;man.upper.rotation.x=lerp(0.55,0.3,k)+Math.sin(t*5.2)*0.08;
+pose(man,-1.2+Math.sin(t*5.2)*0.26,0.08,-0.45,-0.95+Math.sin(t*5.2)*0.26,-0.08,-0.65);
+shovel.position.set(mx+0.4,my+1.06+Math.sin(t*5.2)*0.05,0.44);shovel.rotation.z=-2.78+Math.sin(t*5.2)*0.14; /* blade up into soil, shaft in both mittens */
 stream(t,20,2,(a,i)=>emit(1.25+Math.sin(i*4)*0.25,-1.7-a*0.8,0.35,0.06+a*0.09,(1-a)*0.5,'#8a6844'));}
 else if(cue===5){place(man,1.55,-1.93,0.14,0.4);idlePose(man,t);
 pose(man,-0.35,0.55,-1.9,-0.35,-0.55,-1.9);man.mouth.rotation.z=0;man.mouth.scale.set(.9,1.5,1);
@@ -574,59 +590,64 @@ stream(t,14,0.8,(a,i)=>emit(1.55+Math.sin(i*5+a*4)*0.3,-0.9+a*0.35,0.35,0.14+a*0
 else if(cue===6){place(man,1.35,-2.34,-0.3,0.45);man.legL.rotation.x=-1.35;man.legR.rotation.x=-1.2;
 man.upper.rotation.x=0.38+seg(u,.4,1)*0.22;pose(man,-0.25,0.3,-0.4,-0.25,-0.3,-0.4);
 man.head.rotation.x=0.35;man.mouth.rotation.z=0;}
-else if(cue===7){const pull=seg(u,.25,.75);place(man,2.3,-2.08,0.08,-0.9);man.legL.rotation.x=-1.5;man.legR.rotation.x=-1.35;
+else if(cue===7){const pull=seg(u,.25,.75);place(man,1.92,-2.3,0.08,-0.9);man.legL.rotation.x=-1.5;man.legR.rotation.x=-1.35;
 man.upper.rotation.x=-0.12;pose(man,-1.7+pull*0.9,0.25,-0.25,-1.7+pull*0.9,-0.25,-0.25);
-ventStone.position.set(lerp(-0.34,1.18,pull),lerp(-0.68,-1.76,pull*pull),lerp(-0.05,0.25,pull));
+ventStone.position.set(lerp(-0.34,1.22,pull),lerp(-0.68,-1.78,pull*pull)+Math.sin(pull*Math.PI)*0.22,0.42);
 ventStone.rotation.z=pull*0.7;
 stream(t,18,1.8,(a,i)=>emit(-0.4+Math.sin(i*4.3)*0.15,-0.75-a*0.65,0.3,0.06+a*0.1,(1-a)*0.45,'#c9b896'));}
-else if(cue===8){ventStone.position.set(1.18,-1.76,0.25);ventStone.rotation.z=0.18;place(man,1.7,-1.93,0.14,0.35);
+else if(cue===8){ventStone.position.set(1.22,-1.78,0.42);ventStone.rotation.z=0.18;place(man,1.7,-1.93,0.14,0.35);
 const open=seg(u,.2,.75);pose(man,-0.4-open*0.8,0.2+open*0.75,-0.3,-0.4-open*0.8,-0.2-open*0.75,-0.3);
 man.head.rotation.x=-0.22;man.upper.scale.set(1,1+Math.sin(t*1.9)*0.03,1);
 stream(t,34,1.15,(a,i)=>{const px=lerp(-0.42,1.45,a),py=lerp(-0.68,-1.05,a)+Math.sin(a*9+i)*0.09;
 emit(px,py,0.32,0.1+a*0.16,Math.sin(a*Math.PI)*0.5,'#bfeaff');});}
-else if(cue===9){ventStone.position.set(1.18,-1.76,0.25);ventStone.rotation.z=0.18;
+else if(cue===9){ventStone.position.set(1.22,-1.78,0.42);ventStone.rotation.z=0.18;
 place(man,1.45,-2.34,-0.3,0.5);man.legL.rotation.x=-1.3;man.legR.rotation.x=-1.15;
 pose(man,-0.85,0.2,-0.85,-0.85,-0.2,-0.85);
 beam.material.opacity=0.07*seg(u,.1,.5);beamGlow.material.opacity=0.06*seg(u,.1,.5);
-place(soldierA,lerp(2.15,1.3,seg(u,.25,1)),0,0.15,-0.6);runPose(soldierA,t,0.55);
-place(soldierB,lerp(2.75,1.95,seg(u,.35,1)),0,-0.15,-0.6);runPose(soldierB,t+0.8,0.55);}
-else if(cue===10){place(man,2.3,-2.08,0.08,-0.85);digPose(man,t);man.legL.rotation.x=-1.5;man.legR.rotation.x=-1.35;man.upper.rotation.x=0.25;
-shovel.position.set(1.8,-0.85,0.3);shovel.rotation.z=0.75+Math.sin(t*5.2)*0.35;
+place(soldierA,lerp(1.45,0.45,seg(u,.25,1)),0,0.18,-0.6);runPose(soldierA,t,0.55);
+place(soldierB,lerp(1.95,1.1,seg(u,.35,1)),0,-0.12,-0.6);runPose(soldierB,t+0.8,0.55);}
+else if(cue===10){place(man,1.95,-2.3,0.1,-0.85);digPose(man,t);man.legL.rotation.x=-1.5;man.legR.rotation.x=-1.35;man.upper.rotation.x=0.22;
+pose(man,-1.15+Math.sin(t*5.2)*0.25,0.1,-0.4,-0.9+Math.sin(t*5.2)*0.25,-0.1,-0.6);
+shovel.position.set(1.62,-1.12+Math.sin(t*5.2)*0.04,0.34);shovel.rotation.z=-2.62+Math.sin(t*5.2)*0.14; /* blade up-left into bent channel */
 beam.material.opacity=0.3*(1-seg(u,.35,.8));beamGlow.material.opacity=beam.material.opacity*0.8;
 stream(t,26,1.1,(a,i)=>{const px=lerp(-0.42,1.45,a),py=(a<0.5?lerp(-0.68,0.3,a*2):lerp(0.3,-1.0,(a-0.5)*2))+Math.sin(i+a*8)*0.06;
 emit(px,py,0.34,0.09+a*0.13,Math.sin(a*Math.PI)*0.42,'#bfeaff');});}
-else if(cue===11){place(man,2.0,-1.93,0.14,-0.5);idlePose(man,t);
-pose(man,-1.9,0.3,-0.5,-0.3,-0.3,-0.6);man.head.rotation.x=-0.3;man.mouth.rotation.z=0;
+else if(cue===11){place(man,1.82,-1.93,0.14,-0.5);idlePose(man,t);
+pose(man,-1.85,0.3,-0.95,-0.3,-0.3,-0.6);man.head.rotation.x=-0.3;man.mouth.rotation.z=0;
 stream(t,24,2.6,(a,i)=>emit(WELL_X+Math.sin(i*4.1)*0.34,wl+0.04+a*0.4,0.25,0.08+a*0.14,(1-a)*0.6,'#cfeeff'));}
 else if(cue===12){place(man,1.62,-2.28,-0.32,0.45);man.legL.rotation.x=-1.45;man.legR.rotation.x=-1.25;man.upper.rotation.x=0.15;
 pose(man,-1.25,0.65,-0.4,-1.25,-0.65,-0.4);man.mouth.rotation.z=0;man.mouth.scale.set(1,1.6,1);
 stream(t,22,2.2,(a,i)=>emit(1.3+Math.sin(i*3.3)*0.7,-1.6+a*0.28,0.38,0.08+a*0.13,(1-a)*0.55,'#a8dcf5'));}
-else if(cue===13){const k=seg(u,.35,.95);place(man,lerp(1.35,2.4,k),lerp(-1.93,-1.95,k),0.1,0.95);
-if(u<0.4){digPose(man,t);shovel.position.set(1.75,-1.45,0.32);shovel.rotation.z=-0.8+Math.sin(t*5.2)*0.4;}
-else{shovel.visible=false;man.legL.rotation.x=-1.2+Math.sin(t*6)*0.35;man.legR.rotation.x=-1.2-Math.sin(t*6)*0.35;man.upper.rotation.x=0.2;
-pose(man,-0.7,0.35,-0.6,-0.7,-0.35,-0.6);shovel.position.set(lerp(1.75,2.75,k),lerp(-1.45,-1.35,k),0.3);shovel.rotation.z=-0.25;}}
-else if(cue===14){const drop=seg(u,.05,.6);place(soldierA,WELL_X+0.08,lerp(-0.75,-2.45,drop),-0.02,0.85);
+else if(cue===13){const k=seg(u,.35,.95);
+if(u<0.4){place(man,1.32,-2.38,0.16,0.95);digPose(man,t);man.legL.rotation.x=-1.9;man.legR.rotation.x=-1.7;man.upper.rotation.x=0.5;
+pose(man,-1.1+Math.sin(t*5.2)*0.3,0.08,-0.35,-0.85+Math.sin(t*5.2)*0.3,-0.08,-0.55);
+shovel.position.set(1.68,-1.62+Math.sin(t*5.2)*0.04,0.36);shovel.rotation.z=0.72+Math.sin(t*5.2)*0.18;}
+else{place(man,lerp(1.32,2.32,k),lerp(-2.38,-2.12,k),0.16,0.7); /* seated on raised platform top -1.27 */
+man.legL.rotation.x=-0.95;man.legR.rotation.x=-0.8;man.upper.rotation.x=0.12;
+pose(man,-0.55,0.4,-0.7,-0.55,-0.4,-0.7);
+shovel.position.set(2.56,-1.52,0.3);shovel.rotation.z=0.3;}} /* leaning on platform edge, supported */
+else if(cue===14){const drop=seg(u,.05,.6);place(soldierA,WELL_X+0.08,lerp(-0.75,-2.45,drop),0.22,0.85);
 soldierA.legL.rotation.x=-0.55;soldierA.legR.rotation.x=0.3;
 const poke=Math.max(0,Math.sin((u-0.55)*22))*seg(u,.55,.7);
-pose(soldierA,-2.55,0.18,-0.25,-0.95-poke*0.35,-0.15,-0.25);
-spear.position.set(-0.38+poke*0.16,-2.55-poke*0.1,0.3);spear.rotation.z=1.12+poke*0.08;
+pose(soldierA,-2.55,0.18,-0.25,-0.3-poke*0.25,0.62,-0.25);
+spear.position.set(-0.58+poke*0.1,-2.42-poke*0.06,0.42);spear.rotation.z=0.62+poke*0.06;
 place(man,2.45,-2.12,-0.1,-0.95);man.legL.rotation.x=-1.4;man.legR.rotation.x=-1.25;pose(man,-0.45,0.3,-1.85,-0.45,-0.3,-1.85);
 stream(t,18,2,(a,i)=>emit(-0.35+Math.sin(i*4)*0.2,-2.62+a*0.35,0.3,0.06+a*0.1,(1-a)*0.55,'#cfeeff'));}
-else if(cue===15){place(soldierA,WELL_X+0.08,-2.45,-0.02,0.85);
-soldierA.legL.rotation.x=-0.55;soldierA.legR.rotation.x=0.3;pose(soldierA,-2.55,0.18,-0.25,-0.8,-0.15,-0.4);
-spear.position.set(-0.42,-2.5,0.3);spear.rotation.z=1.05;
+else if(cue===15){place(soldierA,WELL_X+0.08,-2.45,0.22,0.85);
+soldierA.legL.rotation.x=-0.55;soldierA.legR.rotation.x=0.3;pose(soldierA,-2.55,0.18,-0.25,-0.3,0.62,-0.25);
+spear.position.set(-0.56,-2.4,0.42);spear.rotation.z=0.6;
 doorPivot.rotation.y=lerp(-1.85,0,seg(u,.12,.78));
-place(man,0.62,-4.02,0.14,-1.25);man.legL.rotation.x=-1.2;man.legR.rotation.x=-0.9;pose(man,-1.35,0.15,-0.2,-1.35,-0.15,-0.2);man.upper.rotation.x=0.55;}
+place(man,0.55,-4.26,0.2,-1.25);man.legL.rotation.x=-0.95;man.legR.rotation.x=-0.75;pose(man,-1.35,0.15,-0.2,-1.35,-0.15,-0.2);man.upper.rotation.x=0.5;}
 else if(cue===16){doorPivot.rotation.y=0;
-place(soldierA,WELL_X+0.08,-2.45,-0.02,0.85);soldierA.legL.rotation.x=-0.55;soldierA.legR.rotation.x=0.3;
+place(soldierA,WELL_X+0.08,-2.45,0.22,0.85);soldierA.legL.rotation.x=-0.55;soldierA.legR.rotation.x=0.3;
 const hit=Math.pow(Math.max(0,Math.sin(u*Math.PI*6)),3);
-pose(soldierA,-2.55,0.18,-0.25,-0.95-hit*0.4,-0.15,-0.2);
-spear.position.set(-0.48+hit*0.3,-2.72,0.3);spear.rotation.z=1.28;
-spark.position.set(0.02,-3.12,0.34);spark.material.opacity=hit*0.95;spark.scale.setScalar(0.6+hit);
-place(man,0.68,-4.02,0.14,-1.35);man.legL.rotation.x=-1.2;man.legR.rotation.x=-0.9;man.upper.rotation.x=0.55;pose(man,-0.5,0.35,-2.1,-0.5,-0.35,-2.1);man.head.rotation.z=0.28;
+pose(soldierA,-2.55,0.18,-0.25,-0.3-hit*0.28,0.62,-0.22);
+spear.position.set(-0.62+hit*0.12,-2.38-hit*0.05,0.42);spear.rotation.z=0.58;
+spark.position.set(-0.02,-3.18,0.34);spark.material.opacity=hit*0.95;spark.scale.setScalar(0.6+hit);
+place(man,0.55,-4.26,0.2,-1.35);man.legL.rotation.x=-0.95;man.legR.rotation.x=-0.75;man.upper.rotation.x=0.5;pose(man,-0.5,0.35,-2.1,-0.5,-0.35,-2.1);man.head.rotation.z=0.28;
 stream(t,20,2.4,(a,i)=>emit(-0.1+Math.sin(i*4.7)*0.22,-3.25+a*0.6,0.32,0.045+a*0.06,(1-a)*0.75,'#dff4ff'));}
 else if(cue===17){doorPivot.rotation.y=0;
-place(soldierA,0.12,0,0.18,-0.75);place(soldierB,0.85,0,-0.2,-0.75);idlePose(soldierB,t);
+place(soldierA,0.05,0,0.18,-0.75);place(soldierB,0.72,0,-0.2,-0.75);idlePose(soldierB,t);
 const wind=seg(u,.15,.45),thr=seg(u,.45,.85);
 pose(soldierA,-0.3,0.3,-0.5,-1.2-wind*1.5+thr*2.1,-0.35,-0.35-wind*0.8);
 soldierA.upper.rotation.x=wind*0.15-thr*0.2;
@@ -645,24 +666,25 @@ rings.forEach((r,i)=>{const a=clamp((u-0.08-i*0.09)/0.55,0,1);
 r.position.set(lerp(WELL_X,1.05,a),-3.08+Math.sin(a*3)*0.05,0.45);
 r.scale.setScalar(0.18+a*0.52);r.material.opacity=a>0&&a<1?(1-a)*0.95:0;});
 stream(t,60,0.9,(a,i)=>{const ang=i*2.399;emit(WELL_X+Math.cos(ang)*a*0.75,-3.0+Math.sin(ang)*a*0.55+a*0.5,0.3,0.09+a*0.24,(1-a)*0.8,'#dff4ff');});
-const fall=seg(u,.3,.55);place(man,lerp(1.75,1.55,fall),lerp(-1.93,-2.32,fall),0.0,0.5,fall*0.32);man.legL.rotation.x=-fall*1.1;man.legR.rotation.x=-fall*0.9;
-pose(man,-2.2,0.7,-0.3,-2.2,-0.7,-0.3);man.mouth.rotation.z=0;man.mouth.scale.set(1,1.7,1);}
+const fall=seg(u,.3,.55);place(man,lerp(1.72,1.58,fall),lerp(-1.93,-2.34,fall),0.02,0.5,fall*0.16);
+man.legL.rotation.x=-fall*1.3;man.legR.rotation.x=-fall*1.12;
+pose(man,-2.1,1.05,-0.45,-2.1,-1.05,-0.45);man.mouth.rotation.z=0;man.mouth.scale.set(1,1.7,1);}
 else if(cue===19){doorPivot.rotation.y=0;
 rings.forEach((r,i)=>{const a=clamp((u-i*0.13)/0.6,0,1);
 r.position.set(lerp(0.15,0.62,a),lerp(-3.08,-3.95,a),0.45);
 r.scale.setScalar(0.16+a*0.4);r.material.opacity=a>0&&a<1?(1-a)*0.95:0;});
 stream(t,44,1.1,(a,i)=>emit(0.62+Math.sin(i*4.1)*a*0.34,-4.25+a*0.75,0.3,0.07+a*0.17,(1-a)*0.7,'#dff4ff'));
-place(man,1.95,-1.93,0.14,0.4);idlePose(man,t);
-pose(man,-0.6,0.4,-1.7,-2.45,-0.45,-0.25); /* relieved, one arm up */}
+place(man,1.62,-1.93,0.16,0.4);idlePose(man,t);
+pose(man,-0.6,0.4,-1.7,-2.3,-0.5,-0.85); /* relieved, one arm up, hand below ceiling */}
 else if(cue===20){doorPivot.rotation.y=0;
-place(man,0.68,-4.02,0.16,-1.3);man.legL.rotation.x=-1.2;man.legR.rotation.x=-0.9;man.upper.rotation.x=0.55;
+place(man,0.55,-4.26,0.22,-1.3);man.legL.rotation.x=-0.95;man.legR.rotation.x=-0.75;man.upper.rotation.x=0.5;
 const dab=Math.sin(t*4.6);pose(man,-0.7,0.3,-1.5,-1.25+dab*0.28,-0.12,-0.35);
-glueG.position.set(0.85,-3.45,0.42);
+glueG.position.set(0.88,-3.44,0.44);
 stream(t,10,1.6,(a,i)=>emit(-0.15+Math.sin(i*5)*0.2,-3.5+a*0.3,0.34,0.05+a*0.07,(1-a)*0.4,'#cfeeff'));}
 else if(cue===21){doorPivot.rotation.y=0;
-place(man,1.8,-1.93,0.18,0.3);const joy=Math.abs(Math.sin(t*3.2))*0.18;
-man.g.position.y+=joy;pose(man,-2.4,0.42,-0.3,-2.4,-0.42,-0.3);
-man.legL.rotation.x=0.18;man.legR.rotation.x=-0.18;
+place(man,1.62,-2.34,0.2,0.18);const joy=Math.abs(Math.sin(t*3.2))*0.07;
+man.g.position.y+=joy;pose(man,-2.3,0.98,-0.55,-2.3,-0.98,-0.55); /* seated on bed, arms V, hands below ceiling */
+man.legL.rotation.x=-1.35;man.legR.rotation.x=-1.18;
 stream(t,20,0.9,(a,i)=>emit(1.95+Math.sin(i*4.8+a*5)*0.55,-0.75+a*0.3,0.4,0.08+a*0.13,Math.sin(a*Math.PI)*0.4,'#ffe2a0'));}
 if(cue!==5&&cue!==8)man.upper.scale.set(1,1,1);
 /* camera */

@@ -36,3 +36,25 @@ atas frame; cue21 ruang kecil di frame lebar. Belum QC studio sandbox/menu
 3.1 (VO Damar belum masuk; verifikasi nol amber setelah VO masuk).
 VO + render manual Damar. Tanpa dispatch GitHub Actions, tanpa upload,
 tanpa generate VO.
+
+Fix tuntas kelemahan grafis 2026-12-21 (QC full-size 21 frame, iterasi 3x,
+contact-sheet-16-fix1.png; caption/lirik/timing/preset tidak berubah):
+(1) tekstur tanah strata dilunakkan: band wavy alpha rendah + clod lembut +
+speckle rapat, tidak lagi bergaris keras; bumi diperpanjang ke bawah
+sehingga tidak ada void langit di kamera rendah. (2) cue4 pria menaiki
+tangga gali (climb steps) di slope, kaki stepping di atas anak tangga,
+kedua mitten menggenggam shaft sekop, blade ke atas masuk tanah.
+(3) cue7 pria duduk di bed di dalam frame, batu vent melintas plane depan
+terbaca sampai lantai ruang. (4) cue9 kedua tentara masuk frame penuh,
+jauh dari hay, beam cahaya sumur terbaca. (5) cue18 pria jatuh duduk di
+bed di dalam frame penuh, lengan V, ring blast terbaca, bumi mengisi
+frame bawah. (6) cue21 kamera lebih dekat, ruang mengisi frame, pria
+duduk di bed lengan V wajah terlihat, tangan di bawah plafon.
+Fix sekelas sekalian: cue3 sekop digenggam + kaki menapak, cue10/13
+framing+grip+platform, cue11/17/19 subjek di dalam frame, cue14-16 spear
+dipegang arah tip ke pintu batu, cue15/16/20 pria duduk di ledge tunnel,
+boot menempel kaki, hujan tidak masuk ruang, plafon clearance kepala.
+QC: node --check lolos; headless Chromium 21 frame midpoint 540x960;
+META caps21 elevenLabsText/ttsText kosong, durasi 138.6, sfx63.
+Kelemahan grafis tersisa: nol menurut QC full-size. Belum QC studio
+sandbox/menu 3.1 (VO Damar belum masuk). VO + render manual Damar.
