@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>You Built an Electric Motor Piece by Piece</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#101820;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+#app-shell{position:relative;width:100%;height:100%;overflow:hidden;background:#2b3a4a}
+canvas{width:100%;height:100%;display:block}
+#physics-hud{display:none;position:absolute;top:12%;right:6%;z-index:22;background:rgba(18,25,38,.72);border-radius:11px;padding:7px 11px;color:#f1f5f9;font-size:10.5px}
+#flash-overlay{position:absolute;inset:0;background:#fff6e6;opacity:0;pointer-events:none;z-index:18}
+#caption-bar{position:absolute;left:5%;right:5%;bottom:6%;z-index:26;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.lower-third-title{margin-bottom:5px;padding:2px 10px;border-radius:999px;background:rgba(22,16,12,.68);color:#fde68a;font-size:9.5px;font-weight:700;border:1px solid rgba(253,230,138,.28);text-align:center}
+#caption-text{width:100%;background:linear-gradient(180deg,rgba(22,18,14,.70),rgba(15,12,10,.82));color:#f8fafc;font-size:12.8px;line-height:1.4;font-weight:600;padding:8px 14px;border-radius:13px;border:1px solid rgba(255,238,204,.18);text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+#watermark-pill{margin-top:5px;padding:2px 9px;border-radius:999px;background:rgba(15,12,10,.60);color:rgba(241,245,249,.88);font-size:9px;font-weight:600;border:1px solid rgba(255,255,255,.14)}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.169.0/examples/jsm/"}}</script>
+</head><body>
+<div id="app-shell"><canvas id="gl-canvas"></canvas><div id="flash-overlay"></div>
+<div id="physics-hud"></div>
+<div id="caption-bar"><div class="lower-third-title">You Built an Electric Motor Piece by Piece</div>
+<div id="caption-text"></div><div id="watermark-pill">@wildwarningnew</div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const TOTAL_DURATION=211.2;
+const CUE_TEXTS=["Bring one magnet near axle magnet; it pivots toward it. [magnet humming] [axle creaking] [metal clicking]", "Congratulations, that pivoting magnet already is a tiny electric motor. [motor whirring] [magnet clicking] [soft chime]", "But after one half turn, magnets lock completely and stop. [magnet clacking] [motor stalling] [silence falling]", "You need many magnets around it, switchable on and off. [switches clicking] [magnet humming] [relays ticking]", "Wrap copper wire, send current through: instant electromagnet appears suddenly. [wire winding] [current buzzing] [sparks crackling]", "Cut current, magnetism vanishes instantly; that wound copper is coil. [switch clicking] [current fading] [wire humming]", "Place coils all around, energize only the one just ahead. [coils humming] [switches clicking] [current pulsing]", "Rotor magnet chases it like a donkey chasing hanging carrot. [motor whirring] [magnet humming] [hooves trotting]", "Turning part is the rotor; stationary part is the stator. [rotor spinning] [bearings whirring] [metal humming]", "No human hand switches coils thousands of times every second. [switches racing] [relays chattering] [current buzzing]", "Ultra fast electronic switches route battery power to coils: inverter. [inverter humming] [switches clicking] [current pulsing]", "Inverter is blind, so axle sensor reports magnet position constantly. [sensor beeping] [rotor spinning] [signals ticking]", "Three coil groups relay: one, two, three, then repeat forever. [coils pulsing] [rotor spinning] [rhythm ticking]", "That relay pattern makes a real three phase electric motor. [motor whirring] [coils humming] [soft chime]", "Twelve volt car battery cannot push a two tonne car. [battery straining] [motor groaning] [metal creaking]", "Huge floor battery: four hundred, sometimes eight hundred volts total. [battery humming] [cells clicking] [current surging]", "Still too weak: add powerful permanent magnets all around rotor. [magnets snapping] [rotor humming] [metal clicking]", "An iron core inside each coil multiplies its magnetic strength. [iron clanking] [coil humming] [current surging]", "But solid iron spawns wasteful swirling currents and dangerous heat. [iron sizzling] [heat hissing] [current buzzing]", "Slice iron into hundreds of thin insulated sheets stacked together. [sheets slicing] [metal stacking] [plates clicking]", "Stator becomes layered millefeuille where wasteful currents barely circulate now. [plates humming] [rotor spinning] [air flowing]", "Small computer reads pedal and sensor, then commands inverter precisely. [computer beeping] [pedal clicking] [signals ticking]", "Pedal only makes a request; computer doses exact current needed. [pedal pressing] [computer humming] [current flowing]", "Heat builds everywhere, so coolant channels carry it safely away. [coolant flowing] [heat hissing] [pump humming]", "Pump sends coolant to front radiator where fan cools it. [pump whirring] [fan spinning] [coolant gurgling]", "Rotor spins far too fast; gears divide speed by nine. [gears meshing] [rotor whirring] [wheel rolling]", "One gear is enough: no gearbox and no starter needed. [gear clicking] [motor starting] [wheel rolling]", "Reverse simply energizes coils in opposite order, no extra gear. [switches clicking] [motor reversing] [wheel rolling]", "Slowing down, wheels drive motor, recharging battery through regenerative braking. [brakes humming] [current flowing] [battery charging]", "Highway one thirty: motor spins one fifty revolutions every second. [motor screaming] [wind rushing] [wheel rolling]", "Petrol wastes heat; three quarters of electricity moves your car. [engine rumbling] [motor humming] [road rolling]", "Congratulations, you built an electric motor piece by piece yourself. [motor whirring] [soft chime] [fan spinning]"];
+const EMOTIONS=["curious", "excited", "serious", "curious", "excited", "serious", "curious", "playful", "serious", "dramatic", "curious", "serious", "playful", "excited", "serious", "dramatic", "curious", "excited", "dramatic", "curious", "playful", "serious", "calm", "serious", "curious", "excited", "playful", "curious", "calm", "dramatic", "serious", "excited"];
+const CONTENT_DATA={meta:{totalDuration:TOTAL_DURATION,title:"You Built an Electric Motor Piece by Piece",watermark:'@wildwarningnew'},
+scenes:[{time:0,label:'One magnet motor'},{time:26.4,label:'Coils and rotor'},{time:66,label:'Inverter sensor three phase'},{time:99,label:'Battery magnets iron'},{time:145.2,label:'Computer cooling gears'},{time:184.8,label:'Reverse regen efficiency'}],
+captions:CUE_TEXTS.map((text,i)=>({time:+(i*6.6).toFixed(1),end:i===CUE_TEXTS.length-1?TOTAL_DURATION:'',state:EMOTIONS[i],elevenLabsText:'',ttsText:'',text})),
+sfxCues:[],fullVoiceoverScript:''};
+CONTENT_DATA.captions.forEach(c=>{(c.text.match(/\[[^\]]+\]/g)||[]).forEach(sfx=>CONTENT_DATA.sfxCues.push({time:c.time,sfx}));});
+CONTENT_DATA.fullVoiceoverScript=CONTENT_DATA.captions.map(c=>c.text).join(' ');
+const PROJECT_META={...CONTENT_DATA.meta,cueCount:CUE_TEXTS.length,scale:'bench demonstrator 1:1 parts: motor dia 0.36m, wheel dia 0.66m, coil spool dia 0.14m'};
+const shell=document.getElementById('app-shell'),canvas=document.getElementById('gl-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#33465c');scene.fog=new THREE.Fog('#33465c',9,22);
+const camera=new THREE.PerspectiveCamera(42,9/16,0.05,60);camera.position.set(0,0.8,4);
+const controls=new OrbitControls(camera,canvas);controls.enabled=false;controls.enableDamping=true;
+let seed=98765;const rnd=()=>((seed=(seed*16807)%2147483647)-1)/2147483646;
+const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
+const eio=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const seg=(u,a,b)=>eio(clamp((u-a)/(b-a),0,1));
+function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function speckle(x,w,h,n,cols,s=3){for(let i=0;i<n;i++){x.fillStyle=cols[Math.floor(rnd()*cols.length)];x.globalAlpha=.12+rnd()*.25;
+x.fillRect(rnd()*w,rnd()*h,1+rnd()*s,1+rnd()*s);}x.globalAlpha=1;}
+const matTex=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#2456a6';x.fillRect(0,0,w,h);
+x.strokeStyle='rgba(160,205,255,.35)';x.lineWidth=1;for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}
+x.strokeStyle='rgba(210,235,255,.6)';for(let i=0;i<=w;i+=160){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}
+speckle(x,w,h,900,['#1a4486','#2f66bb','#173a72'],3);},3,2);
+const woodTex=canvasTex(512,256,(x,w,h)=>{x.fillStyle='#9a6b3d';x.fillRect(0,0,w,h);
+for(let i=0;i<130;i++){x.strokeStyle=rnd()>.5?'rgba(210,160,100,.35)':'rgba(90,55,25,.35)';x.lineWidth=1+rnd()*2.4;
+x.beginPath();const y=rnd()*h;x.moveTo(0,y);x.bezierCurveTo(w*.3,y+(rnd()-.5)*14,w*.7,y+(rnd()-.5)*14,w,y);x.stroke();}
+for(let i=0;i<7;i++){x.strokeStyle='rgba(70,42,18,.7)';x.beginPath();x.ellipse(rnd()*w,rnd()*h,10+rnd()*16,5+rnd()*7,0,0,7);x.stroke();}
+x.fillStyle='rgba(60,36,16,.8)';x.fillRect(0,h/2-2,w,4);},2,1);
+const pegTex=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#c8a06a';x.fillRect(0,0,w,h);
+speckle(x,w,h,1200,['#b28a52','#dec08a','#a37c46'],3);
+x.fillStyle='#5d4426';for(let r=16;r<h;r+=32)for(let c=16;c<w;c+=32){x.beginPath();x.arc(c,r,4,0,7);x.fill();}},4,3);
+const metalTex=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#9aa6b2';x.fillRect(0,0,w,h);
+for(let i=0;i<400;i++){x.fillStyle=rnd()>.5?'rgba(230,238,245,.28)':'rgba(90,102,116,.28)';x.fillRect(0,rnd()*h,w,1);}
+speckle(x,w,h,500,['#7c8896','#c4ced8'],3);},2,2);
+const lamTex=canvasTex(256,256,(x,w,h)=>{for(let i=0;i<h;i+=5){x.fillStyle=i%10?'#aeb9c4':'#78848f';x.fillRect(0,i,w,5);}
+speckle(x,w,h,400,['#8b97a3','#d2dae2'],2);},1,3);
+const pcbTex=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#14603c';x.fillRect(0,0,w,h);
+x.strokeStyle='rgba(120,230,170,.75)';x.lineWidth=2;
+for(let i=0;i<46;i++){x.beginPath();let px=rnd()*w,py=rnd()*h;x.moveTo(px,py);
+px+=(rnd()-.5)*120;x.lineTo(px,py);py+=(rnd()-.5)*120;x.lineTo(px,py);x.stroke();
+x.fillStyle='#e8c85a';x.beginPath();x.arc(px,py,3.4,0,7);x.fill();}
+speckle(x,w,h,300,['#0d4a2e','#1c7a4c'],3);});
+const screenTex=canvasTex(512,320,(x,w,h)=>{x.fillStyle='#0d1b2c';x.fillRect(0,0,w,h);
+x.strokeStyle='rgba(90,160,220,.35)';for(let i=0;i<w;i+=42){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();}
+for(let i=0;i<h;i+=42){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}
+[['#ffb84d',0],['#4dd8ff',2.1],['#ff7a9e',4.2]].forEach(([col,ph])=>{x.strokeStyle=col;x.lineWidth=5;x.beginPath();
+for(let px=0;px<w;px+=6){const py=h/2+Math.sin(px*.028+ph)*86;px===0?x.moveTo(px,py):x.lineTo(px,py);}x.stroke();});});
+const tyreTex=canvasTex(256,128,(x,w,h)=>{x.fillStyle='#22262b';x.fillRect(0,0,w,h);
+x.fillStyle='#343a42';for(let i=0;i<w;i+=26){x.save();x.translate(i,h/2);x.rotate(.5);x.fillRect(-6,-h/2,12,h);x.restore();}
+speckle(x,w,h,500,['#15181c','#454d57'],3);},6,1);
+const labelTex=canvasTex(256,160,(x,w,h)=>{x.fillStyle='#1c222b';x.fillRect(0,0,w,h);
+x.fillStyle='#f2c230';x.fillRect(14,14,w-28,34);x.fillStyle='#14181f';x.font='bold 25px Arial';x.fillText('400 V',86,40);
+x.fillStyle='#dbe6f2';for(let i=0;i<4;i++)x.fillRect(18,66+i*22,w-36-(i%2)*46,9);});
+const M={
+mat:new THREE.MeshStandardMaterial({map:matTex,bumpMap:matTex,bumpScale:.15,roughness:.85}),
+wood:new THREE.MeshStandardMaterial({map:woodTex,bumpMap:woodTex,bumpScale:.3,roughness:.82}),
+woodDark:new THREE.MeshStandardMaterial({map:woodTex,color:'#8a6a4e',roughness:.87}),
+peg:new THREE.MeshStandardMaterial({map:pegTex,bumpMap:pegTex,bumpScale:.3,roughness:.92}),
+wall:new THREE.MeshStandardMaterial({color:'#7d8b99',roughness:.95}),
+metal:new THREE.MeshStandardMaterial({map:metalTex,bumpMap:metalTex,bumpScale:.2,roughness:.38,metalness:.78}),
+steel:new THREE.MeshStandardMaterial({color:'#c8d2da',roughness:.24,metalness:.92}),
+iron:new THREE.MeshStandardMaterial({color:'#3c434a',roughness:.48,metalness:.72}),
+lam:new THREE.MeshStandardMaterial({map:lamTex,bumpMap:lamTex,bumpScale:.35,roughness:.45,metalness:.65}),
+copper:new THREE.MeshStandardMaterial({color:'#c46a32',roughness:.3,metalness:.9,emissive:'#000000'}),
+copperHot:new THREE.MeshStandardMaterial({color:'#e07f3a',roughness:.3,metalness:.9,emissive:'#ff6a00',emissiveIntensity:.0}),
+red:new THREE.MeshStandardMaterial({color:'#c9332b',roughness:.45,metalness:.25}),
+white:new THREE.MeshStandardMaterial({color:'#eef1f4',roughness:.5}),
+blue:new THREE.MeshStandardMaterial({color:'#2456a6',roughness:.5,metalness:.2}),
+black:new THREE.MeshStandardMaterial({color:'#1d232b',roughness:.62,metalness:.3}),
+rubber:new THREE.MeshStandardMaterial({map:tyreTex,bumpMap:tyreTex,bumpScale:.5,roughness:.96}),
+pcb:new THREE.MeshStandardMaterial({map:pcbTex,bumpMap:pcbTex,bumpScale:.2,roughness:.65}),
+screen:new THREE.MeshBasicMaterial({map:screenTex}),
+brass:new THREE.MeshStandardMaterial({color:'#c9973f',roughness:.3,metalness:.88}),
+orange:new THREE.MeshStandardMaterial({color:'#e86a17',roughness:.55}),
+yellow:new THREE.MeshStandardMaterial({color:'#f2c230',roughness:.55}),
+green:new THREE.MeshStandardMaterial({color:'#2e9e5b',roughness:.55}),
+cell:new THREE.MeshStandardMaterial({color:'#3a6ea8',roughness:.35,metalness:.55}),
+cellTop:new THREE.MeshStandardMaterial({color:'#d8dee6',roughness:.3,metalness:.85}),
+coolant:new THREE.MeshPhysicalMaterial({color:'#27b8d8',transparent:true,opacity:.72,roughness:.12,emissive:'#0a4a5e',emissiveIntensity:.5}),
+};
+function mesh(geo,mat,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
+m.castShadow=true;m.receiveShadow=true;if(parent)parent.add(m);return m;}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const sph=(r,a=18,b=14)=>new THREE.SphereGeometry(r,a,b);
+const cyl=(rt,rb,h,s=20)=>new THREE.CylinderGeometry(rt,rb,h,s);
+scene.add(new THREE.HemisphereLight('#d6e8ff','#4a3a28',1.0));
+const key=new THREE.DirectionalLight('#fff0d8',2.7);key.position.set(3.5,5,5);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-4;key.shadow.camera.right=4;
+key.shadow.camera.top=4;key.shadow.camera.bottom=-3;key.shadow.bias=-0.0006;scene.add(key);
+const fill=new THREE.DirectionalLight('#bcd8ff',.75);fill.position.set(-4,2.4,5);scene.add(fill);
+const glowLight=new THREE.PointLight('#ffb84d',0,4,1.6);glowLight.position.set(0,0.75,0.8);scene.add(glowLight);
+/* ===== workshop: pegboard wall, shelf, monitor, tools, bench ===== */
+const room=new THREE.Group();scene.add(room);
+mesh(box(9,5.4,.18),M.wall,room,0,1.55,-2.15).castShadow=false;
+mesh(box(5.6,2.7,.09),M.peg,room,-0.4,1.18,-2.02).castShadow=false;
+mesh(box(3.4,.09,.42),M.wood,room,1.15,2.18,-1.88);
+for(let i=0;i<6;i++){const jar=mesh(cyl(.09,.09,.26,14),[M.red,M.blue,M.yellow,M.green,M.orange,M.metal][i],room,-0.15+i*0.42,2.36,-1.88);
+mesh(cyl(.095,.095,.045,14),M.iron,room,-0.15+i*0.42,2.51,-1.88);}
+const monitor=new THREE.Group();monitor.position.set(-2.15,1.5,-1.8);monitor.rotation.y=.32;room.add(monitor);
+mesh(box(1.35,.86,.07),M.black,monitor,0,0,0);
+mesh(box(1.22,.73,.02),M.screen,monitor,0,0,0.045).castShadow=false;
+mesh(box(.12,.55,.09),M.iron,monitor,0,-0.68,-0.05);mesh(box(.62,.05,.4),M.iron,monitor,0,-0.96,0);
+/* hanging tools on pegboard: wrench, screwdrivers, pliers (shaped, hooked) */
+function hookTool(x,y){mesh(cyl(.012,.012,.14,8),M.steel,room,x,y,-1.94).rotation.x=Math.PI/2;}
+[[-2.35,1.42],[-1.95,1.38],[1.55,1.46],[1.95,1.4],[2.35,1.48]].forEach(([x,y])=>hookTool(x,y));
+const wrench=new THREE.Group();wrench.position.set(-2.35,1.1,-1.92);room.add(wrench);
+mesh(box(.07,.52,.035),M.steel,wrench,0,0,0);
+mesh(new THREE.TorusGeometry(.085,.032,9,18,Math.PI*1.55),M.steel,wrench,0,0.32,0).rotation.z=2.2;
+[-1.95,1.55,1.95].forEach((x,i)=>{mesh(cyl(.035,.042,.2,12),[M.red,M.blue,M.yellow][i],room,x,1.2,-1.92);
+mesh(cyl(.013,.013,.34,9),M.steel,room,x,0.94,-1.92);});
+const pliers=new THREE.Group();pliers.position.set(2.35,1.14,-1.92);room.add(pliers);
+[-1,1].forEach(sd=>{const hnd=mesh(cyl(.026,.032,.34,10),M.orange,pliers,sd*0.07,-0.12,0);hnd.rotation.z=sd*0.28;
+const jaw=mesh(box(.045,.24,.035),M.steel,pliers,sd*0.035,0.2,0);jaw.rotation.z=sd*-0.16;});
+mesh(cyl(.04,.04,.06,12),M.iron,pliers,0,0.05,0).rotation.x=Math.PI/2;
+const posterTex=canvasTex(256,340,(x,w,h)=>{x.fillStyle='#e8eef4';x.fillRect(0,0,w,h);
+x.strokeStyle='#2456a6';x.lineWidth=6;x.strokeRect(10,10,w-20,h-20);
+x.beginPath();x.arc(128,140,86,0,7);x.stroke();
+for(let i=0;i<9;i++){const a=i/9*6.28;x.fillStyle=i%3?'#c46a32':'#ffb84d';
+x.beginPath();x.ellipse(128+Math.cos(a)*62,140+Math.sin(a)*62,17,24,a,0,7);x.fill();}
+x.fillStyle='#33465c';x.beginPath();x.arc(128,140,34,0,7);x.fill();
+x.fillStyle='#c9332b';x.fillRect(112,96,32,30);x.fillStyle='#eef1f4';x.fillRect(112,154,32,30);
+x.fillStyle='#22303e';for(let i=0;i<4;i++)x.fillRect(34,252+i*20,w-68-(i%2)*50,9);});
+mesh(box(.78,1.04,.04),M.woodDark,room,2.35,1.62,-1.96);
+mesh(box(.68,.94,.05),new THREE.MeshStandardMaterial({map:posterTex,roughness:.85}),room,2.35,1.62,-1.95);
+const clockG=new THREE.Group();clockG.position.set(-2.45,1.78,-1.95);room.add(clockG);
+mesh(cyl(.3,.3,.06,32),M.black,clockG,0,0,0).rotation.x=Math.PI/2;
+mesh(new THREE.CircleGeometry(.26,32),M.white,clockG,0,0,0.04);
+mesh(box(.03,.19,.02),M.black,clockG,0.05,0.06,0.055).rotation.z=-0.7;
+mesh(box(.025,.24,.02),M.red,clockG,-0.07,0.05,0.055).rotation.z=0.9;
+mesh(cyl(.015,.015,1.1,8),M.iron,room,0.4,2.6,-1.2);
+mesh(new THREE.ConeGeometry(.3,.26,24,1,true),new THREE.MeshStandardMaterial({color:'#2e4a5e',roughness:.5,metalness:.6,side:THREE.DoubleSide}),room,0.4,2.0,-1.2);
+mesh(sph(.07,14,10),new THREE.MeshBasicMaterial({color:'#ffe2a0'}),room,0.4,1.9,-1.2);
+/* bench */
+const bench=new THREE.Group();scene.add(bench);
+mesh(box(6.4,.16,2.5),M.wood,bench,0,-0.58,-0.35);
+mesh(box(5.2,.045,1.9),M.mat,bench,0,-0.475,-0.28);
+[[-2.9,-1.3],[2.9,-1.3],[-2.9,0.6],[2.9,0.6]].forEach(([x,z])=>mesh(box(.16,1.5,.16),M.iron,bench,x,-1.4,z));
+mesh(box(6.0,.12,.12),M.iron,bench,0,-1.95,-1.3);mesh(box(6.0,.12,.12),M.iron,bench,0,-1.95,0.6);
+/* scattered bench props: bolts, screwdriver, caliper, rag */
+for(let i=0;i<16;i++){const b=mesh(cyl(.028,.028,.035,6),M.steel,bench,-2.3+rnd()*4.6,-0.44,0.42+rnd()*.35);b.rotation.y=rnd()*3;}
+const sd2=new THREE.Group();sd2.position.set(1.95,-0.43,0.55);sd2.rotation.y=-.6;bench.add(sd2);
+mesh(cyl(.04,.048,.24,12),M.red,sd2,0,0,0).rotation.z=Math.PI/2;
+mesh(cyl(.014,.014,.4,9),M.steel,sd2,0.32,0,0).rotation.z=Math.PI/2;
+room.traverse(o=>{if(o.isMesh)o.castShadow=false;});
+/* ===== demo 1: bar magnet + pivoting axle magnet ===== */
+const demo=new THREE.Group();demo.position.set(-0.15,-0.45,0.05);scene.add(demo);
+mesh(box(1.15,.07,.62),M.iron,demo,0,0.035,0);
+[-0.48,0.48].forEach(x=>mesh(box(.09,.42,.09),M.iron,demo,x,0.27,0));
+const demoAxle=mesh(cyl(.035,.035,1.05,14),M.steel,demo,0,0.46,0);demoAxle.rotation.z=Math.PI/2;
+const demoRotor=new THREE.Group();demoRotor.position.set(0,0.46,0);demo.add(demoRotor);
+mesh(cyl(.11,.11,.22,20),M.brass,demoRotor,0,0,0).rotation.z=Math.PI/2;
+const pivTop=mesh(box(.19,.36,.19),M.red,demoRotor,0,0.27,0);
+const pivBot=mesh(box(.19,.36,.19),M.white,demoRotor,0,-0.27,0);
+const barMagnet=new THREE.Group();scene.add(barMagnet);
+mesh(box(.17,.42,.17),M.white,barMagnet,0,0.21,0);
+mesh(box(.17,.42,.17),M.red,barMagnet,0,-0.21,0);
+mesh(box(.19,.05,.19),M.iron,barMagnet,0,0.44,0);
+/* ===== coil spool demo ===== */
+const spool=new THREE.Group();spool.position.set(0.1,-0.45,0.08);scene.add(spool);
+mesh(cyl(.3,.3,.06,28),M.black,spool,0,0.5,0);mesh(cyl(.3,.3,.06,28),M.black,spool,0,0.03,0);
+const spoolCoil=new THREE.Group();spool.add(spoolCoil);
+for(let i=0;i<9;i++)mesh(new THREE.TorusGeometry(.21,.032,10,36),M.copper,spoolCoil,0,0.1+i*0.042,0).rotation.x=Math.PI/2;
+const spoolCore=mesh(cyl(.09,.09,.62,18),M.lam,spool,0,0.27,0);
+/* ===== main motor: stator coils, rotor magnets, housing, sensor ===== */
+const motor=new THREE.Group();motor.position.set(-0.25,0.32,-0.15);scene.add(motor);
+mesh(box(1.05,.09,.72),M.iron,motor,0,-0.78,0);
+[-0.36,0.36].forEach(x=>{mesh(box(.11,.62,.11),M.iron,motor,x,-0.46,0);
+mesh(box(.2,.07,.34),M.iron,motor,x,-0.72,0);});
+const housing=mesh(new THREE.CylinderGeometry(.47,.47,.52,36,1,true,Math.PI*0.62,Math.PI*1.15),
+new THREE.MeshStandardMaterial({map:metalTex,color:'#7e8b99',roughness:.42,metalness:.75,side:THREE.DoubleSide}),motor,0,0,-0.08);
+housing.rotation.x=Math.PI/2;
+for(let i=0;i<14;i++){const a=Math.PI*0.68+i*(Math.PI*1.02/13);
+const fin=mesh(box(.035,.09,.5),M.iron,motor,Math.cos(a)*0.5,Math.sin(a)*0.5,-0.08);fin.rotation.z=a;}
+const stator=new THREE.Group();motor.add(stator);
+const statorRing=mesh(new THREE.TorusGeometry(.385,.075,14,44),M.lam,stator,0,0,-0.05);
+const coils=[];
+for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const cg=new THREE.Group();
+cg.position.set(Math.cos(a)*0.335,Math.sin(a)*0.335,-0.02);cg.rotation.z=a-Math.PI/2;stator.add(cg);
+mesh(box(.13,.19,.26),M.lam,cg,0,0,-0.06); /* iron tooth/core */
+const windings=[];
+for(let wI=0;wI<5;wI++){const t=mesh(new THREE.TorusGeometry(.085,.021,9,24),
+new THREE.MeshStandardMaterial({color:'#c46a32',roughness:.3,metalness:.9,emissive:'#ff6a00',emissiveIntensity:0}),cg,0,0,0.02+wI*0.045);
+t.scale.set(.82,1.18,1);windings.push(t);}
+coils.push({group:cg,windings,phase:i%3,angle:a});}
+const rotor=new THREE.Group();motor.add(rotor);
+const rotorDisc=mesh(cyl(.195,.195,.3,32),M.lam,rotor,0,0,-0.02);rotorDisc.rotation.x=Math.PI/2;
+const rotorMagnets=[];
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
+const mg=mesh(box(.13,.1,.36),i%2?M.white:M.red,rotor,Math.cos(a)*0.185,Math.sin(a)*0.185,0.0);
+mg.rotation.z=a;rotorMagnets.push(mg);}
+const axle=mesh(cyl(.045,.045,1.05,16),M.steel,rotor,0,0,0.12);axle.rotation.x=Math.PI/2;
+mesh(cyl(.085,.085,.12,18),M.brass,rotor,0,0,0.42).rotation.x=Math.PI/2;
+/* position sensor at axle end + reader */
+const sensorDisc=new THREE.Group();sensorDisc.position.set(0,0,0.56);rotor.add(sensorDisc);
+mesh(cyl(.13,.13,.035,28),M.black,sensorDisc,0,0,0).rotation.x=Math.PI/2;
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
+mesh(box(.035,.05,.045),i%2?M.yellow:M.steel,sensorDisc,Math.cos(a)*0.105,Math.sin(a)*0.105,0);}
+const sensorReader=new THREE.Group();sensorReader.position.set(0.24,0.16,0.5);sensorReader.scale.setScalar(0.8);motor.add(sensorReader);
+mesh(box(.11,.13,.09),M.pcb,sensorReader,0,0,0);
+mesh(sph(.022,10,8),new THREE.MeshBasicMaterial({color:'#4dff88'}),sensorReader,-0.03,0.02,0.055);
+mesh(box(.05,.3,.05),M.iron,sensorReader,0.05,-0.2,-0.02);
+/* carrot gag (cue 8): stick + carrot ahead of rotor magnet, on a stand */
+const carrotG=new THREE.Group();scene.add(carrotG);
+mesh(box(.5,.06,.3),M.iron,carrotG,0.62,-0.42,0.25);
+const stick=mesh(cyl(.014,.014,1.3,8),M.woodDark,carrotG,0.38,0.18,0.38);stick.rotation.z=0.42;
+const carrot=new THREE.Group();carrot.position.set(0.02,0.72,0.42);carrot.rotation.z=-2.25;carrot.scale.setScalar(0.8);carrotG.add(carrot);
+mesh(new THREE.ConeGeometry(.07,.34,14),M.orange,carrot,0,0,0);
+for(let i=0;i<5;i++){const leaf=mesh(new THREE.ConeGeometry(.025,.17,7),M.green,carrot,(rnd()-.5)*.07,0.24,(rnd()-.5)*.07);
+leaf.rotation.z=(rnd()-.5)*.7;}
+/* ===== inverter + controller + pedal ===== */
+const inverter=new THREE.Group();inverter.position.set(1.28,-0.12,-0.35);inverter.rotation.y=-0.28;scene.add(inverter);
+mesh(box(.78,.62,.42),M.metal,inverter,0,0,0);
+for(let i=0;i<7;i++)mesh(box(.7,.035,.44),M.iron,inverter,0,-0.24+i*0.08,0);
+const invLid=mesh(box(.7,.5,.04),M.pcb,inverter,0,0.02,0.23);
+for(let i=0;i<5;i++){mesh(cyl(.055,.055,.16,14),M.black,inverter,-0.26+i*0.13,0.12,0.3).rotation.x=Math.PI/2;
+mesh(cyl(.04,.04,.02,14),M.cellTop,inverter,-0.26+i*0.13,0.12,0.39).rotation.x=Math.PI/2;}
+for(let i=0;i<4;i++)mesh(box(.11,.07,.05),M.black,inverter,-0.24+i*0.16,-0.14,0.28);
+[-0.24,0,0.24].forEach((x,i)=>mesh(cyl(.04,.04,.1,12),[M.yellow,M.blue,M.red][i],inverter,x,-0.36,0.1));
+const controller=new THREE.Group();controller.position.set(1.35,0.62,-0.5);controller.rotation.y=-0.3;scene.add(controller);
+mesh(box(.55,.36,.07),M.pcb,controller,0,0,0);
+mesh(box(.2,.2,.05),M.black,controller,-0.08,0.02,0.06);
+for(let i=0;i<8;i++){mesh(box(.02,.05,.03),M.brass,controller,-0.2+i*0.035,0.15,0.06);
+mesh(box(.02,.05,.03),M.brass,controller,-0.2+i*0.035,-0.11,0.06);}
+for(let i=0;i<4;i++)mesh(cyl(.035,.035,.09,12),M.blue,controller,0.17,-0.12+i*0.09,0.07).rotation.x=Math.PI/2;
+mesh(box(.06,.5,.06),M.iron,controller,0,-0.42,-0.03);
+const pedal=new THREE.Group();pedal.position.set(0.95,-0.45,0.62);scene.add(pedal);
+mesh(box(.34,.07,.5),M.iron,pedal,0,0.035,0);
+const pedalArm=new THREE.Group();pedalArm.position.set(0,0.07,-0.18);pedal.add(pedalArm);
+const pedalPad=mesh(box(.22,.38,.05),M.black,pedalArm,0,0.2,0);pedalPad.rotation.x=-0.35;
+for(let i=0;i<4;i++)mesh(box(.2,.035,.02),M.iron,pedalArm,0,0.1+i*0.11,0.045-i*0.038);
+/* cables: battery->inverter->motor phases, sensor->controller */
+function cable(pts,r,mat,parent){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+const t=mesh(new THREE.TubeGeometry(curve,36,r,9,false),mat,parent||scene);t.castShadow=false;return t;}
+const phaseCables=[
+cable([[1.05,-0.42,-0.2],[0.55,-0.38,-0.05],[0.08,0.28,-0.02]],.032,M.yellow),
+cable([[1.28,-0.45,-0.22],[0.7,-0.44,-0.1],[0.1,0.12,0.0]],.032,M.blue),
+cable([[1.5,-0.42,-0.25],[0.85,-0.4,-0.15],[0.12,-0.02,-0.02]],.032,M.red)];
+const orangeCable=cable([[1.15,-0.3,-0.55],[0.4,-0.44,-0.6],[-0.7,-0.4,-0.45]],.045,M.orange);
+const sensorCable=cable([[0.05,0.52,0.3],[0.65,0.92,-0.25],[1.2,0.72,-0.42]],.011,M.green);
+/* ===== batteries: 12V block + floor pack of cells ===== */
+const batt12=new THREE.Group();batt12.position.set(-1.55,-0.45,0.15);scene.add(batt12);
+mesh(box(.62,.46,.42),M.black,batt12,0,0.23,0);
+mesh(box(.56,.3,.02),M.blue,batt12,0,0.22,0.22);
+mesh(box(.5,.07,.36),M.iron,batt12,0,0.5,0);
+[[-0.18,M.red],[0.18,M.iron]].forEach(([x,mat])=>{mesh(cyl(.045,.045,.09,12),M.steel,batt12,x,0.57,0);
+mesh(cyl(.06,.06,.05,12),mat,batt12,x,0.55,0);});
+const pack=new THREE.Group();pack.position.set(-0.2,-0.5,0.55);scene.add(pack);
+mesh(box(2.3,.16,0.78),M.iron,pack,0,0.02,0);
+mesh(box(2.3,.3,.06),M.metal,pack,0,0.2,-0.39);mesh(box(2.3,.16,.06),M.metal,pack,0,0.12,0.39);
+const packCells=[];
+for(let rI=0;rI<3;rI++)for(let cI=0;cI<12;cI++){
+const cell=mesh(cyl(.062,.062,.3,14),M.cell,pack,-1.02+cI*0.185,0.25,-0.22+rI*0.22);
+mesh(cyl(.045,.045,.025,12),M.cellTop,pack,-1.02+cI*0.185,0.41,-0.22+rI*0.22);packCells.push(cell);}
+for(let rI=0;rI<3;rI++)mesh(box(2.15,.025,.09),M.copper,pack,0,0.435,-0.22+rI*0.22);
+const packLabel=mesh(box(.62,.38,.02),new THREE.MeshStandardMaterial({map:labelTex,roughness:.6}),pack,0.55,0.22,0.43);
+/* ===== cooling: radiator, fan, pump, hoses ===== */
+const cooling=new THREE.Group();cooling.position.set(1.45,0.18,-0.75);cooling.rotation.y=-0.35;scene.add(cooling);
+mesh(box(1.0,1.05,.12),M.metal,cooling,0,0,0);
+for(let i=0;i<16;i++)mesh(box(.92,.028,.05),M.iron,cooling,0,-0.46+i*0.062,0.07);
+for(let i=0;i<9;i++)mesh(box(.028,.96,.05),M.iron,cooling,-0.42+i*0.105,0,0.075);
+const fan=new THREE.Group();fan.position.set(0,0,0.22);cooling.add(fan);
+mesh(new THREE.TorusGeometry(.42,.035,10,40),M.black,fan,0,0,0);
+const fanBlades=new THREE.Group();fan.add(fanBlades);
+for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
+const bl=mesh(box(.13,.34,.025),M.black,fanBlades,Math.cos(a)*0.24,Math.sin(a)*0.24,0);
+bl.rotation.z=a-Math.PI/2;bl.rotation.y=0.55;}
+mesh(cyl(.11,.11,.12,18),M.iron,fan,0,0,0).rotation.x=Math.PI/2;
+const pump=new THREE.Group();pump.position.set(0.55,-0.38,0.35);scene.add(pump);
+mesh(cyl(.17,.17,.2,22),M.metal,pump,0,0,0).rotation.x=Math.PI/2;
+mesh(cyl(.07,.07,.16,14),M.iron,pump,0.14,0.1,0).rotation.z=0.7;
+mesh(box(.3,.08,.3),M.iron,pump,0,-0.14,0);
+const coolantHoses=[
+cable([[0.25,0.55,-0.4],[0.85,0.72,-0.6],[1.25,0.55,-0.7]],.042,M.coolant),
+cable([[0.3,-0.05,-0.42],[0.6,-0.32,-0.15],[0.55,-0.36,0.28]],.042,M.coolant),
+cable([[0.68,-0.3,0.3],[1.05,-0.38,-0.35],[1.3,-0.15,-0.68]],.042,M.coolant)];
+/* ===== gears + wheel + gauge ===== */
+const drive=new THREE.Group();drive.position.set(0.95,0.05,0.15);scene.add(drive);
+function gear(r,teeth,mat){const g=new THREE.Group();
+mesh(cyl(r,r,.11,36),mat,g,0,0,0).rotation.x=Math.PI/2;
+for(let i=0;i<teeth;i++){const a=i/teeth*Math.PI*2;
+const tooth=mesh(box(r*.22,r*.2,.11),mat,g,Math.cos(a)*(r+r*.08),Math.sin(a)*(r+r*.08),0);tooth.rotation.z=a;}
+mesh(cyl(r*.22,r*.22,.16,18),M.iron,g,0,0,0).rotation.x=Math.PI/2;
+for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
+mesh(cyl(r*.13,r*.13,.13,14),M.black,g,Math.cos(a)*r*.58,Math.sin(a)*r*.58,0).rotation.x=Math.PI/2;}
+return g;}
+const gearSmall=gear(.17,12,M.steel);gearSmall.position.set(-0.42,0.28,0);drive.add(gearSmall);
+const gearBig=gear(.38,24,M.brass);gearBig.position.set(0.13,-0.08,0);drive.add(gearBig);
+const driveShaft=cable([[0.35,0.32,0.02],[0.5,0.33,0.1]],.04,M.steel);
+const wheel=new THREE.Group();wheel.position.set(1.55,-0.12,0.55);scene.add(wheel);
+const tyre=mesh(new THREE.TorusGeometry(.27,.105,18,44),M.rubber,wheel,0,0,0);
+mesh(cyl(.2,.2,.09,28),M.metal,wheel,0,0,0).rotation.x=Math.PI/2;
+const wheelSpin=new THREE.Group();wheel.add(wheelSpin);
+for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
+const spoke=mesh(box(.07,.34,.1),M.metal,wheelSpin,Math.cos(a)*0.13,Math.sin(a)*0.13,0.01);spoke.rotation.z=a-Math.PI/2;}
+mesh(cyl(.07,.07,.14,16),M.iron,wheel,0,0,0.02).rotation.x=Math.PI/2;
+const gauge=new THREE.Group();gauge.position.set(-1.18,0.82,-0.6);gauge.rotation.y=.3;scene.add(gauge);
+mesh(cyl(.34,.34,.09,36),M.black,gauge,0,0,0).rotation.x=Math.PI/2;
+const dialTex=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#eef2f6';x.beginPath();x.arc(128,128,124,0,7);x.fill();
+x.strokeStyle='#22303e';x.lineWidth=5;
+for(let i=0;i<=12;i++){const a=Math.PI*0.75+i*(Math.PI*1.5/12);
+x.beginPath();x.moveTo(128+Math.cos(a)*96,128+Math.sin(a)*96);x.lineTo(128+Math.cos(a)*114,128+Math.sin(a)*114);x.stroke();}
+x.fillStyle='#c9332b';x.beginPath();x.arc(128,128,124,Math.PI*1.85,Math.PI*2.25);x.lineTo(128,128);x.fill();
+x.fillStyle='#22303e';x.font='bold 30px Arial';x.fillText('km/h',92,196);});
+mesh(new THREE.CircleGeometry(.31,36),new THREE.MeshBasicMaterial({map:dialTex}),gauge,0,0,0.055);
+const needle=new THREE.Group();needle.position.set(0,0,0.07);gauge.add(needle);
+mesh(box(.025,.26,.015),M.red,needle,0,0.1,0);
+mesh(cyl(.035,.035,.04,14),M.iron,gauge,0,0,0.07).rotation.x=Math.PI/2;
+mesh(box(.08,.62,.08),M.iron,gauge,0,-0.6,-0.05);
+/* heat shimmer / steam sprites + current dots */
+const puffTex=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,6,64,64,62);
+g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.4,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');
+x.fillStyle=g;x.fillRect(0,0,128,128);});
+const puffs=[];let pIdx=0;
+for(let i=0;i<90;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+new THREE.MeshBasicMaterial({map:puffTex,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+m.visible=false;scene.add(m);puffs.push(m);}
+function emit(x,y,z,s,op,color){if(pIdx>=puffs.length)return;const m=puffs[pIdx++];m.visible=true;
+m.position.set(x,y,z);m.scale.set(s,s,s);m.material.opacity=op;m.material.color.set(color);m.quaternion.copy(camera.quaternion);}
+function stream(t,count,rate,fn){for(let i=0;i<count;i++){const a=((t*rate+i/count)%1+1)%1;fn(a,i);}}
+const dots=[];
+for(let i=0;i<36;i++){const d=mesh(sph(.026,10,8),new THREE.MeshBasicMaterial({color:'#ffd24d'}),scene,0,0,0);
+d.castShadow=false;dots.push(d);}
+/* ===== director ===== */
+const cueTimes=CONTENT_DATA.captions.map(c=>c.time);
+function getCue(t){let idx=0;for(let i=0;i<cueTimes.length;i++)if(t>=cueTimes[i])idx=i;
+const t0=cueTimes[idx],t1=idx<cueTimes.length-1?cueTimes[idx+1]:TOTAL_DURATION;
+return{idx,u:clamp((t-t0)/(t1-t0),0,1)};}
+const capEl=document.getElementById('caption-text');
+/* camera: [lookX,lookY, camX,camY,camZ] per cue */
+const CAMS=[
+[[-0.15,0.15],[-0.1,0.55,3.4]],[[-0.15,0.15],[-0.1,0.55,3.2]],[[-0.15,0.15],[0.15,0.6,3.1]],
+[[-0.25,0.3],[-0.2,0.7,3.5]],[[0.1,0.05],[0.15,0.5,3.0]],[[0.1,0.05],[0.4,0.55,3.0]],
+[[-0.25,0.32],[-0.2,0.72,3.3]],[[-0.1,0.32],[0.05,0.72,3.5]],[[-0.25,0.32],[-0.55,0.75,3.0]],
+[[0.65,0.2],[0.7,0.65,3.7]],[[0.75,0.1],[0.8,0.55,3.5]],[[0.35,0.45],[0.4,0.85,3.6]],
+[[-0.1,0.3],[0.0,0.72,3.8]],[[-0.25,0.32],[-0.2,0.72,3.2]],[[-1.2,0.05],[-1.1,0.5,3.4]],
+[[-0.2,-0.05],[-0.15,0.5,4.1]],[[-0.25,0.32],[-0.2,0.72,3.1]],[[-0.25,0.32],[0.05,0.72,3.0]],
+[[-0.7,0.1],[-0.65,0.55,3.6]],[[-0.25,0.32],[-0.2,0.72,3.2]],[[-0.25,0.32],[-0.5,0.75,3.1]],
+[[0.95,0.3],[1.0,0.75,3.8]],[[0.95,0.15],[1.0,0.6,3.7]],[[0.85,0.2],[0.9,0.65,3.9]],
+[[1.1,0.25],[1.15,0.68,3.7]],[[0.95,0.05],[1.0,0.5,3.7]],[[1.05,0.0],[1.1,0.45,3.8]],
+[[-0.1,0.25],[0.0,0.68,4.0]],[[0.7,0.05],[0.75,0.5,4.0]],[[-0.6,0.4],[-0.5,0.85,4.1]],
+[[0.3,0.2],[0.35,0.65,4.2]],[[-0.1,0.25],[0.0,0.68,4.0]]];
+const SPEEDS=[0,2.2,0,0.6,0,0,2.6,3.2,3.6,4.5,4.8,4.8,5.2,5.6,1.2,3.5,5.8,6.2,4.0,3.0,6.4,5.0,6.8,6.0,6.4,7.5,7.5,-5.5,5.0,16,8.0,6.0];
+let simTime=0,isPlaying=true,playbackSpeed=1,isExportLocked=false,manualXRay=null;
+const flashEl=document.getElementById('flash-overlay');
+function rotorAngle(t){const{idx,u}=getCue(t);let a=0;
+for(let i=0;i<idx;i++)a+=SPEEDS[i]*6.6;a+=SPEEDS[idx]*u*6.6;return a;}
+function updateDirector(t){
+const{idx,u}=getCue(t),cue=idx+1;
+capEl.textContent=CONTENT_DATA.captions[idx].text.replace(/\s*\[[^\]]+\]/g,'').trim();
+puffs.forEach(p=>p.visible=false);pIdx=0;dots.forEach(d=>d.visible=false);
+const ang=rotorAngle(t);
+rotor.rotation.z=-ang;demoRotor.rotation.x=cue===1?seg(u,.15,.8)*2.4:cue===2?2.4+u*6.28:cue===3?2.4+6.28+seg(u,0,.5)*3.14:0;
+barMagnet.visible=cue<=3;
+barMagnet.scale.setScalar(0.82);barMagnet.position.set(-0.15,lerp(1.08,0.74,cue===1?seg(u,.1,.75):1),0.05);
+barMagnet.rotation.z=cue===3?seg(u,.2,.7)*0.5:0;
+demo.visible=cue<=3;
+spool.visible=[5,6,18,19].includes(cue);
+spool.position.x=cue>=18?-1.35:0.1;
+spoolCore.visible=true;
+spoolCoil.children.forEach((w,i)=>{w.visible=cue!==5||u>i/11;
+w.material.emissive=new THREE.Color(cue===5&&u>0.6?'#7a3400':'#000000');});
+motor.visible=![1,2,3,5,6].includes(cue)||cue===4;
+if(cue===4)motor.visible=true;
+stator.visible=cue>=4;rotor.visible=cue>=4;
+rotorMagnets.forEach(m=>m.visible=cue>=8);
+sensorDisc.visible=cue>=12;sensorReader.visible=cue>=12;
+carrotG.visible=cue===8;
+inverter.visible=(cue>=10&&cue<=24)||cue===29||cue===32;controller.visible=(cue>=22&&cue<=24)||cue===32;pedal.visible=cue>=22&&cue<=24;
+phaseCables.forEach(c=>c.visible=inverter.visible);
+batt12.visible=cue===15||cue===10;
+pack.visible=[16,17,23,29,31,32].includes(cue);
+cooling.visible=cue===24||cue===25;pump.visible=cue===24||cue===25;coolantHoses.forEach(h=>h.visible=cue===24||cue===25);orangeCable.visible=inverter.visible&&pack.visible;sensorCable.visible=controller.visible;driveShaft.visible=cue>=26;
+drive.visible=cue>=26;wheel.visible=cue>=26;gauge.visible=cue>=30;
+housing.visible=cue>=14;
+/* coil phase glow */
+const activePhase=Math.floor(t*2.4)%3;
+const coilsOn=[4,7,8,9,10,11,12,13,14,16,17,18,21,22,23,24,25,26,27,28,29,30,31,32].includes(cue);
+coils.forEach(c=>{const on=coilsOn&&c.phase===activePhase;
+c.windings.forEach(w=>w.material.emissiveIntensity=on?0.95:0.04);});
+glowLight.intensity=coilsOn?1.1:0;
+glowLight.position.set(-0.25+Math.cos(activePhase*2.1)*0.35,0.32+Math.sin(activePhase*2.1)*0.35,0.7);
+/* fan, gears, wheel, needle, pedal */
+fanBlades.rotation.z=-t*(cue>=24?9:0);
+gearSmall.rotation.z=-ang*2.2;gearBig.rotation.z=ang*0.95;
+wheelSpin.rotation.z=-ang*(cue===26?0.24:0.95);tyre.rotation.z=-ang*0.24;
+needle.rotation.z=lerp(2.35,-2.35,cue===30?seg(u,.1,.8):cue===31?0.72:0.25);
+pedalArm.rotation.x=cue===22||cue===23?-seg(u,.15,.7)*0.42:-0.12;
+/* current dots along phase cables */
+if(inverter.visible&&cue!==15){let di=0;
+phaseCables.forEach((cableMesh,ci)=>{const curve=cableMesh.geometry.parameters.path;
+for(let i=0;i<7;i++){const a=((t*0.55+i/7+ci*0.33)%1+1)%1;const pt=curve.getPoint(cue===29?1-a:a);
+const d=dots[di++];d.visible=true;d.position.copy(pt);
+d.material.color.set(cue===29?'#4dff88':'#ffd24d');}});}
+/* heat steam */
+if(cue===19||cue===24)stream(t,26,0.9,(a,i)=>emit((cue===19?-1.35:0.1)+Math.sin(i*4.3+a*6)*0.3,0.25+a*0.85,0.35,0.14+a*0.3,(1-a)*0.4,'#ffb08a'));
+if(cue===5&&u>0.6)stream(t,18,2.4,(a,i)=>emit(0.1+Math.sin(i*5.1)*0.3,0.35+a*0.4,0.35,0.05+a*0.09,(1-a)*0.7,'#ffd24d'));
+if(cue===32)stream(t,24,1.0,(a,i)=>emit(-0.25+Math.sin(i*4.8+a*5)*0.65,0.75+a*0.35,0.45,0.08+a*0.13,Math.sin(a*Math.PI)*0.4,'#ffe2a0'));
+/* camera */
+const[[lx,ly],[cx,cy,cz]]=CAMS[idx];const push=lerp(0.92,0.85,u);
+if(controls.enabled){controls.update();}
+else{camera.position.set(lx+(cx-lx)*push,ly+(cy-ly)*push,cz*push);
+camera.up.set(0,1,0);camera.lookAt(lx,ly,0);}
+puffs.forEach(p=>{if(p.visible)p.quaternion.copy(camera.quaternion);});
+}
+function handleResize(){if(isExportLocked)return;const r=shell.getBoundingClientRect();
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);
+camera.aspect=Math.max(1,r.width)/Math.max(1,r.height);camera.updateProjectionMatrix();}
+addEventListener('resize',handleResize);handleResize();
+const STUDIO_SANDBOX={
+getMetadata:()=>({...CONTENT_DATA.meta,scenes:CONTENT_DATA.scenes,captions:CONTENT_DATA.captions,
+sfxCues:CONTENT_DATA.sfxCues,fullVoiceoverScript:CONTENT_DATA.fullVoiceoverScript}),
+getContent:()=>structuredClone(CONTENT_DATA),
+setContent(patch={}){if(patch.meta)Object.assign(CONTENT_DATA.meta,patch.meta);
+if(Array.isArray(patch.scenes))CONTENT_DATA.scenes=patch.scenes;
+if(Array.isArray(patch.captions)){CONTENT_DATA.captions=patch.captions;
+CONTENT_DATA.fullVoiceoverScript=patch.captions.map(c=>c.text).join(' ');}
+if(Array.isArray(patch.sfxCues))CONTENT_DATA.sfxCues=patch.sfxCues;
+updateDirector(simTime);renderer.render(scene,camera);},
+getState:()=>({time:simTime,duration:TOTAL_DURATION,isPlaying,playbackSpeed,orbitMode:controls.enabled}),
+play:()=>{isPlaying=true;},pause:()=>{isPlaying=false;},
+seek:s=>{simTime=clamp(s,0,TOTAL_DURATION);updateDirector(simTime);renderer.render(scene,camera);},
+stepFrame:s=>{isPlaying=false;simTime=clamp(s,0,TOTAL_DURATION);updateDirector(simTime);renderer.render(scene,camera);},
+setSpeed:s=>{playbackSpeed=s;},setOrbit:v=>{controls.enabled=Boolean(v);},
+setXRay:v=>{manualXRay=v===null?null:clamp(Number(v),0,1);},
+setAudio:()=>{},
+setOverlays(o={}){const cb=document.getElementById('caption-bar');
+if(typeof o.captions==='boolean')cb.style.display=o.captions?'':'none';
+if(typeof o.watermarkText==='string')document.getElementById('watermark-pill').textContent=o.watermarkText;},
+setExportResolution(w=1080,h=1920){isExportLocked=true;renderer.setPixelRatio(1);
+renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},
+restorePreviewResolution(){isExportLocked=false;handleResize();},
+three:{THREE,scene,camera,renderer,controls,canvas}};
+window.STUDIO_SANDBOX=STUDIO_SANDBOX;window.CONTENT_DATA=CONTENT_DATA;window.PROJECT_META=PROJECT_META;
+if(typeof __studio!=='undefined'&&typeof __studio.registerSandbox==='function')__studio.registerSandbox(STUDIO_SANDBOX);
+updateDirector(0);renderer.render(scene,camera);
+let lastNow=performance.now(),lastT=-1;
+function animate(now=performance.now()){requestAnimationFrame(animate);
+const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));lastNow=now;
+const sp=typeof __studio!=='undefined'&&typeof __studio.isPlaying==='function'?__studio.isPlaying():isPlaying;
+if(typeof __studio!=='undefined'&&typeof __studio.getTime==='function')simTime=__studio.getTime();
+else if(isPlaying)simTime=(simTime+dt*playbackSpeed)%TOTAL_DURATION;
+if(sp||controls.enabled||simTime!==lastT){lastT=simTime;updateDirector(simTime);renderer.render(scene,camera);}}
+requestAnimationFrame(animate);
+</script></body></html>

@@ -1,0 +1,11 @@
+{
+ "title": "You Built an Electric Motor Piece by Piece",
+ "durationSec": 211.2,
+ "cueCount": 32,
+ "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "source": "Facebook https://www.facebook.com/share/v/1E9gBd5fmA/ Linkipit electric motor FR 150.5s, ATM flow 100% own English wording not verbatim",
+ "vo": "manual oleh Damar, 32 cue x 10 kata, caption + tag SFX bracket pendek 32/32, elevenLabsText/ttsText kosong 32/32; menu 3.1 nol amber setelah VO masuk",
+ "lyricSafeLimit": "window 6.6s = kata/1.6 + 0.3s bulat ke atas 0.2s, durasi 211.2s",
+ "sceneSource": "three.js rich bench workshop hand-built (importmap unpkg three 0.169.0, CONTENT_DATA/STUDIO_SANDBOX/PROJECT_META), no-SD rule: blueprint mat, pegboard tools, copper coils, laminated stator, inverter PCB, cell pack, radiator fan, gears, wheel, gauge",
+ "scale": "bench demonstrator: motor dia 0.36m, wheel dia 0.66m, coil spool dia 0.14m, battery pack 2.3m floor pack model"
+}
