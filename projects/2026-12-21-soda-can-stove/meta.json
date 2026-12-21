@@ -1,0 +1,11 @@
+{
+ "title": "A Soda Can Stove Under One Ounce",
+ "durationSec": 66.0,
+ "cueCount": 10,
+ "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
+ "source": "FB In Plain Motion https://www.facebook.com/share/r/1ACKy8nqeE/ reel 1889045555626255 25.0s, ATM flow 100% own English wording not verbatim, generic red cans no brand logo",
+ "vo": "manual oleh Damar, lirik script.md 100 kata, caption scene persis + tag SFX bracket pendek 10/10, elevenLabsText/ttsText kosong 10/10; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
+ "lyricSafeLimit": "10 cue, window kata/1.6 + 0.3s jeda bulat ke atas 0.2s, durasi 66.0s",
+ "sceneSource": "Gemini ahsiap480 Plus Helium Sangat menyeluruh (send result as file .html), re-extract chat benar, fix lokal kamera/flame, node --check lolos, QC studio 10 frame + menu 3.1",
+ "scale": "1:1 meter DIMS: can dia 0.066x0.115, stove dia 0.066x0.038, pinhole dia 0.0015 ring 24, pot dia 0.16x0.13, stand 0.064 gap satu inci; mitten utuh"
+}

@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Soda Can Stove Under One Ounce</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090e16;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #5cb3f6;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    /* Telemetry HUD (Glassmorphic Top-Right & Rendered to 1080p) */
+    #physics-hud {
+      position: absolute;
+      top: 12%;
+      right: 6%;
+      z-index: 22;
+      pointer-events: none;
+      background: rgba(18, 25, 38, 0.72);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 7px 11px;
+      color: #f1f5f9;
+      font-size: 10.5px;
+      line-height: 1.42;
+      font-variant-numeric: tabular-nums;
+      min-width: 132px;
+      box-shadow: 0 6px 18px rgba(10, 15, 26, 0.28);
+    }
+    .phys-row { display: flex; justify-content: space-between; gap: 10px; }
+    .phys-label { color: #cbd5e1; font-weight: 500; }
+    .phys-val { font-weight: 700; color: #7dd3fc; }
+    .phys-val.ok { color: #86efac; }
+    .phys-val.warn { color: #fde68a; }
+    .phys-val.crit { color: #fca5a5; }
+
+    /* Screen Flash Overlay (Arc / Surge / X-Ray Pulse) */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #eef6ff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    /* 3D Callout Pills (Auto-clamped to 9:16 Safe-Zone & Rendered to 1080p) */
+    #callouts-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+    .studio-callout {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.9);
+      opacity: 0;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 20px rgba(10, 15, 26, 0.28);
+      pointer-events: none;
+    }
+    .studio-callout.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .studio-callout.dark {
+      background: rgba(20, 27, 39, 0.78);
+      color: #f8fafc;
+    }
+    .studio-callout.orange {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.9), rgba(234, 88, 12, 0.94));
+      color: #fffaf5;
+      border-color: rgba(255, 237, 213, 0.45);
+    }
+    .studio-callout.xray {
+      background: rgba(14, 116, 144, 0.84);
+      color: #ecfeff;
+      border-color: rgba(103, 232, 249, 0.5);
+    }
+    .studio-callout.small {
+      font-size: 9.8px;
+      padding: 4px 10px;
+      border-radius: 9px;
+    }
+    .studio-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: rgba(249, 115, 22, 0.95);
+      color: #fffaf5;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Subtitle, Lower Third Title & Watermark Pill */
+    #caption-bar {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      z-index: 26;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #caption-bar::before {
+      content: attr(data-title);
+      margin-bottom: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fef3c7;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    #caption-text {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(22, 29, 42, 0.68) 0%, rgba(15, 20, 30, 0.80) 100%);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      color: #f8fafc;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 9px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(10, 15, 26, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-shadow: 0 1px 2px rgba(10, 14, 22, 0.35);
+    }
+    .cap-accent { color: #fde68a; font-weight: 700; }
+    .cap-sfx { color: #38bdf8; font-weight: 700; font-style: italic; }
+
+    #watermark-pill {
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.62);
+      color: rgba(241, 245, 249, 0.92);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <canvas id="gl-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <div id="physics-hud" style="display:none;">
+      <div class="phys-row"><span id="lbl-m1" class="phys-label">Mass:</span><span id="ph-m1" class="phys-val">26 g</span></div>
+      <div class="phys-row"><span id="lbl-m2" class="phys-label">Gap:</span><span id="ph-m2" class="phys-val">25.4 mm</span></div>
+      <div class="phys-row"><span id="lbl-m3" class="phys-label">Jets:</span><span id="ph-m3" class="phys-val">24</span></div>
+      <div class="phys-row"><span id="lbl-out" class="phys-label">Temp:</span><span id="ph-out" class="phys-val ok">100 °C</span></div>
+    </div>
+
+    <div id="callouts-layer"></div>
+
+    <div id="caption-bar" data-title="A Soda Can Stove Under One Ounce">
+      <div id="caption-text"></div>
+      <div id="watermark-pill">@wildwarningnew</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // 1. METADATA, NARRATIVE CHAPTERS, EMOTION STATE, SFX CUES & LOCKED CAPTIONS
+    const TOTAL_DURATION = 66.0;
+    const CONTENT_DATA = {
+      meta: {
+        totalDuration: TOTAL_DURATION,
+        title: 'A Soda Can Stove Under One Ounce',
+        watermark: '@wildwarningnew'
+      },
+      scenes: [
+        { time: 0.0,  label: '00:00 — 1. Cut Can Bottoms' },
+        { time: 6.6,  label: '00:06 — 2. Two Shallow Cups' },
+        { time: 13.2, label: '00:13 — 3. Poke Pinhole Ring' },
+        { time: 19.8, label: '00:19 — 4. Squeeze & Seal Halves' },
+        { time: 26.4, label: '00:26 — 5. Splash Alcohol on Rock' },
+        { time: 33.0, label: '00:33 — 6. Light Priming Flame' },
+        { time: 39.6, label: '00:39 — 7. Trapped Alcohol Boils' },
+        { time: 46.2, label: '00:46 — 8. Blue Jet Ring Ignites' },
+        { time: 52.8, label: '00:52 — 9. Stand & Pot 1-Inch Gap' },
+        { time: 59.4, label: '00:59 — 10. Payoff: Boiling Water' }
+      ],
+      sfxCues: [
+        { time: 0.0,  sfx: '[blade slicing]' },
+        { time: 0.0,  sfx: '[aluminium tearing]' },
+        { time: 0.0,  sfx: '[can rotating]' },
+        { time: 6.6,  sfx: '[metal tapping]' },
+        { time: 6.6,  sfx: '[cups clinking]' },
+        { time: 6.6,  sfx: '[workshop ambience]' },
+        { time: 13.2, sfx: '[pin poking]' },
+        { time: 13.2, sfx: '[metal ticking]' },
+        { time: 13.2, sfx: '[cup rotating]' },
+        { time: 19.8, sfx: '[metal squeezing]' },
+        { time: 19.8, sfx: '[cups scraping]' },
+        { time: 19.8, sfx: '[seal clicking]' },
+        { time: 26.4, sfx: '[alcohol splashing]' },
+        { time: 26.4, sfx: '[bottle pouring]' },
+        { time: 26.4, sfx: '[outdoor breeze]' },
+        { time: 33.0, sfx: '[match striking]' },
+        { time: 33.0, sfx: '[flame whooshing]' },
+        { time: 33.0, sfx: '[fuel igniting]' },
+        { time: 39.6, sfx: '[alcohol bubbling]' },
+        { time: 39.6, sfx: '[metal ticking]' },
+        { time: 39.6, sfx: '[flame humming]' },
+        { time: 46.2, sfx: '[jets igniting]' },
+        { time: 46.2, sfx: '[flame roaring]' },
+        { time: 46.2, sfx: '[vapour hissing]' },
+        { time: 52.8, sfx: '[stand clanking]' },
+        { time: 52.8, sfx: '[pot settling]' },
+        { time: 52.8, sfx: '[flames fluttering]' },
+        { time: 59.4, sfx: '[water boiling]' },
+        { time: 59.4, sfx: '[steam rising]' },
+        { time: 59.4, sfx: '[flames roaring]' }
+      ],
+      captions: [
+        { time: 0.0,  state: 'curious',  text: 'Slice bottoms from two soda cans against fixed blade guide. [blade slicing] [aluminium tearing] [can rotating]', elevenLabsText: '', ttsText: '' },
+        { time: 6.6,  state: 'serious',  text: 'Each shallow cup keeps smooth rim, ready becoming stove halves. [metal tapping] [cups clinking] [workshop ambience]', elevenLabsText: '', ttsText: '' },
+        { time: 13.2, state: 'curious',  text: 'Poke neat ring of pinholes around one cup rim carefully. [pin poking] [metal ticking] [cup rotating]', elevenLabsText: '', ttsText: '' },
+        { time: 19.8, state: 'serious',  text: 'Squeeze that pierced cup firmly inside other cup until sealed. [metal squeezing] [cups scraping] [seal clicking]', elevenLabsText: '', ttsText: '' },
+        { time: 26.4, state: 'curious',  text: 'Outside on bare rock, splash alcohol into cold stove centre. [alcohol splashing] [bottle pouring] [outdoor breeze]', elevenLabsText: '', ttsText: '' },
+        { time: 33.0, state: 'dramatic', text: 'Touch flame to fuel; small fire starts warming thin aluminium. [match striking] [flame whooshing] [fuel igniting]', elevenLabsText: '', ttsText: '' },
+        { time: 39.6, state: 'serious',  text: 'After about one minute, heated metal boils alcohol trapped inside. [alcohol bubbling] [metal ticking] [flame humming]', elevenLabsText: '', ttsText: '' },
+        { time: 46.2, state: 'excited',  text: 'Pressure pushes vapor through pinholes, igniting ring of blue jets. [jets igniting] [flame roaring] [vapour hissing]', elevenLabsText: '', ttsText: '' },
+        { time: 52.8, state: 'serious',  text: 'Set pot on stand one inch above, never choking flames. [stand clanking] [pot settling] [flames fluttering]', elevenLabsText: '', ttsText: '' },
+        { time: 59.4, end: 66.0, state: 'excited', text: 'Minutes later, water boils above stove weighing under one ounce. [water boiling] [steam rising] [flames roaring]', elevenLabsText: '', ttsText: '' }
+      ],
+      fullVoiceoverScript: ''
+    };
+    CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+
+    // 2. 1:1 REAL-WORLD RATIO IN METERS (MANDATORY)
+    const DIMS = {
+      canDiameter: 0.066,
+      canRadius: 0.033,
+      canHeight: 0.115,
+      cupHeight: 0.035,
+      stoveDiameter: 0.066,
+      stoveRadius: 0.033,
+      stoveHeight: 0.038,
+      pinholeDiameter: 0.0015,
+      pinholeRadius: 0.00075,
+      pinholeCount: 24,
+      pinholeRingRadius: 0.0258,
+      jigW: 0.22,
+      jigH: 0.05,
+      jigD: 0.14,
+      matW: 0.45,
+      matD: 0.30,
+      matH: 0.003,
+      bottleHeight: 0.16,
+      bottleRadius: 0.028,
+      potDiameter: 0.16,
+      potRadius: 0.080,
+      potHeight: 0.13,
+      standGap: 0.0254,
+      standHeight: 0.064, // stove 0.038 + ~1 inch (0.026) gap
+      rockWidth: 1.20,
+      makerHeight: 1.75,
+      wallThickness: 0.0012,
+      massKg: 0.026,
+      xrayTriggerRadius: 0.09
+    };
+
+    // Shared exact pinhole ring coordinates (guarantees blue jets match pinholes 1:1)
+    const PINHOLE_RING = [];
+    for (let i = 0; i < DIMS.pinholeCount; i++) {
+      const a = (i / DIMS.pinholeCount) * Math.PI * 2;
+      PINHOLE_RING.push({
+        angle: a,
+        x: Math.cos(a) * DIMS.pinholeRingRadius,
+        z: Math.sin(a) * DIMS.pinholeRingRadius,
+        y: 0.0358
+      });
+    }
+
+    // 3. THREE.JS SETUP (FOV 42, NEAR 0.004 FOR 1:1 MACRO PRECISION, NO CLIPPING PLANES)
+    const shell = document.getElementById('app-shell');
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.localClippingEnabled = false;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2('#88b8d8', 0.08);
+
+    const camera = new THREE.PerspectiveCamera(42, 9 / 16, 0.004, 80);
+    camera.position.set(0.32, 0.24, 0.44);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enabled = false;
+    controls.enableDamping = true;
+    controls.minDistance = 0.08;
+    controls.maxDistance = 3.0;
+
+    // 3B. 4-CHANNEL PROCEDURAL PBR GENERATOR (ALBEDO + SOBEL NORMAL + ROUGHNESS + CAVITY AO)
+    function heightCanvasToNormalAndAOTextures(heightCanvas, strength = 2.4, repeatX = 1, repeatY = 1) {
+      const w = heightCanvas.width;
+      const h = heightCanvas.height;
+      const ctx = heightCanvas.getContext('2d');
+      const src = ctx.getImageData(0, 0, w, h).data;
+
+      const normCanvas = document.createElement('canvas');
+      normCanvas.width = w; normCanvas.height = h;
+      const normCtx = normCanvas.getContext('2d');
+      const normImg = normCtx.createImageData(w, h);
+
+      const aoCanvas = document.createElement('canvas');
+      aoCanvas.width = w; aoCanvas.height = h;
+      const aoCtx = aoCanvas.getContext('2d');
+      const aoImg = aoCtx.createImageData(w, h);
+
+      const sample = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = sample(x - 1, y - 1), t = sample(x, y - 1), tr = sample(x + 1, y - 1);
+          const l = sample(x - 1, y), c = sample(x, y), r = sample(x + 1, y);
+          const bl = sample(x - 1, y + 1), b = sample(x, y + 1), br = sample(x + 1, y + 1);
+          const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
+          const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
+          let nx = -dx * strength, ny = -dy * strength, nz = 1.0;
+          const inv = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= inv; ny *= inv; nz *= inv;
+          const idx = (y * w + x) * 4;
+          normImg.data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+          normImg.data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          normImg.data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          normImg.data[idx + 3] = 255;
+          const localAvg = (tl + t + tr + l + r + bl + b + br) / 8;
+          const aoByte = Math.round(THREE.MathUtils.clamp(1.0 - Math.max(0, localAvg - c) * 2.5, 0.38, 1.0) * 255);
+          aoImg.data[idx] = aoByte; aoImg.data[idx + 1] = aoByte; aoImg.data[idx + 2] = aoByte; aoImg.data[idx + 3] = 255;
+        }
+      }
+      normCtx.putImageData(normImg, 0, 0);
+      aoCtx.putImageData(aoImg, 0, 0);
+
+      const normalMap = new THREE.CanvasTexture(normCanvas);
+      const aoMap = new THREE.CanvasTexture(aoCanvas);
+      [normalMap, aoMap].forEach((tex) => {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.anisotropy = 8;
+        tex.channel = 0;
+        tex.needsUpdate = true;
+      });
+      return { normalMap, aoMap };
+    }
+
+    function makeCanvas(w, h) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      return c;
+    }
+
+    function finishTex(canvasEl, rx = 1, ry = 1, isColor = true) {
+      const t = new THREE.CanvasTexture(canvasEl);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(rx, ry);
+      t.anisotropy = 8;
+      if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+      t.needsUpdate = true;
+      return t;
+    }
+
+    function hash2(x, y) {
+      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+
+    // 3C. FRESNEL CAMERA X-RAY ENGINE, EXPLAINER HELPER & COLLISION GUARD
+    const blockerMeshes = [];
+    const layer1XRayMaterials = [];
+    const layer2XRayMaterials = [];
+
+    function getTerrainHeight(x, z) {
+      const r = Math.hypot(x, z);
+      if (r <= 0.16) return 0.0;
+      const t = THREE.MathUtils.clamp((r - 0.16) / 0.44, 0, 1);
+      return -(t * t * 0.13);
+    }
+
+    function registerXRayMaterial(mat, layer = 1, rimHex = '#38bdf8') {
+      const uniforms = {
+        uXRayFactor: { value: 0.0 },
+        uXRayRimColor: { value: new THREE.Color(rimHex) }
+      };
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uXRayFactor = uniforms.uXRayFactor;
+        shader.uniforms.uXRayRimColor = uniforms.uXRayRimColor;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `#include <common>\nuniform float uXRayFactor;\nuniform vec3 uXRayRimColor;`)
+          .replace('#include <dithering_fragment>', `if (uXRayFactor > 0.01) {
+            vec3 vDir = normalize(vViewPosition);
+            float fresnel = pow(1.0 - abs(dot(normalize(vNormal), vDir)), 2.2);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, uXRayRimColor * (0.5 + fresnel * 1.35), uXRayFactor * (0.35 + fresnel * 0.65));
+            gl_FragColor.a = mix(gl_FragColor.a, clamp(0.10 + fresnel * 0.68, 0.10, 0.78), uXRayFactor);
+          }\n#include <dithering_fragment>`);
+      };
+      const entry = { mat, uniforms, baseOpacity: mat.opacity !== undefined ? mat.opacity : 1.0 };
+      if (layer === 1) layer1XRayMaterials.push(entry);
+      else layer2XRayMaterials.push(entry);
+      return mat;
+    }
+
+    function applyXRayState(layer1Factor, layer2Factor = 0.0) {
+      const applyGroup = (list, rawF) => {
+        const f = THREE.MathUtils.clamp(rawF, 0, 1);
+        for (let i = 0; i < list.length; i++) {
+          const e = list[i];
+          e.uniforms.uXRayFactor.value = f;
+          e.mat.transparent = f > 0.01 || e.baseOpacity < 1.0;
+          e.mat.depthWrite = f < 0.08 && e.baseOpacity >= 0.99;
+        }
+      };
+      applyGroup(layer1XRayMaterials, layer1Factor);
+      applyGroup(layer2XRayMaterials, layer2Factor);
+    }
+
+    // Preserved template helper (unused in scene — no arrows rendered)
+    function createExplainerArrow({ points, color = '#f97316', radius = 0.002, headLength = 0.008, headRadius = 0.004, chevronCount = 3 }) {
+      const g = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3(points);
+      const frac = Math.max(0.1, (curve.getLength() - headLength) / curve.getLength());
+      const pts = [];
+      for (let i = 0; i <= 16; i++) pts.push(curve.getPointAt((i / 16) * frac));
+      const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.4, roughness: 0.3 });
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, radius, 8, false), mat));
+      g.userData.updateFlow = () => {};
+      return g;
+    }
+
+    const _raycaster = new THREE.Raycaster();
+    function enforceCameraClearance(camPos, camLook, minHeroDist = 0.08) {
+      const floorY = Math.max(0.012, getTerrainHeight(camPos.x, camPos.z) + 0.012);
+      if (camPos.y < floorY) camPos.y = floorY;
+      const toCam = camPos.clone().sub(camLook);
+      const dist = toCam.length();
+      if (dist < minHeroDist && dist > 0.0001) {
+        toCam.normalize().multiplyScalar(minHeroDist);
+        camPos.copy(camLook).add(toCam);
+      }
+      if (blockerMeshes.length > 0 && dist > 0.01) {
+        const dir = toCam.clone().normalize();
+        _raycaster.set(camLook, dir);
+        _raycaster.far = dist;
+        const hits = _raycaster.intersectObjects(blockerMeshes, true);
+        if (hits.length > 0 && hits[0].distance > minHeroDist * 0.85) {
+          camPos.copy(camLook).addScaledVector(dir, hits[0].distance * 0.9);
+        }
+      }
+      return camPos;
+    }
+
+    // 3D. PROCEDURAL ENVIRONMENT MAPS (STUDIO & OUTDOOR PMREM FOR REALISTIC METALS)
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    pmremGen.compileEquirectangularShader();
+
+    function buildEnvMap(mode) {
+      const eScene = new THREE.Scene();
+      if (mode === 'indoor') {
+        eScene.background = new THREE.Color('#282522');
+        const panels = [
+          [0, 5, 2, 10, 6, '#fff4df', 4.5],
+          [-5, 2, 4, 4, 5, '#cfe7ff', 2.8],
+          [5, 1.5, -2, 4, 4, '#ffd9a8', 2.4],
+          [0, -4, 0, 12, 12, '#323c34', 1.2],
+          [0, 1.5, -6, 12, 6, '#57524c', 1.5]
+        ];
+        panels.forEach(([x, y, z, w, h, col, lum]) => {
+          const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(lum), side: THREE.DoubleSide })
+          );
+          m.position.set(x, y, z);
+          m.lookAt(0, 0, 0);
+          eScene.add(m);
+        });
+      } else {
+        eScene.background = new THREE.Color('#5a86b5');
+        const sky = new THREE.Mesh(
+          new THREE.SphereGeometry(12, 24, 12),
+          new THREE.ShaderMaterial({
+            side: THREE.BackSide,
+            vertexShader: `varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+            fragmentShader: `varying vec3 vP; void main(){
+              float h = vP.y;
+              vec3 low = vec3(0.18, 0.24, 0.16);
+              vec3 hor = vec3(1.15, 0.80, 0.48);
+              vec3 top = vec3(0.26, 0.50, 0.92);
+              vec3 col = h < 0.0 ? mix(hor*0.65, low, clamp(-h*3.0,0.0,1.0)) : mix(hor, top, pow(clamp(h,0.0,1.0),0.55));
+              float sun = pow(max(0.0, dot(vP, normalize(vec3(-0.6, 0.28, -0.75)))), 48.0);
+              col += vec3(3.2, 2.3, 1.2) * sun;
+              gl_FragColor = vec4(col, 1.0);
+            }`
+          })
+        );
+        eScene.add(sky);
+      }
+      const rt = pmremGen.fromScene(eScene, 0.03);
+      return rt.texture;
+    }
+    const indoorEnvTex = buildEnvMap('indoor');
+    const outdoorEnvTex = buildEnvMap('outdoor');
+    scene.environment = indoorEnvTex;
+
+    // 3E. HIGH-RESOLUTION PROCEDURAL PBR TEXTURES (LOW REPEAT 1-2.5, NO LOGOS/TEXT)
+    function createCanTexture() {
+      const c = makeCanvas(512, 256);
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#990e1b');
+      g.addColorStop(0.18, '#c81424');
+      g.addColorStop(0.55, '#dc1f2f');
+      g.addColorStop(0.88, '#a80f1e');
+      g.addColorStop(1, '#7a0a15');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
+      // Anisotropic brushed metal streaks
+      for (let i = 0; i < 650; i++) {
+        const y = Math.random() * 256;
+        ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.032})`;
+        ctx.fillRect(0, y, 512, 1);
+      }
+      // Iconic curved white wave ribbon (ZERO brand logo or text!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 128);
+      for (let x = 0; x <= 512; x += 8) {
+        const y = 122 + Math.sin((x / 512) * Math.PI * 2) * 34 + Math.cos((x / 512) * Math.PI * 4) * 6;
+        ctx.lineTo(x, y);
+      }
+      for (let x = 512; x >= 0; x -= 8) {
+        const y = 148 + Math.sin((x / 512) * Math.PI * 2 + 0.12) * 28;
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      const wg = ctx.createLinearGradient(0, 90, 0, 180);
+      wg.addColorStop(0, '#fdfdfe'); wg.addColorStop(0.5, '#e8eef5'); wg.addColorStop(1, '#ffffff');
+      ctx.fillStyle = wg; ctx.fill();
+      ctx.restore();
+      // Secondary thin silver accent wave
+      ctx.strokeStyle = 'rgba(240, 245, 252, 0.72)';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let x = 0; x <= 512; x += 8) {
+        const y = 104 + Math.sin((x / 512) * Math.PI * 2) * 30;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      // Metallic silver top & bottom edge bands
+      ctx.fillStyle = 'rgba(220,226,232,0.9)';
+      ctx.fillRect(0, 0, 512, 12);
+      ctx.fillRect(0, 244, 512, 12);
+      // Slight subtle sheen speckles
+      const hc = makeCanvas(256, 128);
+      const hctx = hc.getContext('2d');
+      hctx.fillStyle = '#808080'; hctx.fillRect(0, 0, 256, 128);
+      for (let i = 0; i < 400; i++) {
+        hctx.fillStyle = Math.random() > 0.5 ? '#8c8c8c' : '#747474';
+        hctx.fillRect(Math.random() * 256, Math.random() * 128, 18 + Math.random() * 28, 1);
+      }
+      const { normalMap } = heightCanvasToNormalAndAOTextures(hc, 0.7, 1, 1);
+      return { map: finishTex(c, 1, 1, true), normalMap };
+    }
+
+    function createBrushedMetalTexture(baseHex = '#d5dbe1', contrast = 0.08, rx = 1, ry = 1) {
+      const c = makeCanvas(256, 256);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+      const hc = makeCanvas(256, 256);
+      const hctx = hc.getContext('2d');
+      hctx.fillStyle = '#808080'; hctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 950; i++) {
+        const y = Math.random() * 256;
+        const a = Math.random() * contrast;
+        ctx.fillStyle = i % 2 === 0 ? `rgba(255,255,255,${a})` : `rgba(30,38,48,${a})`;
+        ctx.fillRect(0, y, 256, 1 + Math.random() * 0.7);
+        const hv = 112 + Math.round(Math.random() * 32);
+        hctx.fillStyle = `rgb(${hv},${hv},${hv})`;
+        hctx.fillRect(0, y, 256, 1);
+      }
+      const maps = heightCanvasToNormalAndAOTextures(hc, 1.3, rx, ry);
+      return { map: finishTex(c, rx, ry, true), ...maps };
+    }
+
+    function createCuttingMatTexture() {
+      const c = makeCanvas(1024, 682);
+      const ctx = c.getContext('2d');
+      const hc = makeCanvas(512, 341);
+      const hctx = hc.getContext('2d');
+      hctx.fillStyle = '#828282'; hctx.fillRect(0, 0, 512, 341);
+      const g = ctx.createRadialGradient(512, 341, 60, 512, 341, 620);
+      g.addColorStop(0, '#1f6e52'); g.addColorStop(1, '#144d39');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 682);
+      // Subtle matte self-healing surface grain
+      for (let i = 0; i < 4500; i++) {
+        const x = Math.random() * 1024, y = Math.random() * 682;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+      // 1cm grid over 45x30cm
+      const padX = 32, padY = 26;
+      const gw = 1024 - padX * 2, gh = 682 - padY * 2;
+      const cols = 45, rows = 30;
+      for (let i = 0; i <= cols; i++) {
+        const x = padX + (i / cols) * gw;
+        ctx.strokeStyle = i % 5 === 0 ? 'rgba(220,248,236,0.72)' : 'rgba(182,226,208,0.28)';
+        ctx.lineWidth = i % 5 === 0 ? 2.0 : 1.0;
+        ctx.beginPath(); ctx.moveTo(x, padY); ctx.lineTo(x, padY + gh); ctx.stroke();
+        if (i > 0 && i < cols && i % 5 === 0) {
+          ctx.fillStyle = 'rgba(225,248,238,0.78)';
+          ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(String(i), x, padY - 7);
+          ctx.fillText(String(i), x, padY + gh + 16);
+        }
+      }
+      for (let j = 0; j <= rows; j++) {
+        const y = padY + (j / rows) * gh;
+        ctx.strokeStyle = j % 5 === 0 ? 'rgba(220,248,236,0.72)' : 'rgba(182,226,208,0.28)';
+        ctx.lineWidth = j % 5 === 0 ? 2.0 : 1.0;
+        ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(padX + gw, y); ctx.stroke();
+        if (j > 0 && j < rows && j % 5 === 0) {
+          ctx.fillStyle = 'rgba(225,248,238,0.78)';
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'right';
+          ctx.fillText(String(rows - j), padX - 6, y + 4);
+        }
+      }
+      // Subtle angled craft guide lines + knife score marks near center
+      ctx.strokeStyle = 'rgba(235,255,244,0.38)'; ctx.lineWidth = 1.4;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(padX, padY + gh); ctx.lineTo(padX + gw * 0.65, padY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padX + gw * 0.15, padY); ctx.lineTo(padX + gw * 0.85, padY + gh); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(10,32,24,0.45)'; ctx.lineWidth = 1;
+      for (let k = 0; k < 28; k++) {
+        const sx = 280 + Math.random() * 440, sy = 160 + Math.random() * 340;
+        const a = Math.random() * Math.PI, l = 25 + Math.random() * 90;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); ctx.stroke();
+        hctx.strokeStyle = '#5a5a5a'; hctx.lineWidth = 0.8;
+        hctx.beginPath(); hctx.moveTo(sx * 0.5, sy * 0.5); hctx.lineTo((sx + Math.cos(a) * l) * 0.5, (sy + Math.sin(a) * l) * 0.5); hctx.stroke();
+      }
+      const maps = heightCanvasToNormalAndAOTextures(hc, 1.5, 1, 1);
+      return { map: finishTex(c, 1, 1, true), ...maps };
+    }
+
+    function createWoodTexture(rx = 2, ry = 1.4, darkTone = false) {
+      const c = makeCanvas(512, 512);
+      const ctx = c.getContext('2d');
+      const hc = makeCanvas(256, 256);
+      const hctx = hc.getContext('2d');
+      const planks = 6;
+      const ph = 512 / planks;
+      for (let p = 0; p < planks; p++) {
+        const y0 = p * ph;
+        const shade = darkTone ? 95 + (p % 3) * 14 : 138 + (p % 3) * 15 - (p % 2) * 10;
+        ctx.fillStyle = `rgb(${shade + 22}, ${shade - 12}, ${Math.round(shade * 0.56)})`;
+        ctx.fillRect(0, y0, 512, ph);
+        hctx.fillStyle = '#888888'; hctx.fillRect(0, y0 * 0.5, 256, ph * 0.5);
+        for (let g = 0; g < 65; g++) {
+          const gy = y0 + (g / 65) * ph;
+          ctx.strokeStyle = g % 3 === 0 ? 'rgba(65,38,18,0.22)' : 'rgba(215,175,120,0.12)';
+          ctx.lineWidth = 1.2 + Math.random() * 1.4;
+          ctx.beginPath();
+          for (let x = 0; x <= 512; x += 24) {
+            const dy = Math.sin(x * 0.015 + p * 2.1 + g * 0.35) * 3.5;
+            if (x === 0) ctx.moveTo(x, gy + dy); else ctx.lineTo(x, gy + dy);
+          }
+          ctx.stroke();
+          hctx.strokeStyle = g % 3 === 0 ? '#747474' : '#949494';
+          hctx.beginPath(); hctx.moveTo(0, gy * 0.5); hctx.lineTo(256, gy * 0.5); hctx.stroke();
+        }
+        // Plank seam
+        ctx.fillStyle = 'rgba(32,18,8,0.72)'; ctx.fillRect(0, y0, 512, 3);
+        hctx.fillStyle = '#202020'; hctx.fillRect(0, y0 * 0.5, 256, 2);
+      }
+      const maps = heightCanvasToNormalAndAOTextures(hc, 2.2, rx, ry);
+      return { map: finishTex(c, rx, ry, true), ...maps };
+    }
+
+    function createPegboardTexture() {
+      const c = makeCanvas(512, 512);
+      const ctx = c.getContext('2d');
+      const hc = makeCanvas(256, 256);
+      const hctx = hc.getContext('2d');
+      ctx.fillStyle = '#3a4149'; ctx.fillRect(0, 0, 512, 512);
+      hctx.fillStyle = '#a0a0a0'; hctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1600; i++) {
+        ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.03})`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 4, 4);
+      }
+      const step = 32;
+      for (let y = step / 2; y < 512; y += step) {
+        for (let x = step / 2; x < 512; x += step) {
+          ctx.fillStyle = '#181d22';
+          ctx.beginPath(); ctx.arc(x, y, 4.4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(130,145,160,0.22)';
+          ctx.lineWidth = 1.2; ctx.stroke();
+          hctx.fillStyle = '#1a1a1a';
+          hctx.beginPath(); hctx.arc(x * 0.5, y * 0.5, 2.4, 0, Math.PI * 2); hctx.fill();
+        }
+      }
+      const maps = heightCanvasToNormalAndAOTextures(hc, 2.8, 2.2, 1.4);
+      return { map: finishTex(c, 2.2, 1.4, true), ...maps };
+    }
+
+    function createGraniteTexture() {
+      const c = makeCanvas(512, 512);
+      const ctx = c.getContext('2d');
+      const hc = makeCanvas(256, 256);
+      const hctx = hc.getContext('2d');
+      ctx.fillStyle = '#7c7b77'; ctx.fillRect(0, 0, 512, 512);
+      hctx.fillStyle = '#808080'; hctx.fillRect(0, 0, 256, 256);
+      // Soft macro mineral patches
+      for (let i = 0; i < 160; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 55;
+        const v = 95 + Math.round(Math.random() * 68);
+        const rg = ctx.createRadialGradient(x, y, 2, x, y, r);
+        rg.addColorStop(0, `rgba(${v + 4},${v + 2},${v - 2},0.32)`);
+        rg.addColorStop(1, 'rgba(120,120,115,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      // Fine quartz / feldspar / biotite granite speckle
+      for (let i = 0; i < 14000; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512;
+        const s = 1 + Math.random() * 2.8;
+        const t = Math.random();
+        if (t < 0.34) ctx.fillStyle = 'rgba(42,40,38,0.68)';
+        else if (t < 0.68) ctx.fillStyle = 'rgba(182,179,170,0.52)';
+        else ctx.fillStyle = 'rgba(138,128,118,0.48)';
+        ctx.fillRect(x, y, s, s);
+        const hv = t < 0.34 ? 95 : 158;
+        hctx.fillStyle = `rgb(${hv},${hv},${hv})`;
+        hctx.fillRect(x * 0.5, y * 0.5, s * 0.6, s * 0.6);
+      }
+      // Natural hairline fissures
+      ctx.strokeStyle = 'rgba(40,42,38,0.5)';
+      hctx.strokeStyle = '#383838';
+      for (let f = 0; f < 9; f++) {
+        let fx = Math.random() * 512, fy = Math.random() * 512;
+        ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(fx, fy);
+        hctx.lineWidth = 1.2; hctx.beginPath(); hctx.moveTo(fx * 0.5, fy * 0.5);
+        for (let s = 0; s < 14; s++) {
+          fx += (Math.random() - 0.3) * 32; fy += (Math.random() - 0.5) * 28;
+          ctx.lineTo(fx, fy); hctx.lineTo(fx * 0.5, fy * 0.5);
+        }
+        ctx.stroke(); hctx.stroke();
+      }
+      // Subtle moss lichen hints
+      for (let m = 0; m < 18; m++) {
+        const x = Math.random() * 512, y = Math.random() * 512, r = 8 + Math.random() * 24;
+        const mg = ctx.createRadialGradient(x, y, 2, x, y, r);
+        mg.addColorStop(0, 'rgba(92,118,58,0.34)'); mg.addColorStop(1, 'rgba(92,118,58,0)');
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      const maps = heightCanvasToNormalAndAOTextures(hc, 2.8, 1.8, 1.8);
+      return { map: finishTex(c, 1.8, 1.8, true), ...maps };
+    }
+
+    function createCopperTexture() {
+      const c = makeCanvas(512, 256);
+      const ctx = c.getContext('2d');
+      const hc = makeCanvas(256, 128);
+      const hctx = hc.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#dc865c'); g.addColorStop(0.65, '#c96f45');
+      g.addColorStop(0.86, '#92482c'); g.addColorStop(1, '#553226'); // heat-kissed bottom patina
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
+      hctx.fillStyle = '#808080'; hctx.fillRect(0, 0, 256, 128);
+      // Hand-hammered subtle dimples
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * 512, y = Math.random() * 256, r = 5 + Math.random() * 9;
+        const rg = ctx.createRadialGradient(x, y, 1, x, y, r);
+        rg.addColorStop(0, 'rgba(255,210,175,0.16)'); rg.addColorStop(1, 'rgba(90,42,20,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        const hg = hctx.createRadialGradient(x * 0.5, y * 0.5, 0.5, x * 0.5, y * 0.5, r * 0.5);
+        hg.addColorStop(0, '#626262'); hg.addColorStop(1, 'rgba(128,128,128,0)');
+        hctx.fillStyle = hg; hctx.beginPath(); hctx.arc(x * 0.5, y * 0.5, r * 0.5, 0, Math.PI * 2); hctx.fill();
+      }
+      const maps = heightCanvasToNormalAndAOTextures(hc, 2.0, 1.5, 1);
+      return { map: finishTex(c, 1.5, 1, true), ...maps };
+    }
+
+    const canTex = createCanTexture();
+    const alumTex = createBrushedMetalTexture('#dce1e6', 0.085, 1, 1);
+    const steelTex = createBrushedMetalTexture('#9aa4ad', 0.11, 1, 1);
+    const matTex = createCuttingMatTexture();
+    const woodTex = createWoodTexture(2, 1.5, false);
+    const jigWoodTex = createWoodTexture(1, 1, true);
+    const pegTex = createPegboardTexture();
+    const graniteTex = createGraniteTexture();
+    const copperTex = createCopperTexture();
+
+    // Shared PBR Materials
+    const MATS = {
+      canRed: registerXRayMaterial(new THREE.MeshStandardMaterial({
+        map: canTex.map, normalMap: canTex.normalMap, normalScale: new THREE.Vector2(0.35, 0.35),
+        metalness: 0.72, roughness: 0.24
+      }), 1, '#38bdf8'),
+      canRedCut: registerXRayMaterial(new THREE.MeshStandardMaterial({
+        map: canTex.map, normalMap: canTex.normalMap, normalScale: new THREE.Vector2(0.35, 0.35),
+        metalness: 0.72, roughness: 0.24
+      }), 1, '#fb923c'),
+      alum: new THREE.MeshStandardMaterial({
+        map: alumTex.map, normalMap: alumTex.normalMap, aoMap: alumTex.aoMap, aoMapIntensity: 0.55,
+        metalness: 0.90, roughness: 0.22
+      }),
+      alumHot: registerXRayMaterial(new THREE.MeshStandardMaterial({
+        map: alumTex.map, normalMap: alumTex.normalMap, aoMap: alumTex.aoMap, aoMapIntensity: 0.5,
+        metalness: 0.88, roughness: 0.24, emissive: new THREE.Color('#ff5a1f'), emissiveIntensity: 0.0
+      }), 2, '#fb923c'),
+      steel: new THREE.MeshStandardMaterial({
+        map: steelTex.map, normalMap: steelTex.normalMap, aoMap: steelTex.aoMap, aoMapIntensity: 0.6,
+        metalness: 0.92, roughness: 0.24
+      }),
+      bladeEdge: new THREE.MeshStandardMaterial({
+        color: '#e6edf3', metalness: 0.96, roughness: 0.12
+      }),
+      darkSteel: new THREE.MeshStandardMaterial({
+        color: '#2c333d', normalMap: steelTex.normalMap, metalness: 0.78, roughness: 0.38
+      }),
+      brass: new THREE.MeshStandardMaterial({
+        color: '#d4a64a', metalness: 0.88, roughness: 0.25
+      }),
+      matTop: new THREE.MeshStandardMaterial({
+        map: matTex.map, normalMap: matTex.normalMap, aoMap: matTex.aoMap, aoMapIntensity: 0.45,
+        roughness: 0.82, metalness: 0.04
+      }),
+      matEdge: new THREE.MeshStandardMaterial({ color: '#0f392a', roughness: 0.88 }),
+      bench: new THREE.MeshStandardMaterial({
+        map: woodTex.map, normalMap: woodTex.normalMap, aoMap: woodTex.aoMap, aoMapIntensity: 0.65,
+        roughness: 0.72, metalness: 0.02
+      }),
+      jigWood: new THREE.MeshStandardMaterial({
+        map: jigWoodTex.map, normalMap: jigWoodTex.normalMap, aoMap: jigWoodTex.aoMap, aoMapIntensity: 0.6,
+        roughness: 0.64, metalness: 0.03
+      }),
+      peg: new THREE.MeshStandardMaterial({
+        map: pegTex.map, normalMap: pegTex.normalMap, aoMap: pegTex.aoMap, aoMapIntensity: 0.75,
+        roughness: 0.82
+      }),
+      granite: new THREE.MeshStandardMaterial({
+        map: graniteTex.map, normalMap: graniteTex.normalMap, aoMap: graniteTex.aoMap, aoMapIntensity: 0.72,
+        roughness: 0.86, metalness: 0.03
+      }),
+      moss: new THREE.MeshStandardMaterial({ color: '#4d6b32', roughness: 0.96, metalness: 0.0 }),
+      copper: new THREE.MeshStandardMaterial({
+        map: copperTex.map, normalMap: copperTex.normalMap, aoMap: copperTex.aoMap, aoMapIntensity: 0.55,
+        metalness: 0.88, roughness: 0.26
+      }),
+      copperLid: new THREE.MeshStandardMaterial({
+        color: '#cf7b52', normalMap: copperTex.normalMap, metalness: 0.90, roughness: 0.23
+      }),
+      skin: new THREE.MeshStandardMaterial({
+        color: '#d9a482', roughness: 0.68, metalness: 0.02
+      }),
+      sleeve: new THREE.MeshStandardMaterial({
+        color: '#3c4d3e', roughness: 0.88, metalness: 0.02
+      }),
+      pinRed: new THREE.MeshStandardMaterial({
+        color: '#dc2626', roughness: 0.26, metalness: 0.08
+      }),
+      bottlePlastic: new THREE.MeshPhysicalMaterial({
+        color: '#eef6fb', roughness: 0.26, metalness: 0.0, transmission: 0.55,
+        thickness: 0.008, transparent: true, opacity: 0.72, ior: 1.46
+      }),
+      alcohol: new THREE.MeshPhysicalMaterial({
+        color: '#bfe8ff', roughness: 0.06, metalness: 0.0, transparent: true,
+        opacity: 0.58, reflectivity: 0.9, emissive: new THREE.Color('#2080d0'), emissiveIntensity: 0.08
+      }),
+      alcoholHot: new THREE.MeshStandardMaterial({
+        color: '#7dd3fc', emissive: new THREE.Color('#38bdf8'), emissiveIntensity: 0.65,
+        roughness: 0.14, transparent: true, opacity: 0.82
+      }),
+      pinholeDark: new THREE.MeshStandardMaterial({
+        color: '#0c1118', roughness: 0.95, metalness: 0.1
+      }),
+      matchWood: new THREE.MeshStandardMaterial({ color: '#c8a372', roughness: 0.86 }),
+      matchTip: new THREE.MeshStandardMaterial({ color: '#a8221e', emissive: '#ff5500', emissiveIntensity: 0.0, roughness: 0.7 })
+    };
+
+    // 3F. LIGHTING RIG (4-POINT + DYNAMIC FLAME POINT LIGHT)
+    const keyLight = new THREE.DirectionalLight('#fff2dc', 2.6);
+    keyLight.position.set(0.45, 0.78, 0.42);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.05;
+    keyLight.shadow.camera.far = 3.5;
+    keyLight.shadow.camera.left = -0.55;
+    keyLight.shadow.camera.right = 0.55;
+    keyLight.shadow.camera.top = 0.55;
+    keyLight.shadow.camera.bottom = -0.55;
+    keyLight.shadow.bias = -0.00025;
+    keyLight.shadow.normalBias = 0.0022;
+    scene.add(keyLight);
+
+    const hemiLight = new THREE.HemisphereLight('#c4e0ff', '#4b3e2e', 0.95);
+    scene.add(hemiLight);
+
+    const rimLight = new THREE.DirectionalLight('#8ec5ff', 1.45);
+    rimLight.position.set(-0.55, 0.42, -0.52);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight('#ffd7a6', 0.75);
+    fillLight.position.set(-0.48, 0.25, 0.55);
+    scene.add(fillLight);
+
+    const flameLight = new THREE.PointLight('#38a8ff', 0.0, 0.65, 2.0);
+    flameLight.position.set(0, 0.065, 0);
+    scene.add(flameLight);
+
+    // 3G. WATERTIGHT 3D GEOMETRY BUILDERS (GLB-QUALITY REAL-WORLD MODELS)
+    // Helper: realistic soda-can bottom cup profile (solid wall thickness, concave dome, rolled foot ring)
+    function makeCupGeometry(arcLen = Math.PI * 2, phiStart = 0, outerH = 0.035, outerR = 0.033, wallT = 0.0012, forInnerRim = false) {
+      const pts = [
+        new THREE.Vector2(0.0002, 0.0058),
+        new THREE.Vector2(0.0110, 0.0050),
+        new THREE.Vector2(0.0205, 0.0024),
+        new THREE.Vector2(0.0252, 0.0002),
+        new THREE.Vector2(0.0272, 0.0002),
+        new THREE.Vector2(0.0298, 0.0022),
+        new THREE.Vector2(outerR - 0.0006, 0.0078),
+        new THREE.Vector2(outerR, 0.0112),
+        new THREE.Vector2(outerR, outerH - 0.0012),
+        new THREE.Vector2(outerR - 0.0004, outerH)
+      ];
+      if (forInnerRim) {
+        pts.push(new THREE.Vector2(outerR - wallT + 0.0003, outerH + 0.0004));
+      }
+      pts.push(
+        new THREE.Vector2(outerR - wallT, outerH - 0.0008),
+        new THREE.Vector2(outerR - wallT, 0.0115),
+        new THREE.Vector2(outerR - wallT - 0.0008, 0.0080),
+        new THREE.Vector2(0.0270, 0.0018),
+        new THREE.Vector2(0.0250, 0.0018),
+        new THREE.Vector2(0.0200, 0.0040),
+        new THREE.Vector2(0.0108, 0.0064),
+        new THREE.Vector2(0.0002, 0.0072)
+      );
+      return new THREE.LatheGeometry(pts, arcLen < 6.2 ? 40 : 64, phiStart, arcLen);
+    }
+
+    function makeSolidCapForCutCup(angle, outerH = 0.035, outerR = 0.033, wallT = 0.0012) {
+      // Closed wall cross-section polygon along vertical cut face
+      const shape = new THREE.Shape();
+      shape.moveTo(0.0002, 0.0058);
+      shape.lineTo(0.0252, 0.0002);
+      shape.lineTo(0.0272, 0.0002);
+      shape.lineTo(outerR, 0.0112);
+      shape.lineTo(outerR, outerH);
+      shape.lineTo(outerR - wallT, outerH);
+      shape.lineTo(outerR - wallT, 0.0115);
+      shape.lineTo(0.0270, 0.0018);
+      shape.lineTo(0.0250, 0.0018);
+      shape.lineTo(0.0002, 0.0072);
+      shape.closePath();
+      const geo = new THREE.ShapeGeometry(shape);
+      const mesh = new THREE.Mesh(geo, MATS.alum);
+      // LatheGeometry maps angle around Y where x = r*sin(a), z = r*cos(a)
+      mesh.rotation.y = angle - Math.PI / 2;
+      mesh.material = MATS.alum.clone();
+      mesh.material.side = THREE.DoubleSide;
+      return mesh;
+    }
+
+    function buildSodaCan(name, withSeparateBottom = false) {
+      const root = new THREE.Group();
+      root.name = name;
+      // Lower 0.035m cup section
+      const lowerCup = new THREE.Mesh(makeCupGeometry(Math.PI * 2, 0, DIMS.cupHeight, DIMS.canRadius, DIMS.wallThickness), MATS.canRed);
+      lowerCup.castShadow = true; lowerCup.receiveShadow = true;
+      lowerCup.name = `${name}_bottomCup`;
+      // Glossy metallic interior disc lining bottom inside
+      const innerLiner = new THREE.Mesh(
+        new THREE.CylinderGeometry(DIMS.canRadius - 0.00125, DIMS.canRadius - 0.00125, DIMS.cupHeight - 0.0085, 48, 1, true),
+        new THREE.MeshStandardMaterial({ map: alumTex.map, metalness: 0.9, roughness: 0.22, side: THREE.BackSide })
+      );
+      innerLiner.position.y = DIMS.cupHeight * 0.5 + 0.003;
+      lowerCup.add(innerLiner);
+      root.add(lowerCup);
+
+      // Upper can body + neck + chime + lid + tab
+      const upper = new THREE.Group();
+      upper.name = 'canBody';
+      const bodyPts = [
+        new THREE.Vector2(DIMS.canRadius - 0.0012, DIMS.cupHeight),
+        new THREE.Vector2(DIMS.canRadius, DIMS.cupHeight),
+        new THREE.Vector2(DIMS.canRadius, 0.098),
+        new THREE.Vector2(DIMS.canRadius - 0.0022, 0.103),
+        new THREE.Vector2(0.0272, 0.111),
+        new THREE.Vector2(0.0278, 0.1128)
+      ];
+      const bodyGeo = new THREE.LatheGeometry(bodyPts, 56);
+      // Adjust V coords so white wave band sits nicely across full can height
+      const uv = bodyGeo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) {
+        uv.setY(i, 0.30 + uv.getY(i) * 0.66);
+      }
+      const bodyMesh = new THREE.Mesh(bodyGeo, MATS.canRed);
+      bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
+      upper.add(bodyMesh);
+
+      // Inner dark shadow cap under cut upper body so gap looks genuinely hollow when separated
+      const underCap = new THREE.Mesh(
+        new THREE.CylinderGeometry(DIMS.canRadius - 0.0013, DIMS.canRadius - 0.0013, 0.001, 40),
+        MATS.pinholeDark
+      );
+      underCap.position.y = DIMS.cupHeight + 0.001;
+      upper.add(underCap);
+
+      // Silver rim & recessed top lid
+      const topGrp = new THREE.Group();
+      topGrp.name = 'canTop';
+      const rimPts = [
+        new THREE.Vector2(0.0276, 0.1126),
+        new THREE.Vector2(0.0282, 0.1144),
+        new THREE.Vector2(0.0271, 0.1150),
+        new THREE.Vector2(0.0260, 0.1144),
+        new THREE.Vector2(0.0256, 0.1114),
+        new THREE.Vector2(0.0002, 0.1114)
+      ];
+      const topLid = new THREE.Mesh(new THREE.LatheGeometry(rimPts, 48), MATS.alum);
+      topLid.castShadow = true; topLid.receiveShadow = true;
+      topLid.name = 'rim';
+      topGrp.add(topLid);
+
+      // Pull-tab + rivet
+      const tabGrp = new THREE.Group();
+      tabGrp.name = 'tab';
+      const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.0020, 0.0022, 0.0018, 14), MATS.alum);
+      rivet.position.set(0, 0.1122, 0);
+      const tabShape = new THREE.Shape();
+      tabShape.absarc(0, 0.006, 0.0062, 0, Math.PI, false);
+      tabShape.absarc(0, -0.004, 0.0044, Math.PI, Math.PI * 2, false);
+      tabShape.closePath();
+      const hole = new THREE.Path();
+      hole.absarc(0, 0.006, 0.0032, 0, Math.PI * 2, true);
+      tabShape.holes.push(hole);
+      const tabMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(tabShape, { depth: 0.0010, bevelEnabled: true, bevelThickness: 0.0003, bevelSize: 0.0003, bevelSegments: 2 }),
+        MATS.alum
+      );
+      tabMesh.rotation.x = Math.PI / 2;
+      tabMesh.position.set(0, 0.1132, 0.002);
+      tabGrp.add(rivet, tabMesh);
+      topGrp.add(tabGrp);
+
+      // Score ring indentation on lid
+      const scoreRing = new THREE.Mesh(new THREE.TorusGeometry(0.009, 0.0004, 8, 28), MATS.darkSteel);
+      scoreRing.rotation.x = Math.PI / 2;
+      scoreRing.position.set(0, 0.1116, -0.0095);
+      topGrp.add(scoreRing);
+
+      upper.add(topGrp);
+      root.add(upper);
+
+      return { root, lowerCup, upper, topGrp, tabGrp };
+    }
+
+    // 4. BUILD NAMED PART GROUPS (MANDATORY STRUCTURE)
+    const envGroup = new THREE.Group(); envGroup.name = 'envGroup'; scene.add(envGroup);
+    const canGroup = new THREE.Group(); canGroup.name = 'canGroup'; scene.add(canGroup);
+    const bladeJigGroup = new THREE.Group(); bladeJigGroup.name = 'bladeJigGroup'; scene.add(bladeJigGroup);
+    const cupGroup = new THREE.Group(); cupGroup.name = 'cupGroup'; scene.add(cupGroup);
+    const fuelGroup = new THREE.Group(); fuelGroup.name = 'fuelGroup'; scene.add(fuelGroup);
+    const flameGroup = new THREE.Group(); flameGroup.name = 'flameGroup'; scene.add(flameGroup);
+    const standGroup = new THREE.Group(); standGroup.name = 'standGroup'; scene.add(standGroup);
+    const potGroup = new THREE.Group(); potGroup.name = 'potGroup'; scene.add(potGroup);
+    const makerGroup = new THREE.Group(); makerGroup.name = 'makerGroup'; scene.add(makerGroup);
+
+    // 4A. envGroup — INDOOR STAGE (cuttingMat + workbench + pegboard tool wall)
+    const indoorStage = new THREE.Group();
+    indoorStage.name = 'indoorStage';
+    envGroup.add(indoorStage);
+
+    const workbench = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.06, 0.90), MATS.bench);
+    workbench.name = 'workbench';
+    workbench.position.set(0, -0.03 - DIMS.matH, -0.06);
+    workbench.receiveShadow = true; workbench.castShadow = true;
+    indoorStage.add(workbench);
+
+    // Green self-healing cutting mat (0.45 × 0.30 × 0.003 m) top flush at y = 0.000
+    const cuttingMat = new THREE.Mesh(
+      new THREE.BoxGeometry(DIMS.matW, DIMS.matH, DIMS.matD),
+      [MATS.matEdge, MATS.matEdge, MATS.matTop, MATS.matEdge, MATS.matEdge, MATS.matEdge]
+    );
+    cuttingMat.name = 'cuttingMat';
+    cuttingMat.position.set(0, -DIMS.matH * 0.5, 0);
+    cuttingMat.receiveShadow = true;
+    indoorStage.add(cuttingMat);
+
+    // Rich workshop pegboard back wall + shelf + hanging tools (upper frame always populated!)
+    const pegWall = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.95, 0.02), MATS.peg);
+    pegWall.position.set(0, 0.44, -0.46);
+    pegWall.receiveShadow = true;
+    indoorStage.add(pegWall);
+
+    const backShelf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.022, 0.14), MATS.jigWood);
+    backShelf.position.set(0, 0.255, -0.39);
+    backShelf.castShadow = true; backShelf.receiveShadow = true;
+    indoorStage.add(backShelf);
+
+    // Decorative workshop wall tools & props
+    function addWallTool(x, y, z, buildFn) {
+      const g = new THREE.Group(); g.position.set(x, y, z); buildFn(g); indoorStage.add(g);
+    }
+    addWallTool(-0.14, 0.18, -0.44, (g) => {
+      // Steel ruler hung vertically
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.22, 0.003), MATS.steel);
+      g.add(r);
+    });
+    addWallTool(-0.04, 0.16, -0.44, (g) => {
+      // Box wrench silhouette
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.14, 0.006), MATS.steel);
+      const ringA = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.004, 8, 18), MATS.steel);
+      ringA.position.y = 0.072;
+      const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.004, 8, 18, Math.PI * 1.4), MATS.steel);
+      ringB.position.y = -0.072; ringB.rotation.z = 0.7;
+      g.add(shaft, ringA, ringB);
+    });
+    addWallTool(0.08, 0.17, -0.44, (g) => {
+      // Screwdriver with red handle
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.010, 0.075, 16), MATS.pinRed);
+      h.position.y = 0.045;
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0026, 0.10, 12), MATS.steel);
+      s.position.y = -0.042;
+      g.add(h, s);
+    });
+    addWallTool(0.18, 0.16, -0.44, (g) => {
+      // Caliper
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.16, 0.003), MATS.steel);
+      const jaw1 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.009, 0.003), MATS.steel);
+      jaw1.position.set(0.018, 0.055, 0);
+      const jaw2 = jaw1.clone(); jaw2.position.y = 0.012;
+      g.add(bar, jaw1, jaw2);
+    });
+    // Roll of shop tape + small mason jar on shelf
+    const tapeRoll = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.011, 12, 28), new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.72 }));
+    tapeRoll.position.set(-0.22, 0.295, -0.37); tapeRoll.rotation.y = 0.4; indoorStage.add(tapeRoll);
+    const jarBody = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.072, 20), MATS.bottlePlastic);
+    jarBody.position.set(0.20, 0.302, -0.37); indoorStage.add(jarBody);
+    const jarLid = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.010, 20), MATS.brass);
+    jarLid.position.set(0.20, 0.340, -0.37); indoorStage.add(jarLid);
+    // Warm overhead desk lamp glow reflector out of frame high
+    const lampHood = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.08, 24, 1, true), MATS.darkSteel);
+    lampHood.position.set(-0.18, 0.42, -0.22); lampHood.rotation.z = -0.35; indoorStage.add(lampHood);
+
+    // 4B. envGroup — OUTDOOR STAGE (1.20m graniteRock + moss + pebbles + grass + trees + GLSL sky)
+    const outdoorStage = new THREE.Group();
+    outdoorStage.name = 'outdoorStage';
+    outdoorStage.visible = false;
+    envGroup.add(outdoorStage);
+
+    // Sky dome with smooth time-animated transition from clear afternoon -> golden sunset
+    const skyUniforms = { uSunset: { value: 0.0 } };
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(24, 32, 18),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: skyUniforms,
+        vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+        fragmentShader: `
+          varying vec3 vDir;
+          uniform float uSunset;
+          void main(){
+            float h = clamp(vDir.y, 0.0, 1.0);
+            vec3 dayTop = vec3(0.19, 0.47, 0.85);
+            vec3 dayHor = vec3(0.76, 0.86, 0.96);
+            vec3 setTop = vec3(0.14, 0.20, 0.44);
+            vec3 setMid = vec3(0.84, 0.38, 0.28);
+            vec3 setHor = vec3(1.00, 0.68, 0.32);
+            vec3 dayCol = mix(dayHor, dayTop, pow(h, 0.58));
+            vec3 setCol = h < 0.25 ? mix(setHor, setMid, h / 0.25) : mix(setMid, setTop, pow((h - 0.25) / 0.75, 0.68));
+            vec3 col = mix(dayCol, setCol, uSunset);
+            vec3 sunDir = normalize(vec3(-0.38, mix(0.42, 0.14, uSunset), -0.90));
+            float sunDot = max(0.0, dot(vDir, sunDir));
+            col += mix(vec3(1.0, 0.95, 0.8), vec3(1.2, 0.62, 0.26), uSunset) * pow(sunDot, 22.0) * 0.65;
+            col += vec3(1.4, 1.1, 0.75) * pow(sunDot, 220.0);
+            // Soft wispy horizon clouds
+            float c1 = sin(vDir.x * 9.0 + vDir.z * 5.0) * cos(vDir.z * 11.0 - vDir.x * 4.0);
+            float cl = smoothstep(0.32, 0.78, c1) * smoothstep(0.04, 0.22, h) * smoothstep(0.62, 0.18, h);
+            col = mix(col, mix(vec3(0.95,0.97,1.0), vec3(1.0,0.72,0.52), uSunset), cl * 0.42);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    skyDome.name = 'sky';
+    outdoorStage.add(skyDome);
+
+    // Sculpted 1.20m wide flat-top granite rock slab (EXACT y = 0.000 plateau inside r = 0.16m!)
+    const rockGeo = new THREE.CylinderGeometry(0.58, 0.64, 0.24, 56, 8);
+    const rp = rockGeo.attributes.position;
+    for (let i = 0; i < rp.count; i++) {
+      let x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i);
+      const r = Math.hypot(x, z);
+      const a = Math.atan2(z, x);
+      const edgeNoise = Math.sin(a * 5.0) * 0.045 + Math.cos(a * 9.0 + 1.2) * 0.025 + (hash2(Math.round(a * 20), 3) - 0.5) * 0.02;
+      if (y > 0.05) {
+        if (r < 0.16) {
+          y = 0.12; // exact flat top landing plateau shifted by -0.12 below
+        } else {
+          const t = THREE.MathUtils.clamp((r - 0.16) / 0.44, 0, 1);
+          const rocky = (Math.sin(a * 7 + r * 14) * 0.012 + Math.cos(a * 11 - r * 9) * 0.008) * t;
+          y = 0.12 - t * t * 0.11 + rocky;
+        }
+      }
+      if (r > 0.22) {
+        const s = 1.0 + edgeNoise;
+        x *= s; z *= s;
+      }
+      rp.setXYZ(i, x, y, z);
+    }
+    rockGeo.computeVertexNormals();
+    const graniteRock = new THREE.Mesh(rockGeo, MATS.granite);
+    graniteRock.name = 'graniteRock';
+    graniteRock.position.y = -0.12; // exact top plateau = 0.000 m!
+    graniteRock.receiveShadow = true; graniteRock.castShadow = true;
+    outdoorStage.add(graniteRock);
+
+    // Forest ground meadow extending far behind rock
+    const groundMat = new THREE.MeshStandardMaterial({ color: '#3b4a26', roughness: 0.96, metalness: 0.0 });
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(22, 48), groundMat);
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.18; ground.receiveShadow = true;
+    outdoorStage.add(ground);
+
+    // Distant rolling ridge hills behind clearing
+    const ridgeMat = new THREE.MeshStandardMaterial({ color: '#283d2c', roughness: 0.95 });
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI * 0.85 + (i / 5) * Math.PI * 0.9;
+      const dist = 9.0 + (i % 2) * 3.5;
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(4.2, 20, 12), ridgeMat);
+      hill.scale.set(1.8, 0.55 + (i % 3) * 0.18, 1.0);
+      hill.position.set(Math.sin(a) * dist, -0.35, -Math.cos(a) * dist);
+      outdoorStage.add(hill);
+    }
+
+    // Moss cushions around granite slab perimeter
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + 0.3;
+      const mr = 0.24 + hash2(i, 7) * 0.24;
+      const moss = new THREE.Mesh(new THREE.SphereGeometry(0.032 + hash2(i, 2) * 0.036, 12, 8), MATS.moss);
+      moss.scale.set(1.8, 0.28, 1.35);
+      moss.position.set(Math.cos(a) * mr, getTerrainHeight(Math.cos(a) * mr, Math.sin(a) * mr) - 0.004, Math.sin(a) * mr);
+      moss.receiveShadow = true;
+      outdoorStage.add(moss);
+    }
+
+    // Instanced pebbles around rock rim
+    const pebGeo = new THREE.DodecahedronGeometry(0.012, 1);
+    const pebInst = new THREE.InstancedMesh(pebGeo, MATS.granite, 65);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < 65; i++) {
+      const a = hash2(i, 11) * Math.PI * 2;
+      const r = 0.20 + hash2(i, 13) * 0.36;
+      const px = Math.cos(a) * r, pz = Math.sin(a) * r;
+      const py = getTerrainHeight(px, pz) + 0.004;
+      dummy.position.set(px, py, pz);
+      dummy.rotation.set(hash2(i, 17) * 3, hash2(i, 19) * 3, 0);
+      const sx = 0.55 + hash2(i, 23) * 1.15;
+      dummy.scale.set(sx, sx * 0.52, sx * (0.7 + hash2(i, 29) * 0.5));
+      dummy.updateMatrix();
+      pebInst.setMatrixAt(i, dummy.matrix);
+    }
+    pebInst.castShadow = true; pebInst.receiveShadow = true;
+    outdoorStage.add(pebInst);
+
+    // Instanced tapered grass blades framing slab (leaving foreground camera clear)
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-0.0035, 0); bladeShape.lineTo(0.0035, 0);
+    bladeShape.quadraticCurveTo(0.0022, 0.055, 0.008, 0.11);
+    bladeShape.quadraticCurveTo(-0.001, 0.06, -0.0035, 0);
+    const bladeGeo = new THREE.ShapeGeometry(bladeShape, 5);
+    const grassMat = new THREE.MeshStandardMaterial({ color: '#5c7c32', roughness: 0.85, side: THREE.DoubleSide });
+    const grassCount = 300;
+    const grassInst = new THREE.InstancedMesh(bladeGeo, grassMat, grassCount);
+    grassInst.name = 'grass';
+    const grassData = [];
+    const gColor = new THREE.Color();
+    for (let i = 0; i < grassCount; i++) {
+      // Cluster mainly behind & flanking rock (z < 0.18 or |x| > 0.28)
+      const a = -Math.PI * 0.15 + hash2(i, 31) * (Math.PI * 1.3); // mostly -X..back..+X
+      const r = 0.25 + hash2(i, 37) * 0.34;
+      const gx = Math.cos(a) * r, gz = -Math.abs(Math.sin(a) * r) + 0.14 * (hash2(i, 41) - 0.5);
+      const gy = Math.max(-0.14, getTerrainHeight(gx, gz) - 0.008);
+      const gs = 0.72 + hash2(i, 43) * 1.15;
+      const ry = hash2(i, 47) * Math.PI * 2;
+      grassData.push({ gx, gy, gz, gs, ry, ph: hash2(i, 53) * 6.28 });
+      dummy.position.set(gx, gy, gz);
+      dummy.rotation.set(0.08, ry, 0);
+      dummy.scale.set(gs, gs, gs);
+      dummy.updateMatrix();
+      grassInst.setMatrixAt(i, dummy.matrix);
+      gColor.setHSL(0.22 + hash2(i, 59) * 0.06, 0.42, 0.28 + hash2(i, 61) * 0.16);
+      grassInst.setColorAt(i, gColor);
+    }
+    grassInst.instanceColor.needsUpdate = true;
+    outdoorStage.add(grassInst);
+
+    // Layered evergreen pine & woodland trees encircling background
+    const treesGrp = new THREE.Group(); treesGrp.name = 'trees';
+    const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a3525', roughness: 0.95 });
+    const needleMatA = new THREE.MeshStandardMaterial({ color: '#1e3c24', roughness: 0.88 });
+    const needleMatB = new THREE.MeshStandardMaterial({ color: '#294d2c', roughness: 0.86 });
+    const treeSpecs = [
+      [-1.15, -1.65, 1.85], [-0.45, -2.05, 2.20], [0.22, -2.35, 2.40], [0.95, -1.85, 2.05],
+      [1.45, -1.25, 1.75], [-1.75, -1.05, 1.95], [-0.85, -3.20, 3.10], [0.55, -3.60, 3.30],
+      [1.90, -2.80, 2.90], [-2.20, -2.40, 2.75], [0.0, -4.80, 4.10], [-1.50, -4.60, 3.80], [1.65, -4.20, 3.60]
+    ];
+    treeSpecs.forEach(([tx, tz, th], idx) => {
+      const t = new THREE.Group();
+      t.position.set(tx, -0.18, tz);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(th * 0.03, th * 0.055, th * 0.45, 8), trunkMat);
+      trunk.position.y = th * 0.225; t.add(trunk);
+      for (let tier = 0; tier < 4; tier++) {
+        const rad = th * (0.28 - tier * 0.052);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, th * 0.34, 9), (tier + idx) % 2 === 0 ? needleMatA : needleMatB);
+        cone.position.y = th * (0.34 + tier * 0.17);
+        cone.rotation.y = tier * 0.7;
+        t.add(cone);
+      }
+      treesGrp.add(t);
+    });
+    outdoorStage.add(treesGrp);
+
+    // 4C. bladeJigGroup (0.22 × 0.05 × 0.14 m wooden base + guide block + fixed steel blade at y = 0.035 m)
+    const jigBase = new THREE.Mesh(new THREE.BoxGeometry(DIMS.jigW, 0.016, DIMS.jigD), MATS.jigWood);
+    jigBase.name = 'base';
+    jigBase.position.set(0, 0.008, 0);
+    jigBase.castShadow = true; jigBase.receiveShadow = true;
+    bladeJigGroup.add(jigBase);
+
+    // Stacked precision height shim block bringing blade cutting edge to EXACT y = 0.035 m
+    const guideBlock = new THREE.Group();
+    guideBlock.name = 'guideBlock';
+    const riser = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.0185, 0.082), MATS.darkSteel);
+    riser.position.set(0.038, 0.0252, 0.005);
+    riser.castShadow = true; riser.receiveShadow = true;
+    guideBlock.add(riser);
+    // Clamp top plate
+    const clampPlate = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.008, 0.052), MATS.steel);
+    clampPlate.position.set(0.032, 0.040, 0.005);
+    clampPlate.castShadow = true;
+    guideBlock.add(clampPlate);
+    // 2 Brass wing-bolts locking the fixed blade
+    [-0.002, 0.058].forEach(bx => {
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.009, 12), MATS.brass);
+      bolt.position.set(bx, 0.0465, 0.005);
+      bolt.castShadow = true;
+      guideBlock.add(bolt);
+    });
+    // Back stop rail keeping can vertical during rotation
+    const backStop = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.032, 0.09), MATS.jigWood);
+    backStop.position.set(-0.088, 0.032, 0.005);
+    backStop.castShadow = true;
+    guideBlock.add(backStop);
+    bladeJigGroup.add(guideBlock);
+
+    // Fixed steel utility blade protruding horizontally left at exact y = 0.035 m!
+    const jigBladeShape = new THREE.Shape();
+    jigBladeShape.moveTo(0, -0.019); jigBladeShape.lineTo(0.068, -0.019);
+    jigBladeShape.lineTo(0.054, 0.019); jigBladeShape.lineTo(0.014, 0.019);
+    jigBladeShape.closePath();
+    const fixedBlade = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(jigBladeShape, { depth: 0.0008, bevelEnabled: false }),
+      MATS.bladeEdge
+    );
+    fixedBlade.name = 'fixedBlade';
+    fixedBlade.rotation.x = Math.PI / 2;
+    fixedBlade.position.set(-0.045, 0.0354, 0.005);
+    fixedBlade.castShadow = true;
+    bladeJigGroup.add(fixedBlade);
+
+    // Subtle spark/shaving glint burst at blade contact during cue 1
+    const shavingGeo = new THREE.OctahedronGeometry(0.0012, 0);
+    const shavingInst = new THREE.InstancedMesh(shavingGeo, MATS.bladeEdge, 14);
+    bladeJigGroup.add(shavingInst);
+
+    // Place jig so cutting edge rests exactly at x = -0.045 - 0? Let's offset jig right!
+    bladeJigGroup.position.set(0.072, 0, -0.015);
+    // Blade edge leftmost point is world x = 0.072 - 0.045 = 0.027; canA center will be at x = -0.006, radius 0.033 -> exact touch at x = 0.027!
+
+    // 4D. canGroup (two generic red soda cans, NO logos)
+    const canA = buildSodaCan('canA', true);
+    const canB = buildSodaCan('canB', false);
+    canGroup.add(canA.root, canB.root);
+
+    // 4E. cupGroup (outerCup + innerCup + cutaway chamber + pinholeRing of 24)
+    const outerCup = new THREE.Group(); outerCup.name = 'outerCup';
+    const innerCup = new THREE.Group(); innerCup.name = 'innerCup';
+    cupGroup.add(outerCup, innerCup);
+
+    // Full 360° outer cup (used in cues 2–6, 8–10)
+    const outerFull = new THREE.Mesh(makeCupGeometry(Math.PI * 2, 0, DIMS.cupHeight, DIMS.stoveRadius, DIMS.wallThickness), MATS.canRedCut);
+    outerFull.castShadow = true; outerFull.receiveShadow = true;
+    const outerInnerLiner = new THREE.Mesh(
+      new THREE.CylinderGeometry(DIMS.stoveRadius - 0.00125, DIMS.stoveRadius - 0.00125, DIMS.cupHeight - 0.008, 48, 1, true),
+      new THREE.MeshStandardMaterial({ map: alumTex.map, metalness: 0.90, roughness: 0.22, side: THREE.BackSide })
+    );
+    outerInnerLiner.position.y = DIMS.cupHeight * 0.5 + 0.003;
+    outerFull.add(outerInnerLiner);
+    outerCup.add(outerFull);
+
+    // Cutaway 225° outer cup + solid metal wall end-caps (revealed cleanly in Cue 7!)
+    const cutStart = Math.PI * 0.36; // open facing camera (+Z)
+    const cutLen = Math.PI * 1.28;
+    const outerCutGrp = new THREE.Group(); outerCutGrp.visible = false;
+    const outerCutMesh = new THREE.Mesh(makeCupGeometry(cutLen, cutStart, DIMS.cupHeight, DIMS.stoveRadius, DIMS.wallThickness), MATS.alumHot);
+    outerCutMesh.castShadow = true;
+    outerCutGrp.add(outerCutMesh, makeSolidCapForCutCup(cutStart), makeSolidCapForCutCup(cutStart + cutLen));
+    outerCup.add(outerCutGrp);
+
+    // Inner (top) cup: built upright dome-down, flipped upside-down (`rotation.x = Math.PI`, shifted +0.038m) when inverted!
+    const innerPivot = new THREE.Group();
+    innerCup.add(innerPivot);
+    const innerFull = new THREE.Mesh(makeCupGeometry(Math.PI * 2, 0, DIMS.cupHeight, DIMS.stoveRadius - 0.0009, DIMS.wallThickness, true), MATS.canRedCut);
+    innerFull.castShadow = true; innerFull.receiveShadow = true;
+    const innerRimShoulder = new THREE.Mesh(
+      new THREE.TorusGeometry(0.0260, 0.0018, 12, 56),
+      MATS.alum
+    );
+    innerRimShoulder.rotation.x = Math.PI / 2;
+    innerRimShoulder.position.y = 0.0012;
+    innerFull.add(innerRimShoulder);
+    const innerLinerB = new THREE.Mesh(
+      new THREE.CylinderGeometry(DIMS.stoveRadius - 0.00215, DIMS.stoveRadius - 0.00215, DIMS.cupHeight - 0.008, 48, 1, true),
+      new THREE.MeshStandardMaterial({ map: alumTex.map, metalness: 0.9, roughness: 0.22, side: THREE.BackSide })
+    );
+    innerLinerB.position.y = DIMS.cupHeight * 0.5 + 0.003;
+    innerFull.add(innerLinerB);
+    // Bright aluminium dome bottom surface (which becomes the central fuel well when flipped!)
+    const innerBottomAlum = new THREE.Mesh(
+      new THREE.LatheGeometry([
+        new THREE.Vector2(0.0002, 0.0056),
+        new THREE.Vector2(0.0110, 0.0048),
+        new THREE.Vector2(0.0205, 0.0022),
+        new THREE.Vector2(0.0246, 0.0001)
+      ], 48),
+      MATS.alum
+    );
+    innerBottomAlum.scale.set(1, -1, 1); innerBottomAlum.position.y = 0.0001;
+    // Actually keep outer base surface clean silver:
+    innerFull.add(new THREE.Mesh(
+      new THREE.LatheGeometry([
+        new THREE.Vector2(0.0002, 0.0056),
+        new THREE.Vector2(0.0110, 0.0048),
+        new THREE.Vector2(0.0208, 0.0020),
+        new THREE.Vector2(0.0252, 0.0001)
+      ], 48),
+      MATS.alum
+    ));
+    innerPivot.add(innerFull);
+
+    // Cutaway inner cup (matches outerCutGrp during Cue 7!)
+    const innerCutGrp = new THREE.Group(); innerCutGrp.visible = false;
+    const innerCutMesh = new THREE.Mesh(makeCupGeometry(cutLen, cutStart, DIMS.cupHeight, DIMS.stoveRadius - 0.0009, DIMS.wallThickness, true), MATS.alumHot);
+    innerCutGrp.add(innerCutMesh, makeSolidCapForCutCup(cutStart, DIMS.cupHeight, DIMS.stoveRadius - 0.0009), makeSolidCapForCutCup(cutStart + cutLen, DIMS.cupHeight, DIMS.stoveRadius - 0.0009));
+    innerPivot.add(innerCutGrp);
+
+    // pinholeRing: EXACTLY 24 holes (0.0015m diameter) + silver punched burr collars on innerCup shoulder!
+    const pinholeRing = new THREE.Group(); pinholeRing.name = 'pinholeRing';
+    const holeInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(DIMS.pinholeRadius, DIMS.pinholeRadius, 0.0024, 12), MATS.pinholeDark, DIMS.pinholeCount);
+    const burrInst = new THREE.InstancedMesh(new THREE.TorusGeometry(DIMS.pinholeRadius * 1.15, 0.00028, 6, 12), MATS.alum, DIMS.pinholeCount);
+    pinholeRing.add(holeInst, burrInst);
+    innerPivot.add(pinholeRing);
+
+    function updatePinholes(visibleCount) {
+      for (let i = 0; i < DIMS.pinholeCount; i++) {
+        const p = PINHOLE_RING[i];
+        const s = THREE.MathUtils.clamp(visibleCount - i, 0, 1);
+        // Position in innerPivot local coordinates (before flipping upside-down, base sits near y=0.001)
+        const nrm = new THREE.Vector3(Math.cos(p.angle) * 0.45, -1.0, Math.sin(p.angle) * 0.45).normalize();
+        dummy.position.set(p.x, 0.0018, p.z);
+        dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), nrm);
+        dummy.scale.set(s, 1, s);
+        dummy.updateMatrix();
+        holeInst.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(p.x, 0.0007, p.z);
+        dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm);
+        dummy.scale.set(s, s, s);
+        dummy.updateMatrix();
+        burrInst.setMatrixAt(i, dummy.matrix);
+      }
+      holeInst.instanceMatrix.needsUpdate = true;
+      burrInst.instanceMatrix.needsUpdate = true;
+    }
+    updatePinholes(0);
+
+    // sealedWall: internal annular double-wall boiling alcohol chamber + rising vapor bubbles (Cue 7 cutaway!)
+    const sealedWall = new THREE.Group(); sealedWall.name = 'sealedWall'; sealedWall.visible = false;
+    const chamberPts = [
+      new THREE.Vector2(0.0175, 0.0045),
+      new THREE.Vector2(0.0308, 0.0045),
+      new THREE.Vector2(0.0308, 0.0255),
+      new THREE.Vector2(0.0175, 0.0255),
+      new THREE.Vector2(0.0175, 0.0045)
+    ];
+    const liquidWallMesh = new THREE.Mesh(new THREE.LatheGeometry(chamberPts, 48), MATS.alcoholHot);
+    sealedWall.add(liquidWallMesh);
+
+    const bubCount = 46;
+    const bubGeo = new THREE.SphereGeometry(0.0016, 10, 8);
+    const bubInst = new THREE.InstancedMesh(bubGeo, new THREE.MeshBasicMaterial({ color: '#e0f7ff', transparent: true, opacity: 0.9 }), bubCount);
+    const bubSeeds = [];
+    for (let i = 0; i < bubCount; i++) {
+      bubSeeds.push({
+        a: (hash2(i, 71) * 1.4 - 0.2) * Math.PI, // cluster on visible front side!
+        r: 0.020 + hash2(i, 73) * 0.010,
+        sp: 0.45 + hash2(i, 79) * 0.65,
+        ph: hash2(i, 83)
+      });
+    }
+    sealedWall.add(bubInst);
+    cupGroup.add(sealedWall);
+
+    // Red plastic-head pushpin tool (Cue 3)
+    const pushpin = new THREE.Group(); pushpin.name = 'pushpin'; pushpin.visible = false;
+    const ppNeedle = new THREE.Mesh(new THREE.ConeGeometry(0.00075, 0.014, 12), MATS.bladeEdge);
+    ppNeedle.rotation.x = Math.PI; ppNeedle.position.y = 0.007;
+    const ppCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, 0.003, 18), MATS.pinRed);
+    ppCollar.position.y = 0.0155;
+    const ppWaist = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0048, 0.010, 18), MATS.pinRed);
+    ppWaist.position.y = 0.0215;
+    const ppCap = new THREE.Mesh(new THREE.CylinderGeometry(0.0068, 0.0054, 0.004, 18), MATS.pinRed);
+    ppCap.position.y = 0.0285;
+    pushpin.add(ppNeedle, ppCollar, ppWaist, ppCap);
+    pushpin.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    cupGroup.add(pushpin);
+
+    // 4F. fuelGroup (translucent 0.16m fuel bottle + nozzle + alcoholPool + splash droplets)
+    const bottle = new THREE.Group(); bottle.name = 'bottle';
+    const bPts = [
+      new THREE.Vector2(0.0002, 0.0),
+      new THREE.Vector2(DIMS.bottleRadius - 0.002, 0.0),
+      new THREE.Vector2(DIMS.bottleRadius, 0.005),
+      new THREE.Vector2(DIMS.bottleRadius, 0.105),
+      new THREE.Vector2(0.014, 0.128),
+      new THREE.Vector2(0.012, 0.136),
+      new THREE.Vector2(0.010, 0.138)
+    ];
+    const bShell = new THREE.Mesh(new THREE.LatheGeometry(bPts, 32), MATS.bottlePlastic);
+    bShell.castShadow = true;
+    const bLiquid = new THREE.Mesh(new THREE.CylinderGeometry(DIMS.bottleRadius - 0.002, DIMS.bottleRadius - 0.002, 0.072, 24), MATS.alcohol);
+    bLiquid.position.y = 0.040;
+    const bCap = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.014, 0.013, 24), MATS.pinRed);
+    bCap.position.y = 0.136;
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0055, 0.022, 16), MATS.pinRed);
+    nozzle.name = 'nozzle';
+    nozzle.position.y = 0.151;
+    // Clean minimal safety stripe band (no text/brand)
+    const bBand = new THREE.Mesh(new THREE.CylinderGeometry(DIMS.bottleRadius + 0.0003, DIMS.bottleRadius + 0.0003, 0.036, 32, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#1d4ed8', roughness: 0.52 }));
+    bBand.position.y = 0.068;
+    bottle.add(bShell, bLiquid, bBand, bCap, nozzle);
+    fuelGroup.add(bottle);
+
+    // Alcohol pool inside concave centre well of stove
+    const alcoholPool = new THREE.Mesh(new THREE.CylinderGeometry(0.0215, 0.016, 0.0022, 32), MATS.alcohol);
+    alcoholPool.name = 'alcoholPool';
+    alcoholPool.position.set(0, 0.0322, 0);
+    fuelGroup.add(alcoholPool);
+
+    // Instanced pouring alcohol droplets
+    const dropCount = 24;
+    const dropInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0018, 8, 8), MATS.alcohol, dropCount);
+    fuelGroup.add(dropInst);
+
+    // Matchstick tool (Cue 6)
+    const matchGrp = new THREE.Group(); matchGrp.name = 'matchstick'; matchGrp.visible = false;
+    const mStick = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.003, 0.072), MATS.matchWood);
+    mStick.position.z = 0.036;
+    const mHead = new THREE.Mesh(new THREE.SphereGeometry(0.0036, 12, 10), MATS.matchTip);
+    mHead.scale.set(1, 1, 1.4); mHead.position.z = 0.0;
+    matchGrp.add(mStick, mHead);
+    fuelGroup.add(matchGrp);
+
+    // 4G. flameGroup — TRANSLUCENT LAYERED GLSL SHADER FLAMES (NEVER SOLID CONES!)
+    const flameUniforms = {
+      uTime: { value: 0 },
+      uCentreInt: { value: 0 },
+      uJetInt: { value: 0 },
+      uMatchInt: { value: 0 }
+    };
+
+    function createFlameShader(innerCol, outerCol, intensityUniform, bendRadial = 0.0, speed = 8.0) {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uTime: flameUniforms.uTime,
+          uIntensity: intensityUniform,
+          uInnerCol: { value: new THREE.Color(innerCol) },
+          uOuterCol: { value: new THREE.Color(outerCol) },
+          uBend: { value: bendRadial },
+          uSpeed: { value: speed }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNrm;
+          varying vec3 vViewDir;
+          uniform float uTime;
+          uniform float uBend;
+          uniform float uSpeed;
+          void main(){
+            vUv = uv;
+            vec3 p = position;
+            float tip = clamp(uv.y, 0.0, 1.0);
+            float flick = sin(uTime * uSpeed + p.x * 90.0 + tip * 6.0) * 0.16 + cos(uTime * (uSpeed * 1.43) + tip * 8.0) * 0.09;
+            p.x += flick * tip * 0.012;
+            p.z += cos(uTime * (uSpeed * 1.2) + tip * 5.0) * tip * 0.002;
+            p.y += tip * uBend * (0.35 + 0.65 * sin(uTime * uSpeed * 0.9));
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            vNrm = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mv.xyz);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          varying vec3 vNrm;
+          varying vec3 vViewDir;
+          uniform float uTime;
+          uniform float uIntensity;
+          uniform vec3 uInnerCol;
+          uniform vec3 uOuterCol;
+          uniform float uSpeed;
+          void main(){
+            float y = clamp(vUv.y, 0.0, 1.0);
+            float edge = pow(abs(dot(normalize(vNrm), normalize(vViewDir))), 0.68);
+            float noise = 0.78 + 0.22 * sin(uTime * uSpeed * 1.6 - y * 14.0 + vUv.x * 12.0);
+            float body = smoothstep(0.0, 0.16, y) * (1.0 - smoothstep(0.32, 1.0, y));
+            float alpha = body * edge * noise * uIntensity;
+            vec3 col = mix(uInnerCol, uOuterCol, smoothstep(0.08, 0.78, y));
+            gl_FragColor = vec4(col * (1.1 + edge * 0.8), clamp(alpha, 0.0, 0.95));
+          }
+        `
+      });
+    }
+
+    // Smooth teardrop flame geometry (organic lathe curve, open tip tapered gently)
+    const tearPts = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12;
+      const r = Math.sin(t * Math.PI) * Math.pow(1.0 - t * 0.65, 0.7) * 0.014;
+      tearPts.push(new THREE.Vector2(Math.max(0.0002, r), t * 0.044));
+    }
+    const centreFlame = new THREE.Group(); centreFlame.name = 'centreFlame';
+    const cOuter = new THREE.Mesh(
+      new THREE.LatheGeometry(tearPts, 24),
+      createFlameShader('#42b8ff', '#ffaa44', flameUniforms.uCentreInt, 0.004, 7.5)
+    );
+    const cInner = new THREE.Mesh(
+      new THREE.LatheGeometry(tearPts, 20),
+      createFlameShader('#d8f4ff', '#60a5fa', flameUniforms.uCentreInt, 0.002, 9.0)
+    );
+    cInner.scale.set(0.58, 0.68, 0.58);
+    centreFlame.add(cOuter, cInner);
+    centreFlame.position.set(0, 0.032, 0);
+    flameGroup.add(centreFlame);
+
+    // Match ignition flame
+    const matchFlame = new THREE.Mesh(
+      new THREE.LatheGeometry(tearPts, 16),
+      createFlameShader('#fff7cc', '#ff6e1f', flameUniforms.uMatchInt, 0.002, 12.0)
+    );
+    matchFlame.scale.set(0.42, 0.42, 0.42);
+    matchGrp.add(matchFlame);
+    matchFlame.position.set(0, 0.002, 0);
+
+    // blueJets: EXACTLY 24 layered curved translucent blue burner jets anchored directly at PINHOLE_RING!
+    const jetPts = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      const r = Math.sin(t * Math.PI) * (1.0 - t * 0.4) * 0.0044;
+      jetPts.push(new THREE.Vector2(Math.max(0.00015, r), t * 0.025));
+    }
+    const jetGeo = new THREE.LatheGeometry(jetPts, 14);
+    const blueJets = new THREE.Group(); blueJets.name = 'blueJets';
+    const jetOuterMat = createFlameShader('#48ccff', '#1e40ff', flameUniforms.uJetInt, 0.002, 14.0);
+    const jetInnerMat = createFlameShader('#e0f9ff', '#38bdf8', flameUniforms.uJetInt, 0.001, 18.0);
+    const jetNodes = [];
+    for (let i = 0; i < DIMS.pinholeCount; i++) {
+      const p = PINHOLE_RING[i];
+      const pivot = new THREE.Group();
+      pivot.position.set(p.x, p.y + 0.0012, p.z);
+      // Orient radially outward and tilted upward ~44° (curves wider under pot base in Cue 9!)
+      pivot.rotation.y = -p.angle + Math.PI / 2;
+      const tiltGrp = new THREE.Group();
+      tiltGrp.rotation.x = 0.72;
+      const jo = new THREE.Mesh(jetGeo, jetOuterMat);
+      const ji = new THREE.Mesh(jetGeo, jetInnerMat);
+      ji.scale.set(0.54, 0.62, 0.54);
+      tiltGrp.add(jo, ji);
+      pivot.add(tiltGrp);
+      blueJets.add(pivot);
+      jetNodes.push({ pivot, tiltGrp, idx: i });
+    }
+    flameGroup.add(blueJets);
+
+    // Subtle additive heatGlow halo right over stove shoulder
+    const heatGlow = new THREE.Mesh(
+      new THREE.RingGeometry(0.012, 0.044, 48),
+      new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+    );
+    heatGlow.name = 'heatGlow';
+    heatGlow.rotation.x = -Math.PI / 2;
+    heatGlow.position.y = 0.039;
+    flameGroup.add(heatGlow);
+
+    // 4H. standGroup (3 stainless wireLegs touching exact y = 0.000 + supportRing at exact y = 0.064 m!)
+    const wireLegs = new THREE.Group(); wireLegs.name = 'wireLegs';
+    const supportRing = new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.0017, 12, 48), MATS.steel);
+    supportRing.name = 'supportRing';
+    supportRing.rotation.x = Math.PI / 2;
+    supportRing.position.y = DIMS.standHeight - 0.0017;
+    supportRing.castShadow = true;
+    standGroup.add(supportRing);
+    [0.52, 2.61, 4.71].forEach(ang => {
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(ca * 0.045, DIMS.standHeight - 0.0016, sa * 0.045),
+        new THREE.Vector3(ca * 0.051, DIMS.standHeight - 0.0016, sa * 0.051),
+        new THREE.Vector3(ca * 0.052, 0.040, sa * 0.052),
+        new THREE.Vector3(ca * 0.058, 0.004, sa * 0.058),
+        new THREE.Vector3(ca * 0.056, 0.0016, sa * 0.056),
+        new THREE.Vector3(ca * 0.046, 0.0016, sa * 0.046)
+      ]);
+      const leg = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0016, 10, false), MATS.steel);
+      leg.castShadow = true;
+      wireLegs.add(leg);
+    });
+    standGroup.add(wireLegs);
+    standGroup.visible = false;
+
+    // 4I. potGroup (hammered 0.16×0.13m copperPot + domed lid + folding brass handles + boilingWater + steam)
+    const potPts = [
+      new THREE.Vector2(0.0002, 0.0),
+      new THREE.Vector2(0.068, 0.0),
+      new THREE.Vector2(0.077, 0.006),
+      new THREE.Vector2(DIMS.potRadius, 0.018),
+      new THREE.Vector2(DIMS.potRadius, DIMS.potHeight - 0.004),
+      new THREE.Vector2(DIMS.potRadius + 0.0028, DIMS.potHeight),
+      new THREE.Vector2(DIMS.potRadius - 0.0022, DIMS.potHeight),
+      new THREE.Vector2(DIMS.potRadius - 0.0022, 0.018),
+      new THREE.Vector2(0.067, 0.0028),
+      new THREE.Vector2(0.0002, 0.0028)
+    ];
+    const copperPot = new THREE.Mesh(new THREE.LatheGeometry(potPts, 56), MATS.copper);
+    copperPot.name = 'copperPot';
+    copperPot.castShadow = true; copperPot.receiveShadow = true;
+    potGroup.add(copperPot);
+
+    // Darkened heat soot ring right under pot bottom
+    const sootDisc = new THREE.Mesh(new THREE.CircleGeometry(0.066, 36), new THREE.MeshStandardMaterial({ color: '#1b1412', roughness: 0.96, metalness: 0.08 }));
+    sootDisc.rotation.x = Math.PI / 2; sootDisc.position.y = -0.0003;
+    copperPot.add(sootDisc);
+
+    // Folding side wire handles
+    const handles = new THREE.Group(); handles.name = 'handles';
+    [-1, 1].forEach(side => {
+      const hc = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.079, 0.095, -0.014),
+        new THREE.Vector3(side * 0.104, 0.095, -0.014),
+        new THREE.Vector3(side * 0.108, 0.072, -0.010),
+        new THREE.Vector3(side * 0.108, 0.072, 0.010),
+        new THREE.Vector3(side * 0.104, 0.095, 0.014),
+        new THREE.Vector3(side * 0.079, 0.095, 0.014)
+      ]);
+      const h = new THREE.Mesh(new THREE.TubeGeometry(hc, 24, 0.0022, 10, false), MATS.brass);
+      h.castShadow = true;
+      handles.add(h);
+      // Riveted bracket plate
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.022, 0.036), MATS.brass);
+      br.position.set(side * 0.080, 0.092, 0);
+      handles.add(br);
+    });
+    potGroup.add(handles);
+
+    // Removable domed copper lid with brass knob
+    const lidGrp = new THREE.Group(); lidGrp.name = 'lid';
+    lidGrp.position.set(-0.078, DIMS.potHeight, 0); // pivot from left rim edge for natural ajar rattle!
+    const lidPts = [
+      new THREE.Vector2(0.0002, 0.016),
+      new THREE.Vector2(0.038, 0.014),
+      new THREE.Vector2(0.068, 0.007),
+      new THREE.Vector2(0.0825, 0.0),
+      new THREE.Vector2(0.0825, 0.0026),
+      new THREE.Vector2(0.067, 0.0095),
+      new THREE.Vector2(0.0002, 0.0185)
+    ];
+    const lidMesh = new THREE.Mesh(new THREE.LatheGeometry(lidPts, 48), MATS.copperLid);
+    lidMesh.position.set(0.078, 0, 0); lidMesh.castShadow = true;
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0055, 0.012, 18), MATS.brass);
+    knob.position.set(0.078, 0.022, 0); knob.castShadow = true;
+    lidGrp.add(lidMesh, knob);
+    potGroup.add(lidGrp);
+
+    // Boiling water surface + instanced rolling bubbles
+    const waterGeo = new THREE.CircleGeometry(DIMS.potRadius - 0.003, 36);
+    waterGeo.rotateX(-Math.PI / 2);
+    const boilingWater = new THREE.Mesh(waterGeo, new THREE.MeshPhysicalMaterial({
+      color: '#5ec0e8', roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.85, reflectivity: 0.9
+    }));
+    boilingWater.name = 'boilingWater';
+    boilingWater.position.y = 0.104;
+    potGroup.add(boilingWater);
+
+    const wBubCount = 28;
+    const wBubInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0038, 8, 8), new THREE.MeshBasicMaterial({ color: '#e6f7ff', transparent: true, opacity: 0.85 }), wBubCount);
+    potGroup.add(wBubInst);
+
+    // Billowing translucent procedural canvas-textured steam wisps (Cue 10 payoff!)
+    const steamCanvas = makeCanvas(128, 128);
+    const sCtx = steamCanvas.getContext('2d');
+    const sg = sCtx.createRadialGradient(64, 64, 8, 64, 64, 60);
+    sg.addColorStop(0, 'rgba(255,248,238,0.68)');
+    sg.addColorStop(0.55, 'rgba(245,240,235,0.28)');
+    sg.addColorStop(1, 'rgba(245,240,235,0)');
+    sCtx.fillStyle = sg; sCtx.fillRect(0, 0, 128, 128);
+    const steamTex = finishTex(steamCanvas, 1, 1, true);
+    const steamSprites = [];
+    for (let i = 0; i < 24; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, opacity: 0.0, depthWrite: false }));
+      sp.userData = { ph: i / 24, drift: (hash2(i, 91) - 0.5) * 0.06, rad: (hash2(i, 97) - 0.5) * 0.035 };
+      potGroup.add(sp);
+      steamSprites.push(sp);
+    }
+    potGroup.visible = false;
+
+    // 4J. makerGroup — ONE SOLID UNIFIED HUMAN mittenHands MODEL (NO fingers, NO sausage limbs!)
+    const mittenHands = new THREE.Group(); mittenHands.name = 'mittenHands';
+    function buildUnifiedMittenArm(sideSign) {
+      // Sculpted ONE continuous rounded solid arm + wrist + mitten palm + embedded smooth thumb lobe
+      const g = new THREE.Group();
+      // Continuous Lathe profile: smooth forearm flaring gently into rounded thick mitten dome tip!
+      const pts = [
+        new THREE.Vector2(0.0002, -0.028), // smooth closed fingertip dome
+        new THREE.Vector2(0.0155, -0.026),
+        new THREE.Vector2(0.0255, -0.014),
+        new THREE.Vector2(0.0285, 0.010),  // mitten palm fullness
+        new THREE.Vector2(0.0275, 0.038),
+        new THREE.Vector2(0.0235, 0.062),  // smooth wrist neck
+        new THREE.Vector2(0.0260, 0.095),
+        new THREE.Vector2(0.0315, 0.165),
+        new THREE.Vector2(0.0365, 0.285),
+        new THREE.Vector2(0.0002, 0.285)
+      ];
+      const armGeo = new THREE.LatheGeometry(pts, 28);
+      armGeo.scale(0.68, 1.0, 1.12); // slightly flattened ergonomic palm profile
+      const mainMesh = new THREE.Mesh(armGeo, MATS.skin);
+      mainMesh.castShadow = true; mainMesh.receiveShadow = true;
+      g.add(mainMesh);
+      // Smooth deeply merged rounded thumb contour (same skin material, overlapping deeply, zero seam!)
+      const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.0115, 0.024, 10, 16), MATS.skin);
+      thumb.position.set(0.0, 0.012, sideSign * 0.026);
+      thumb.rotation.x = sideSign * -0.58;
+      thumb.castShadow = true;
+      g.add(thumb);
+      // Smooth rolled work sleeve cuff hugging upper forearm seamlessly
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.036, 0.195, 24), MATS.sleeve);
+      cuff.scale.set(0.84, 1.0, 1.08);
+      cuff.position.y = 0.20;
+      cuff.castShadow = true;
+      g.add(cuff);
+      const cuffLip = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0065, 10, 24), MATS.sleeve);
+      cuffLip.rotation.x = Math.PI / 2;
+      cuffLip.scale.set(0.90, 1.14, 1.0);
+      cuffLip.position.y = 0.105;
+      g.add(cuffLip);
+      // Orient palm pointing toward -X / +X easily
+      g.rotation.z = sideSign * (Math.PI / 2);
+      return g;
+    }
+    const leftHand = buildUnifiedMittenArm(-1);
+    const rightHand = buildUnifiedMittenArm(1);
+    mittenHands.add(leftHand, rightHand);
+    makerGroup.add(mittenHands);
+
+    // Subtle seated maker silhouette torso far behind workbench/rock (1.75m human scale reference)
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.42, 10, 20), MATS.sleeve);
+    torso.position.set(0, 0.16, -0.78);
+    torso.visible = false;
+    makerGroup.add(torso);
+
+    // 5. DETERMINISTIC ONE-FUNCTION CINEMA DIRECTOR (ALL 10 CUES, 4 STAGES, 66.0s)
+    let simTime = 0;
+    let isPlaying = true;
+    let playbackSpeed = 1.0;
+    let isExportLocked = false;
+    let manualXRay = null;
+    let latestTelemetry = { m1: 26, m2: 25.4, rpm: 24, out: 100 };
+
+    const hudEl = document.getElementById('physics-hud');
+    const capBarEl = document.getElementById('caption-bar');
+    const capTextEl = document.getElementById('caption-text');
+    const wmEl = document.getElementById('watermark-pill');
+    const flashEl = document.getElementById('flash-overlay');
+
+    // Keep #physics-hud hidden and #callouts-layer empty per prompt
+    if (hudEl) hudEl.style.display = 'none';
+    if (wmEl) wmEl.textContent = CONTENT_DATA.meta.watermark;
+
+    function renderFormattedCaption(text) {
+      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      capTextEl.innerHTML = escaped
+        .replace(/(\[[^\]]+\])/g, '<span class="cap-sfx">$1</span>')
+        .replace(/(\b\d+(?:,\d+)*(?:\.\d+)?\s*(?:kW|MW|Hz|RPM|°C|bar|kPa|m\/s|m|V|A|%))/g, '<span class="cap-accent">$1</span>');
+    }
+
+    const easeOut = x => 1.0 - Math.pow(1.0 - THREE.MathUtils.clamp(x, 0, 1), 3);
+    const easeIO = x => { const u = THREE.MathUtils.clamp(x, 0, 1); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+
+    function updateDirector(t) {
+      // Caption lookup
+      let activeCap = CONTENT_DATA.captions[0]?.text || '';
+      for (let i = 0; i < CONTENT_DATA.captions.length; i++) {
+        if (t >= CONTENT_DATA.captions[i].time) activeCap = CONTENT_DATA.captions[i].text;
+      }
+      renderFormattedCaption(activeCap);
+
+      // Update animated shader time
+      flameUniforms.uTime.value = t;
+
+      // Outdoor vs Indoor shared diorama swap at t = 26.4s (Stage A/B -> Stage C/D)
+      const isOutdoors = t >= 26.4;
+      indoorStage.visible = !isOutdoors;
+      outdoorStage.visible = isOutdoors;
+      scene.environment = isOutdoors ? outdoorEnvTex : indoorEnvTex;
+
+      // Subtle transition flash at outdoor switch (26.4s) and jet ignition pop (47.2s)
+      const transFlash = Math.exp(-Math.pow((t - 26.4) / 0.14, 2)) * 0.42;
+      const jetFlash = Math.exp(-Math.pow((t - 47.4) / 0.16, 2)) * 0.14;
+      flashEl.style.opacity = String(transFlash + jetFlash);
+
+      // Atmosphere & Sky grade progression
+      if (!isOutdoors) {
+        scene.background = new THREE.Color('#252a30');
+        scene.fog.color.set('#252a30'); scene.fog.density = 0.25;
+        keyLight.color.set('#fff3df'); keyLight.intensity = 2.65;
+        keyLight.position.set(0.38, 0.65, 0.42);
+        hemiLight.color.set('#d8e6f5'); hemiLight.groundColor.set('#3d3227'); hemiLight.intensity = 1.0;
+        rimLight.color.set('#a8d4ff'); rimLight.intensity = 1.5;
+        renderer.toneMappingExposure = 1.18;
+      } else {
+        const sunset = THREE.MathUtils.smoothstep(t, 44.0, 63.0);
+        skyUniforms.uSunset.value = sunset;
+        scene.fog.color.setRGB(
+          THREE.MathUtils.lerp(0.68, 0.72, sunset),
+          THREE.MathUtils.lerp(0.80, 0.46, sunset),
+          THREE.MathUtils.lerp(0.92, 0.34, sunset)
+        );
+        scene.fog.density = 0.048;
+        keyLight.color.setRGB(1.0, THREE.MathUtils.lerp(0.95, 0.66, sunset), THREE.MathUtils.lerp(0.84, 0.42, sunset));
+        keyLight.intensity = THREE.MathUtils.lerp(2.75, 1.75, sunset);
+        keyLight.position.set(-0.45, THREE.MathUtils.lerp(0.68, 0.28, sunset), -0.35);
+        hemiLight.color.setRGB(THREE.MathUtils.lerp(0.76, 0.46, sunset), THREE.MathUtils.lerp(0.88, 0.46, sunset), THREE.MathUtils.lerp(1.0, 0.68, sunset));
+        hemiLight.intensity = THREE.MathUtils.lerp(1.05, 0.72, sunset);
+        rimLight.color.setRGB(1.0, THREE.MathUtils.lerp(0.85, 0.52, sunset), THREE.MathUtils.lerp(0.72, 0.34, sunset));
+        rimLight.intensity = THREE.MathUtils.lerp(1.1, 1.65, sunset);
+        renderer.toneMappingExposure = THREE.MathUtils.lerp(1.14, 1.18, sunset);
+
+        // Gentle breeze swaying grass blades
+        for (let i = 0; i < grassCount; i++) {
+          const gd = grassData[i];
+          const sway = Math.sin(t * 2.1 + gd.ph + gd.gx * 5.0) * 0.14;
+          dummy.position.set(gd.gx, gd.gy, gd.gz);
+          dummy.rotation.set(0.08 + sway * 0.5, gd.ry, sway);
+          dummy.scale.set(gd.gs, gd.gs, gd.gs);
+          dummy.updateMatrix();
+          grassInst.setMatrixAt(i, dummy.matrix);
+        }
+        grassInst.instanceMatrix.needsUpdate = true;
+      }
+
+      // Reset visibilities & defaults cleanly every frame
+      canGroup.visible = false;
+      bladeJigGroup.visible = false;
+      cupGroup.visible = false;
+      fuelGroup.visible = false;
+      flameGroup.visible = false;
+      standGroup.visible = false;
+      potGroup.visible = false;
+      leftHand.visible = false;
+      rightHand.visible = false;
+      pushpin.visible = false;
+      bottle.visible = false;
+      matchGrp.visible = false;
+      outerCutGrp.visible = false; outerFull.visible = true;
+      innerCutGrp.visible = false; innerFull.visible = true;
+      sealedWall.visible = false;
+      flameUniforms.uCentreInt.value = 0;
+      flameUniforms.uJetInt.value = 0;
+      flameUniforms.uMatchInt.value = 0;
+      heatGlow.material.opacity = 0;
+      flameLight.intensity = 0;
+      MATS.alumHot.emissiveIntensity = 0;
+      MATS.matchTip.emissiveIntensity = 0;
+      shavingInst.visible = false;
+      dropInst.visible = false;
+      bladeJigGroup.position.set(0.072, 0, -0.015);
+      bladeJigGroup.rotation.set(0, 0, 0);
+
+      let camPos = new THREE.Vector3(0.28, 0.20, 0.44);
+      let camLook = new THREE.Vector3(0, 0.04, 0);
+      let camRoll = 0.0;
+      let scriptLayer1XRay = 0.0;
+      let scriptLayer2XRay = 0.0;
+
+      // ---------- STAGE A: CUT CUPS (CUES 1–2, 0.0–13.2s) ----------
+      if (t < 6.6) {
+        // CUE 1 (0.0–6.6s): FIRST FRAME = two generic red cans beside fixed blade jig on green mat, one rotating against blade!
+        const u = t / 6.6;
+        canGroup.visible = true;
+        bladeJigGroup.visible = true;
+        leftHand.visible = true;
+
+        // canA right flush against fixed blade edge (x = -0.006, edge = 0.027)
+        canA.root.position.set(-0.006, 0, -0.010);
+        canA.root.rotation.set(0, t * 2.8, 0);
+        const sep = easeIO((t - 4.0) / 2.2);
+        canA.upper.position.set(0, sep * 0.022, 0);
+        canA.upper.rotation.set(sep * -0.14, 0, sep * 0.16);
+        canA.lowerCup.position.set(0, 0, 0);
+
+        // canB standing upright right beside on green mat
+        canB.root.position.set(-0.088, 0, -0.048);
+        canB.root.rotation.set(0, 0.8 + Math.sin(t * 0.4) * 0.06, 0);
+        canB.upper.position.set(0, 0, 0); canB.upper.rotation.set(0, 0, 0);
+
+        // Unified smooth mitten hand guiding canA horizontally
+        leftHand.position.set(-0.036, 0.072, 0.002);
+        leftHand.rotation.set(0.12, 0.25 + Math.sin(t * 2.8) * 0.05, -Math.PI * 0.48);
+
+        // Tiny bright metal shaving sparks right at blade touch point (x=0.027, y=0.035, z=-0.010)
+        shavingInst.visible = true;
+        for (let i = 0; i < 14; i++) {
+          const ph = ((t * 2.4 + i * 0.27) % 1.0);
+          dummy.position.set(0.026 - 0.072 - ph * 0.028, 0.035 - ph * ph * 0.032 + Math.sin(i) * 0.004, 0.005 + (hash2(i, 3) - 0.5) * 0.022 * ph);
+          dummy.rotation.set(ph * 8, i, ph * 5);
+          const sc = (1.0 - ph) * (t < 4.8 ? 1.0 : 0.2);
+          dummy.scale.set(sc, sc, sc);
+          dummy.updateMatrix();
+          shavingInst.setMatrixAt(i, dummy.matrix);
+        }
+        shavingInst.instanceMatrix.needsUpdate = true;
+
+        const p = easeIO(u);
+        camPos.lerpVectors(new THREE.Vector3(-0.02, 0.22, 0.64), new THREE.Vector3(-0.04, 0.17, 0.50), p);
+        camLook.set(0.0, 0.048, -0.015);
+      } else if (t < 13.2) {
+        // CUE 2 (6.6–13.2s): Two shallow aluminium-interior cups side by side on mat, jig behind
+        const u = (t - 6.6) / 6.6;
+        cupGroup.visible = true;
+        bladeJigGroup.visible = true;
+        bladeJigGroup.position.set(0.02, 0, -0.105);
+        bladeJigGroup.rotation.y = -0.25;
+
+        // Resting cut can top behind on mat for continuity
+        canGroup.visible = true;
+        canA.root.position.set(-0.125, 0, -0.095); canA.root.rotation.set(0, 1.3, 0);
+        canA.lowerCup.visible = false; canA.upper.position.set(0, -0.035, 0); canA.upper.rotation.set(0, 0, 0);
+        canB.root.visible = false;
+
+        updatePinholes(0);
+        outerCup.position.set(-0.043, 0, 0.010);
+        outerCup.rotation.set(0, t * 0.45, 0);
+        innerCup.position.set(0.043, 0, 0.010);
+        innerCup.rotation.set(0, -t * 0.45 + 1.0, 0);
+        innerPivot.position.set(0, 0, 0);
+        innerPivot.rotation.set(0, 0, 0); // upright showing gleaming brushed interiors!
+
+        // Gentle clink hop at u ≈ 0.38
+        const hop = Math.sin(THREE.MathUtils.clamp((u - 0.32) / 0.18, 0, 1) * Math.PI) * 0.008;
+        innerCup.position.y = hop;
+
+        camPos.set(Math.sin(u * 0.9 - 0.45) * 0.18, THREE.MathUtils.lerp(0.165, 0.115, u), 0.32);
+        camLook.set(0, 0.022, 0.002);
+        latestTelemetry = { m1: 13, m2: 35.0, rpm: 0, out: 22 };
+      } else if (t < 19.8) {
+        // ---------- STAGE B: PINHOLES + SQUEEZE SEAL (CUES 3–4) ----------
+        // CUE 3 (13.2–19.8s): Macro close-up red pushpin poking 24 pinholes around inverted cup rim
+        const u = (t - 13.2) / 6.6;
+        canA.lowerCup.visible = true; canB.root.visible = true;
+        cupGroup.visible = true;
+        pushpin.visible = true;
+        rightHand.visible = true;
+
+        // Waiting outer cup behind-left
+        outerCup.position.set(-0.095, 0, -0.065);
+        outerCup.rotation.set(0, 0.3, 0);
+
+        // Active inner cup centered, inverted dome facing UP so pinholes pierce the shoulder ring!
+        const pokeProg = THREE.MathUtils.clamp((u - 0.05) / 0.88, 0, 1) * DIMS.pinholeCount;
+        const stepIdx = Math.min(DIMS.pinholeCount - 1, Math.floor(pokeProg));
+        const stepFrac = pokeProg - Math.floor(pokeProg);
+        const jab = Math.sin(Math.min(1, stepFrac * 1.45) * Math.PI); // crisp down-up poke!
+
+        updatePinholes(Math.floor(pokeProg) + (stepFrac > 0.48 ? 1 : 0));
+
+        // Rotate inner cup so active pinhole ALWAYS lands directly under the pushpin at (+r, y, 0)!
+        const activeAng = (stepIdx / DIMS.pinholeCount) * Math.PI * 2;
+        innerCup.position.set(0, 0, 0);
+        innerCup.rotation.set(0, activeAng, 0);
+        innerPivot.position.set(0, DIMS.cupHeight + 0.001, 0);
+        innerPivot.rotation.set(Math.PI, 0, 0); // flipped dome-up
+
+        // Pushpin positioned at exact rim radius r = 0.0258m facing camera!
+        const pinX = DIMS.pinholeRingRadius;
+        const pinY = 0.0368 + (1.0 - jab) * 0.011;
+        pushpin.position.set(pinX, pinY, 0.004);
+        pushpin.rotation.set(-0.08, 0, -0.18);
+
+        // Unified smooth mitten hand gripping top of pushpin cleanly
+        rightHand.position.set(pinX + 0.026, pinY + 0.024, 0.008);
+        rightHand.rotation.set(0.0, -0.25, Math.PI * 0.56);
+
+        camPos.set(THREE.MathUtils.lerp(0.055, 0.040, u), THREE.MathUtils.lerp(0.145, 0.130, u), THREE.MathUtils.lerp(0.32, 0.29, u));
+        camLook.set(0.006, 0.030, 0.0);
+      } else if (t < 26.4) {
+        // CUE 4 (19.8–26.4s): Squeeze pierced cup firmly inside outer cup until sealed (0.038m!)
+        const u = (t - 19.8) / 6.6;
+        cupGroup.visible = true;
+        leftHand.visible = true;
+        rightHand.visible = true;
+        updatePinholes(DIMS.pinholeCount);
+
+        outerCup.position.set(0, 0, 0);
+        outerCup.rotation.set(0, 0, 0);
+
+        // Smooth realistic squeeze with resistance hesitation around u=0.45 -> firm seal click at u=0.72!
+        let nest = easeIO(u / 0.72);
+        if (u > 0.35 && u < 0.52) nest -= Math.sin(((u - 0.35) / 0.17) * Math.PI) * 0.04;
+        const innerY = THREE.MathUtils.lerp(0.068, DIMS.stoveHeight, THREE.MathUtils.clamp(nest, 0, 1));
+        innerCup.position.set(0, innerY - DIMS.cupHeight, 0);
+        innerCup.rotation.set(0, (1.0 - nest) * 0.4, 0);
+        innerPivot.position.set(0, DIMS.cupHeight, 0);
+        innerPivot.rotation.set(Math.PI, 0, 0);
+
+        // Two unified mitten hands hugging & pressing down symmetrically from left/right!
+        leftHand.position.set(-0.040, innerY + 0.002, 0);
+        leftHand.rotation.set(0, 0, -Math.PI * 0.44);
+        rightHand.position.set(0.040, innerY + 0.002, 0);
+        rightHand.rotation.set(0, 0, Math.PI * 0.44);
+
+        const clickPulse = Math.exp(-Math.pow((u - 0.72) / 0.05, 2)) * 0.008;
+        camPos.set(THREE.MathUtils.lerp(0.09, -0.05, u), 0.15 - clickPulse, THREE.MathUtils.lerp(0.46, 0.39, u));
+        camLook.set(0, 0.032, 0);
+      } else {
+        // ---------- STAGE C & D: OUTDOOR ROCK (CUES 5–10, 26.4–66.0s) ----------
+        cupGroup.visible = true;
+        updatePinholes(DIMS.pinholeCount);
+        // Finished sealed double-wall stove flush on bare granite rock y = 0.000!
+        outerCup.position.set(0, 0, 0); outerCup.rotation.set(0, 0, 0);
+        innerCup.position.set(0, DIMS.stoveHeight - DIMS.cupHeight, 0); innerCup.rotation.set(0, 0, 0);
+        innerPivot.position.set(0, DIMS.cupHeight, 0); innerPivot.rotation.set(Math.PI, 0, 0);
+
+        if (t < 33.0) {
+          // CUE 5 (26.4–33.0s): Bare granite rock + bottle splashing clear alcohol into centre well
+          const u = (t - 26.4) / 6.6;
+          fuelGroup.visible = true;
+          bottle.visible = true;
+          rightHand.visible = true;
+
+          const tilt = Math.sin(THREE.MathUtils.clamp((u - 0.08) / 0.80, 0, 1) * Math.PI);
+          const pourAngle = tilt * 1.15;
+          bottle.position.set(0.115 - tilt * 0.024, 0.155 - tilt * 0.015, 0.0);
+          bottle.rotation.set(0, 0, pourAngle);
+          // Unified mitten hand holding fuel bottle barrel
+          rightHand.position.set(bottle.position.x + 0.026, bottle.position.y - 0.055, 0.004);
+          rightHand.rotation.set(0.0, -0.15, Math.PI * 0.48 + pourAngle * 0.25);
+
+          // Rising shimmering alcohol pool inside cold centre well
+          alcoholPool.scale.setScalar(0.15 + easeOut(u) * 0.85);
+          alcoholPool.position.y = 0.0322;
+
+          // Instanced pouring droplets falling right from angled nozzle tip into stove well!
+          if (tilt > 0.25) {
+            dropInst.visible = true;
+            const tipLocal = new THREE.Vector3(0, 0.162, 0).applyEuler(bottle.rotation).add(bottle.position);
+            for (let i = 0; i < dropCount; i++) {
+              const p = ((t * 2.2 + i / dropCount) % 1.0);
+              const dx = THREE.MathUtils.lerp(tipLocal.x, (hash2(i, 5) - 0.5) * 0.012, p);
+              const dz = THREE.MathUtils.lerp(tipLocal.z, (hash2(i, 9) - 0.5) * 0.012, p);
+              const dy = THREE.MathUtils.lerp(tipLocal.y, 0.033, p * p);
+              dummy.position.set(dx, dy, dz);
+              dummy.scale.set(0.85, 1.3 + p * 1.4, 0.85);
+              dummy.updateMatrix();
+              dropInst.setMatrixAt(i, dummy.matrix);
+            }
+            dropInst.instanceMatrix.needsUpdate = true;
+          }
+
+          camPos.set(THREE.MathUtils.lerp(0.09, 0.03, u), THREE.MathUtils.lerp(0.20, 0.17, u), THREE.MathUtils.lerp(0.58, 0.52, u));
+          camLook.set(0.02, 0.075, 0);
+        } else if (t < 39.6) {
+          // CUE 6 (33.0–39.6s): Match touches fuel; small pale flame blooms & warms thin aluminium
+          const u = (t - 33.0) / 6.6;
+          fuelGroup.visible = true;
+          flameGroup.visible = true;
+          matchGrp.visible = true;
+          rightHand.visible = true;
+          alcoholPool.scale.setScalar(1.0);
+
+          const reach = Math.sin(THREE.MathUtils.clamp((u - 0.04) / 0.55, 0, 1) * Math.PI);
+          matchGrp.position.set(THREE.MathUtils.lerp(0.11, 0.010, reach), THREE.MathUtils.lerp(0.075, 0.038, reach), 0.014);
+          matchGrp.rotation.set(0.28, -0.82, 0.1);
+          MATS.matchTip.emissiveIntensity = 2.4;
+          flameUniforms.uMatchInt.value = u < 0.72 ? 0.92 : Math.max(0, 1.0 - (u - 0.72) * 4.5);
+
+          rightHand.position.set(matchGrp.position.x + 0.056, matchGrp.position.y + 0.018, matchGrp.position.z + 0.042);
+          rightHand.rotation.set(0.15, -0.78, Math.PI * 0.48);
+
+          const ignite = THREE.MathUtils.smoothstep(u, 0.28, 0.48);
+          flameUniforms.uCentreInt.value = ignite * (0.72 + Math.sin(t * 14) * 0.10);
+          centreFlame.scale.set(0.85 + ignite * 0.28, 0.4 + ignite * 0.62, 0.85 + ignite * 0.28);
+          heatGlow.material.opacity = ignite * 0.18;
+          heatGlow.material.color.set('#ff8833');
+          flameLight.color.set('#ff9944');
+          flameLight.intensity = ignite * (1.2 + Math.sin(t * 19) * 0.2);
+          MATS.alumHot.emissiveIntensity = ignite * 0.18;
+
+          camPos.set(THREE.MathUtils.lerp(0.05, -0.02, u), 0.115, THREE.MathUtils.lerp(0.30, 0.24, u));
+          camLook.set(0.0, 0.036, 0);
+        } else if (t < 46.2) {
+          // CUE 7 (39.6–46.2s): Cutaway boiling double-wall chamber, vapor pressure building!
+          const u = (t - 39.6) / 6.6;
+          fuelGroup.visible = true;
+          flameGroup.visible = true;
+          alcoholPool.scale.setScalar(0.82);
+
+          // Pre-built solid-capped cutaway shell opens cleanly on front side facing camera!
+          const cutActive = u > 0.06 && u < 0.94;
+          outerFull.visible = !cutActive; outerCutGrp.visible = cutActive;
+          innerFull.visible = !cutActive; innerCutGrp.visible = cutActive;
+          sealedWall.visible = cutActive;
+          scriptLayer1XRay = cutActive ? 0.22 : 0.0;
+
+          MATS.alumHot.emissiveIntensity = 0.03 + easeOut(u) * 0.07;
+          flameUniforms.uCentreInt.value = 0.58 + Math.sin(t * 12) * 0.06;
+          centreFlame.scale.set(1.05, 1.0, 1.05);
+          flameLight.color.set('#38bdf8');
+          flameLight.intensity = 0.65 + Math.sin(t * 18) * 0.1;
+          heatGlow.material.color.set('#ff7a22');
+          heatGlow.material.opacity = 0.22 + u * 0.22;
+
+          // Animate boiling vapor bubbles surging inside trapped annular chamber!
+          for (let i = 0; i < bubCount; i++) {
+            const b = bubSeeds[i];
+            const rise = ((t * (0.7 + u * 0.9) * b.sp + b.ph) % 1.0);
+            const r = b.r + Math.sin(t * 12 + i) * 0.0012;
+            const y = 0.006 + rise * 0.022;
+            dummy.position.set(Math.sin(b.a) * r, y, Math.cos(b.a) * r);
+            const sc = (0.65 + u * 0.7) * Math.sin(rise * Math.PI);
+            dummy.scale.set(sc, sc, sc);
+            dummy.updateMatrix();
+            bubInst.setMatrixAt(i, dummy.matrix);
+          }
+          bubInst.instanceMatrix.needsUpdate = true;
+
+          // Stove fills ~72% of 9:16 vertical frame width (d = 0.215m!)
+          camPos.set(Math.sin(u * 0.8 - 0.4) * 0.055, 0.115, 0.30);
+          camLook.set(0, 0.024, 0);
+        } else if (t < 52.8) {
+          // CUE 8 (46.2–52.8s): Pressure pushes vapor through 24 pinholes, blue jet ring roars!
+          const u = (t - 46.2) / 6.6;
+          fuelGroup.visible = true;
+          flameGroup.visible = true;
+          alcoholPool.scale.setScalar(0.65);
+
+          const igniteJet = THREE.MathUtils.smoothstep(u, 0.10, 0.34);
+          flameUniforms.uJetInt.value = igniteJet * (0.95 + Math.sin(t * 28) * 0.08);
+          flameUniforms.uCentreInt.value = THREE.MathUtils.lerp(0.85, 0.26, igniteJet);
+          centreFlame.scale.set(0.8, 0.55, 0.8);
+
+          for (let i = 0; i < jetNodes.length; i++) {
+            const jn = jetNodes[i];
+            const cascade = THREE.MathUtils.clamp((u - 0.08 - (i / DIMS.pinholeCount) * 0.18) * 7.5, 0, 1);
+            const flick = 0.88 + Math.sin(t * 24 + i * 1.9) * 0.14;
+            jn.tiltGrp.rotation.x = 0.68;
+            jn.pivot.scale.setScalar(cascade * flick * 1.15);
+          }
+          heatGlow.material.color.set('#38bdf8');
+          heatGlow.material.opacity = igniteJet * 0.45;
+          flameLight.color.set('#38a8ff');
+          flameLight.intensity = igniteJet * (1.1 + Math.sin(t * 26) * 0.15);
+
+          const orbitA = u * 0.9 - 0.45;
+          camPos.set(Math.sin(orbitA) * 0.33, THREE.MathUtils.lerp(0.14, 0.16, u), Math.cos(orbitA) * 0.33);
+          camLook.set(0, 0.036, 0);
+        } else if (t < 59.4) {
+          // CUE 9 (52.8–59.4s): Wire stand on rock + copper pot lowered to exact 1-inch air gap!
+          const u = (t - 52.8) / 6.6;
+          fuelGroup.visible = true; flameGroup.visible = true;
+          standGroup.visible = true; potGroup.visible = true;
+          leftHand.visible = true; rightHand.visible = true;
+          alcoholPool.scale.setScalar(0.5);
+
+          // Wire stand lowers smoothly onto exact y = 0.000 rock surface
+          const standIn = easeOut((u - 0.02) / 0.28);
+          standGroup.position.set(0, (1.0 - standIn) * 0.16, 0);
+
+          // Copper pot settles smoothly onto exact y = 0.064m wire ring (0.026m ≈ 1 inch above stove rim!)
+          const potIn = easeIO((u - 0.30) / 0.44);
+          const potY = THREE.MathUtils.lerp(0.24, DIMS.standHeight, potIn);
+          potGroup.position.set(0, potY, 0);
+          lidGrp.rotation.z = 0;
+
+          // Mitten hands guiding pot handles cleanly then pulling away
+          const handExit = Math.max(0, (u - 0.78) / 0.22);
+          leftHand.position.set(-0.125 - handExit * 0.12, potY + 0.088 + handExit * 0.05, 0);
+          leftHand.rotation.set(0, 0, -Math.PI * 0.48);
+          rightHand.position.set(0.125 + handExit * 0.12, potY + 0.088 + handExit * 0.05, 0);
+          rightHand.rotation.set(0, 0, Math.PI * 0.48);
+
+          // Blue jets bend slightly flatter outward beneath pot base (never choking!)
+          flameUniforms.uJetInt.value = 0.96;
+          flameUniforms.uCentreInt.value = 0.20;
+          for (let i = 0; i < jetNodes.length; i++) {
+            const jn = jetNodes[i];
+            jn.tiltGrp.rotation.x = THREE.MathUtils.lerp(0.68, 1.12, potIn);
+            jn.pivot.scale.setScalar((0.92 + Math.sin(t * 25 + i * 2.1) * 0.12) * 1.18);
+          }
+          heatGlow.material.color.set('#38bdf8'); heatGlow.material.opacity = 0.52;
+          flameLight.color.set('#44b2ff'); flameLight.intensity = 1.2 + Math.sin(t * 24) * 0.15;
+
+          // Low hero camera framing the exact 1-inch gap under copper pot!
+          camPos.set(THREE.MathUtils.lerp(0.08, -0.06, u), THREE.MathUtils.lerp(0.16, 0.13, u), THREE.MathUtils.lerp(0.68, 0.62, u));
+          camLook.set(0, 0.085, 0);
+        } else {
+          // CUE 10 (59.4–66.0s): PAYOFF — Boiling copper pot & golden steam over tiny blue-jet stove at sunset!
+          const u = (t - 59.4) / 6.6;
+          fuelGroup.visible = true; flameGroup.visible = true;
+          standGroup.visible = true; potGroup.visible = true;
+          alcoholPool.scale.setScalar(0.35);
+
+          standGroup.position.set(0, 0, 0);
+          potGroup.position.set(0, DIMS.standHeight, 0);
+
+          // Lid ajar & gently rattling from boiling steam pressure!
+          lidGrp.rotation.z = 0.26 + Math.sin(t * 28.0) * 0.032 + Math.sin(t * 17.0) * 0.018;
+
+          // Rolling water boil bubbles visible inside pot
+          for (let i = 0; i < wBubCount; i++) {
+            const p = ((t * 2.8 + i * 0.19) % 1.0);
+            const ang = hash2(i, 101) * 6.28, rad = hash2(i, 103) * 0.064;
+            dummy.position.set(Math.cos(ang) * rad, 0.104 + Math.sin(p * Math.PI) * 0.008, Math.sin(ang) * rad);
+            const sc = Math.sin(p * Math.PI) * (0.65 + hash2(i, 107) * 0.85);
+            dummy.scale.set(sc, sc, sc);
+            dummy.updateMatrix();
+            wBubInst.setMatrixAt(i, dummy.matrix);
+          }
+          wBubInst.instanceMatrix.needsUpdate = true;
+
+          // Thick backlit steam plumes curling high into upper sunset sky!
+          for (let i = 0; i < steamSprites.length; i++) {
+            const sp = steamSprites[i];
+            const life = (t * 0.42 + sp.userData.ph) % 1.0;
+            const sy = DIMS.potHeight + 0.01 + life * 0.34;
+            const sx = 0.035 + sp.userData.rad + Math.sin(life * 5.0 + i) * 0.025 + sp.userData.drift * life * 2.5;
+            const sz = Math.cos(life * 4.0 + i * 0.7) * 0.022;
+            sp.position.set(sx, sy, sz);
+            const size = 0.055 + life * 0.19;
+            sp.scale.set(size, size, 1);
+            sp.material.opacity = Math.sin(life * Math.PI) * 0.56;
+          }
+
+          // Fierce steady blue jets roaring underneath pot
+          flameUniforms.uJetInt.value = 1.0;
+          flameUniforms.uCentreInt.value = 0.18;
+          for (let i = 0; i < jetNodes.length; i++) {
+            const jn = jetNodes[i];
+            jn.tiltGrp.rotation.x = 1.15;
+            jn.pivot.scale.setScalar((0.95 + Math.sin(t * 27 + i * 1.7) * 0.11) * 1.24);
+          }
+          heatGlow.material.color.set('#38bdf8'); heatGlow.material.opacity = 0.58;
+          flameLight.color.set('#3caeff'); flameLight.intensity = 1.4 + Math.sin(t * 26) * 0.15;
+
+          // Epic smooth pullback showcasing tiny stove vs big copper pot 1:1
+          const e = easeIO(u);
+          camPos.lerpVectors(new THREE.Vector3(-0.08, 0.115, 0.48), new THREE.Vector3(0.06, 0.195, 0.68), e);
+          camLook.lerpVectors(new THREE.Vector3(0, 0.085, 0), new THREE.Vector3(0, 0.118, 0), e);
+          latestTelemetry = { m1: 26, m2: 25.4, rpm: 24, out: 100 };
+        }
+      }
+
+      if (!controls.enabled) {
+        enforceCameraClearance(camPos, camLook, 0.08);
+        camera.position.copy(camPos);
+        camera.up.set(Math.sin(camRoll), Math.cos(camRoll), 0);
+        camera.lookAt(camLook);
+      } else {
+        controls.update();
+      }
+
+      // Pure Camera X-Ray state
+      const finalL1 = manualXRay !== null ? manualXRay : scriptLayer1XRay;
+      const finalL2 = manualXRay !== null ? manualXRay * 0.85 : scriptLayer2XRay;
+      applyXRayState(finalL1, finalL2);
+    }
+
+    function handleResize() {
+      if (isExportLocked) return;
+      const rect = shell.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — EXACT CONTRACT)
+    const STUDIO_SANDBOX = {
+      getMetadata: () => ({
+        ...CONTENT_DATA.meta,
+        scenes: CONTENT_DATA.scenes,
+        captions: CONTENT_DATA.captions,
+        sfxCues: CONTENT_DATA.sfxCues,
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+      }),
+      getContent: () => structuredClone(CONTENT_DATA),
+      setContent(patch = {}) {
+        if (patch.meta) Object.assign(CONTENT_DATA.meta, patch.meta);
+        if (Array.isArray(patch.scenes)) CONTENT_DATA.scenes = patch.scenes;
+        if (Array.isArray(patch.captions)) {
+          CONTENT_DATA.captions = patch.captions;
+          CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+        }
+        if (Array.isArray(patch.sfxCues)) CONTENT_DATA.sfxCues = patch.sfxCues;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      getState: () => ({
+        time: simTime,
+        duration: TOTAL_DURATION,
+        isPlaying,
+        playbackSpeed,
+        orbitMode: controls.enabled,
+        telemetry: latestTelemetry
+      }),
+      play: () => { isPlaying = true; },
+      pause: () => { isPlaying = false; },
+      seek: (sec) => {
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      stepFrame: (sec) => {
+        isPlaying = false;
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      setSpeed: (spd) => { playbackSpeed = spd; },
+      setOrbit: (val) => { controls.enabled = Boolean(val); },
+      setXRay: (val) => { manualXRay = val === null ? null : THREE.MathUtils.clamp(Number(val), 0, 1); updateDirector(simTime); renderer.render(scene, camera); },
+      setAudio: () => {},
+      setOverlays(opts = {}) {
+        if (typeof opts.telemetry === 'boolean' && hudEl) hudEl.style.display = opts.telemetry ? '' : 'none';
+        if (typeof opts.captions === 'boolean' && capBarEl) capBarEl.style.display = opts.captions ? '' : 'none';
+        if (typeof opts.watermarkText === 'string' && wmEl) wmEl.textContent = opts.watermarkText;
+        if (typeof opts.watermark === 'boolean' && wmEl) wmEl.style.display = opts.watermark ? 'inline-block' : 'none';
+      },
+      setExportResolution(w = 1080, h = 1920) {
+        isExportLocked = true;
+        renderer.setPixelRatio(1);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      },
+      restorePreviewResolution() {
+        isExportLocked = false;
+        handleResize();
+      },
+      three: { THREE, scene, camera, renderer, controls, canvas }
+    };
+
+    window.STUDIO_SANDBOX = STUDIO_SANDBOX;
+    window.CONTENT_DATA = CONTENT_DATA;
+    if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {
+      __studio.registerSandbox(STUDIO_SANDBOX);
+    }
+
+    // 6. MAIN ANIMATION LOOP CONNECTED TO __studio
+    let lastNow = performance.now();
+    let lastRenderedSimTime = -1;
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+
+      const studioPlaying = typeof __studio !== 'undefined' && typeof __studio.isPlaying === 'function' ? __studio.isPlaying() : isPlaying;
+      if (typeof __studio !== 'undefined' && typeof __studio.getTime === 'function') {
+        simTime = __studio.getTime();
+      } else if (isPlaying) {
+        simTime = (simTime + dt * playbackSpeed) % TOTAL_DURATION;
+      }
+
+      if (studioPlaying || controls.enabled || simTime !== lastRenderedSimTime) {
+        lastRenderedSimTime = simTime;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
