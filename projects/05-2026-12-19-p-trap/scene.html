@@ -209,7 +209,7 @@
 
     <div id="caption-bar">
       <div id="caption-text"></div>
-      <div id="watermark-pill">@wildwarningnew</div>
+      <div id="watermark-pill">@mechly</div>
     </div>
   </div>
 
@@ -223,7 +223,8 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'A Glass of Water Blocks the Sewer',
-        watermark: '@wildwarningnew'
+        watermark: '@mechly',
+        lowerThird: { title: 'A Glass of Water Blocks the Sewer', sub: 'Mechly \u00b7 How It Works', style: 'mechly' }
       },
       scenes: [
         { time: 0.0, label: '00:00 — Stage A: Clean Bathroom, Lavender Spray & Drain Wisps' },
@@ -1666,15 +1667,11 @@
       const matShoe = new THREE.MeshStandardMaterial({ color: isPlumber ? '#3a2c22' : '#4a5568', roughness: 0.72 });
       const matHair = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.75 });
 
-      const faceCanvas = mkCanvas(128, 128), fc = faceCanvas.getContext('2d');
-      fc.fillStyle = skinHex; fc.fillRect(0, 0, 128, 128);
-      fc.fillStyle = '#241c18';
-      fc.beginPath(); fc.arc(46, 56, 5.5, 0, Math.PI * 2); fc.arc(82, 56, 5.5, 0, Math.PI * 2); fc.fill();
-      fc.strokeStyle = '#3a281d'; fc.lineWidth = 4; fc.lineCap = 'round';
-      fc.beginPath(); fc.moveTo(36, 44); fc.lineTo(54, 43); fc.moveTo(74, 43); fc.lineTo(92, 44); fc.stroke();
-      fc.strokeStyle = '#8e5140'; fc.lineWidth = 3.5;
-      fc.beginPath(); fc.arc(64, 72, 12, 0.25, Math.PI - 0.25); fc.stroke();
-      const matFace = new THREE.MeshStandardMaterial({ map: cfgTex(faceCanvas, 1, 1, true), roughness: 0.6 });
+      const matEyeWhite = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 });
+      const matPupil = new THREE.MeshStandardMaterial({ color: '#241c18', roughness: 0.2 });
+      const matBrow = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.8 });
+      const matMouth = new THREE.MeshStandardMaterial({ color: '#7c3f31', roughness: 0.55 });
+      const matCheek = new THREE.MeshStandardMaterial({ color: '#e59a7d', roughness: 0.7 });
 
       // Legs (solid unified tapered cylinders overlapping pelvis)
       const legL = new THREE.Group(); legL.position.set(-0.095, 0.84, 0); root.add(legL);
@@ -1702,8 +1699,25 @@
       neck.position.y = 0.05; headPivot.add(neck);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.112, 20, 16), matSkin);
       head.scale.set(0.92, 1.08, 0.96); head.position.y = 0.19; head.castShadow = true; headPivot.add(head);
-      const facePatch = new THREE.Mesh(new THREE.SphereGeometry(0.1135, 16, 12, -0.85, 1.7, 0.95, 1.25), matFace);
-      facePatch.scale.set(0.92, 1.08, 0.96); facePatch.position.y = 0.19; facePatch.rotation.y = Math.PI / 2 - 0.85; headPivot.add(facePatch);
+      // Expressive Roblox-style face: real 3D eyes/brows/mouth, animated per cue
+      const face = {};
+      [-1, 1].forEach((sd) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.021, 14, 12), matEyeWhite);
+        eye.scale.set(0.82, 1.15, 0.55); eye.position.set(sd * 0.038, 0.205, 0.098); headPivot.add(eye);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 12, 10), matPupil);
+        pupil.scale.set(0.9, 1.1, 0.6); pupil.position.set(sd * 0.038, 0.205, 0.112); headPivot.add(pupil);
+        const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.034, 4, 8), matBrow);
+        brow.rotation.z = Math.PI / 2; brow.position.set(sd * 0.040, 0.245, 0.100); headPivot.add(brow);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 10), matCheek);
+        cheek.scale.set(1.0, 0.62, 0.35); cheek.position.set(sd * 0.062, 0.155, 0.082); headPivot.add(cheek);
+        if (sd < 0) { face.eyeL = eye; face.pupilL = pupil; face.browL = brow; }
+        else { face.eyeR = eye; face.pupilR = pupil; face.browR = brow; }
+      });
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 8), matSkin);
+      nose.scale.set(0.8, 1.15, 0.9); nose.position.set(0, 0.175, 0.108); headPivot.add(nose);
+      const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.020, 14, 10), matMouth);
+      mouth.scale.set(1.25, 0.38, 0.45); mouth.position.set(0, 0.128, 0.100); headPivot.add(mouth);
+      face.mouth = mouth;
       if (isPlumber) {
         const hat = new THREE.Mesh(new THREE.SphereGeometry(0.118, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), new THREE.MeshStandardMaterial({ color: '#f5b726', roughness: 0.25 }));
         hat.position.set(0, 0.215, 0); hat.scale.set(1.02, 1.0, 1.08); hat.castShadow = true; headPivot.add(hat);
@@ -1711,23 +1725,44 @@
         brim.position.set(0, 0.21, 0.025); brim.scale.set(1, 1, 1.15); headPivot.add(brim);
       } else {
         const hair = new THREE.Mesh(new THREE.SphereGeometry(0.116, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), matHair);
-        hair.position.set(0, 0.208, -0.012); hair.scale.set(0.96, 1.05, 1.0); hair.castShadow = true; headPivot.add(hair);
+        hair.position.set(0, 0.228, -0.020); hair.scale.set(0.96, 1.05, 1.0); hair.castShadow = true; headPivot.add(hair);
       }
 
-      // Unified Smooth Arms + Mitten Hands (zero segmented fingers!)
-      const armL = new THREE.Group(); armL.position.set(-0.185, 0.48, 0.0); torsoPivot.add(armL);
-      const armR = new THREE.Group(); armR.position.set(0.185, 0.48, 0.0); torsoPivot.add(armR);
-      [armL, armR].forEach((ar, idx) => {
-        const aMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.041, 0.45, 8, 12), matShirt);
-        aMesh.position.y = -0.24; aMesh.castShadow = true; ar.add(aMesh);
-        // Unified mitten hand (rounded flattened paddle + thumb nub)
-        const mitten = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), matSkin);
-        mitten.scale.set(0.75, 1.22, 0.95); mitten.position.set(0, -0.51, 0.008); mitten.castShadow = true; ar.add(mitten);
-        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), matSkin);
-        thumb.position.set(idx === 0 ? 0.026 : -0.026, -0.495, 0.024); ar.add(thumb);
-      });
+      // Articulated arms, #12 mitten standard: shoulder -> elbow -> wrist,
+      // every joint a solid blend sphere (sendi padat, tidak kopong), hand =
+      // curved palm + bent finger mass + thumb, symmetric left/right.
+      function buildArm(side) {
+        const shoulder = new THREE.Group(); shoulder.position.set(side * 0.185, 0.48, 0.0); torsoPivot.add(shoulder);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.064, 16, 12), matShirt);
+        cap.scale.set(1, 0.95, 0.95); cap.castShadow = true; shoulder.add(cap);
+        const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.18, 8, 14), matShirt);
+        upper.position.y = -0.135; upper.castShadow = true; shoulder.add(upper);
+        const elbow = new THREE.Group(); elbow.position.set(0, -0.28, 0); shoulder.add(elbow);
+        const elbowBall = new THREE.Mesh(new THREE.SphereGeometry(0.044, 16, 12), matShirt);
+        elbowBall.scale.set(0.95, 1.18, 0.95); elbowBall.castShadow = true; elbow.add(elbowBall);
+        const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.040, 0.16, 8, 14), matShirt);
+        fore.position.y = -0.125; fore.castShadow = true; elbow.add(fore);
+        const wrist = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 12), matSkin);
+        wrist.scale.set(0.95, 1.3, 0.9); wrist.position.y = -0.245; wrist.castShadow = true; elbow.add(wrist);
+        const hand = new THREE.Group(); hand.position.set(0, -0.265, 0.004); elbow.add(hand);
+        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.042, 18, 14), matSkin);
+        palm.scale.set(1.02, 1.18, 0.62); palm.position.set(0, -0.032, 0); palm.castShadow = true; hand.add(palm);
+        const fingers = new THREE.Mesh(new THREE.SphereGeometry(0.038, 18, 14), matSkin);
+        fingers.scale.set(1.05, 1.0, 0.58); fingers.position.set(0, -0.082, 0.014); fingers.rotation.x = -0.52;
+        fingers.castShadow = true; hand.add(fingers);
+        const fingertips = new THREE.Mesh(new THREE.SphereGeometry(0.030, 16, 12), matSkin);
+        fingertips.scale.set(1.08, 0.85, 0.55); fingertips.position.set(0, -0.108, 0.036); fingertips.rotation.x = -0.9;
+        fingertips.castShadow = true; hand.add(fingertips);
+        const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.0155, 0.040, 6, 12), matSkin);
+        thumb.position.set(-side * 0.041, -0.045, 0.024); thumb.rotation.set(-0.38, 0, side * 0.62);
+        thumb.castShadow = true; hand.add(thumb);
+        return { shoulder, elbow, hand };
+      }
+      const armLb = buildArm(-1), armRb = buildArm(1);
 
-      root.userData = { legL, legR, torsoPivot, headPivot, armL, armR };
+      root.userData = { legL, legR, torsoPivot, headPivot, face,
+        armL: armLb.shoulder, armR: armRb.shoulder,
+        elbowL: armLb.elbow, elbowR: armRb.elbow, handL: armLb.hand, handR: armRb.hand };
       return root;
     }
 
@@ -1746,8 +1781,8 @@
     const wrenchMesh = new THREE.Group();
     wrenchMesh.add(new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.24, 0.012), matChrome));
     wrenchMesh.add(new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.011, 8, 12, Math.PI * 1.45), matChrome).translateY(0.12).rotateZ(Math.PI * 0.78));
-    wrenchMesh.position.set(0.0, -0.52, 0.06); wrenchMesh.rotation.x = Math.PI * 0.45;
-    plumberGroup.userData.armR.add(wrenchMesh);
+    wrenchMesh.position.set(0.0, -0.075, 0.030); wrenchMesh.rotation.x = Math.PI * 0.42;
+    plumberGroup.userData.handR.add(wrenchMesh);
     const toolBag = new THREE.Group();
     const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.17, 0.17), new THREE.MeshStandardMaterial({ color: '#8a3a24', roughness: 0.82 })); bagBody.position.y = 0.085; bagBody.castShadow = true; toolBag.add(bagBody);
     const bagLid = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.035, 0.18), new THREE.MeshStandardMaterial({ color: '#6e2c1a', roughness: 0.8 })); bagLid.position.y = 0.185; toolBag.add(bagLid);
@@ -1761,7 +1796,12 @@
     scrubBrushGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.032, 0.062), matWood).translateY(0.036));
     const bristles = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.025, 0.056), new THREE.MeshStandardMaterial({ color: '#e6dcc2', roughness: 0.95 }));
     bristles.position.y = 0.0125; scrubBrushGroup.add(bristles);
-    scrubBrushGroup.castShadow = true; scene.add(scrubBrushGroup);
+    scrubBrushGroup.castShadow = true;
+    // Brush lives IN the right hand: handle across the palm, fingers curled
+    // over it, bristles facing away from the palm toward the floor.
+    scrubBrushGroup.position.set(0, -0.078, 0.006);
+    scrubBrushGroup.rotation.set(Math.PI / 2, 0, 0);
+    ownerGroup.userData.handR.add(scrubBrushGroup);
 
     // Soap foam clusters on floor
     const foamGroup = new THREE.Group();
@@ -1770,7 +1810,7 @@
     for (let i = 0; i < 64; i++) {
       const fb = new THREE.Mesh(new THREE.SphereGeometry(0.004 + hash2(i, 81) * 0.009, 8, 6), matFoam);
       fb.scale.y = 0.24;
-      fb.position.set(-0.24 + hash2(i, 82) * 0.46, 0.004, -0.20 + hash2(i, 83) * 0.30);
+      fb.position.set(-0.10 + hash2(i, 82) * 0.50, 0.004, -0.16 + hash2(i, 83) * 0.30);
       foamGroup.add(fb); foamBubbles.push(fb);
     }
     scene.add(foamGroup);
@@ -1787,7 +1827,7 @@
     lc.fillStyle = '#9333ea'; lc.font = '14px sans-serif'; lc.fillText('ROOM SPRAY', 128, 102);
     const botBody = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.14, 18), new THREE.MeshPhysicalMaterial({ color: '#a855f7', transparent: true, opacity: 0.85, roughness: 0.16, clearcoat: 0.9 }));
     botBody.position.y = 0.07; botBody.castShadow = true; sprayBottle.add(botBody);
-    const botLabel = new THREE.Mesh(new THREE.CylinderGeometry(0.0405, 0.0415, 0.07, 18, 1, true), new THREE.MeshStandardMaterial({ map: cfgTex(lavCanvas, 1, 1, true), roughness: 0.4 }));
+    const botLabel = new THREE.Mesh(new THREE.CylinderGeometry(0.0435, 0.0445, 0.07, 18, 1, true), new THREE.MeshStandardMaterial({ map: cfgTex(lavCanvas, 1, 1, true), roughness: 0.4 }));
     botLabel.position.y = 0.068; botLabel.rotation.y = Math.PI * 0.78; sprayBottle.add(botLabel);
     sprayBottle.add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.028, 0.042, 14), matPorcelain).translateY(0.158));
     sprayBottle.add(new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.028, 0.068), matPorcelain).translateY(0.188).translateZ(0.02));
@@ -1808,7 +1848,7 @@
     });
     const jugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.044, 0.15, 20, 1, true), matClearGlass);
     jugBody.position.y = 0.075; jugGroup.add(jugBody);
-    const jugMarks = new THREE.Mesh(new THREE.CylinderGeometry(0.0565, 0.0445, 0.15, 20, 1, true), new THREE.MeshBasicMaterial({ map: cfgTex(jCanvas, 1, 1, true), transparent: true, side: THREE.FrontSide }));
+    const jugMarks = new THREE.Mesh(new THREE.CylinderGeometry(0.0585, 0.0465, 0.15, 20, 1, true), new THREE.MeshBasicMaterial({ map: cfgTex(jCanvas, 1, 1, true), transparent: true, side: THREE.FrontSide }));
     jugMarks.position.y = 0.075; jugMarks.rotation.y = Math.PI * 0.72; jugGroup.add(jugMarks);
     const jugBase = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.008, 20), matClearGlass);
     jugBase.position.y = 0.004; jugGroup.add(jugBase);
@@ -1925,6 +1965,29 @@
       u.legR.rotation.set(p.lRX || 0, 0, p.lRZ || 0);
       u.armL.rotation.set(p.aLX || 0, 0, p.aLZ || 0.08);
       u.armR.rotation.set(p.aRX || 0, 0, p.aRZ || -0.08);
+      u.elbowL.rotation.set(p.eLX !== undefined ? p.eLX : -0.28, 0, 0);
+      u.elbowR.rotation.set(p.eRX !== undefined ? p.eRX : -0.28, 0, 0);
+      u.handL.rotation.set(p.hLX || 0, 0, p.hLZ || 0);
+      u.handR.rotation.set(p.hRX || 0, 0, p.hRZ || 0);
+    }
+
+    // Roblox-style expression, synced to cue emotion; never a flat face.
+    function setExpression(h, kind, t) {
+      const f = h.userData.face; if (!f) return;
+      const blinkPh = (t * 0.42 + (h === plumberGroup ? 0.37 : 0)) % 1;
+      const blink = blinkPh < 0.035 ? 0.12 : 1;
+      let browY = 0.245, browTilt = 0, eyeS = 1, mouthS = [1.25, 0.38], mouthY = 0.128, pupilDy = 0;
+      if (kind === 'strain') { browY = 0.236; browTilt = 0.42; eyeS = 0.72; mouthS = [1.55, 0.24]; pupilDy = -0.004; }
+      else if (kind === 'disgust') { browY = 0.240; browTilt = 0.30; eyeS = 0.8; mouthS = [0.85, 0.55]; mouthY = 0.124; }
+      else if (kind === 'curious') { browY = 0.256; browTilt = -0.12; eyeS = 1.18; mouthS = [0.75, 0.72]; }
+      else if (kind === 'focused') { browY = 0.240; browTilt = 0.22; eyeS = 0.92; mouthS = [0.95, 0.30]; pupilDy = -0.005; }
+      else if (kind === 'relieved') { browY = 0.252; browTilt = -0.18; eyeS = 1.05; mouthS = [1.45, 0.52]; mouthY = 0.126; }
+      else if (kind === 'proud') { browY = 0.250; browTilt = -0.10; eyeS = 1.0; mouthS = [1.5, 0.60]; mouthY = 0.125; }
+      f.browL.position.y = browY; f.browR.position.y = browY;
+      f.browL.rotation.z = Math.PI / 2 - browTilt; f.browR.rotation.z = Math.PI / 2 + browTilt;
+      [f.eyeL, f.eyeR].forEach((e) => e.scale.set(0.82, 1.15 * eyeS * blink, 0.55));
+      [f.pupilL, f.pupilR].forEach((pp) => { pp.scale.set(0.9, 1.1 * eyeS * blink, 0.6); pp.position.y = 0.205 + pupilDy; });
+      f.mouth.scale.set(mouthS[0], mouthS[1], 0.45); f.mouth.position.y = mouthY;
     }
 
     function updateDirector(t) {
@@ -1995,7 +2058,6 @@
       ownerGroup.position.set(-0.42, 0, -0.20);
       ownerGroup.rotation.set(0, Math.PI * 0.42, 0);
       setPose(ownerGroup, {});
-      ownerGroup.userData.armR.scale.set(1, 1, 1);
       lavenderSprayGroup.position.set(-0.18, 0.90, -0.84);
       lavenderSprayGroup.rotation.set(0, 0, 0);
       jugGroup.position.set(-0.22, 0.0, -0.22);
@@ -2010,23 +2072,29 @@
 
       // --- STAGE A: Cues 1–3 (Intact Scrubbed Bathroom, Lavender, Drain Wisps) ---
       if (cueIdx === 0) {
+        // Deep squat, torso leaning in, right arm driving the brush that is
+        // parented to the hand; left hand braced on the knee. Whole body
+        // rocks with each scrub stroke.
         const scrub = Math.sin(t * 7.5);
-        setPose(ownerGroup, { hipY: 0.49, tX: 0.84, hX: 0.16 + scrub * 0.04, lLX: -0.18, lRX: -0.18, lLZ: 0.84, lRZ: -0.84, aRX: -1.02 + scrub * 0.22, aLX: -0.40 });
-        ownerGroup.position.set(-0.34, 0.0, -0.34);
-        ownerGroup.rotation.y = Math.PI * 0.40;
-        ownerGroup.userData.armR.scale.set(1, 1.38, 1);
-        scrubBrushGroup.position.set(0.16 + scrub * 0.09, 0.0, 0.20 + Math.cos(t * 3.8) * 0.04);
-        scrubBrushGroup.rotation.y = 0.5 + scrub * 0.18;
+        setPose(ownerGroup, { hipY: 0.335 + Math.abs(scrub) * 0.010, tX: 1.14 + scrub * 0.05, hX: -0.55 + scrub * 0.05, hY: -0.30,
+          lLX: -0.72, lRX: -0.72, lLZ: 0.58, lRZ: -0.58,
+          aRX: -1.74 + scrub * 0.20, eRX: -0.06 - scrub * 0.14, aLX: -0.78, eLX: -0.88, aLZ: 0.30, hLX: -0.5 });
+        ownerGroup.position.set(-0.52, 0.0, -0.20);
+        ownerGroup.rotation.y = 1.15;
         sewerRoomAmt = 0.65;
-        camPos = lerpV([0.95, 1.30, 2.95], [0.72, 1.02, 2.50], easeIO(u));
-        camLook = lerpV([-0.10, 0.55, -0.20], [-0.06, 0.40, -0.08], easeIO(u));
+        camPos = lerpV([0.82, 1.08, 2.42], [0.58, 0.86, 2.02], easeIO(u));
+        camLook = lerpV([-0.08, 0.44, -0.12], [0.0, 0.34, -0.06], easeIO(u));
       } else if (cueIdx === 1) {
         const pump = Math.sin(t * 5.2);
-        setPose(ownerGroup, { hipY: 0.84, tX: 0.08, hX: 0.06, aRX: -1.18 + pump * 0.1, aLX: -0.18, aLZ: 0.22 });
+        setPose(ownerGroup, { hipY: 0.84, tX: 0.10 + pump * 0.02, hX: -0.05, hY: -0.35, hZ: Math.sin(t * 2.6) * 0.06,
+          aRX: -1.22 + pump * 0.10, eRX: -0.30, aLX: -0.30, eLX: -0.70, aLZ: 0.34, hRX: -1.05, hRZ: 0.25 });
         ownerGroup.position.set(-0.44, 0, -0.22);
         ownerGroup.rotation.y = Math.PI * 0.34;
-        lavenderSprayGroup.position.set(0.10, 1.09, 0.08);
-        lavenderSprayGroup.rotation.set(0.15, Math.PI * 0.34, 0);
+        // Spray bottle gripped in the right hand, follows it exactly.
+        ownerGroup.updateMatrixWorld(true);
+        ownerGroup.userData.handR.getWorldPosition(lavenderSprayGroup.position);
+        lavenderSprayGroup.position.y -= 0.015; lavenderSprayGroup.position.x -= 0.01;
+        lavenderSprayGroup.rotation.set(0.12, Math.PI * 0.34, 0);
         lavMistAmt = 1.0; sewerRoomAmt = 0.82;
         camPos = lerpV([1.02, 1.34, 2.60], [0.80, 1.22, 2.30], easeIO(u));
         camLook = lerpV([-0.05, 0.88, -0.18], [0.08, 0.92, -0.08], easeIO(u));
@@ -2090,20 +2158,28 @@
       // --- STAGE D: Cues 13–15 (Weekly Half-Liter Pour, Refill, Lavender Retires) ---
       else if (cueIdx === 12) {
         sealLevel = 0.08;
-        setPose(ownerGroup, { hipY: 0.51, tX: 0.74, hX: 0.22, lLX: -0.16, lRX: -0.16, lLZ: 0.80, lRZ: -0.80, aRX: -0.98, aLX: -0.38 });
-        ownerGroup.position.set(-0.36, 0.0, -0.32);
-        jugGroup.position.set(-0.01, 0.50, 0.07); jugGroup.rotation.z = -1.02;
+        setPose(ownerGroup, { hipY: 0.50, tX: 0.78, hX: -0.28, hY: -0.25, lLX: -0.50, lRX: -0.50, lLZ: 0.60, lRZ: -0.60,
+          aRX: -1.30, eRX: -0.32, aLX: -0.85, eLX: -0.60, aLZ: 0.30, hRX: -0.85, hRZ: 0.2 });
+        ownerGroup.position.set(-0.62, 0.0, -0.18); ownerGroup.rotation.y = 1.02;
+        ownerGroup.updateMatrixWorld(true);
+        ownerGroup.userData.handR.getWorldPosition(jugGroup.position);
+        jugGroup.position.x -= 0.03; jugGroup.position.y -= 0.02;
+        jugGroup.rotation.set(0, 0, 0.95);
         jugWater.scale.y = Math.max(0.15, 1.0 - u * 0.55); jugWater.position.y = 0.01 + jugWater.scale.y * 0.05;
-        pourStream.visible = true; pourStream.position.set(0.0, 0.24, DIMS.planeZ); pourStream.scale.set(1, 1.55, 1);
+        pourStream.visible = true; pourStream.position.set(-0.03, 0.24, DIMS.planeZ); pourStream.scale.set(1, 1.55, 1);
         camPos = lerpV([0.88, 1.02, 2.60], [0.66, 0.80, 2.28], easeIO(u));
         camLook = new THREE.Vector3(0.02, 0.36, -0.16);
       } else if (cueIdx === 13) {
         sealLevel = 0.12 + 0.76 * easeIO(u);
-        setPose(ownerGroup, { hipY: 0.51, tX: 0.74, hX: 0.22, lLX: -0.16, lRX: -0.16, lLZ: 0.80, lRZ: -0.80, aRX: -0.98, aLX: -0.38 });
-        ownerGroup.position.set(-0.36, 0.0, -0.32);
-        jugGroup.position.set(-0.01, 0.50, 0.07); jugGroup.rotation.z = -1.05;
+        setPose(ownerGroup, { hipY: 0.50, tX: 0.78, hX: -0.28, hY: -0.25, lLX: -0.50, lRX: -0.50, lLZ: 0.60, lRZ: -0.60,
+          aRX: -1.30, eRX: -0.32, aLX: -0.85, eLX: -0.60, aLZ: 0.30, hRX: -0.85, hRZ: 0.2 });
+        ownerGroup.position.set(-0.62, 0.0, -0.18); ownerGroup.rotation.y = 1.02;
+        ownerGroup.updateMatrixWorld(true);
+        ownerGroup.userData.handR.getWorldPosition(jugGroup.position);
+        jugGroup.position.x -= 0.03; jugGroup.position.y -= 0.02;
+        jugGroup.rotation.set(0, 0, 0.98);
         jugWater.scale.y = Math.max(0.08, 0.45 * (1 - u)); jugWater.position.y = 0.01 + jugWater.scale.y * 0.05;
-        pourStream.visible = true; pourStream.position.set(0.0, 0.24, DIMS.planeZ); pourStream.scale.set(0.95, 1.55, 0.95);
+        pourStream.visible = true; pourStream.position.set(-0.03, 0.24, DIMS.planeZ); pourStream.scale.set(0.95, 1.55, 0.95);
         camPos = lerpV([0.28, 0.12, 1.88], [0.22, 0.02, 1.70], easeIO(u));
         camLook = new THREE.Vector3(0.02, -0.04, 0.05);
       } else if (cueIdx === 14) {
@@ -2118,7 +2194,7 @@
       else if (cueIdx === 15) {
         sealLevel = 1.0; siphonSkew = Math.sin(t * 6.5) * 0.22;
         sewerRoomAmt = 0.45; pipeGasAmt = 0.75; pipeGasBlockAtSeal = false;
-        setPose(ownerGroup, { hZ: 0.14 * Math.sin(t * 1.8), hX: 0.24, aLZ: 0.30, aRZ: -0.30, aLX: -0.22, aRX: -0.22 });
+        setPose(ownerGroup, { hZ: 0.14 * Math.sin(t * 1.8), hX: 0.10, hY: -0.3, aLZ: 0.42, aRZ: -0.42, aLX: -0.55, aRX: -0.55, eLX: -1.15, eRX: -1.15 });
         jugGroup.position.set(-0.22, 0.0, -0.22);
         camPos = lerpV([0.74, 0.92, 3.30], [0.56, 0.72, 2.95], easeIO(u));
         camLook = new THREE.Vector3(-0.01, 0.56, -0.14);
@@ -2127,7 +2203,7 @@
         flushHandlePivot.rotation.z = -Math.sin(Math.min(1, u * 3) * Math.PI) * 0.45;
         sinkWaterStream.visible = true;
         toiletDropStream.visible = true;
-        toiletWater.rotation.z = t * 2.4;
+        toiletWater.scale.set(0.9 + Math.sin(t * 3.2) * 0.02, 1.25 + Math.cos(t * 3.2) * 0.02, 1); // gentle swell, no spinning ellipse
         camPos = lerpV([0.36, 0.30, 3.35], [0.24, 0.12, 2.95], easeIO(u));
         camLook = new THREE.Vector3(-0.04, 0.06, -0.12);
       } else if (cueIdx === 17) {
@@ -2183,10 +2259,11 @@
         const turn = Math.sin(t * 5.5);
         plumberGroup.position.set(0.50, 0, -0.64);
         plumberGroup.rotation.y = Math.PI * 0.58;
-        setPose(plumberGroup, { tY: 0.10, aRX: -1.30 + turn * 0.18, aLX: -0.55, hX: -0.08 });
+        setPose(plumberGroup, { tX: 0.22 + turn * 0.03, tY: 0.10, aRX: -1.35 + turn * 0.18, eRX: -0.45 - turn * 0.12, aLX: -0.70, eLX: -0.80, hX: -0.30, hY: -0.35 });
         ownerGroup.position.set(-0.48, 0, -0.30); ownerGroup.rotation.y = Math.PI * 0.40;
-        camPos = lerpV([0.84, 1.16, 3.85], [0.76, 1.06, 3.65], easeIO(u));
-        camLook = new THREE.Vector3(0.24, 0.88, -0.24);
+        setPose(ownerGroup, { tX: 0.06, hX: -0.08, hY: -0.45, aLX: -0.85, eLX: -0.55, aLZ: 0.55, aRX: -0.35, eRX: -1.25, aRZ: -0.30 });
+        camPos = lerpV([0.92, 1.16, 3.95], [0.84, 1.06, 3.75], easeIO(u));
+        camLook = new THREE.Vector3(0.32, 0.88, -0.24);
       } else {
         ventSections.forEach((sec) => { sec.visible = true; sec.position.y = 0; });
         sealLevel = 1.0; ventGasAmt = 0.35; sparkleAmt = 0.65;
@@ -2222,7 +2299,7 @@
 
       // Calendar flip page animation
       calFlipPivot.visible = calFlipAmt > 0.01;
-      calFlipPivot.rotation.x = calFlipAmt > 0.01 ? -Math.abs(Math.sin(t * 3.8)) * 2.4 : 0;
+      calFlipPivot.rotation.x = calFlipAmt > 0.01 ? -easeIO(Math.min(1, u * 1.5)) * 2.4 : 0; // one smooth flip, no strobing page
 
       // Birds perched vs fluttering away from vent plume in Cue 22
       birds.forEach((b) => {
@@ -2283,10 +2360,25 @@
         const sc = 0.08 + ph * 0.32; it.s.scale.set(sc, sc, 1);
       });
       sparklePool.arr.forEach((it) => {
-        const tw = Math.max(0, Math.sin(t * 4.2 + it.seed * 6));
-        it.s.material.opacity = sparkleAmt * Math.pow(tw, 4) * 0.92;
+        // Steady soft sheen only: the old pow(tw,4) twinkle strobed (kelap-kelip).
+        it.s.material.opacity = sparkleAmt * (0.10 + 0.03 * Math.sin(t * 0.7 + it.seed));
         it.s.position.set(-0.92 + hash2(it.phase * 30, 91) * 1.84, 0.02, -0.82 + hash2(it.phase * 30, 92) * 0.88);
       });
+
+      // Expression + body life: face and body react per cue, never flat.
+      const ownerExpr = cueIdx === 0 ? 'strain' : cueIdx === 1 ? 'disgust' : cueIdx === 2 ? 'curious'
+        : (cueIdx === 12 || cueIdx === 13) ? 'focused' : cueIdx === 15 ? 'disgust'
+        : cueIdx === 22 ? 'relieved' : 'curious';
+      setExpression(ownerGroup, ownerExpr, t);
+      setExpression(plumberGroup, 'proud', t);
+      if (ownerGroup.visible && cueIdx !== 0) {
+        const breathe = Math.sin(t * 1.9) * 0.012;
+        ownerGroup.userData.torsoPivot.rotation.x += breathe;
+        ownerGroup.userData.headPivot.rotation.z += Math.sin(t * 1.3) * 0.03;
+      }
+      if (plumberGroup.visible) {
+        plumberGroup.userData.torsoPivot.rotation.x += Math.sin(t * 2.2) * 0.014;
+      }
 
       // Apply camera smoothly
       if (!controls.enabled) {
@@ -2331,8 +2423,10 @@
 
     // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — NO BUILT-IN AUDIO)
     const STUDIO_SANDBOX = {
+      lowerThird: CONTENT_DATA.meta.lowerThird,
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
+        lowerThird: CONTENT_DATA.meta.lowerThird,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,

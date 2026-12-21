@@ -32,3 +32,10 @@ pushpin, cue4 dua tangan simetris menekan cup, cue6 pegang korek,
 cue9 tangan di handle panci; cue2/7/8/10 tanpa tangan dan tidak ada
 objek melayang. QC studio 10 frame studio-qc-hands/ +
 contact-sheet-13-hands.png. Caption/timing tidak berubah.
+
+## Fix tangan/ekspresi/lowerThird 2026-12-21 malam (perintah Damar)
+- Akar masalah: tangan lama diskala grup 0,72 sehingga palm cuma ~4cm vs kaleng 6,6cm, tidak pernah terbaca. Sekarang mitten #12 skala nyaris 1:1 (grup 0,9, palm ~7,7cm): palm melengkung + massa jari menekuk + ujung jari melengkung ke grip + ibu jari berlawanan, pergelangan/siku/bahu bola padat dengan lekukan siku, simetris persis. Kamera cue1/3/4/5/6 dimundurkan dan posisi tangan digeser agar objek tidak tertutup tangan.
+- Grip berakting per cue (setGrip): cue1 pegang kaleng, cue3 pinch pushpin mengencang tiap tusukan, cue4 dua tangan menekan simetris jari melilit makin keras saat seal duduk, cue5 palm+jari melilit barrel botol, cue6 pinch korek + tremor tangan hati-hati, cue9 dua tangan di sisi panci lalu lepas. Muka tidak tershot di konten ini (close-up tangan saja, sesuai aturan tidak dipaksa masuk); gerakan tubuh terbaca dari grip/tremor/tekanan tangan-lengan.
+- lowerThird metadata STUDIO_SANDBOX.lowerThird + meta.lowerThird {title judul, sub 'Mechly · How It Works', style 'mechly'}, watermark @mechly.
+- QC headless full-size 360x640 qc-hands-2026-12-21/ (10 frame semua cue + contact-sheet-13-hands.png), iterasi 2 ronde (ronde 1 tangan menutup objek, ronde 2 kamera mundur). Caption/timing/SFX tidak berubah (md5 baris caption bcc520b04257e664bc3780548b78534e identik, override kosong 10/10), node --check lolos. Tanpa render/VO/upload, tidak commit.
+- Lemah jujur: ibu jari cue1 masih menonjol horizontal, pushpin cue3 sebagian tertutup jari pinch, lengan cue6 besar diagonal mengisi atas frame (close-up), kulit tangan pucat polos.

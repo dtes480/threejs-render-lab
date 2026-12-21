@@ -181,7 +181,7 @@
     <div id="caption-bar">
       <div id="lower-third-title">Stuck in Quicksand as the Tide Returned</div>
       <div id="caption-text"></div>
-      <div id="watermark-pill">@wildwarningnew</div>
+      <div id="watermark-pill">@mechly</div>
     </div>
   </div>
 
@@ -195,7 +195,8 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'Stuck in Quicksand as the Tide Returned',
-        watermark: '@wildwarningnew'
+        watermark: '@mechly',
+        lowerThird: { title: 'Stuck in Quicksand as the Tide Returned', sub: 'Mechly \u00b7 How It Works', style: 'mechly' }
       },
       scenes: [
         { time: 0.0,   label: '00:00 — 1. Hook: Trapped Leg Pull' },
@@ -1628,7 +1629,7 @@
 
     // Thick overlapping hair cap (multiple merged sculpted tufts — NO bare sphere!)
     const hairMain = new THREE.Mesh(new THREE.SphereGeometry(0.12, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.50), hairMat);
-    hairMain.scale.set(0.99, 0.92, 1.10); hairMain.position.set(0, 0.185, -0.008); hairMain.rotation.x = 0.06;
+    hairMain.scale.set(0.99, 0.92, 1.10); hairMain.position.set(0, 0.205, -0.018); hairMain.rotation.x = -0.06;
     hairMain.castShadow = true; headPivot.add(hairMain);
     [[0.0, 0.235, -0.07, 0.058]].forEach(([hx, hy, hz, hr]) => {
       const tuft = new THREE.Mesh(new THREE.SphereGeometry(hr, 14, 10), hairMat);
@@ -1638,13 +1639,18 @@
 
     // Expressive inset eyes, animated brows & shouting/calm mouth
     const eyeMat = new THREE.MeshStandardMaterial({ color: '#1b1d20', roughness: 0.2 });
-    const browL = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.010, 0.014), hairMat);
+    const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 });
+    const browL = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.036, 4, 8), hairMat);
     const browR = browL.clone();
-    browL.position.set(-0.036, 0.168, 0.098); browR.position.set(0.036, 0.168, 0.098);
+    browL.rotation.z = Math.PI / 2; browR.rotation.z = Math.PI / 2;
+    browL.position.set(-0.038, 0.172, 0.100); browR.position.set(0.038, 0.172, 0.100);
     headPivot.add(browL, browR);
-    [-0.035, 0.035].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), eyeMat);
-      eye.position.set(ex, 0.145, 0.098); headPivot.add(eye);
+    const eyeMeshes = [], pupilMeshes = [];
+    [-0.037, 0.037].forEach(ex => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.020, 14, 12), eyeWhiteMat);
+      eye.scale.set(0.82, 1.15, 0.55); eye.position.set(ex, 0.142, 0.096); headPivot.add(eye); eyeMeshes.push(eye);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.010, 12, 10), eyeMat);
+      pupil.scale.set(0.9, 1.1, 0.6); pupil.position.set(ex, 0.142, 0.110); headPivot.add(pupil); pupilMeshes.push(pupil);
     });
     const mouthMesh = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 8), new THREE.MeshStandardMaterial({ color: '#6b3228', roughness: 0.6 }));
     mouthMesh.scale.set(1.2, 0.28, 0.45); mouthMesh.position.set(0, 0.072, 0.092);
@@ -1676,16 +1682,24 @@
       const fArm = new THREE.Mesh(new THREE.LatheGeometry(fPts, 18), skinMat);
       fArm.castShadow = true; elbowPivot.add(fArm);
 
-      // SMOOTH ROUNDED MITTEN HAND (zero separate fingers!)
+      // #12 MITTEN HAND: curved palm + bent finger mass + fingertips + thumb,
+      // wrist ball solid, symmetric. Reads clearly from detik 9 onward.
+      const wristBall = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 12), skinMat);
+      wristBall.scale.set(0.95, 1.3, 0.9); wristBall.position.y = -0.242; wristBall.castShadow = true;
+      elbowPivot.add(wristBall);
       const hand = new THREE.Group();
       hand.position.set(0, -0.262, 0.008);
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 12), skinMat);
-      palm.scale.set(0.78, 1.45, 1.02); palm.castShadow = true; hand.add(palm);
-      const thumbLobe = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), skinMat);
-      thumbLobe.scale.set(0.85, 1.35, 0.85);
-      thumbLobe.position.set(-side * 0.022, 0.015, 0.036);
-      thumbLobe.rotation.x = 0.38;
-      hand.add(thumbLobe);
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 18, 14), skinMat);
+      palm.scale.set(1.02, 1.18, 0.62); palm.position.set(0, -0.032, 0); palm.castShadow = true; hand.add(palm);
+      const fingers = new THREE.Mesh(new THREE.SphereGeometry(0.040, 18, 14), skinMat);
+      fingers.scale.set(1.05, 1.0, 0.58); fingers.position.set(0, -0.084, 0.015); fingers.rotation.x = -0.52;
+      fingers.castShadow = true; hand.add(fingers);
+      const fingertips = new THREE.Mesh(new THREE.SphereGeometry(0.031, 16, 12), skinMat);
+      fingertips.scale.set(1.08, 0.85, 0.55); fingertips.position.set(0, -0.110, 0.038); fingertips.rotation.x = -0.9;
+      fingertips.castShadow = true; hand.add(fingertips);
+      const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.042, 6, 12), skinMat);
+      thumb.position.set(-side * 0.043, -0.045, 0.025); thumb.rotation.set(-0.38, 0, side * 0.62);
+      thumb.castShadow = true; hand.add(thumb);
       elbowPivot.add(hand);
 
       return { shoulderPivot: sp, elbowPivot, hand };
@@ -1884,7 +1898,29 @@
       armR.shoulderPivot.rotation.set(0, 0, -0.2); armR.elbowPivot.rotation.set(-0.3, 0, 0);
       legL.hipPivot.rotation.set(0, 0, 0); legL.kneePivot.rotation.set(0, 0, 0);
       legR.hipPivot.rotation.set(0, 0, 0); legR.kneePivot.rotation.set(0, 0, 0);
-      browL.rotation.z = 0; browR.rotation.z = 0; mouthMesh.scale.set(1.2, 0.26, 0.45);
+      browL.rotation.z = Math.PI / 2; browR.rotation.z = Math.PI / 2;
+      browL.position.y = 0.172; browR.position.y = 0.172;
+      mouthMesh.scale.set(1.2, 0.26, 0.45);
+      armL.hand.rotation.set(0, 0, 0); armR.hand.rotation.set(0, 0, 0);
+    }
+
+    // Roblox-style expression per cue: eyes, brows, mouth never flat.
+    function setJamesExpression(kind, t) {
+      const blinkPh = (t * 0.42) % 1;
+      const blink = blinkPh < 0.035 ? 0.12 : 1;
+      let browY = 0.172, tilt = 0, eyeS = 1, mouthS = [1.2, 0.3], pupilDy = 0;
+      if (kind === 'strain') { browY = 0.163; tilt = 0.45; eyeS = 0.7; mouthS = [1.35, 0.55]; pupilDy = -0.004; }
+      else if (kind === 'fear') { browY = 0.180; tilt = -0.38; eyeS = 1.25; mouthS = [0.8, 0.85]; }
+      else if (kind === 'panic') { browY = 0.182; tilt = -0.42; eyeS = 1.3; mouthS = [1.05, 1.05]; }
+      else if (kind === 'shout') { browY = 0.166; tilt = 0.35; eyeS = 0.85; mouthS = [1.0, 1.15]; }
+      else if (kind === 'focused') { browY = 0.167; tilt = 0.25; eyeS = 0.92; mouthS = [0.95, 0.32]; pupilDy = -0.005; }
+      else if (kind === 'relieved') { browY = 0.178; tilt = -0.18; eyeS = 1.05; mouthS = [1.4, 0.5]; }
+      else if (kind === 'proud') { browY = 0.176; tilt = -0.1; eyeS = 1.0; mouthS = [1.5, 0.62]; }
+      browL.position.y = browY; browR.position.y = browY;
+      browL.rotation.z = Math.PI / 2 - tilt; browR.rotation.z = Math.PI / 2 + tilt;
+      eyeMeshes.forEach(e => e.scale.set(0.82, 1.15 * eyeS * blink, 0.55));
+      pupilMeshes.forEach(pp => { pp.scale.set(0.9, 1.1 * eyeS * blink, 0.6); pp.position.y = 0.142 + pupilDy; });
+      mouthMesh.scale.set(mouthS[0], mouthS[1], 0.45);
     }
 
     const camPosV = new THREE.Vector3(), camLookV = new THREE.Vector3();
@@ -2000,29 +2036,30 @@
           // Movie-style fear dip that stops firmly at waist
           const dip = Math.sin(clamp(p / 0.48, 0, 1) * Math.PI);
           hipsPivot.position.y = 0.02 - dip * 0.11;
-          torsoPivot.rotation.set(0.18 + dip * 0.12, -0.08 * Math.sin(p * 4), 0);
-          headPivot.rotation.set(0.42, 0.12 * Math.sin(p * 5), 0);
-          armL.shoulderPivot.rotation.set(-0.10, 0.15, 0.78);
-          armR.shoulderPivot.rotation.set(-0.10, -0.15, -0.78);
-          armL.elbowPivot.rotation.set(-0.55, 0, 0);
-          armR.elbowPivot.rotation.set(-0.55, 0, 0);
-          browL.rotation.z = 0.28; browR.rotation.z = -0.28;
-          mouthMesh.scale.set(0.85, 0.72, 0.45);
+          torsoPivot.rotation.set(0.14 + dip * 0.10, -0.20 - 0.06 * Math.sin(p * 4), 0);
+          headPivot.rotation.set(0.10 + dip * 0.14, -0.38 + 0.10 * Math.sin(p * 5), 0.05); // fear face to camera, hands wide
+          const wave = Math.sin(t * 3.4) * 0.07;
+          armL.shoulderPivot.rotation.set(-0.38, 0.12, 1.08 + wave);
+          armR.shoulderPivot.rotation.set(-0.38, -0.12, -1.08 - wave);
+          armL.elbowPivot.rotation.set(-0.38, 0, 0);
+          armR.elbowPivot.rotation.set(-0.38, 0, 0);
+          armL.hand.rotation.set(-0.65, 0, 0.25); armR.hand.rotation.set(-0.65, 0, -0.25);
           rippleRings.forEach((r, i) => {
             const rf = ((p * 2.4 + i * 0.33) % 1.0);
             r.scale.setScalar(1.0 + rf * 1.6);
             r.material.opacity = (1 - rf) * 0.07;
           });
-          camPosV.set(lerp(-1.45, -1.28, ep), lerp(1.25, 1.16, ep), lerp(3.55, 3.25, ep));
-          camLookV.set(0.05, 0.35, -0.30);
+          camPosV.set(lerp(-1.08, -0.94, ep), lerp(1.06, 0.99, ep), lerp(2.80, 2.55, ep));
+          camLookV.set(0.0, 0.38, -0.10);
         } else if (cue === 3) {
           // Cutaway buoyancy: dense grains cradle legs & waist, gentle buoyant bob!
           const bob = Math.sin(t * 2.1) * 0.04;
           hipsPivot.position.y = 0.03 + bob;
           torsoPivot.rotation.set(0.08, 0, 0);
           headPivot.rotation.set(0.32, 0, 0);
-          armL.shoulderPivot.rotation.set(-0.10, 0.1, 0.78); armL.elbowPivot.rotation.set(-0.55, 0, 0);
-          armR.shoulderPivot.rotation.set(-0.10, -0.1, -0.78); armR.elbowPivot.rotation.set(-0.55, 0, 0);
+          armL.shoulderPivot.rotation.set(-0.30, 0.1, 0.95); armL.elbowPivot.rotation.set(-0.42, 0, 0);
+          armR.shoulderPivot.rotation.set(-0.30, -0.1, -0.95); armR.elbowPivot.rotation.set(-0.42, 0, 0);
+          armL.hand.rotation.set(-0.6, 0, 0.2); armR.hand.rotation.set(-0.6, 0, -0.2);
           grainBob = 0.035; grainSpread = 0.06;
           camPosV.set(lerp(0.35, 0.18, ep), lerp(0.82, 0.70, ep), lerp(3.2, 3.0, ep));
           camLookV.set(0.0, -0.12, 0.0);
@@ -2031,7 +2068,8 @@
           hipsPivot.position.y = 0.02 + Math.sin(t * 3.0) * 0.015;
           torsoPivot.rotation.set(0.10, -0.35 + Math.sin(p * 3.2) * 0.28, 0);
           headPivot.rotation.set(-0.08, -0.65 * Math.sin(clamp(p * 1.4, 0, 1)), 0);
-          armL.shoulderPivot.rotation.set(-0.15, 0.1, 0.72); armR.shoulderPivot.rotation.set(-0.15, -0.1, -0.72); armL.elbowPivot.rotation.set(-0.55, 0, 0); armR.elbowPivot.rotation.set(-0.55, 0, 0);
+          armL.shoulderPivot.rotation.set(-0.32, 0.1, 0.92); armR.shoulderPivot.rotation.set(-0.32, -0.1, -0.92); armL.elbowPivot.rotation.set(-0.42, 0, 0); armR.elbowPivot.rotation.set(-0.42, 0, 0);
+          armL.hand.rotation.set(-0.6, 0, 0.2); armR.hand.rotation.set(-0.6, 0, -0.2);
           browL.rotation.z = 0.22; browR.rotation.z = -0.22;
           camPosV.set(lerp(-1.85, -2.1, p), lerp(1.55, 1.75, p), lerp(4.0, 4.4, p));
           camLookV.set(0.25, 0.40, -1.20);
@@ -2065,7 +2103,7 @@
             mudSplashes.setMatrixAt(i, _m);
           }
           mudSplashes.instanceMatrix.needsUpdate = true;
-          const sh = Math.sin(t * 28) * 0.025;
+          const sh = Math.sin(t * 17) * 0.011;
           camPosV.set(lerp(-0.55, -0.35, ep) + sh, lerp(0.84, 0.74, ep) + sh * 0.5, lerp(3.3, 3.1, ep));
           camLookV.set(0.0, -0.15, 0.0);
         } else if (cue === 6) {
@@ -2108,11 +2146,12 @@
           const shout = 0.5 + 0.5 * Math.sin(p * Math.PI * 6.5);
           torsoPivot.rotation.set(-0.08, -0.80, 0);
           headPivot.rotation.set(-0.18 - shout * 0.08, -0.35, 0);
-          armL.shoulderPivot.rotation.set(-1.35, 0.38, 0.22); armL.elbowPivot.rotation.set(-1.32, 0, -0.25);
-          armR.shoulderPivot.rotation.set(-1.35, -0.38, -0.22); armR.elbowPivot.rotation.set(-1.32, 0, 0.25);
+          armL.shoulderPivot.rotation.set(-1.28, 0.42, 0.38); armL.elbowPivot.rotation.set(-1.12, 0, -0.30);
+          armR.shoulderPivot.rotation.set(-1.28, -0.42, -0.38); armR.elbowPivot.rotation.set(-1.12, 0, 0.30);
+          armL.hand.rotation.set(-0.5, 0, 0.3); armR.hand.rotation.set(-0.5, 0, -0.3);
           mouthMesh.scale.set(1.05, 0.85 + shout * 0.45, 0.45);
-          camPosV.set(lerp(-1.3, -1.1, ep), lerp(1.35, 1.45, ep), lerp(3.9, 4.2, ep));
-          camLookV.set(lerp(0.9, 1.2, ep), lerp(1.05, 1.15, ep), lerp(-5.0, -6.5, ep));
+          camPosV.set(lerp(-1.18, -1.02, ep), lerp(1.22, 1.30, ep), lerp(3.15, 3.35, ep));
+          camLookV.set(lerp(0.10, 0.22, ep), 0.58, -1.4); // James + cupped hands readable, hut behind
         }
       } else if (cue <= 11) {
         // STAGE C: Quit Pulling, Lean Back Wide, Spread Weight, Slow Wiggle + Water Threads
@@ -2187,8 +2226,8 @@
           legL.hipPivot.rotation.set(1.32, 0, w);
           browL.rotation.z = 0.12; browR.rotation.z = -0.12;
           sandCollar.scale.set(1.4, 0.22, 1.4);
-          camPosV.set(lerp(1.35, 1.1, ep), lerp(2.5, 2.65, ep), lerp(3.9, 4.05, ep));
-          camLookV.set(0.0, -0.10, -0.05);
+          camPosV.set(lerp(1.65, 1.45, ep), lerp(1.35, 1.25, ep), lerp(3.45, 3.30, ep));
+          camLookV.set(0.0, 0.02, -0.05);
         } else if (cue === 13) {
           // Second (left) leg slides free smoothly as well!
           const rel = smooth(0.05, 0.62, p);
@@ -2201,8 +2240,8 @@
           legL.hipPivot.rotation.set(lerp(1.32, -0.38, rel), 0, 0.14 * rel);
           legL.kneePivot.rotation.set(lerp(0, -0.28 * Math.sin(rel * Math.PI), rel), 0, 0);
           sandCollar.scale.set(1.3, 0.12, 1.3);
-          camPosV.set(lerp(1.15, 0.9, ep), lerp(2.55, 2.7, ep), lerp(4.0, 4.15, ep));
-          camLookV.set(0.0, -0.10, -0.05);
+          camPosV.set(lerp(1.55, 1.35, ep), lerp(1.30, 1.20, ep), lerp(3.50, 3.35, ep));
+          camLookV.set(0.0, 0.02, -0.05);
         } else if (cue === 14) {
           // Shuffle flat sideways onto elevated dry golden-tan firm packed sand!
           const mv = smooth(0.05, 0.95, p);
@@ -2245,10 +2284,11 @@
           const br = Math.sin(t * 1.2) * 0.018;
           jamesGroup.position.set(jx, jy + 0.06, jz);
           hipsPivot.position.set(0, 0.28 + br, 0);
-          hipsPivot.rotation.set(0.72, -0.58, 0);
-          headPivot.rotation.set(-0.20, -0.32, 0);
-          armL.shoulderPivot.rotation.set(0.35, 0.1, 0.55); armL.elbowPivot.rotation.set(-0.15, 0, 0);
-          armR.shoulderPivot.rotation.set(0.35, -0.1, -0.55); armR.elbowPivot.rotation.set(-0.15, 0, 0);
+          hipsPivot.rotation.set(0.72, -0.88, 0);
+          headPivot.rotation.set(-0.22, -0.55, 0.04);
+          armL.shoulderPivot.rotation.set(-0.12, 0.1, 0.72); armL.elbowPivot.rotation.set(-0.20, 0, 0);
+          armR.shoulderPivot.rotation.set(-0.12, -0.1, -0.72); armR.elbowPivot.rotation.set(-0.20, 0, 0);
+          armL.hand.rotation.set(-0.5, 0, 0.2); armR.hand.rotation.set(-0.5, 0, -0.2);
           legL.hipPivot.rotation.set(-0.72, 0, 0.10); legR.hipPivot.rotation.set(-0.72, 0, -0.10); legL.kneePivot.rotation.x = 0.6; legR.kneePivot.rotation.x = 0.6;
           sandCollar.scale.set(0.01, 0.01, 0.01);
           mouthMesh.scale.set(1.35, 0.18, 0.45);
@@ -2278,6 +2318,16 @@
           grainParticles.setMatrixAt(i, _m);
         }
         grainParticles.instanceMatrix.needsUpdate = true;
+      }
+
+      // Expression synced to cue emotion, body already acting per cue.
+      const exprByCue = ['strain','fear','fear','fear','panic','strain','strain','shout',
+        'relieved','relieved','focused','relieved','relieved','relieved','focused','proud'];
+      setJamesExpression(exprByCue[cue - 1] || 'relieved', t);
+      if (cue >= 9 && cue <= 14) { // palms press flat into the sand, fingers spread forward
+        armL.hand.rotation.set(0.55, 0, 0.15); armR.hand.rotation.set(0.55, 0, -0.15);
+        headPivot.rotation.y += 1.55; // face turned sideways to camera while lying flat, expression readable
+        headPivot.rotation.z += Math.sin(t * 1.6) * 0.05;
       }
 
       // Apply camera direction with clearance guard (Orbit mode overrides cleanly when toggled!)
@@ -2310,8 +2360,10 @@
 
     // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — NO BUILT-IN AUDIO)
     const STUDIO_SANDBOX = {
+      lowerThird: CONTENT_DATA.meta.lowerThird,
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
+        lowerThird: CONTENT_DATA.meta.lowerThird,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,

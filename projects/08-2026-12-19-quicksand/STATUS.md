@@ -89,3 +89,10 @@ kerendam -> lolos bukan tarikan kuat tapi gerakan pelan).
   scene-local hanya beda importmap). QC jujur akhir: nol kelemahan.
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
   tidak upload, tidak generate VO.
+
+## Fix tangan/ekspresi/lowerThird 2026-12-21 malam (perintah Damar)
+- Tangan standar mitten #12: palm melengkung + massa jari menekuk + ujung jari + ibu jari + bola pergelangan padat, simetris (sebelumnya paddle sempit 7,5cm tanpa lekukan jari). Cue2 mulai detik 9,2 tangan terangkat lebar telapak ke kamera dan kamera diperdekat, wajah takut menghadap kamera (sebelumnya kepala menunduk, muka tertutup rambut). Cue3/4 telapak keluar, cue8 tangan cupping tidak menutup muka + kamera diperdekat, cue9-14 telapak menekan pasir, cue12/13 kamera sisi lebih rendah, cue16 payoff muka profil + tangan di sisi badan terbaca.
+- Ekspresi Roblox per cue 1-16: strain/fear/panic/shout/focused/relieved/proud, mata putih+pupil besar, alis kapsul bergerak, mulut berubah, kedip berkala; badan sudah beraksi per cue (tarik, tendang, rebahan, goyang pelan, shuffle). Rambut diangkat agar alis terbaca. Goyang kamera panik dilembutkan.
+- lowerThird metadata STUDIO_SANDBOX.lowerThird + meta.lowerThird {title judul, sub 'Mechly · How It Works', style 'mechly'}, watermark @mechly.
+- QC headless full-size 360x640 qc-hands-2026-12-21/ (11 frame + contact-sheet-08-hands.png): detik 9,6/12/15,5 tangan jelas, cue1/5/8/12/16 dicek full-size. Caption/timing/SFX tidak berubah (md5 baris caption eb6b27c0e43bc413644492a036ce3dc5 identik, override kosong 16/16), node --check lolos. Tanpa render/VO/upload, tidak commit.
+- Lemah jujur: cue9-14 rebahan muka James tetap sulit terbaca dari kamera atas/sisi (kepala menoleh, tapi wajah sebagian tertutup; tangan+badan yang beraksi), cue8 profil mulut teriak kecil.

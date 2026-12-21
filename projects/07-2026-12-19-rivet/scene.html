@@ -199,7 +199,8 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'This Rivet Locks Where No Hand Fits',
-        watermark: '@wildwarningnew'
+        watermark: '@wildwarningnew',
+        lowerThird: { title: 'This Rivet Locks Where No Hand Fits', sub: 'One blind rivet clamps both plates', style: 'mechly' }
       },
       scenes: [
         { time: 0.0, label: '00:00 — 1. Handle Rips, Cat Escapes' },
@@ -640,9 +641,9 @@
       }
     });
 
-    const matCutAlum = new THREE.MeshStandardMaterial({ color: '#97a4af', metalness: 0.70, roughness: 0.42, envMapIntensity: 0.9 });
-    const matCutSteel = new THREE.MeshStandardMaterial({ color: '#7d8792', metalness: 0.82, roughness: 0.40, envMapIntensity: 0.95 });
-    const matCutRed = new THREE.MeshStandardMaterial({ color: '#8c1a13', metalness: 0.30, roughness: 0.55 });
+    const matCutAlum = new THREE.MeshStandardMaterial({ color: '#97a4af', metalness: 0.70, roughness: 0.42, envMapIntensity: 0.9 , polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const matCutSteel = new THREE.MeshStandardMaterial({ color: '#7d8792', metalness: 0.82, roughness: 0.40, envMapIntensity: 0.95 , polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const matCutRed = new THREE.MeshStandardMaterial({ color: '#8c1a13', metalness: 0.30, roughness: 0.55 , polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 
     const matSteel = buildPBR({
       strength: 1.2, rx: 1, ry: 1, metalness: 0.90, roughness: 0.30, envMapIntensity: 1.05,
@@ -1169,14 +1170,14 @@
         const nP = Math.floor((span - 0.12) / 0.13);
         for (let k = 0; k < nP; k++) {
           const pk = new THREE.Mesh(picketGeo, matFenceWood);
-          pk.position.set(px + 0.11 + k * 0.13 + ox, DIMS.fenceH * 0.5, -1.35 + oz + 0.008);
+          pk.position.set(px + 0.11 + k * 0.13 + ox, DIMS.fenceH * 0.5, -1.35 + oz + 0.016); // 0.013 m clear of rail face
           pk.castShadow = true; pk.receiveShadow = true;
           targetPickets.add(pk);
           // Nail dots on rails
           for (const ry of [0.28, 0.94]) {
             const nail = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.006, 6), matDarkIron);
             nail.rotation.x = Math.PI / 2;
-            nail.position.set(pk.position.x, ry, pk.position.z + 0.011);
+            nail.position.set(pk.position.x, ry, pk.position.z + 0.013);
             targetPickets.add(nail);
           }
         }
@@ -1229,10 +1230,10 @@
     dLeaf.position.set(0, DIMS.doorH / 2, 0.04); door.add(dLeaf);
     for (const py of [0.55, 1.38]) {
       const pnl = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.02), new THREE.MeshStandardMaterial({ color: '#56301b', roughness: 0.62 }));
-      pnl.position.set(0, py, 0.075); door.add(pnl);
+      pnl.position.set(0, py, 0.09); door.add(pnl);
     }
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), matBrass);
-    knob.position.set(0.32, 0.96, 0.09); door.add(knob);
+    knob.position.set(0.32, 0.96, 0.11); door.add(knob);
     // Covered porch step, columns, awning roof & glowing lantern
     const step = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.28, 1.15), matConcrete);
     step.position.set(0, -0.14, 0.60); step.receiveShadow = true; door.add(step);
@@ -1247,15 +1248,26 @@
 
     const windows = new THREE.Group(); windows.name = 'windows';
     function addWindow(wx, wy, wz = 2.41) {
+      // Anti-flicker: border frame, pane recessed 0.04 m behind frame face,
+      // bars clear of both pane and frame faces (was solid slab + pane
+      // floating 0.005 m proud of it).
       const wg = new THREE.Group(); wg.position.set(wx, wy, wz);
-      wg.add(new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.24, 0.08), matTrim));
-      const pane = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.04, 0.04), matWindowGlass);
-      pane.position.z = 0.025; wg.add(pane);
-      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.06, 0.06), matTrim); vBar.position.z = 0.035; wg.add(vBar);
-      const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.05, 0.06), matTrim); hBar.position.z = 0.035; wg.add(hBar);
+      const ft = 0.10;
+      const mkBar = (bw, bh, bx, by) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.08), matTrim);
+        bar.position.set(bx, by, 0); wg.add(bar);
+      };
+      mkBar(0.92 + ft * 2, ft, 0, 0.52 + ft / 2);
+      mkBar(0.92 + ft * 2, ft, 0, -0.52 - ft / 2);
+      mkBar(ft, 1.04, -0.46 - ft / 2, 0);
+      mkBar(ft, 1.04, 0.46 + ft / 2, 0);
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.04, 0.03), matWindowGlass);
+      pane.position.z = -0.015; wg.add(pane); // front face z=0, frame face z=+0.04
+      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.04, 0.05), matTrim); vBar.position.z = 0.012; wg.add(vBar);
+      const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.05, 0.05), matTrim); hBar.position.z = 0.012; wg.add(hBar);
       for (const s of [-1, 1]) {
         const sh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.18, 0.04), matShutter);
-        sh.position.set(s * 0.72, 0, 0.025); wg.add(sh);
+        sh.position.set(s * 0.72, 0, 0.035); wg.add(sh);
       }
       const box = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.18, 0.22), matDoor);
       box.position.set(0, -0.68, 0.10); wg.add(box);
@@ -1461,6 +1473,72 @@
     const catGroup = buildUnifiedCat();
     scene.add(catGroup);
 
+    // Expressive cat face (Roblox-style): 3D eyes/brows/nose/mouth/whiskers
+    // on the SDF head (centre 0.175,0.232, muzzle x 0.22). Cue 1 startled,
+    // cue 12 calm blink + smile; body hop/run/perch already animated.
+    const catFace = (() => {
+      const face = new THREE.Group(); face.name = 'catFace';
+      const matEye = new THREE.MeshStandardMaterial({ color: '#3f9e4d', roughness: 0.25 });
+      const matPupil = new THREE.MeshStandardMaterial({ color: '#101314', roughness: 0.3 });
+      const matBrow = new THREE.MeshStandardMaterial({ color: '#8a4d1f', roughness: 0.85 });
+      const matNose = new THREE.MeshStandardMaterial({ color: '#e58a92', roughness: 0.55 });
+      const matMouth = new THREE.MeshStandardMaterial({ color: '#7a3b2e', roughness: 0.6 });
+      const matWhisker = new THREE.MeshBasicMaterial({ color: '#f5efe2' });
+      const parts = { eyes: [], pupils: [], brows: [] };
+      [-1, 1].forEach(side => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 12, 10), matEye);
+        eye.scale.set(0.75, 1.15, 1); eye.position.set(0.214, 0.244, side * 0.024);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0046, 8, 8), matPupil);
+        pupil.scale.set(0.6, 1.5, 0.55); pupil.position.set(0.2255, 0.244, side * 0.024); // proud of scaled eye front
+        const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0022, 0.014, 3, 6), matBrow);
+        brow.rotation.x = Math.PI / 2; brow.position.set(0.212, 0.262, side * 0.025);
+        face.add(eye, pupil, brow);
+        parts.eyes.push(eye); parts.pupils.push(pupil); parts.brows.push(brow);
+        for (let wi = 0; wi < 3; wi++) {
+          const whisker = new THREE.Mesh(new THREE.CylinderGeometry(0.00045, 0.00045, 0.055, 4), matWhisker);
+          whisker.position.set(0.238, 0.222 - wi * 0.005, side * 0.030);
+          whisker.rotation.set(side * (Math.PI / 2 - 0.18 + wi * 0.16), 0, 0.35);
+          face.add(whisker);
+        }
+      });
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 10, 8), matNose);
+      nose.scale.set(0.8, 0.75, 1.25); nose.position.set(0.243, 0.225, 0);
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.0095, 0.0018, 6, 14, Math.PI), matMouth);
+      mouth.position.set(0.240, 0.212, 0); mouth.rotation.set(0, Math.PI / 2, Math.PI);
+      const mouthO = new THREE.Mesh(new THREE.TorusGeometry(0.0055, 0.002, 6, 12), matMouth);
+      mouthO.position.set(0.242, 0.208, 0); mouthO.rotation.y = Math.PI / 2; mouthO.visible = false;
+      face.add(nose, mouth, mouthO);
+      parts.mouth = mouth; parts.mouthO = mouthO;
+      catGroup.add(face);
+      return parts;
+    })();
+    function applyCatExpression(t) {
+      if (!catGroup.visible) return;
+      const startled = t < 8.6;
+      const blinkPhase = (t * (startled ? 0.9 : 0.32)) % 1;
+      const blink = blinkPhase < 0.04 ? 0.15 : 1.0;
+      const eyeScale = startled ? 1.35 : 1.0;
+      catFace.eyes.forEach((eye, i) => {
+        eye.scale.set(0.75 * eyeScale, 1.15 * eyeScale * blink, eyeScale);
+        catFace.pupils[i].scale.set(0.6, 1.5 * eyeScale * blink, 0.55);
+        const side = i === 0 ? -1 : 1;
+        catFace.brows[i].position.y = startled ? 0.266 : 0.260;
+        catFace.brows[i].rotation.z = startled ? side * 0.45 : side * 0.08;
+      });
+      catFace.mouth.visible = !startled;
+      catFace.mouthO.visible = startled;
+      if (startled) {
+        catFace.mouthO.scale.setScalar(1 + 0.3 * Math.sin(t * 9.0));
+        catGroup.rotation.x += Math.sin(t * 26.0) * 0.012; // startle tremble
+      } else {
+        // Calm perch: breathing bob + contented sway (pose set absolute in cue 12)
+        catGroup.position.y += Math.sin(t * 2.0) * 0.0035;
+        catGroup.rotation.z += Math.sin(t * 1.6) * 0.02;
+        catFace.mouth.scale.setScalar(1 + 0.12 * Math.sin(t * 2.0));
+      }
+    }
+
+
     // 3M. RED STEEL TOOLBOX GROUP (0.45 x 0.22 x 0.20 m, LID PERMANENTLY CLOSED!)
     const toolboxGroup = new THREE.Group();
     toolboxGroup.name = 'toolboxGroup';
@@ -1475,8 +1553,8 @@
     }
     const rim = new THREE.Mesh(new THREE.BoxGeometry(DIMS.toolboxW + 0.010, 0.012, DIMS.toolboxD + 0.010), matRedSteel);
     rim.position.y = 0.175 + 0.006; redSteelBody.add(rim);
-    const frontBadge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.004), matAluminum);
-    frontBadge.position.set(0, 0.105, DIMS.toolboxD / 2 + 0.002); redSteelBody.add(frontBadge);
+    const frontBadge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.006), matAluminum);
+    frontBadge.position.set(0, 0.105, DIMS.toolboxD / 2 + 0.005); redSteelBody.add(frontBadge);
 
     const closedLid = new THREE.Group(); closedLid.name = 'closedLid';
     const lidOuterShell = new THREE.Mesh(new THREE.BoxGeometry(DIMS.toolboxW + 0.008, 0.038, DIMS.toolboxD + 0.008), matRedSteel);
@@ -1514,7 +1592,7 @@
     seam.position.y = 0.183; closedLid.add(seam);
     for (let i = 0; i < 3; i++) {
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.082 - i * 0.018, 0.0035, 0.002), matCutRed);
-      stripe.position.set(0, 0.112 - i * 0.008, DIMS.toolboxD / 2 + 0.005); redSteelBody.add(stripe);
+      stripe.position.set(0, 0.112 - i * 0.008, DIMS.toolboxD / 2 + 0.0115); redSteelBody.add(stripe);
     }
 
     // Handle Assembly (detaches cleanly during Cue 1 tear, reattaches in Cue 11!)
@@ -1592,10 +1670,25 @@
     const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.8, 3.2), matShedWall);
     sideWall.position.set(-2.3, 1.4, 1.1); workbenchGroup.add(sideWall);
     // Sunlit shed window showing soft sky glow behind right side of bench
-    const winFrame = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.08), matTrim);
-    winFrame.position.set(1.05, 1.62, -0.37); workbenchGroup.add(winFrame);
-    const winGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.72), new THREE.MeshBasicMaterial({ color: '#d8edff' }));
-    winGlow.position.set(1.05, 1.62, -0.325); workbenchGroup.add(winGlow);
+    // Anti-flicker shed window: border frame, glow pane recessed behind it
+    // (was solid slab with glow plane 0.005 m proud of its face).
+    {
+      const ft = 0.065, cx = 1.05, cy = 1.62, cz = -0.37;
+      const mkShedBar = (bw, bh, bx, by) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.08), matTrim);
+        bar.position.set(cx + bx, cy + by, cz); workbenchGroup.add(bar);
+      };
+      mkShedBar(0.82 + ft * 2, ft, 0, 0.36 + ft / 2);
+      mkShedBar(0.82 + ft * 2, ft, 0, -0.36 - ft / 2);
+      mkShedBar(ft, 0.72, -0.41 - ft / 2, 0);
+      mkShedBar(ft, 0.72, 0.41 + ft / 2, 0);
+      const winGlow = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 0.02), new THREE.MeshBasicMaterial({ color: '#d8edff' }));
+      winGlow.position.set(cx, cy, cz - 0.02); workbenchGroup.add(winGlow); // front 0.03 behind frame face
+      const mulV = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.72, 0.04), matTrim);
+      mulV.position.set(cx, cy, cz + 0.005); workbenchGroup.add(mulV);
+      const mulH = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.045, 0.04), matTrim);
+      mulH.position.set(cx, cy, cz + 0.005); workbenchGroup.add(mulH);
+    }
 
     const benchTop = new THREE.Group(); benchTop.name = 'benchTop';
     const topSlab = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.055, 0.72), matBenchWood);
@@ -1639,16 +1732,16 @@
     for (let i = 0; i < 4; i++) {
       const wx = -0.42 + i * 0.105;
       const wShaft = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.18 + i * 0.03, 0.008), matSteel);
-      wShaft.position.set(wx, DIMS.benchH + 0.19, -0.338); tools.add(wShaft);
+      wShaft.position.set(wx, DIMS.benchH + 0.19, -0.330); tools.add(wShaft);
       const wRing = new THREE.Mesh(new THREE.TorusGeometry(0.020, 0.006, 6, 12), matSteel);
-      wRing.position.set(wx, DIMS.benchH + 0.29 + i * 0.015, -0.338); tools.add(wRing);
+      wRing.position.set(wx, DIMS.benchH + 0.29 + i * 0.015, -0.330); tools.add(wRing);
     }
     for (let i = 0; i < 3; i++) {
       const sx = -0.02 + i * 0.085;
       const sdH = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.095, 10), i === 1 ? matDrillBody : matRedSteel);
-      sdH.position.set(sx, DIMS.benchH + 0.21, -0.335); tools.add(sdH);
+      sdH.position.set(sx, DIMS.benchH + 0.21, -0.328); tools.add(sdH);
       const sdS = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.14, 8), matSteel);
-      sdS.position.set(sx, DIMS.benchH + 0.10, -0.335); tools.add(sdS);
+      sdS.position.set(sx, DIMS.benchH + 0.10, -0.328); tools.add(sdS);
     }
     // Shelf & cans/jars
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.032, 0.22), matBenchWood);
@@ -1729,12 +1822,12 @@
       if (holeR > 0) {
         for (const sx of [-1, 1]) {
           const face = new THREE.Mesh(new THREE.PlaneGeometry(segW, thick), matCut);
-          face.position.set(sx * (holeR + segW / 2), thick / 2, 0.00004);
+          face.position.set(sx * (holeR + segW / 2), thick / 2, 0.00012);
           cutGrp.add(face);
         }
       } else {
         const face = new THREE.Mesh(new THREE.PlaneGeometry(width, thick), matCut);
-        face.position.set(0, thick / 2, 0.00004);
+        face.position.set(0, thick / 2, 0.00012);
         cutGrp.add(face);
       }
       cutGrp.userData.basePos = Float32Array.from(pos.array);
@@ -1909,9 +2002,9 @@
       tubeGeo.attributes.position.needsUpdate = true;
       tubeGeo.computeVertexNormals();
 
-      // Solid flat cut-section caps right on z = +0.00004
+      // Solid flat cut-section caps at z = +0.00012 (polygonOffset on matCutAlum)
       ptr = 0;
-      const zc = 0.00004;
+      const zc = 0.00012; // clear of plate cut plane, no z-fight flicker
       for (let i = 0; i < TUBE_SEGS; i++) {
         const [y0, ri0, ro0] = prof[i];
         const [y1, ri1, ro1] = prof[i + 1];
@@ -2611,6 +2704,8 @@
         sunLight.target.updateMatrixWorld();
       }
 
+      applyCatExpression(t);
+
       if (!controls.enabled) {
         enforceCameraClearance(camPos, camLook, minDist, minY);
         camera.position.copy(camPos);
@@ -2639,6 +2734,7 @@
 
     // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — UNCHANGED API)
     const STUDIO_SANDBOX = {
+      lowerThird: CONTENT_DATA.meta.lowerThird,
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
         scenes: CONTENT_DATA.scenes,

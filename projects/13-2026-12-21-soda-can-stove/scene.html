@@ -210,7 +210,7 @@
 
     <div id="caption-bar" data-title="A Soda Can Stove Under One Ounce">
       <div id="caption-text"></div>
-      <div id="watermark-pill">@wildwarningnew</div>
+      <div id="watermark-pill">@mechly</div>
     </div>
   </div>
 
@@ -224,7 +224,8 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'A Soda Can Stove Under One Ounce',
-        watermark: '@wildwarningnew'
+        watermark: '@mechly',
+        lowerThird: { title: 'A Soda Can Stove Under One Ounce', sub: 'Mechly \u00b7 How It Works', style: 'mechly' }
       },
       scenes: [
         { time: 0.0,  label: '00:00 — 1. Cut Can Bottoms' },
@@ -1897,35 +1898,47 @@
     // 4J. makerGroup — ONE SOLID UNIFIED HUMAN mittenHands MODEL (NO fingers, NO sausage limbs!)
     const mittenHands = new THREE.Group(); mittenHands.name = 'mittenHands';
     function buildUnifiedMittenArm(sideSign) {
-      // #12 steam-engine hand style (Damar 2026-12-21): curved ovoid mitten
-      // (not flat), thumb bump, wrist + elbow sphere blends so joints are
-      // solid (tidak kopong), bent forearm for lekukan. Left/right are exact
-      // mirrors (simetris): only the thumb/elbow offsets flip with sideSign.
-      // Local origin = palm grip centre; arm extends along +Y.
+      // #12 steam-engine mitten standard, TRUE 1:1 scale (palm ~0.086m wide
+      // vs 0.066m can; the old 0.72 group scale shrank it to ~0.04m, which
+      // is why the hand never read clearly). Curved palm + bent finger mass
+      // + fingertips curling toward the grip + thumb opposite, wrist/elbow/
+      // shoulder solid blend spheres (sendi padat), exact mirror per side.
+      // Local origin = palm grip centre; fingers extend -Y and curl +Z,
+      // arm extends +Y with a visible elbow lekukan.
       const g = new THREE.Group();
-      const add = (geo, mat, x, y, z, sx=1, sy=1, sz=1, rz=0) => {
+      const add = (geo, mat, x, y, z, sx=1, sy=1, sz=1, rz=0, rx=0) => {
         const m = new THREE.Mesh(geo, mat);
-        m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.z = rz;
+        m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.z = rz; m.rotation.x = rx;
         m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
       };
-      // Rounded ovoid mitten palm merged into wrist (same proportions as #12)
-      add(new THREE.SphereGeometry(0.032, 20, 16), MATS.skin, 0, 0.010, 0, 0.88, 1.28, 0.72);
-      // Integrated thumb bump, mirrored per side
-      add(new THREE.SphereGeometry(0.013, 14, 12), MATS.skin, sideSign * -0.021, 0.026, 0.016, 1.0, 1.35, 1.0, sideSign * 0.5);
-      // Wrist blend sphere (solid joint, deeply overlapping palm + forearm)
-      add(new THREE.SphereGeometry(0.024, 16, 14), MATS.skin, 0, 0.055, 0, 1.0, 1.15, 0.9);
-      // Forearm capsule, gently tapered by the elbow sphere
-      add(new THREE.CapsuleGeometry(0.025, 0.10, 8, 16), MATS.skin, sideSign * 0.004, 0.115, 0, 1, 1, 0.92, sideSign * -0.06);
-      // Elbow blend sphere offset sideways = visible lekukan (bend), solid joint
-      add(new THREE.SphereGeometry(0.029, 16, 14), MATS.skin, sideSign * 0.014, 0.172, 0, 1, 1.1, 0.95);
+      const palm = add(new THREE.SphereGeometry(0.042, 20, 16), MATS.skin, 0, 0.012, 0, 1.02, 1.18, 0.62);
+      const fingers = add(new THREE.SphereGeometry(0.038, 20, 16), MATS.skin, 0, -0.040, 0.016, 1.05, 1.0, 0.58, 0, -0.55);
+      const fingertips = add(new THREE.SphereGeometry(0.030, 18, 14), MATS.skin, 0, -0.066, 0.040, 1.08, 0.85, 0.55, 0, -0.95);
+      const thumb = add(new THREE.CapsuleGeometry(0.0155, 0.027, 6, 14), MATS.skin,
+        -sideSign * 0.038, -0.008, 0.020, 1, 1, 1, sideSign * 0.52, -0.40);
+      // Wrist blend sphere (solid joint overlapping palm + forearm)
+      add(new THREE.SphereGeometry(0.034, 18, 14), MATS.skin, 0, 0.068, 0, 0.95, 1.3, 0.9);
+      // Forearm, slight sideways drift into the elbow bend
+      add(new THREE.CapsuleGeometry(0.036, 0.15, 8, 18), MATS.skin, sideSign * 0.007, 0.165, 0, 1, 1, 0.92, sideSign * -0.06);
+      // Elbow blend sphere offset sideways = lekukan, solid joint
+      add(new THREE.SphereGeometry(0.040, 18, 14), MATS.skin, sideSign * 0.018, 0.262, 0, 0.95, 1.2, 0.95);
       // Rolled sleeve cuff hugging the arm above the elbow
-      const cuffLip = add(new THREE.TorusGeometry(0.033, 0.0095, 10, 24), MATS.sleeve, sideSign * 0.020, 0.195, 0);
+      const cuffLip = add(new THREE.TorusGeometry(0.045, 0.011, 10, 26), MATS.sleeve, sideSign * 0.026, 0.305, 0);
       cuffLip.rotation.x = Math.PI / 2;
-      // Sleeved upper arm continuing the bend, shoulder blend sphere at the end
-      add(new THREE.CapsuleGeometry(0.034, 0.15, 8, 16), MATS.sleeve, sideSign * 0.034, 0.265, 0, 1, 1, 0.95, sideSign * -0.14);
-      add(new THREE.SphereGeometry(0.038, 16, 14), MATS.sleeve, sideSign * 0.050, 0.355, 0, 1, 1.1, 0.95);
-      g.scale.setScalar(0.72); // close-up scale vs 0.066m can (1:1 hand ~0.19m)
+      // Sleeved upper arm continuing the bend, shoulder blend at the end
+      add(new THREE.CapsuleGeometry(0.046, 0.16, 8, 18), MATS.sleeve, sideSign * 0.040, 0.395, 0, 1, 1, 0.95, sideSign * -0.13);
+      add(new THREE.SphereGeometry(0.052, 18, 14), MATS.sleeve, sideSign * 0.058, 0.505, 0, 1, 1.1, 0.95);
+      g.scale.setScalar(0.9);
+      g.userData = { palm, fingers, fingertips, thumb };
       return g;
+    }
+    // Grip acting: finger curl tightens/loosens per cue so the hands are
+    // never flat props (pinch, press, wrap, tremble are set in director).
+    function setGrip(hand, curl) {
+      const u = hand.userData; if (!u.fingers) return;
+      u.fingers.rotation.x = -0.25 - curl * 0.55;
+      u.fingertips.rotation.x = -0.45 - curl * 0.75;
+      u.thumb.rotation.x = -0.20 - curl * 0.35;
     }
     const leftHand = buildUnifiedMittenArm(-1);
     const rightHand = buildUnifiedMittenArm(1);
@@ -2084,8 +2097,8 @@
         canB.upper.position.set(0, 0, 0); canB.upper.rotation.set(0, 0, 0);
 
         // Unified smooth mitten hand guiding canA horizontally
-        leftHand.position.set(-0.030, 0.070, 0.012);
-        leftHand.rotation.set(0.10, 0.20, -1.02 + Math.sin(t * 2.8) * 0.04);
+        leftHand.position.set(-0.055, 0.088, 0.030); setGrip(leftHand, 0.75 + Math.sin(t * 2.8) * 0.08);
+        leftHand.rotation.set(0.10, -0.55, -0.88 + Math.sin(t * 2.8) * 0.04);
 
         // Tiny bright metal shaving sparks right at blade touch point (x=0.027, y=0.035, z=-0.010)
         shavingInst.visible = true;
@@ -2101,7 +2114,7 @@
         shavingInst.instanceMatrix.needsUpdate = true;
 
         const p = easeIO(u);
-        camPos.lerpVectors(new THREE.Vector3(-0.02, 0.22, 0.64), new THREE.Vector3(-0.04, 0.17, 0.50), p);
+        camPos.lerpVectors(new THREE.Vector3(-0.02, 0.24, 0.86), new THREE.Vector3(-0.04, 0.19, 0.69), p);
         camLook.set(0.0, 0.048, -0.015);
       } else if (t < 13.2) {
         // CUE 2 (6.6–13.2s): Two shallow aluminium-interior cups side by side on mat, jig behind
@@ -2167,10 +2180,11 @@
         pushpin.rotation.set(-0.08, 0, -0.18);
 
         // Unified smooth mitten hand gripping top of pushpin cleanly
-        rightHand.position.set(pinX + 0.008, pinY + 0.018, 0.012);
+        rightHand.position.set(pinX + 0.048, pinY + 0.052, 0.030);
         rightHand.rotation.set(0.0, -0.20, -1.08);
+        setGrip(rightHand, 0.55 + jab * 0.4); // pinch tightens on each poke
 
-        camPos.set(THREE.MathUtils.lerp(0.055, 0.040, u), THREE.MathUtils.lerp(0.145, 0.130, u), THREE.MathUtils.lerp(0.32, 0.29, u));
+        camPos.set(THREE.MathUtils.lerp(0.065, 0.050, u), THREE.MathUtils.lerp(0.165, 0.150, u), THREE.MathUtils.lerp(0.56, 0.52, u));
         camLook.set(0.006, 0.030, 0.0);
       } else if (t < 26.4) {
         // CUE 4 (19.8–26.4s): Squeeze pierced cup firmly inside outer cup until sealed (0.038m!)
@@ -2193,13 +2207,15 @@
         innerPivot.rotation.set(Math.PI, 0, 0);
 
         // Two unified mitten hands hugging & pressing down symmetrically from left/right!
-        leftHand.position.set(-0.026, innerY - 0.002, 0.006);
-        leftHand.rotation.set(0, 0, 0.92);
-        rightHand.position.set(0.026, innerY - 0.002, 0.006);
-        rightHand.rotation.set(0, 0, -0.92);
+        leftHand.position.set(-0.058, innerY + 0.022, 0.016);
+        leftHand.rotation.set(0, -0.35, 0.78);
+        rightHand.position.set(0.058, innerY + 0.022, 0.016);
+        rightHand.rotation.set(0, 0.35, -0.78);
+        const press = 0.35 + nest * 0.45; // fingers wrap harder as the seal seats
+        setGrip(leftHand, press); setGrip(rightHand, press);
 
         const clickPulse = Math.exp(-Math.pow((u - 0.72) / 0.05, 2)) * 0.008;
-        camPos.set(THREE.MathUtils.lerp(0.09, -0.05, u), 0.15 - clickPulse, THREE.MathUtils.lerp(0.46, 0.39, u));
+        camPos.set(THREE.MathUtils.lerp(0.09, -0.05, u), 0.17 - clickPulse, THREE.MathUtils.lerp(0.68, 0.60, u));
         camLook.set(0, 0.032, 0);
       } else {
         // ---------- STAGE C & D: OUTDOOR ROCK (CUES 5–10, 26.4–66.0s) ----------
@@ -2225,8 +2241,9 @@
           // barrel axis), forearm exits right/up — bottle never floats
           const gripX = bottle.position.x - Math.sin(pourAngle) * 0.062;
           const gripY = bottle.position.y + Math.cos(pourAngle) * 0.062;
-          rightHand.position.set(gripX + 0.006, gripY, 0.018);
-          rightHand.rotation.set(0.0, -0.15, -1.12 + pourAngle * 0.35);
+          rightHand.position.set(gripX + 0.010, gripY, 0.026);
+          rightHand.rotation.set(0.0, -0.72, -1.12 + pourAngle * 0.35);
+          setGrip(rightHand, 0.85); // palm + curled fingers wrap the barrel
 
           // Rising shimmering alcohol pool inside cold centre well
           alcoholPool.scale.setScalar(0.15 + easeOut(u) * 0.85);
@@ -2249,7 +2266,7 @@
             dropInst.instanceMatrix.needsUpdate = true;
           }
 
-          camPos.set(THREE.MathUtils.lerp(0.09, 0.03, u), THREE.MathUtils.lerp(0.21, 0.18, u), THREE.MathUtils.lerp(0.66, 0.60, u));
+          camPos.set(THREE.MathUtils.lerp(0.09, 0.03, u), THREE.MathUtils.lerp(0.22, 0.19, u), THREE.MathUtils.lerp(0.79, 0.72, u));
           camLook.set(0.02, 0.085, 0);
         } else if (t < 39.6) {
           // CUE 6 (33.0–39.6s): Match touches fuel; small pale flame blooms & warms thin aluminium
@@ -2266,8 +2283,10 @@
           MATS.matchTip.emissiveIntensity = 2.4;
           flameUniforms.uMatchInt.value = u < 0.72 ? 0.92 : Math.max(0, 1.0 - (u - 0.72) * 4.5);
 
-          rightHand.position.set(matchGrp.position.x - 0.050, matchGrp.position.y + 0.016, matchGrp.position.z + 0.030);
-          rightHand.rotation.set(0.15, -0.60, -1.05);
+          const tremble = Math.sin(t * 23) * 0.0016; // careful-hand tremble near flame
+          rightHand.position.set(matchGrp.position.x - 0.058, matchGrp.position.y + 0.026 + tremble, matchGrp.position.z + 0.038);
+          rightHand.rotation.set(0.15, -0.95, -1.05);
+          setGrip(rightHand, 0.95); // tight pinch on the match stick
 
           const ignite = THREE.MathUtils.smoothstep(u, 0.28, 0.48);
           flameUniforms.uCentreInt.value = ignite * (0.72 + Math.sin(t * 14) * 0.10);
@@ -2278,7 +2297,7 @@
           flameLight.intensity = ignite * (1.2 + Math.sin(t * 19) * 0.2);
           MATS.alumHot.emissiveIntensity = ignite * 0.18;
 
-          camPos.set(THREE.MathUtils.lerp(0.05, -0.02, u), 0.115, THREE.MathUtils.lerp(0.30, 0.24, u));
+          camPos.set(THREE.MathUtils.lerp(0.05, -0.02, u), 0.135, THREE.MathUtils.lerp(0.56, 0.49, u));
           camLook.set(0.0, 0.036, 0);
         } else if (t < 46.2) {
           // CUE 7 (39.6–46.2s): Cutaway boiling double-wall chamber, vapor pressure building!
@@ -2366,10 +2385,11 @@
 
           // Mitten hands guiding pot handles cleanly then pulling away
           const handExit = Math.max(0, (u - 0.78) / 0.22);
-          leftHand.position.set(-0.115 - handExit * 0.12, potY + 0.085 + handExit * 0.05, 0.022);
+          leftHand.position.set(-0.122 - handExit * 0.12, potY + 0.058 + handExit * 0.05, 0.028);
           leftHand.rotation.set(0, 0, 0.95);
-          rightHand.position.set(0.115 + handExit * 0.12, potY + 0.085 + handExit * 0.05, 0.022);
+          rightHand.position.set(0.122 + handExit * 0.12, potY + 0.058 + handExit * 0.05, 0.028);
           rightHand.rotation.set(0, 0, -0.95);
+          setGrip(leftHand, 0.8 - handExit * 0.5); setGrip(rightHand, 0.8 - handExit * 0.5);
 
           // Blue jets bend slightly flatter outward beneath pot base (never choking!)
           flameUniforms.uJetInt.value = 0.96;
@@ -2472,8 +2492,10 @@
 
     // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — EXACT CONTRACT)
     const STUDIO_SANDBOX = {
+      lowerThird: CONTENT_DATA.meta.lowerThird,
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
+        lowerThird: CONTENT_DATA.meta.lowerThird,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,

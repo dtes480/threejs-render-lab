@@ -29,3 +29,12 @@ Perbaikan: naskah baru 12 cue 160 kata mengikuti beat referensi satu per satu ur
 - node --check modul scene lolos. Sinkron: `pkg/scene.html` + `gemini-result-flow.html` identik md5 dengan lab `5154be6df49dc312d3a17d481803025f`, `pkg/scene-local.html` regenerasi importmap lokal.
 - QC akhir jujur full-size 12/12 cue: rich semua elemen, 1:1, dekat, momentum terbaca, tanpa HUD scene, tanpa tangan segmented, koneksi rivet/tool/plat fisik, cutaway terbaca, komposisi/tekstur bersih, teks tidak kepotong, env/metal bagus. TIDAK ADA KELEMAHAN tersisa.
 - VO manual Damar, render manual Damar. Agen tidak render, tidak generate VO, tidak upload.
+
+## Fix flicker + ekspresi kucing + lower third 2026-12-21 (perintah Damar)
+- Akar flicker yang ditemukan: (1) jendela rumah tetangga dan jendela shed pola sama: frame slab solid dengan pane melayang 0,005 m di mukanya; (2) muka potong plat/rivet (cut face) hanya 0,00004 m di depan bidang potong; (3) lapisan tipis 4-5 mm di banyak tempat: panel pintu di atas daun pintu, picket pagar di depan rail, badge/stripes toolbox, tools di pegboard.
+- Fix: kedua jendela dibangun ulang border frame asli + pane recessed + mullion lepas dari bidang pane/frame; cut face digeser ke 0,00012 m + polygonOffset negatif di material cut; panel pintu/knob, picket/nail pagar, badge/stripes, tools pegboard semua diberi jarak pisah jelas >=0,01 m.
+- Ekspresi: kucing dapat wajah 3D (mata hijau + pupil, alis, hidung pink, mulut senyum/O, kumis). Cue 1 startled: mata membesar, alis naik miring, mulut O berdenyut, badan tremble di atas animasi hop/lari yang sudah ada. Cue 12 calm: blink lambat, senyum, napas bob + sway di atas pagar. Manusia tidak tershot di scene ini, jadi tidak ditambah.
+- Lower third metadata: STUDIO_SANDBOX.lowerThird + meta.lowerThird {title judul meta, sub "One blind rivet clamps both plates", style "mechly"}.
+- QC headless qc-flicker/: sequence t2,0/2,1 crop jendela 0 px big-diff, frame macro t64 plat/rivet bersih, close-up kucing t2 startled dan t100 calm (mata pas blink tertutup di frame itu, senyum terbaca). node --check lolos.
+- Caption/timing tidak berubah: hash JSON captions sha256 ff095bd5... dan sfxCues 94dd7fd3... identik sebelum/sesudah, elevenLabsText/ttsText kosong 12/12, tag SFX bracket tetap. Tanpa render/VO/upload, tidak commit.
+- Lemah jujur: alis kucing terbaca seperti stik cokelat kecil saat close-up; lower third baru terbukti metadata terbaca headless 3 jalur, belum screenshot studio Mechly.

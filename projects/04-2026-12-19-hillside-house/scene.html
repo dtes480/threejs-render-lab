@@ -197,7 +197,8 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'A Hillside House Fights the Whole Slope',
-        watermark: '@wildwarningnew'
+        watermark: '@wildwarningnew',
+        lowerThird: { title: 'A Hillside House Fights the Whole Slope', sub: 'Stilts, piles and drains hold the slope', style: 'mechly' }
       },
       scenes: [
         { time: 0.0, label: '00:00 — Stage A: Imagined House & Flat Slide' },
@@ -777,7 +778,7 @@
     const matRigYellow = new THREE.MeshStandardMaterial({ color: '#e59f1a', roughness: 0.42, metalness: 0.35 });
     const matTrim = new THREE.MeshStandardMaterial({ color: '#362d26', roughness: 0.68, metalness: 0.05 });
     const matWindowGlow = new THREE.MeshStandardMaterial({ map: windowInteriorTex, emissiveMap: windowInteriorTex, emissive: '#ffcf7a', emissiveIntensity: 0.85, roughness: 0.14, metalness: 0.15 });
-    const matGlass = new THREE.MeshPhysicalMaterial({ color: '#cde8f7', transparent: true, opacity: 0.18, roughness: 0.08, metalness: 0.05, transmission: 0.0, side: THREE.DoubleSide });
+    const matGlass = new THREE.MeshPhysicalMaterial({ color: '#cde8f7', transparent: true, opacity: 0.18, roughness: 0.08, metalness: 0.05, transmission: 0.0, side: THREE.DoubleSide, depthWrite: false });
     const matGrass = new THREE.MeshStandardMaterial({ map: grassTex.map, normalMap: grassTex.normalMap, aoMap: grassTex.aoMap, roughness: 0.92, metalness: 0.0 });
     const matSoilClay = registerXRayMaterial(new THREE.MeshStandardMaterial({ map: soilClayTex.map, normalMap: soilClayTex.normalMap, aoMap: soilClayTex.aoMap, roughness: 0.94 }), 1, '#d9a05b');
     const matTopsoilCut = registerXRayMaterial(new THREE.MeshStandardMaterial({ map: topsoilCutTex.map, normalMap: topsoilCutTex.normalMap, roughness: 0.96 }), 1, '#9db38a');
@@ -1206,9 +1207,9 @@
     const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.28, 0.16), matTrim);
     doorFrame.position.set(1.65, 1.14, DIMS.houseW * 0.5 + 0.04);
     const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.96, 2.12, 0.1), new THREE.MeshStandardMaterial({ color: '#6b3a22', roughness: 0.62 }));
-    doorLeaf.position.set(1.65, 1.08, DIMS.houseW * 0.5 + 0.08);
+    doorLeaf.position.set(1.65, 1.08, DIMS.houseW * 0.5 + 0.115);
     const doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.9, roughness: 0.2 }));
-    doorHandle.position.set(1.32, 1.02, DIMS.houseW * 0.5 + 0.16);
+    doorHandle.position.set(1.32, 1.02, DIMS.houseW * 0.5 + 0.20);
     const porchAwning = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 1.1), matRoof);
     porchAwning.position.set(1.65, 2.45, DIMS.houseW * 0.5 + 0.52); porchAwning.rotation.x = 0.22; porchAwning.castShadow = true;
     wallsGroup.add(doorFrame, doorLeaf, doorHandle, porchAwning);
@@ -1239,13 +1240,26 @@
 
     // Panoramic recessed warm-lit windows
     function addWindow(x, y, z, w, h, rotY = 0) {
+      // Anti-flicker build: border frame (not a solid slab), pane recessed
+      // 0.05 m behind the frame face, mullion fronts 0.03 m clear of the
+      // pane plane. No coplanar faces anywhere in the assembly.
       const wg = new THREE.Group(); wg.position.set(x, y, z); wg.rotation.y = rotY;
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, h + 0.22, 0.16), matTrim);
-      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matWindowGlow);
-      pane.position.z = 0.09;
-      const mulV = new THREE.Mesh(new THREE.BoxGeometry(0.08, h, 0.18), matTrim);
-      const mulH = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 0.18), matTrim);
-      wg.add(frame, pane, mulV, mulH);
+      const ft = 0.11; // frame border thickness
+      const mkBar = (bw, bh, bx, by) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.16), matTrim);
+        bar.position.set(bx, by, 0); bar.castShadow = true; wg.add(bar);
+      };
+      mkBar(w + ft * 2, ft, 0, h / 2 + ft / 2);
+      mkBar(w + ft * 2, ft, 0, -h / 2 - ft / 2);
+      mkBar(ft, h, -w / 2 - ft / 2, 0);
+      mkBar(ft, h, w / 2 + ft / 2, 0);
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.03), matWindowGlow);
+      pane.position.z = -0.015; // front face at z=0, frame face at z=+0.08
+      const mulV = new THREE.Mesh(new THREE.BoxGeometry(0.08, h, 0.06), matTrim);
+      mulV.position.z = 0.03; // spans 0..0.06, clear of pane and frame faces
+      const mulH = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 0.06), matTrim);
+      mulH.position.z = 0.03;
+      wg.add(pane, mulV, mulH);
       windowsGroup.add(wg);
     }
     // Valley-facing panoramic wall (+X)
@@ -1276,7 +1290,7 @@
     const topRailFront = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, DIMS.houseW + 0.2), matTrim);
     topRailFront.position.set(DIMS.houseD * 0.5 + DIMS.deckD - 0.06, 1.05, 0);
     const glassFront = new THREE.Mesh(new THREE.PlaneGeometry(DIMS.houseW, 0.88), matGlass);
-    glassFront.rotation.y = Math.PI * 0.5; glassFront.position.set(DIMS.houseD * 0.5 + DIMS.deckD - 0.06, 0.52, 0);
+    glassFront.rotation.y = Math.PI * 0.5; glassFront.position.set(DIMS.houseD * 0.5 + DIMS.deckD - 0.11, 0.52, 0); // 0.05 m inside post faces, no intersection flicker
     const topRailSideN = new THREE.Mesh(new THREE.BoxGeometry(DIMS.deckD, 0.08, 0.11), matTrim);
     topRailSideN.position.set(DIMS.houseD * 0.5 + DIMS.deckD * 0.5, 1.05, -DIMS.houseW * 0.5);
     const topRailSideS = new THREE.Mesh(new THREE.BoxGeometry(DIMS.deckD, 0.08, 0.11), matTrim);
@@ -1333,18 +1347,90 @@
     // Head + hair cap (no eerie floating eyes, clean stylized silhouette)
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.1, 8), matSkin); neck.position.y = 1.40;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 12), matSkin); head.position.y = 1.54; head.castShadow = true;
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.153, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), matHair);
-    hair.position.set(0, 1.55, -0.015); hair.rotation.x = -0.15;
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.153, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.54), matHair);
+    hair.position.set(0, 0.025, -0.032); hair.rotation.x = -0.22; head.add(hair); // rides head expression motion
     // Unified mitten-style arms (no fingers, clean rounded connected shoulder->mitten!)
     const armL = new THREE.Group(); armL.position.set(-0.26, 1.28, 0);
     const armLM = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.42, 6, 10), matJacket); armLM.position.y = -0.24; armLM.castShadow = true;
     const mitL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 8), matSkin); mitL.position.y = -0.52;
     armL.add(armLM, mitL);
     const armR = armL.clone(); armR.position.x = 0.26;
-    ownerBody.add(legL, legR, torso, neck, head, hair, armL, armR);
+    ownerBody.add(legL, legR, torso, neck, head, armL, armR);
     ownerGroup.add(ownerBody);
-    ownerGroup.userData = { legL, legR, armL, armR, ownerBody };
+    const ownerFace = makeExpressiveFace(head, 0.145);
+    ownerGroup.userData = { legL, legR, armL, armR, ownerBody, head, face: ownerFace };
     scene.add(ownerGroup);
+
+
+    // ============ EXPRESSIVE FACE (Roblox-style: eyes/brows/mouth follow cue emotion) ============
+    function makeExpressiveFace(headMesh, r, browHex = '#2d2018') {
+      const face = new THREE.Group(); face.name = 'expressiveFace';
+      const matEyeW = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35 });
+      const matPupil = new THREE.MeshStandardMaterial({ color: '#1c1410', roughness: 0.3 });
+      const matBrow = new THREE.MeshStandardMaterial({ color: browHex, roughness: 0.85 });
+      const matMouth = new THREE.MeshStandardMaterial({ color: '#7a3b2e', roughness: 0.6 });
+      const matCheek = new THREE.MeshStandardMaterial({ color: '#e8907c', roughness: 0.8, transparent: true, opacity: 0.55, depthWrite: false });
+      const parts = { eyes: [], pupils: [], brows: [] };
+      [-1, 1].forEach(side => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(r * 0.17, 12, 10), matEyeW);
+        eye.scale.set(1, 1.3, 0.5); eye.position.set(side * r * 0.37, r * 0.10, r * 0.88);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(r * 0.082, 10, 8), matPupil);
+        pupil.scale.set(1, 1.25, 0.55); pupil.position.set(side * r * 0.37, r * 0.10, r * 0.98);
+        const brow = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.045, r * 0.24, 4, 8), matBrow);
+        brow.rotation.z = Math.PI / 2; brow.position.set(side * r * 0.37, r * 0.44, r * 0.90);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(r * 0.15, 10, 8), matCheek);
+        cheek.scale.set(1, 0.72, 0.4); cheek.position.set(side * r * 0.60, -r * 0.26, r * 0.78);
+        face.add(eye, pupil, brow, cheek);
+        parts.eyes.push(eye); parts.pupils.push(pupil); parts.brows.push(brow);
+      });
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(r * 0.09, 8, 8), new THREE.MeshStandardMaterial({ color: '#d69c78', roughness: 0.7 }));
+      nose.scale.set(0.9, 1.1, 0.8); nose.position.set(0, -r * 0.10, r * 0.99);
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(r * 0.30, r * 0.05, 8, 20, Math.PI), matMouth);
+      mouth.position.set(0, -r * 0.30, r * 0.92); mouth.rotation.z = Math.PI;
+      const mouthO = new THREE.Mesh(new THREE.TorusGeometry(r * 0.13, r * 0.055, 8, 16), matMouth);
+      mouthO.position.set(0, -r * 0.42, r * 0.94); mouthO.visible = false;
+      face.add(nose, mouth, mouthO);
+      parts.mouth = mouth; parts.mouthO = mouthO; parts.r = r;
+      headMesh.add(face);
+      return parts;
+    }
+    // Emotion table keyed by caption state; applied every frame from cue state.
+    const FACE_EMOTIONS = {
+      curious:  { browY: 0.10, browAng: -0.18, eye: 1.12, mouthRot: Math.PI, mouthScale: 0.72, open: 0, tilt: 0.10, nod: 0.05 },
+      excited:  { browY: 0.15, browAng: -0.10, eye: 1.18, mouthRot: Math.PI, mouthScale: 1.18, open: 0, tilt: 0.05, nod: 0.10 },
+      dramatic: { browY: -0.05, browAng: 0.55, eye: 1.32, mouthRot: Math.PI, mouthScale: 0.6, open: 1, tilt: -0.06, nod: -0.08 },
+      serious:  { browY: -0.08, browAng: 0.38, eye: 0.88, mouthRot: Math.PI * 0.5, mouthScale: 0.55, open: 0, tilt: 0.0, nod: 0.04 },
+      calm:     { browY: 0.03, browAng: -0.05, eye: 0.96, mouthRot: Math.PI, mouthScale: 0.92, open: 0, tilt: 0.04, nod: 0.03 }
+    };
+    function applyFaceEmotion(parts, state, t, phase = 0) {
+      const e = FACE_EMOTIONS[state] || FACE_EMOTIONS.calm;
+      const r = parts.r;
+      const blinkPhase = (t * 0.42 + phase) % 1;
+      const blink = blinkPhase < 0.035 ? 0.12 : 1.0;
+      parts.eyes.forEach((eye, i) => {
+        eye.scale.set(e.eye, 1.3 * e.eye * blink, 0.5);
+        parts.pupils[i].scale.set(e.eye, 1.25 * e.eye * blink, 0.55);
+        parts.pupils[i].position.x = (i === 0 ? -1 : 1) * r * 0.37 + Math.sin(t * 0.9 + phase * 6.0) * r * 0.045;
+      });
+      parts.brows.forEach((brow, i) => {
+        const side = i === 0 ? -1 : 1;
+        brow.position.y = r * (0.44 + e.browY);
+        brow.rotation.z = Math.PI / 2 + side * e.browAng;
+      });
+      parts.mouth.visible = e.open < 0.5;
+      parts.mouthO.visible = e.open >= 0.5;
+      parts.mouth.rotation.z = e.mouthRot;
+      parts.mouth.scale.set(e.mouthScale, e.mouthScale * (0.8 + 0.2 * Math.sin(t * 3.1 + phase * 9.0)), 1);
+      parts.mouthO.scale.setScalar(0.9 + 0.25 * Math.sin(t * 5.2 + phase * 7.0));
+      return e;
+    }
+    function cueStateAt(t) {
+      let state = CONTENT_DATA.captions[0].state || 'calm';
+      for (let i = 0; i < CONTENT_DATA.captions.length; i++) {
+        if (t >= CONTENT_DATA.captions[i].time) state = CONTENT_DATA.captions[i].state || state;
+      }
+      return state;
+    }
 
     // ============ GROCERY BAGS (`groceryBagGroup` — 0.4m real kraft bags) ============
     const groceryBagGroup = new THREE.Group();
@@ -1505,7 +1591,7 @@
     const rigDeck = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 1.9), matSteelDark); rigDeck.position.y = 0.73; rigTracks.add(rigDeck);
     const rigCab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.55, 1.5), matRigYellow); rigCab.position.set(-0.45, 1.62, 0); rigCab.castShadow = true;
     const rigWindow = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.85, 1.24), new THREE.MeshStandardMaterial({ color: '#9fd4ee', roughness: 0.12, metalness: 0.4 }));
-    rigWindow.position.set(0.43, 1.85, 0);
+    rigWindow.position.set(0.445, 1.85, 0);
     const rigWindowSide = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 0.06), rigWindow.material);
     rigWindowSide.position.set(-0.35, 1.88, 0.76);
     const rigCounter = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.25, 1.55), matSteelDark); rigCounter.position.set(-1.55, 1.45, 0); rigCounter.castShadow = true;
@@ -1908,7 +1994,7 @@
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, DIMS.liftH, 0.08), matSteelDark);
       p.position.set(px, 0.42 + DIMS.liftH * 0.5, pz); p.castShadow = true; liftCabin.add(p);
     });
-    const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.24, DIMS.liftH - 0.12, DIMS.liftW - 0.1), matGlass);
+    const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.14, DIMS.liftH - 0.12, DIMS.liftW - 0.2), matGlass); // faces clear of corner-post centres
     cabGlass.position.y = 0.42 + DIMS.liftH * 0.5;
     const cabLed = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.4), new THREE.MeshBasicMaterial({ color: '#ffefc2' }));
     cabLed.position.y = 0.42 + DIMS.liftH - 0.1;
@@ -2421,6 +2507,17 @@
       hemiLight.intensity = THREE.MathUtils.lerp(1.02, 0.72, skyUniforms.uStorm.value);
       scene.fog.color.set('#9fc4df').lerp(new THREE.Color('#647482'), skyUniforms.uStorm.value);
 
+      // Expressive owner: face + head/body reaction synced to cue emotion
+      if (ownerGroup.visible) {
+        const emo = applyFaceEmotion(ownerGroup.userData.face, cueStateAt(t), t, 0.13);
+        ownerGroup.userData.head.rotation.set(
+          emo.nod * Math.sin(t * 2.3), Math.sin(t * 0.7) * 0.14, emo.tilt * Math.sin(t * 1.7));
+        ownerBody.position.y += Math.abs(Math.sin(t * 3.4)) * 0.018;
+        ownerBody.rotation.z += Math.sin(t * 1.9) * 0.022;
+        armL.rotation.x += Math.sin(t * 2.6) * 0.045;
+        armR.rotation.x += -Math.sin(t * 2.6) * 0.045;
+      }
+
       if (!controls.enabled) {
         enforceCameraClearance(camPos, camLook, 8.5);
         camera.position.copy(camPos);
@@ -2453,6 +2550,7 @@
     handleResize();
 
     const STUDIO_SANDBOX = {
+      lowerThird: CONTENT_DATA.meta.lowerThird,
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
         scenes: CONTENT_DATA.scenes,
