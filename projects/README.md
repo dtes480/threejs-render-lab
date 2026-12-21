@@ -24,4 +24,4 @@ to start a new one.
 | 15 | [15-2026-12-21-bottle-water-lens](15-2026-12-21-bottle-water-lens/) | A Water Lens That Starts Fire | 58.8s | 9 |
 | 16 | [16-2026-12-21-well-hideout](16-2026-12-21-well-hideout/) | Congratulations, You've Built a Secret Hideout Inside a Well | 138.6s | 21 |
 | 17 | [17-2026-12-21-electric-motor](17-2026-12-21-electric-motor/) | You Built an Electric Motor Piece by Piece | 211.2s | 32 |
-| 17 | [17-2026-12-21-electric-motor-anime-v2](17-2026-12-21-electric-motor-anime-v2/) | You Built an Electric Motor Piece by Piece (Anime v2) | 211.2s | 32 |
+| 17-2 | [17-2-2026-12-21-electric-motor-anime-v2](17-2-2026-12-21-electric-motor-anime-v2/) | You Built an Electric Motor Piece by Piece (Anime v2) | 211.2s | 32 |
