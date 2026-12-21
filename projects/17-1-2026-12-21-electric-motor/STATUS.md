@@ -51,3 +51,13 @@ di layar, sfxCues 96, kamera cue26/27 mundur.
 Peraturan satisfying wajib/unsatisfying dilarang keras terkunci
 PRODUCTION_RULES.md commit 0a245cb, diterapkan prompt+QC.
 QC 32 frame contact-sheet-17-recreate.png, META caps32 empty dur211.2 sfx96.
+
+## Sweep ekspresi + lower third (2026-12-21)
+Tidak ada manusia/hewan tershot (cue8 hanya gag wortel metafora donkey,
+cue10 "no human hand" tanpa tangan tampil), jadi tidak dipaksakan karakter.
+Hanya lower third metadata: "Built an Electric Motor" /
+"Piece by Piece · Mechly" / style mechly. Visual scene tidak diubah.
+QC: qc-expression/ cue08,10,32 + studio-mount (mount OK, lower third HTML
+style mechly, tanpa pageerror).
+Caption/lirik/timing/SFX tidak berubah (32 caption, 96 SFX, 211.2 dtk,
+override TTS kosong). Tanpa render/VO/upload/commit.

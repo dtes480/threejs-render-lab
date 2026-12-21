@@ -1177,17 +1177,85 @@
     capCrown.scale.set(1.02, 0.68, 1.12);
     const capBrim = mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.018, 18), capMat, headG, 0, 0.088, 0.085);
     capBrim.scale.set(1.0, 1.0, 0.85); capBrim.rotation.x = 0.14;
-    // Friendly eyes + eyebrows + mouth
+    // Expressive Roblox-style face (Damar 2026-12-21): big eyes, brows, mouth shapes, cheeks.
+    // Eyes/brows/mouth/head/body change per cue in applyInventorExpression(); never flat.
     const eyeMat = new THREE.MeshBasicMaterial({ color: '#1b130e' });
     const specMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-    const browL = mesh(new THREE.BoxGeometry(0.044, 0.012, 0.01), hairMat, headG, -0.042, 0.052, 0.116, false);
-    const browR = mesh(new THREE.BoxGeometry(0.044, 0.012, 0.01), hairMat, headG, 0.042, 0.052, 0.116, false);
-    [-0.042, 0.042].forEach(ex => {
-      mesh(new THREE.SphereGeometry(0.016, 12, 10), eyeMat, headG, ex, 0.025, 0.114, false);
-      mesh(new THREE.SphereGeometry(0.006, 8, 6), specMat, headG, ex + 0.005, 0.031, 0.126, false);
+    const browL = mesh(new THREE.BoxGeometry(0.052, 0.015, 0.012), hairMat, headG, -0.044, 0.058, 0.112, false);
+    const browR = mesh(new THREE.BoxGeometry(0.052, 0.015, 0.012), hairMat, headG, 0.044, 0.058, 0.112, false);
+    const eyeGroups = [];
+    [-0.044, 0.044].forEach(ex => {
+      const eg = new THREE.Group(); eg.position.set(ex, 0.024, 0.108); headG.add(eg);
+      const white = mesh(new THREE.SphereGeometry(0.021, 14, 12), specMat, eg, 0, 0, 0, false);
+      white.scale.set(0.92, 1.18, 0.55);
+      const pupil = mesh(new THREE.SphereGeometry(0.0115, 12, 10), eyeMat, eg, 0, 0.001, 0.010, false);
+      pupil.scale.set(1, 1.25, 0.6);
+      mesh(new THREE.SphereGeometry(0.0045, 8, 6), specMat, eg, 0.004, 0.007, 0.018, false);
+      eyeGroups.push({ eg, pupil });
     });
-    const mouth = mesh(new THREE.TorusGeometry(0.024, 0.006, 8, 16, Math.PI), new THREE.MeshBasicMaterial({ color: '#6b2a22' }), headG, 0, -0.036, 0.113, false);
+    const cheekMat = new THREE.MeshBasicMaterial({ color: '#e88a6a', transparent: true, opacity: 0.55 });
+    const cheekL = mesh(new THREE.SphereGeometry(0.020, 12, 10), cheekMat, headG, -0.072, -0.020, 0.096, false);
+    const cheekR = mesh(new THREE.SphereGeometry(0.020, 12, 10), cheekMat, headG, 0.072, -0.020, 0.096, false);
+    cheekL.scale.set(1, 0.72, 0.4); cheekR.scale.set(1, 0.72, 0.4);
+    const mouth = mesh(new THREE.TorusGeometry(0.030, 0.0075, 8, 20, Math.PI), new THREE.MeshBasicMaterial({ color: '#6b2a22' }), headG, 0, -0.034, 0.112, false);
     mouth.rotation.z = Math.PI;
+    const mouthOpen = mesh(new THREE.SphereGeometry(0.020, 14, 12), new THREE.MeshBasicMaterial({ color: '#5a1f18' }), headG, 0, -0.052, 0.110, false);
+    mouthOpen.scale.set(0.85, 1.15, 0.45); mouthOpen.visible = false;
+    // expr: [browY, browAngle(in=down toward nose), eyeScaleY, pupilX, pupilY, mouthKind, mouthScale, cheek, headTiltZ, headNodX, bodySway, bounce]
+    const FACE = {
+      strain:    [0.046,  0.42, 0.52, 0, -0.004, 'grit',  1.05, 0.35,  0.05, 0.10, 0.030, 0],
+      shock:     [0.078, -0.30, 1.38, 0,  0.004, 'open',  1.15, 0.15, -0.08, -0.12, 0.020, 0],
+      amazed:    [0.074, -0.22, 1.28, 0,  0.003, 'open',  0.80, 0.70,  0.06, -0.06, 0.035, 0.012],
+      wry:       [0.062, -0.34, 0.78, 0.004, 0, 'wry',   0.95, 0.30,  0.14, 0.02, 0.045, 0],
+      clever:    [0.070, -0.18, 1.12, 0,  0.002, 'grin',  1.25, 0.80, -0.06, -0.04, 0.040, 0.010],
+      teach:     [0.066, -0.26, 1.05, 0.003, 0, 'smile', 1.10, 0.60,  0.05, 0.03, 0.035, 0],
+      think:     [0.050,  0.30, 0.72, 0.005, 0.006, 'flat', 0.80, 0.20, -0.16, 0.06, 0.025, 0],
+      idea:      [0.076, -0.28, 1.30, 0,  0.004, 'grin',  1.30, 0.85,  0.08, -0.08, 0.045, 0.018],
+      frantic:   [0.072, -0.10, 1.22, 0,  0, 'open',  0.72, 0.45,  0.10, 0.05, 0.070, 0.014],
+      proud:     [0.064, -0.14, 0.95, 0,  0.001, 'grin',  1.22, 0.90, -0.04, -0.07, 0.040, 0.010],
+      celebrate: [0.072, -0.24, 0.42, 0,  0.002, 'laugh', 1.35, 1.00,  0.07, -0.09, 0.060, 0.030],
+    };
+    function applyInventorExpression(cueNum, t, u) {
+      if (!inventorGroup.visible) return;
+      let name = { 1: 'strain', 2: u < 0.62 ? 'shock' : 'amazed', 3: 'wry', 4: 'clever', 6: 'teach',
+        8: u < 0.55 ? 'think' : 'idea', 9: 'idea', 12: 'frantic', 13: 'proud', 16: 'strain',
+        25: 'amazed', 29: 'celebrate', 30: 'celebrate' }[cueNum] || 'teach';
+      const f = FACE[name];
+      const pulse = Math.sin(t * (name === 'frantic' ? 11 : 5.2));
+      const blink = (name !== 'shock' && name !== 'celebrate' && (t % 3.4) > 3.28) ? 0.12 : 1;
+      browL.position.y = f[0] + (name === 'wry' ? 0.012 : 0) + pulse * 0.0015;
+      browR.position.y = f[0] + pulse * 0.0015;
+      browL.rotation.z = -f[1]; browR.rotation.z = f[1];
+      eyeGroups.forEach(({ eg, pupil }, i) => {
+        eg.scale.set(1, f[2] * blink, 1);
+        pupil.position.x = f[3] + (name === 'frantic' ? Math.sin(t * 9 + i) * 0.006 : 0);
+        pupil.position.y = 0.001 + f[4];
+      });
+      const kind = f[5];
+      mouthOpen.visible = (kind === 'open' || kind === 'laugh');
+      mouth.visible = !mouthOpen.visible;
+      if (mouthOpen.visible) {
+        const s = f[6] * (kind === 'laugh' ? 1 + Math.abs(Math.sin(t * 6.5)) * 0.22 : 1 + pulse * 0.08);
+        mouthOpen.scale.set(0.85 * s, (kind === 'laugh' ? 0.95 : 1.2) * s, 0.45);
+        mouthOpen.position.y = -0.052;
+      } else {
+        mouth.rotation.z = kind === 'grit' || kind === 'flat' ? Math.PI : Math.PI + (kind === 'wry' ? 0.38 : 0);
+        mouth.scale.set(f[6], kind === 'grit' ? 0.32 : kind === 'flat' ? 0.45 : 1, 1);
+        mouth.position.y = kind === 'grit' || kind === 'flat' ? -0.048 : -0.034;
+      }
+      cheekMat.opacity = 0.18 + f[7] * 0.5;
+      // Body never flat: head tilt/nod + torso sway + bounce, synced to the cue beat.
+      // Look back over the shoulder on back-to-camera cues so the face reads.
+      headG.rotation.y += ({ 4: -1.38, 6: -1.30, 8: -1.25, 9: -1.30, 12: -1.38, 25: -1.30, 29: -1.30, 30: -1.30 }[cueNum] || 0)
+        + Math.sin(t * 2.2) * 0.05;
+      upperBody.rotation.y += ({ 4: -0.32, 6: -0.25, 8: -0.22, 9: -0.25, 25: -0.25, 29: -0.30, 30: -0.30 }[cueNum] || 0);
+      headG.rotation.z += f[8] + Math.sin(t * 3.1) * 0.03;
+      headG.rotation.x += f[9] + Math.sin(t * 4.3) * 0.025;
+      upperBody.rotation.z += Math.sin(t * (name === 'frantic' ? 8.5 : 3.4)) * f[10];
+      upperBody.rotation.y += Math.sin(t * 2.6) * f[10] * 0.7;
+      inventorGroup.position.y = Math.abs(Math.sin(t * (name === 'celebrate' ? 6.5 : 5.0))) * f[11]
+        + (name === 'strain' ? Math.sin(t * 13) * 0.004 * (0.4 + u) : 0);
+    }
 
     // Unified thick tapered arms deeply overlapping shoulders/elbows + smooth rounded MITTEN hands (NO fingers!)
     function buildArm(side) {
@@ -1734,6 +1802,8 @@
         });
       }
 
+      applyInventorExpression(cueNum, t, u);
+
       // Smooth non-clipping camera positioning (keep orbit mode working if user enables it)
       if (!controls.enabled) {
         enforceCameraClearance(camP, look, 0.40);
@@ -1761,12 +1831,14 @@
     handleResize();
 
     const STUDIO_SANDBOX = {
+      lowerThird: { title: "You Built a Steam Engine", sub: 'Mechly · How It Works', style: 'mechly' },
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,
-        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript,
+        lowerThird: STUDIO_SANDBOX.lowerThird
       }),
       getContent: () => structuredClone(CONTENT_DATA),
       setContent(patch = {}) {

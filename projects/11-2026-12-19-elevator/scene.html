@@ -155,6 +155,7 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'Why Elevators Almost Never Fall',
+        lowerThird: { title: 'Why Elevators Almost Never Fall', sub: 'Safety layers that mostly need no power', style: 'mechly' },
         watermark: '@wildwarningnew'
       },
       scenes: rawCues.map((c, i) => ({ time: c[0], label: `${fmtT(c[0])} — ${i + 1}. ${sceneLabels[i]}` })),
@@ -579,6 +580,82 @@
       m.castShadow = true; return m;
     }
 
+    // ===== EKSPRESI WAJIB (Damar 2026-12-21): wajah Roblox berekspresi, mata/alis/mulut per emosi cue =====
+    const EXPR = {
+      curious:  { browY: 0.016, browTilt: -0.22, lid: 1.05, curve: 0.30, open: 0.12, pupil: 1.10, headTilt: 0.09 },
+      excited:  { browY: 0.026, browTilt: -0.30, lid: 1.00, curve: 1.00, open: 0.50, pupil: 1.15, headTilt: -0.05 },
+      dramatic: { browY: 0.030, browTilt: 0.45, lid: 1.18, curve: -0.65, open: 1.00, pupil: 0.70, headTilt: 0.05 },
+      serious:  { browY: -0.010, browTilt: 0.42, lid: 0.82, curve: -0.18, open: 0.00, pupil: 0.95, headTilt: 0.02 },
+      calm:     { browY: 0.004, browTilt: -0.08, lid: 0.95, curve: 0.55, open: 0.00, pupil: 1.00, headTilt: 0.03 },
+      playful:  { browY: 0.020, browTilt: -0.28, lid: 0.90, curve: 0.95, open: 0.38, pupil: 1.10, headTilt: -0.09 },
+      happy:    { browY: 0.022, browTilt: -0.24, lid: 0.92, curve: 1.00, open: 0.32, pupil: 1.08, headTilt: -0.06 },
+      sheepish: { browY: 0.028, browTilt: -0.50, lid: 0.85, curve: -0.45, open: 0.08, pupil: 0.90, headTilt: 0.13 },
+      disgust:  { browY: -0.014, browTilt: 0.55, lid: 0.62, curve: -0.85, open: 0.22, pupil: 0.85, headTilt: -0.10 },
+      proud:    { browY: 0.012, browTilt: -0.15, lid: 0.95, curve: 0.80, open: 0.15, pupil: 1.05, headTilt: -0.04 },
+      relieved: { browY: 0.024, browTilt: -0.35, lid: 0.88, curve: 0.90, open: 0.45, pupil: 1.05, headTilt: -0.07 }
+    };
+    function makeFaceParts(parent, { cy = 0, z = 0.10, s = 1, browMat = null } = {}) {
+      const matSclera = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 });
+      const matPupil = new THREE.MeshStandardMaterial({ color: '#1b1d21', roughness: 0.12 });
+      const matBrow = browMat || new THREE.MeshStandardMaterial({ color: '#36271e', roughness: 0.85 });
+      const matMouth = new THREE.MeshStandardMaterial({ color: '#8f4f3c', roughness: 0.65 });
+      const matOpen = new THREE.MeshStandardMaterial({ color: '#5e241c', roughness: 0.55 });
+      const matCheek = new THREE.MeshStandardMaterial({ color: '#e88a6d', roughness: 0.8, transparent: true, opacity: 0.40 });
+      const eyes = [], brows = [], cheeks = [];
+      for (const sd of [-1, 1]) {
+        const eyeG = new THREE.Group();
+        eyeG.position.set(sd * 0.042 * s, cy + 0.018 * s, z);
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.018 * s, 14, 12), matSclera);
+        sclera.scale.set(1, 1.28, 0.55); eyeG.add(sclera);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.010 * s, 12, 10), matPupil);
+        pupil.position.z = 0.009 * s; pupil.scale.set(1, 1.15, 0.6); eyeG.add(pupil);
+        const spec = new THREE.Mesh(new THREE.SphereGeometry(0.004 * s, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+        spec.position.set(0.004 * s, 0.007 * s, 0.016 * s); eyeG.add(spec);
+        parent.add(eyeG); eyes.push({ eyeG, pupil });
+        const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0062 * s, 0.034 * s, 4, 8), matBrow);
+        brow.position.set(sd * 0.044 * s, cy + 0.058 * s, z + 0.004 * s);
+        brow.rotation.z = Math.PI / 2; parent.add(brow); brows.push(brow);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.016 * s, 10, 8), matCheek);
+        cheek.position.set(sd * 0.068 * s, cy - 0.030 * s, z - 0.012 * s);
+        cheek.scale.set(1, 0.7, 0.4); parent.add(cheek); cheeks.push(cheek);
+      }
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.026 * s, 0.005 * s, 6, 16, Math.PI), matMouth);
+      mouth.position.set(0, cy - 0.040 * s, z + 0.006 * s); parent.add(mouth);
+      const openMouth = new THREE.Mesh(new THREE.SphereGeometry(0.020 * s, 12, 10), matOpen);
+      openMouth.position.set(0, cy - 0.058 * s, z + 0.004 * s);
+      openMouth.scale.set(0.9, 0.1, 0.45); openMouth.visible = false; parent.add(openMouth);
+      return { eyes, brows, cheeks, mouth, openMouth, cy, z, s };
+    }
+    function applyFace(face, state, t = 0, phase = 0) {
+      if (!face) return EXPR.calm;
+      const e = EXPR[state] || EXPR.calm;
+      const blink = (Math.sin(t * 0.85 + phase * 2.7) > 0.986) ? 0.10 : 1;
+      face.eyes.forEach(({ eyeG, pupil }) => {
+        eyeG.scale.y = Math.max(0.08, e.lid * blink);
+        pupil.scale.set(e.pupil, 1.15 * e.pupil, 0.6);
+      });
+      face.brows[0].position.y = face.cy + (0.058 + e.browY) * face.s;
+      face.brows[1].position.y = face.cy + (0.058 + e.browY) * face.s;
+      face.brows[0].rotation.z = Math.PI / 2 - e.browTilt;
+      face.brows[1].rotation.z = Math.PI / 2 + e.browTilt;
+      const curve = e.curve;
+      face.mouth.visible = e.open < 0.30;
+      face.mouth.rotation.z = curve >= 0 ? Math.PI : 0;
+      face.mouth.scale.set(1, Math.max(0.18, Math.abs(curve)), 1);
+      face.mouth.position.y = face.cy + (curve >= 0 ? -0.040 : -0.064) * face.s;
+      face.openMouth.visible = e.open >= 0.15;
+      face.openMouth.scale.set(0.70 + e.open * 0.35, 0.20 + e.open * 0.85, 0.32);
+      face.cheeks.forEach(c => { c.visible = curve > 0.5; });
+      return e;
+    }
+    function bodyReact(obj, state, t = 0) {
+      if (!obj) return;
+      if (state === 'dramatic') { obj.position.x += Math.sin(t * 38) * 0.004; obj.position.y += Math.abs(Math.sin(t * 9)) * 0.006; }
+      else if (state === 'excited' || state === 'playful' || state === 'happy') obj.position.y += Math.abs(Math.sin(t * 6)) * 0.016;
+      else if (state === 'curious') obj.position.y += Math.sin(t * 2.2) * 0.004;
+      else obj.position.y += Math.sin(t * 1.6) * 0.003;
+    }
+
     // ============ UNIFIED HUMAN BUILDER (ONE continuous solid silhouette, mitten hands, NO stick limbs) ============
     function makeFaceTex() {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
@@ -622,7 +699,7 @@
       const headG = new THREE.Group(); headG.position.set(0, 1.45, 0);
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.12, 16), sMat);
       neck.position.y = 0.04; headG.add(neck);
-      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 18), showFace ? new THREE.MeshStandardMaterial({ map: faceTexShared, roughness: 0.62 }) : sMat);
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 18), sMat);
       skull.scale.set(0.92, 1.06, 0.96);
       skull.position.y = 0.165; skull.rotation.y = -Math.PI * 0.5;
       skull.castShadow = true; headG.add(skull);
@@ -631,7 +708,7 @@
       headG.add(hairCap);
       if (beard) {
         const bd = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52), hMat);
-        bd.position.set(0, 0.105, 0.045); bd.scale.set(0.78, 0.88, 0.78); headG.add(bd);
+        bd.position.set(0, 0.082, 0.042); bd.scale.set(0.78, 0.80, 0.78); // mulut tetap terbaca di atas jenggot headG.add(bd);
       }
       if (hat === 'top') {
         const brim = cyl(0.165, 0.165, 0.018, 18, bMat, 0, 0.25, 0);
@@ -641,6 +718,11 @@
         const crown = cyl(0.125, 0.122, 0.08, 18, cMat, 0, 0.262, 0);
         const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.016, 14, 1, false, -0.9, 1.8), bMat);
         visor.position.set(0, 0.232, 0.06); headG.add(crown, visor);
+      }
+      const face = showFace ? makeFaceParts(headG, { cy: 0.165, z: 0.102, s: 1.0, browMat: hMat }) : null;
+      if (showFace) {
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), sMat);
+        nose.position.set(0, 0.152, 0.112); nose.scale.set(0.85, 1.05, 1.1); headG.add(nose);
       }
       grp.add(headG);
 
@@ -671,7 +753,7 @@
       const armL = mkArm(-1), armR = mkArm(1), legL = mkLeg(-1), legR = mkLeg(1);
       grp.add(armL, armR, legL, legR);
       if (scale !== 1) grp.scale.setScalar(scale);
-      return { grp, head: headG, armL, armR, legL, legR, torso };
+      return { grp, head: headG, armL, armR, legL, legR, torso, face };
     }
 
     // ============ MAIN DIORAMA GROUPS (EXACT NAMED PART GROUPS) ============
@@ -1564,14 +1646,14 @@
           otisRopeBot.scale.y = Math.max(0.1, (5.07 - (otisPlat.position.y + 2.42)) / 0.95);
           otisRopeBot.position.y = (5.07 + otisPlat.position.y + 2.42) / 2;
           otisRopeTop.visible = false;
-          axeRig.position.set(0.27, otisPlat.position.y + 1.55, 0.32); axeRig.rotation.z = -2.35;
+          axeRig.position.set(0.23, otisPlat.position.y + 1.55, 0.26) // gagang kapak di dalam genggaman mitten Otis; axeRig.rotation.z = -2.35;
           otisFig.armR.rotation.z = 2.00; otisFig.armR.rotation.x = -0.45;
           camPos.set(28.7, 2.65, 7.8); camLook.set(28.0, 2.15, 0);
         } else if (idx === 18) {
           // Cue 19: Axe swings cleanly, rope snaps, platform starts drop
           const cut = p > 0.45;
           otisPlat.position.y = cut ? 1.75 - Math.pow((p - 0.45) * 1.6, 2) * 0.55 : 1.75;
-          axeRig.position.set(0.27, otisPlat.position.y + 1.55, 0.32);
+          axeRig.position.set(0.23, otisPlat.position.y + 1.55, 0.26) // gagang kapak di dalam genggaman mitten Otis;
           axeRig.rotation.z = cut ? -3.30 : THREE.MathUtils.lerp(-2.20, -3.30, easeIO(Math.min(1, p / 0.45)));
           otisRopeTop.visible = cut; otisRopeTop.scale.y = 0.55; otisRopeTop.position.y = 4.82;
           otisRopeBot.visible = !cut;
@@ -1584,7 +1666,7 @@
           // Cue 20: Platform drops slightly then catches! Crowd gasps clutching chests
           otisPlat.position.y = 1.58;
           otisRopeBot.visible = false; otisRopeTop.visible = true; otisRopeTop.scale.y = 0.55; otisRopeTop.position.y = 4.82;
-          axeRig.position.set(0.27, otisPlat.position.y + 1.55, 0.32); axeRig.rotation.z = -3.30;
+          axeRig.position.set(0.23, otisPlat.position.y + 1.55, 0.26) // gagang kapak di dalam genggaman mitten Otis; axeRig.rotation.z = -3.30;
           otisSpring.position.y = 2.34;
           pawlL.rotation.z = 0.42; pawlR.rotation.z = -0.42;
           otisFig.armL.rotation.x = -0.9; otisFig.armR.rotation.z = 2.35; otisFig.armR.rotation.x = -0.45;
@@ -1689,6 +1771,28 @@
         }
       }
 
+      // EKSPRESI: passenger/operator per emosi cue (+override beat), Otis proud, badan bereaksi
+      {
+        let exprState = rawCues[idx][1];
+        if (idx === 1) exprState = 'dramatic';            // movie free-fall scream
+        else if (idx === 2) exprState = 'sheepish';       // embarrassed, cabin never fell
+        else if (idx === 11 || idx === 26) exprState = 'dramatic'; // brief fall / 75 floors
+        else if (idx === 29) exprState = 'happy';         // payoff wave
+        const e = applyFace(passenger.face, exprState, t, 1);
+        if (passenger.grp.visible) {
+          passenger.head.rotation.z += e.headTilt + Math.sin(t * 1.8) * 0.02;
+          bodyReact(passenger.grp, exprState, t);
+        }
+        const opState = idx === 27 ? 'relieved' : (idx === 26 ? 'dramatic' : 'calm');
+        const eo = applyFace(operator.face, opState, t, 2);
+        if (operator.grp.visible) {
+          operator.head.rotation.z += eo.headTilt;
+          bodyReact(operator.grp, opState, t);
+        }
+        const otisState = idx === 18 ? 'dramatic' : (idx === 19 || idx === 17 ? 'proud' : 'calm');
+        const et = applyFace(otisFig.face, otisState, t, 3);
+        if (otisGroup.visible) otisFig.head.rotation.z += et.headTilt;
+      }
       cabinGroup.position.y = cabY;
       counterweightGroup.position.y = cwY;
       syncCables(cabY, cwY, snapped, snapT, hiOne, allGlow);
@@ -1717,8 +1821,10 @@
     handleResize();
 
     const STUDIO_SANDBOX = {
+      lowerThird: { title: 'Why Elevators Almost Never Fall', sub: 'Safety layers that mostly need no power', style: 'mechly' },
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
+        lowerThird: STUDIO_SANDBOX.lowerThird,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,
@@ -1758,6 +1864,7 @@
       three: { THREE, scene, camera, renderer, controls, canvas }
     };
 
+    window.__exprFaces = [passenger.head, operator.head, otisFig.head, passenger.armR];
     window.STUDIO_SANDBOX = STUDIO_SANDBOX;
     window.CONTENT_DATA = CONTENT_DATA;
     if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {

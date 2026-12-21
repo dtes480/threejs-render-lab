@@ -223,6 +223,7 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'Why Clear Well Water Turns Yellow',
+        lowerThird: { title: 'Why Clear Well Water Turns Yellow', sub: 'Dissolved iron meets the air and turns to rust', style: 'mechly' },
         watermark: '@wildwarningnew'
       },
       scenes: [
@@ -1238,6 +1239,82 @@
     houseGroup.add(tufts);
     scene.add(houseGroup);
 
+    // ===== EKSPRESI WAJIB (Damar 2026-12-21): wajah Roblox berekspresi, mata/alis/mulut per emosi cue =====
+    const EXPR = {
+      curious:  { browY: 0.016, browTilt: -0.22, lid: 1.05, curve: 0.30, open: 0.12, pupil: 1.10, headTilt: 0.09 },
+      excited:  { browY: 0.026, browTilt: -0.30, lid: 1.00, curve: 1.00, open: 0.50, pupil: 1.15, headTilt: -0.05 },
+      dramatic: { browY: 0.030, browTilt: 0.45, lid: 1.18, curve: -0.65, open: 1.00, pupil: 0.70, headTilt: 0.05 },
+      serious:  { browY: -0.010, browTilt: 0.42, lid: 0.82, curve: -0.18, open: 0.00, pupil: 0.95, headTilt: 0.02 },
+      calm:     { browY: 0.004, browTilt: -0.08, lid: 0.95, curve: 0.55, open: 0.00, pupil: 1.00, headTilt: 0.03 },
+      playful:  { browY: 0.020, browTilt: -0.28, lid: 0.90, curve: 0.95, open: 0.38, pupil: 1.10, headTilt: -0.09 },
+      happy:    { browY: 0.022, browTilt: -0.24, lid: 0.92, curve: 1.00, open: 0.32, pupil: 1.08, headTilt: -0.06 },
+      sheepish: { browY: 0.028, browTilt: -0.50, lid: 0.85, curve: -0.45, open: 0.08, pupil: 0.90, headTilt: 0.13 },
+      disgust:  { browY: -0.014, browTilt: 0.55, lid: 0.62, curve: -0.85, open: 0.22, pupil: 0.85, headTilt: -0.10 },
+      proud:    { browY: 0.012, browTilt: -0.15, lid: 0.95, curve: 0.80, open: 0.15, pupil: 1.05, headTilt: -0.04 },
+      relieved: { browY: 0.024, browTilt: -0.35, lid: 0.88, curve: 0.90, open: 0.45, pupil: 1.05, headTilt: -0.07 }
+    };
+    function makeFaceParts(parent, { cy = 0, z = 0.10, s = 1, browMat = null } = {}) {
+      const matSclera = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 });
+      const matPupil = new THREE.MeshStandardMaterial({ color: '#1b1d21', roughness: 0.12 });
+      const matBrow = browMat || new THREE.MeshStandardMaterial({ color: '#36271e', roughness: 0.85 });
+      const matMouth = new THREE.MeshStandardMaterial({ color: '#8f4f3c', roughness: 0.65 });
+      const matOpen = new THREE.MeshStandardMaterial({ color: '#5e241c', roughness: 0.55 });
+      const matCheek = new THREE.MeshStandardMaterial({ color: '#e88a6d', roughness: 0.8, transparent: true, opacity: 0.40 });
+      const eyes = [], brows = [], cheeks = [];
+      for (const sd of [-1, 1]) {
+        const eyeG = new THREE.Group();
+        eyeG.position.set(sd * 0.042 * s, cy + 0.018 * s, z);
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.018 * s, 14, 12), matSclera);
+        sclera.scale.set(1, 1.28, 0.55); eyeG.add(sclera);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.010 * s, 12, 10), matPupil);
+        pupil.position.z = 0.009 * s; pupil.scale.set(1, 1.15, 0.6); eyeG.add(pupil);
+        const spec = new THREE.Mesh(new THREE.SphereGeometry(0.004 * s, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+        spec.position.set(0.004 * s, 0.007 * s, 0.016 * s); eyeG.add(spec);
+        parent.add(eyeG); eyes.push({ eyeG, pupil });
+        const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0062 * s, 0.034 * s, 4, 8), matBrow);
+        brow.position.set(sd * 0.044 * s, cy + 0.058 * s, z + 0.004 * s);
+        brow.rotation.z = Math.PI / 2; parent.add(brow); brows.push(brow);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.016 * s, 10, 8), matCheek);
+        cheek.position.set(sd * 0.068 * s, cy - 0.030 * s, z - 0.012 * s);
+        cheek.scale.set(1, 0.7, 0.4); parent.add(cheek); cheeks.push(cheek);
+      }
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.026 * s, 0.005 * s, 6, 16, Math.PI), matMouth);
+      mouth.position.set(0, cy - 0.040 * s, z + 0.006 * s); parent.add(mouth);
+      const openMouth = new THREE.Mesh(new THREE.SphereGeometry(0.020 * s, 12, 10), matOpen);
+      openMouth.position.set(0, cy - 0.058 * s, z + 0.004 * s);
+      openMouth.scale.set(0.9, 0.1, 0.45); openMouth.visible = false; parent.add(openMouth);
+      return { eyes, brows, cheeks, mouth, openMouth, cy, z, s };
+    }
+    function applyFace(face, state, t = 0, phase = 0) {
+      if (!face) return EXPR.calm;
+      const e = EXPR[state] || EXPR.calm;
+      const blink = (Math.sin(t * 0.85 + phase * 2.7) > 0.986) ? 0.10 : 1;
+      face.eyes.forEach(({ eyeG, pupil }) => {
+        eyeG.scale.y = Math.max(0.08, e.lid * blink);
+        pupil.scale.set(e.pupil, 1.15 * e.pupil, 0.6);
+      });
+      face.brows[0].position.y = face.cy + (0.058 + e.browY) * face.s;
+      face.brows[1].position.y = face.cy + (0.058 + e.browY) * face.s;
+      face.brows[0].rotation.z = Math.PI / 2 - e.browTilt;
+      face.brows[1].rotation.z = Math.PI / 2 + e.browTilt;
+      const curve = e.curve;
+      face.mouth.visible = e.open < 0.30;
+      face.mouth.rotation.z = curve >= 0 ? Math.PI : 0;
+      face.mouth.scale.set(1, Math.max(0.18, Math.abs(curve)), 1);
+      face.mouth.position.y = face.cy + (curve >= 0 ? -0.040 : -0.064) * face.s;
+      face.openMouth.visible = e.open >= 0.15;
+      face.openMouth.scale.set(0.70 + e.open * 0.35, 0.20 + e.open * 0.85, 0.32);
+      face.cheeks.forEach(c => { c.visible = curve > 0.5; });
+      return e;
+    }
+    function bodyReact(obj, state, t = 0) {
+      if (!obj) return;
+      if (state === 'dramatic') { obj.position.x += Math.sin(t * 38) * 0.004; obj.position.y += Math.abs(Math.sin(t * 9)) * 0.006; }
+      else if (state === 'excited' || state === 'playful' || state === 'happy') obj.position.y += Math.abs(Math.sin(t * 6)) * 0.016;
+      else if (state === 'curious') obj.position.y += Math.sin(t * 2.2) * 0.004;
+      else obj.position.y += Math.sin(t * 1.6) * 0.003;
+    }
+
     // 3H. UNIFIED HOMEOWNER MODEL (1.75m, ZERO SEAMS, ROUNDED MITTEN HANDS, NO FINGERS)
     const homeownerGroup = new THREE.Group(); homeownerGroup.name = 'homeownerGroup';
     const matSkin = new THREE.MeshStandardMaterial({ color: '#dca682', roughness: 0.58 });
@@ -1304,19 +1381,10 @@
     }
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), matSkin);
     nose.position.set(0, -0.008, 0.128); nose.scale.set(0.85, 1.05, 1.15); headGroup.add(nose);
-    // Eyes + catchlights + expressive brows + smile/neutral mouth
-    const brows = [];
-    for (const s of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 8), matEye);
-      eye.position.set(s * 0.044, 0.016, 0.114); headGroup.add(eye);
-      const spec = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-      spec.position.set(s * 0.044 + 0.004, 0.021, 0.127); headGroup.add(spec);
-      const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.032, 4, 8), matHair);
-      brow.rotation.z = Math.PI / 2; brow.position.set(s * 0.044, 0.048, 0.114); headGroup.add(brow);
-      brows.push(brow);
-    }
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0045, 6, 12, Math.PI), new THREE.MeshStandardMaterial({ color: '#8f4f3c', roughness: 0.7 }));
-    mouth.position.set(0, -0.042, 0.116); mouth.rotation.x = Math.PI; headGroup.add(mouth);
+    // Roblox-style expressive face (mata/alis/mulut per emosi cue, lihat applyFace di director)
+    const homeownerFace = makeFaceParts(headGroup, { cy: 0, z: 0.112, s: 1.05, browMat: matHair });
+    const brows = homeownerFace.brows;
+    const mouth = homeownerFace.mouth;
     homeownerGroup.add(headGroup);
 
     // Unified seamless legs deeply embedded inside pelvis & overlapping leather boots (y=0.0!)
@@ -1377,7 +1445,7 @@
     const gBase = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.012, 18), matAcrylic); gBase.position.y = -0.052;
     const gWater = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.027, 0.088, 18), clearGlassWaterMat); gWater.position.y = -0.008;
     glassGroup.add(gShell, gBase, gWater);
-    glassGroup.position.set(0, -0.34, 0.06); glassGroup.scale.setScalar(1.45);
+    glassGroup.position.set(0, -0.315, 0.045); glassGroup.scale.setScalar(1.45); // mitten menggenggam badan gelas
     glassGroup.rotation.x = 0.3;
     glassGroup.visible = false;
     rightArm.el.add(glassGroup);
@@ -1566,6 +1634,10 @@
     const duckBeak = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.035, 10),
       new THREE.MeshStandardMaterial({ color: '#e07b2a', roughness: 0.5 }));
     duckBeak.rotation.z = -Math.PI / 2; duckBeak.position.set(0.095, 0.045, 0); duck.add(duckBeak);
+    for (const sd of [-1, 1]) {
+      const duckEye = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 8), matEye);
+      duckEye.position.set(0.082, 0.062, sd * 0.024); duck.add(duckEye);
+    }
     bathtubGroup.add(duck);
     const tubStream = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.24, 10), tubWaterMat);
     tubStream.position.set(0.66, 0.55, 0); bathtubGroup.add(tubStream);
@@ -2383,13 +2455,13 @@
           spoutStream.visible = true;
           const pumpBob = Math.sin(t * 3.8);
           handlePivot.rotation.z = pumpBob * 0.36;
-          rightArm.sh.rotation.set(-0.55 - pumpBob * 0.20, -0.30, 0.05);
-          rightArm.el.rotation.set(-0.20, 0, 0);
+          rightArm.sh.rotation.set(-0.26 - pumpBob * 0.20, -0.30, -0.50); // mitten menggenggam grip pompa, sinkron bob
+          rightArm.el.rotation.set(0.02, 0, 0);
           leftArm.sh.rotation.set(-0.35, 0.15, -0.18);
           headGroup.rotation.set(0.18, 0.16, 0.04);
           // Fill rises clear first, visibly yellowing across cue 1
           const yel = THREE.MathUtils.smoothstep(u, 0.05, 0.72);
-          homeownerGroup.position.set(-2.44, 0, 2.28);
+          homeownerGroup.position.set(-2.40, 0, 2.30);
           homeownerGroup.rotation.y = 0.95;
           bucketWaterMat.uniforms.uColor.value.lerpColors(colClear, colYel, yel);
           bucketWaterMat.uniforms.uDeep.value.lerpColors(colClearDeep, colYelDeep, yel);
@@ -2641,6 +2713,22 @@
         }
       }
 
+      // EKSPRESI: homeowner per emosi cue (+override beat), kepala miring + badan bereaksi
+      {
+        let exprState = CONTENT_DATA.captions[cueIdx].state;
+        if (cueIdx === 1) exprState = u > 0.45 ? 'disgust' : 'playful';       // sup ayam di bak
+        else if (cueIdx === 0 && u > 0.6) exprState = 'dramatic';               // air berubah kuning
+        else if (cueIdx === 5) exprState = 'dramatic';                          // karat = kuning
+        else if (cueIdx === 17 || cueIdx === 21) exprState = 'happy';           // gelas bening / payoff wave
+        const e = applyFace(homeownerFace, exprState, t, 1);
+        if (homeownerGroup.visible) {
+          headGroup.rotation.z += e.headTilt + Math.sin(t * 1.8) * 0.02;
+          bodyReact(homeownerGroup, exprState, t);
+        }
+        duck.position.y = 0.59 + Math.sin(t * 2.6) * 0.008;
+        duck.rotation.z = Math.sin(t * 2.6 + 0.6) * 0.10;
+        duck.rotation.y = 0.6 + Math.sin(t * 0.9) * 0.25;
+      }
       bucketSurfMat.color.copy(bucketWaterMat.uniforms.uColor.value).lerp(bucketWaterMat.uniforms.uDeep.value, 0.30);
       bucketSurfMat.emissive.copy(bucketWaterMat.uniforms.uDeep.value);
       if (!controls.enabled) {
@@ -2672,8 +2760,10 @@
 
     // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — NO BUILT-IN AUDIO)
     const STUDIO_SANDBOX = {
+      lowerThird: { title: 'Why Clear Well Water Turns Yellow', sub: 'Dissolved iron meets the air and turns to rust', style: 'mechly' },
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
+        lowerThird: STUDIO_SANDBOX.lowerThird,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,
@@ -2736,6 +2826,7 @@
       three: { THREE, scene, camera, renderer, controls, canvas }
     };
 
+    window.__exprFaces = [headGroup, rightArm.el];
     window.STUDIO_SANDBOX = STUDIO_SANDBOX;
     window.CONTENT_DATA = CONTENT_DATA;
     if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {

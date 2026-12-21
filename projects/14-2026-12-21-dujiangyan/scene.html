@@ -1914,15 +1914,49 @@
       });
 
       // Neck, Head, Topknot & Conical Bamboo Douli Hat (top ~1.75 m!)
+      // Expressive Roblox-style face (Damar 2026-12-21) in a head group so head
+      // tilt/nod/scan animate with the cue; eyes/brows/mouth set by setWorkerFace().
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.14, 10), matSkin);
       neck.position.set(0, 1.46, 0); w.add(neck);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.118, 12, 10), matSkin);
-      head.scale.set(0.92, 1.06, 0.98); head.position.set(0, 1.56, 0.01); head.castShadow = true; w.add(head);
+      const headG = new THREE.Group(); headG.position.set(0, 1.50, 0.01); w.add(headG);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.118, 14, 12), matSkin);
+      head.scale.set(0.92, 1.06, 0.98); head.position.set(0, 0.06, 0); head.castShadow = true; headG.add(head);
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), matHair);
-      hair.position.set(0, 1.575, -0.005); w.add(hair);
+      hair.position.set(0, 0.075, -0.015); headG.add(hair);
       const hatPts = [new THREE.Vector2(0.0, 0.13), new THREE.Vector2(0.14, 0.08), new THREE.Vector2(0.32, 0.01), new THREE.Vector2(0.38, -0.02)];
       const hat = new THREE.Mesh(new THREE.LatheGeometry(hatPts, 16), matHat);
-      hat.position.set(0, 1.635, 0); hat.castShadow = true; w.add(hat);
+      hat.position.set(0, 0.175, -0.02); hat.scale.setScalar(0.80); hat.rotation.x = -0.24; hat.castShadow = true; headG.add(hat);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.020, 10, 8), matSkin);
+      nose.position.set(0, 0.035, 0.112); headG.add(nose);
+      const matEyeW = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+      const matPupil = new THREE.MeshBasicMaterial({ color: '#1b130e' });
+      const browGeo = new THREE.BoxGeometry(0.050, 0.014, 0.012);
+      const browL = new THREE.Mesh(browGeo, matHair); browL.position.set(-0.042, 0.090, 0.104); headG.add(browL);
+      const browR = new THREE.Mesh(browGeo, matHair); browR.position.set(0.042, 0.090, 0.104); headG.add(browR);
+      const eyeGroups = [];
+      [-0.042, 0.042].forEach(ex => {
+        const eg = new THREE.Group(); eg.position.set(ex, 0.058, 0.104); headG.add(eg);
+        const white = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 10), matEyeW);
+        white.scale.set(0.92, 1.18, 0.55); eg.add(white);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), matPupil);
+        pupil.scale.set(1, 1.25, 0.6); pupil.position.set(0, 0.001, 0.010); eg.add(pupil);
+        const spec = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 6), matEyeW);
+        spec.position.set(0.004, 0.007, 0.018); eg.add(spec);
+        eyeGroups.push({ eg, pupil });
+      });
+      const cheekMat = new THREE.MeshBasicMaterial({ color: '#e88a6a', transparent: true, opacity: 0.4 });
+      [-0.068, 0.068].forEach(cx => {
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), cheekMat);
+        cheek.scale.set(1, 0.72, 0.4); cheek.position.set(cx, 0.016, 0.094); headG.add(cheek);
+      });
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.007, 8, 18, Math.PI),
+        new THREE.MeshBasicMaterial({ color: '#6b2a22' }));
+      mouth.position.set(0, 0.008, 0.106); mouth.rotation.z = Math.PI; headG.add(mouth);
+      const mouthOpen = new THREE.Mesh(new THREE.SphereGeometry(0.019, 12, 10),
+        new THREE.MeshBasicMaterial({ color: '#5a1f18' }));
+      mouthOpen.scale.set(0.85, 1.15, 0.45); mouthOpen.position.set(0, -0.010, 0.104);
+      mouthOpen.visible = false; headG.add(mouthOpen);
+      w.userData.face = { headG, browL, browR, eyeGroups, mouth, mouthOpen, cheekMat };
 
       // Held tools touching mitten palm AND ground/load!
       if (tool === 'shovel') {
@@ -1979,13 +2013,97 @@
 
     const team16 = new THREE.Group(); // Cue 16: 3 farmers standing on lush irrigated rice terraces
     const w16a = createUnifiedWorker({ tunicColor: '#566846', pose: 'stand' });
-    w16a.position.set(-41.2, DIMS.terraceStepH + 0.12, 34); w16a.rotation.y = 1.2;
+    w16a.position.set(-44.8, DIMS.terraceStepH + 0.12, 34); w16a.rotation.y = 1.2;
     const w16b = createUnifiedWorker({ tunicColor: '#7a5c44', pose: 'stand' });
-    w16b.position.set(-49.2, DIMS.terraceStepH * 2 + 0.12, 42); w16b.rotation.y = 1.0;
+    w16b.position.set(-52.5, DIMS.terraceStepH * 2 + 0.12, 42); w16b.rotation.y = 1.0;
     const w16c = createUnifiedWorker({ tunicColor: '#48607a', pose: 'stand' });
-    w16c.position.set(-41.2, DIMS.terraceStepH + 0.12, 50); w16c.rotation.y = 1.4;
+    w16c.position.set(-44.8, DIMS.terraceStepH + 0.12, 50); w16c.rotation.y = 1.4;
     team16.add(w16a, w16b, w16c);
     workerGroup.add(team16);
+
+    // Worker expression + body movement per cue (Damar 2026-12-21): face and
+    // body never flat while a worker is in the shot, synced to the cue beat.
+    const WORKER_FACE = {
+      strain:    [0.080,  0.42, 0.52, 'grit',  1.05, 0.35],
+      worried:   [0.096,  0.34, 1.18, 'wry',   0.90, 0.20],
+      effort:    [0.082,  0.36, 0.62, 'grit',  1.00, 0.45],
+      proud:     [0.096, -0.16, 0.98, 'grin',  1.22, 0.85],
+      relief:    [0.094, -0.20, 1.05, 'smile', 1.12, 0.70],
+      celebrate: [0.100, -0.26, 0.42, 'laugh', 1.32, 1.00],
+    };
+    const allWorkers = [w1a, w1b, w3a, w3b, w3c, w7a, w7b, w7c, w12, w16a, w16b, w16c];
+    allWorkers.forEach(w => { w.userData.baseY = w.position.y; w.userData.baseRotY = w.rotation.y; });
+    function setWorkerFace(w, name, t, phase = 0) {
+      const f = WORKER_FACE[name], F = w.userData.face;
+      const blink = (name !== 'celebrate' && ((t + phase) % 3.6) > 3.46) ? 0.12 : 1;
+      F.browL.position.y = f[0]; F.browR.position.y = f[0] + (name === 'worried' ? 0.008 : 0);
+      F.browL.rotation.z = -f[1]; F.browR.rotation.z = f[1];
+      F.eyeGroups.forEach(({ eg }) => eg.scale.set(1, f[2] * blink, 1));
+      const kind = f[3];
+      F.mouthOpen.visible = (kind === 'laugh');
+      F.mouth.visible = !F.mouthOpen.visible;
+      if (F.mouthOpen.visible) {
+        const sc = f[4] * (1 + Math.abs(Math.sin(t * 6 + phase)) * 0.2);
+        F.mouthOpen.scale.set(0.85 * sc, 0.95 * sc, 0.45);
+      } else {
+        F.mouth.rotation.z = Math.PI + (kind === 'wry' ? 0.36 : 0);
+        F.mouth.scale.set(f[4], kind === 'grit' ? 0.32 : 1, 1);
+        F.mouth.position.y = kind === 'grit' ? -0.004 : 0.008;
+      }
+      F.cheekMat.opacity = 0.15 + f[5] * 0.5;
+    }
+    function animateWorkers(ci, t, u) {
+      allWorkers.forEach(w => {
+        w.rotation.x = 0; w.rotation.z = 0; w.rotation.y = w.userData.baseRotY;
+        w.position.y = w.userData.baseY;
+        w.userData.face.headG.rotation.set(0, 0, 0);
+      });
+      if (ci === 0) { // stranded ship: heave-ho pulling, straining faces
+        [w1a, w1b].forEach((w, i) => {
+          const heave = Math.sin(t * 2.4 + i * 0.9);
+          w.rotation.x = -0.10 + heave * 0.09;
+          w.userData.face.headG.rotation.x = 0.16 - heave * 0.08;
+          w.userData.face.headG.rotation.z = Math.sin(t * 2.4 + i) * 0.06;
+          setWorkerFace(w, 'strain', t, i * 1.3);
+        });
+      } else if (ci === 2) { // digging + carrying stone: effort bob, head nod
+        [w3a, w3b].forEach((w, i) => {
+          w.rotation.x = Math.sin(t * 4.5 + i * 1.4) * 0.14;
+          w.userData.face.headG.rotation.x = 0.22 + Math.sin(t * 4.5 + i * 1.4) * 0.10;
+          setWorkerFace(w, 'effort', t, i);
+        });
+        w3c.rotation.z = Math.sin(t * 3.2) * 0.06;
+        w3c.position.y = w3c.userData.baseY + Math.abs(Math.sin(t * 3.2)) * 0.035;
+        w3c.userData.face.headG.rotation.x = 0.14;
+        setWorkerFace(w3c, 'strain', t, 2.1);
+      } else if (ci === 6) { // stacking stone on crests + proud supervisor
+        [w7a, w7b].forEach((w, i) => {
+          w.rotation.z = Math.sin(t * 3.0 + i) * 0.07;
+          w.rotation.x = Math.sin(t * 3.0 + i + 0.8) * 0.06;
+          w.userData.face.headG.rotation.x = 0.12 + Math.sin(t * 3.0 + i) * 0.07;
+          setWorkerFace(w, u < 0.7 ? 'effort' : 'proud', t, i * 0.7);
+        });
+        w7c.rotation.y = w7c.userData.baseRotY + Math.sin(t * 1.8) * 0.22;
+        w7c.position.y = w7c.userData.baseY + Math.abs(Math.sin(t * 3.6)) * 0.03;
+        w7c.userData.face.headG.rotation.z = Math.sin(t * 2.4) * 0.09;
+        setWorkerFace(w7c, 'proud', t, 1.9);
+      } else if (ci === 11) { // emergency channel watch: worried scan, then relief
+        w12.rotation.y = w12.userData.baseRotY + Math.sin(t * 1.6) * 0.30;
+        w12.userData.face.headG.rotation.y = Math.sin(t * 2.2) * 0.28;
+        w12.userData.face.headG.rotation.x = u < 0.55 ? 0.08 : -0.06;
+        w12.rotation.z = Math.sin(t * 2.0) * 0.035;
+        setWorkerFace(w12, u < 0.55 ? 'worried' : 'relief', t, 0.4);
+      } else if (ci === 15) { // payoff farmers: laughing hop + sway on terraces
+        [w16a, w16b, w16c].forEach((w, i) => {
+          w.position.y = w.userData.baseY + Math.abs(Math.sin(t * 4.6 + i * 1.1)) * 0.07;
+          w.rotation.z = Math.sin(t * 4.6 + i * 1.1) * 0.08;
+          w.rotation.y = w.userData.baseRotY + Math.sin(t * 2.3 + i) * 0.18;
+          w.userData.face.headG.rotation.z = Math.sin(t * 4.6 + i * 1.1) * 0.10;
+          w.userData.face.headG.rotation.x = -0.08;
+          setWorkerFace(w, 'celebrate', t, i * 0.9);
+        });
+      }
+    }
 
     // Helper: update sagging hemp tow rope from worker hands straight to boat bow cleat!
     function updateTowRope(mesh, wObj, boatCleatWorld) {
@@ -2069,6 +2187,7 @@
       team7.visible = (ci === 6);
       team12.visible = (ci === 11);
       team16.visible = (ci === 15);
+      animateWorkers(ci, t, u);
 
       // ----- WEATHER, STORM, RAIN & LIGHTNING -----
       let stormAmt = 0.0, rainAmt = 0.0, goldAmt = 0.0, lightning = 0.0;
@@ -2332,15 +2451,7 @@
         updateTowRope(towRope2, w1b, cleatW);
       }
 
-      // Subtle worker digging/stacking body bobbing (feet always stay locked y=0!)
-      if (team3.visible) {
-        w3a.rotation.x = Math.sin(t * 4.5) * 0.12;
-        w3b.rotation.x = Math.sin(t * 4.5 + 1.4) * 0.12;
-      }
-      if (team7.visible) {
-        w7a.rotation.z = Math.sin(t * 3.0) * 0.05;
-        w7b.rotation.z = Math.sin(t * 3.0 + 1.0) * 0.05;
-      }
+      // Worker body/face animation: animateWorkers() above (before tow ropes).
 
       // ----- CINEMATIC CAMERA DIRECTION (9:16 portrait close-hero framing, fov 42) -----
       if (!controls.enabled) {
@@ -2450,12 +2561,14 @@
 
     // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — NO BUILT-IN AUDIO)
     const STUDIO_SANDBOX = {
+      lowerThird: { title: "A Dam Floods Can't Break", sub: 'Mechly · How It Works', style: 'mechly' },
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,
-        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript,
+        lowerThird: STUDIO_SANDBOX.lowerThird
       }),
       getContent: () => structuredClone(CONTENT_DATA),
       setContent(patch = {}) {

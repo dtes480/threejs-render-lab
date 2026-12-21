@@ -23,3 +23,18 @@ final wajib setelah VO masuk.
 Kelemahan tersisa: TIDAK ADA menurut QC sendiri setelah fix kamera.
 VO + render manual Damar. Tanpa dispatch GitHub Actions, tanpa upload,
 tanpa generate VO.
+
+## Sweep ekspresi + lower third (2026-12-21)
+Inventor: wajah diperbesar (mata putih+pupil, alis, pipi, mulut grin/open/laugh)
+dengan tabel ekspresi per cue tershot: strain, shock→amazed, wry, clever,
+teach, think→idea, frantic, proud, amazed, celebrate; kepala/torso/bounce/
+tremor sinkron cue. Cue back-to-camera (4,6,8,9,12,25,29,30) kepala menoleh
+ke kamera + twist torso ringan supaya ekspresi terbaca.
+Lower third metadata: "You Built a Steam Engine" / "Mechly · How It Works" /
+style mechly. Judul dipendekkan agar tidak terpotong panel studio.
+QC: qc-expression/ cue01,02,03,04,06,08,09,12,13,16,25,29,30 full-size +
+close-face-cue06 + close-hand-cue12 + studio-mount (mount OK, sumber judul
+HTML content style mechly, tanpa pageerror). Cue13 inventor di luar frame,
+cue16 hanya lengan di tepi frame (framing lama).
+Caption/lirik/timing/SFX tidak berubah (30 caption, 90 SFX, 198.6 dtk,
+override TTS kosong). Tanpa render/VO/upload/commit.

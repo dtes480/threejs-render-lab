@@ -156,3 +156,9 @@ WEAKEST? + ring merah shower berdenyut.
 Hasil QC full-size sendiri (25 frame studio + probe final): nol kelemahan
 tersisa yang ditemukan. VO + render tetap manual Damar; agen tidak render,
 tidak generate VO, tidak upload. Berhenti di #2, #3 tidak disentuh.
+
+## Ekspresi + lower third (2026-12-21)
+- Tidak ada manusia/hewan tershot di seluruh 25 cue (crane rig mekanik, shower kosong) — ekspresi tidak dipaksakan, sesuai aturan Damar.
+- lowerThird metadata ditambah: STUDIO_SANDBOX.lowerThird + getMetadata().lowerThird + CONTENT_DATA.meta.lowerThird = { title: 'Your Roof Tank Is Stored Pressure', sub: 'Gravity stores the push for the whole house', style: 'mechly' }.
+- Caption/lirik/timing tidak berubah (hash baris caption identik sebelum/sesudah), override TTS kosong 25/25, SFX bracket tetap.
+- QC headless full-size t=4/66/165: nol manusia, frame utuh. Menu 3.1 belum bisa diverifikasi (VO manual Damar belum masuk); nol amber menunggu VO.

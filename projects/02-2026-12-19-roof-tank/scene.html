@@ -198,6 +198,7 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'Your Roof Tank Is Stored Pressure',
+        lowerThird: { title: 'Your Roof Tank Is Stored Pressure', sub: 'Gravity stores the push for the whole house', style: 'mechly' },
         watermark: '@wildwarningnew'
       },
       scenes: [
@@ -2307,8 +2308,10 @@
     handleResize();
 
     const STUDIO_SANDBOX = {
+      lowerThird: { title: 'Your Roof Tank Is Stored Pressure', sub: 'Gravity stores the push for the whole house', style: 'mechly' },
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
+        lowerThird: STUDIO_SANDBOX.lowerThird,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,

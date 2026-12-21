@@ -191,6 +191,7 @@
       meta: {
         totalDuration: TOTAL_DURATION,
         title: 'Why Scientists Scoop Lava Into a Bucket',
+        lowerThird: { title: 'Why Scientists Scoop Lava Into a Bucket', sub: 'One frozen chunk, read like a message', style: 'mechly' },
         watermark: '@wildwarningnew'
       },
       scenes: [
@@ -864,7 +865,7 @@
     });
     const visorMat = new THREE.MeshPhysicalMaterial({
       color: '#d9a441', metalness: 0.48, roughness: 0.10,
-      transparent: true, opacity: 0.78, clearcoat: 1.0, clearcoatRoughness: 0.08
+      transparent: true, opacity: 0.42, clearcoat: 1.0, clearcoatRoughness: 0.08
     });
     const bucketMat = new THREE.MeshStandardMaterial({
       map: bucketTex.map, normalMap: bucketTex.normalMap, aoMap: bucketTex.aoMap,
@@ -1310,6 +1311,82 @@
     }
 
     // 4. UNIFIED HUMAN VOLCANOLOGIST BUILDER (ONE SOLID SILHOUETTE, NO GAPS, MITTENS ONLY)
+    // ===== EKSPRESI WAJIB (Damar 2026-12-21): wajah Roblox berekspresi, mata/alis/mulut per emosi cue =====
+    const EXPR = {
+      curious:  { browY: 0.016, browTilt: -0.22, lid: 1.05, curve: 0.30, open: 0.12, pupil: 1.10, headTilt: 0.09 },
+      excited:  { browY: 0.026, browTilt: -0.30, lid: 1.00, curve: 1.00, open: 0.50, pupil: 1.15, headTilt: -0.05 },
+      dramatic: { browY: 0.030, browTilt: 0.45, lid: 1.18, curve: -0.65, open: 1.00, pupil: 0.70, headTilt: 0.05 },
+      serious:  { browY: -0.010, browTilt: 0.42, lid: 0.82, curve: -0.18, open: 0.00, pupil: 0.95, headTilt: 0.02 },
+      calm:     { browY: 0.004, browTilt: -0.08, lid: 0.95, curve: 0.55, open: 0.00, pupil: 1.00, headTilt: 0.03 },
+      playful:  { browY: 0.020, browTilt: -0.28, lid: 0.90, curve: 0.95, open: 0.38, pupil: 1.10, headTilt: -0.09 },
+      happy:    { browY: 0.022, browTilt: -0.24, lid: 0.92, curve: 1.00, open: 0.32, pupil: 1.08, headTilt: -0.06 },
+      sheepish: { browY: 0.028, browTilt: -0.50, lid: 0.85, curve: -0.45, open: 0.08, pupil: 0.90, headTilt: 0.13 },
+      disgust:  { browY: -0.014, browTilt: 0.55, lid: 0.62, curve: -0.85, open: 0.22, pupil: 0.85, headTilt: -0.10 },
+      proud:    { browY: 0.012, browTilt: -0.15, lid: 0.95, curve: 0.80, open: 0.15, pupil: 1.05, headTilt: -0.04 },
+      relieved: { browY: 0.024, browTilt: -0.35, lid: 0.88, curve: 0.90, open: 0.45, pupil: 1.05, headTilt: -0.07 }
+    };
+    function makeFaceParts(parent, { cy = 0, z = 0.10, s = 1, browMat = null } = {}) {
+      const matSclera = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 });
+      const matPupil = new THREE.MeshStandardMaterial({ color: '#1b1d21', roughness: 0.12 });
+      const matBrow = browMat || new THREE.MeshStandardMaterial({ color: '#36271e', roughness: 0.85 });
+      const matMouth = new THREE.MeshStandardMaterial({ color: '#8f4f3c', roughness: 0.65 });
+      const matOpen = new THREE.MeshStandardMaterial({ color: '#5e241c', roughness: 0.55 });
+      const matCheek = new THREE.MeshStandardMaterial({ color: '#e88a6d', roughness: 0.8, transparent: true, opacity: 0.40 });
+      const eyes = [], brows = [], cheeks = [];
+      for (const sd of [-1, 1]) {
+        const eyeG = new THREE.Group();
+        eyeG.position.set(sd * 0.042 * s, cy + 0.018 * s, z);
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.018 * s, 14, 12), matSclera);
+        sclera.scale.set(1, 1.28, 0.55); eyeG.add(sclera);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.010 * s, 12, 10), matPupil);
+        pupil.position.z = 0.009 * s; pupil.scale.set(1, 1.15, 0.6); eyeG.add(pupil);
+        const spec = new THREE.Mesh(new THREE.SphereGeometry(0.004 * s, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+        spec.position.set(0.004 * s, 0.007 * s, 0.016 * s); eyeG.add(spec);
+        parent.add(eyeG); eyes.push({ eyeG, pupil });
+        const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0062 * s, 0.034 * s, 4, 8), matBrow);
+        brow.position.set(sd * 0.044 * s, cy + 0.058 * s, z + 0.004 * s);
+        brow.rotation.z = Math.PI / 2; parent.add(brow); brows.push(brow);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.016 * s, 10, 8), matCheek);
+        cheek.position.set(sd * 0.068 * s, cy - 0.030 * s, z - 0.012 * s);
+        cheek.scale.set(1, 0.7, 0.4); parent.add(cheek); cheeks.push(cheek);
+      }
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.026 * s, 0.005 * s, 6, 16, Math.PI), matMouth);
+      mouth.position.set(0, cy - 0.040 * s, z + 0.006 * s); parent.add(mouth);
+      const openMouth = new THREE.Mesh(new THREE.SphereGeometry(0.020 * s, 12, 10), matOpen);
+      openMouth.position.set(0, cy - 0.058 * s, z + 0.004 * s);
+      openMouth.scale.set(0.9, 0.1, 0.45); openMouth.visible = false; parent.add(openMouth);
+      return { eyes, brows, cheeks, mouth, openMouth, cy, z, s };
+    }
+    function applyFace(face, state, t = 0, phase = 0) {
+      if (!face) return EXPR.calm;
+      const e = EXPR[state] || EXPR.calm;
+      const blink = (Math.sin(t * 0.85 + phase * 2.7) > 0.986) ? 0.10 : 1;
+      face.eyes.forEach(({ eyeG, pupil }) => {
+        eyeG.scale.y = Math.max(0.08, e.lid * blink);
+        pupil.scale.set(e.pupil, 1.15 * e.pupil, 0.6);
+      });
+      face.brows[0].position.y = face.cy + (0.058 + e.browY) * face.s;
+      face.brows[1].position.y = face.cy + (0.058 + e.browY) * face.s;
+      face.brows[0].rotation.z = Math.PI / 2 - e.browTilt;
+      face.brows[1].rotation.z = Math.PI / 2 + e.browTilt;
+      const curve = e.curve;
+      face.mouth.visible = e.open < 0.30;
+      face.mouth.rotation.z = curve >= 0 ? Math.PI : 0;
+      face.mouth.scale.set(1, Math.max(0.18, Math.abs(curve)), 1);
+      face.mouth.position.y = face.cy + (curve >= 0 ? -0.040 : -0.064) * face.s;
+      face.openMouth.visible = e.open >= 0.15;
+      face.openMouth.scale.set(0.70 + e.open * 0.35, 0.20 + e.open * 0.85, 0.32);
+      face.cheeks.forEach(c => { c.visible = curve > 0.5; });
+      return e;
+    }
+    function bodyReact(obj, state, t = 0) {
+      if (!obj) return;
+      if (state === 'dramatic') { obj.position.x += Math.sin(t * 38) * 0.004; obj.position.y += Math.abs(Math.sin(t * 9)) * 0.006; }
+      else if (state === 'excited' || state === 'playful' || state === 'happy') obj.position.y += Math.abs(Math.sin(t * 6)) * 0.016;
+      else if (state === 'curious') obj.position.y += Math.sin(t * 2.2) * 0.004;
+      else obj.position.y += Math.sin(t * 1.6) * 0.003;
+    }
+
     function buildUnifiedScientist(matBody) {
       const root = new THREE.Group();
 
@@ -1386,11 +1463,14 @@
       headPivot.add(hood);
 
 
-      // Dark shadowed interior behind shield so face depth reads realistically
-      const innerFace = new THREE.Mesh(new THREE.SphereGeometry(0.118, 16, 12), new THREE.MeshStandardMaterial({ color: '#1b1615', roughness: 0.9 }));
-      innerFace.position.set(0, 0.13, 0.072);
-      innerFace.scale.set(0.95, 1.05, 0.72);
+      // Skin face plate behind the gold shield + Roblox-style expressive face (per emosi cue)
+      const innerFace = new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 14), new THREE.MeshStandardMaterial({ color: '#dca682', roughness: 0.62 }));
+      innerFace.position.set(0, 0.165, 0.115);
+      innerFace.scale.set(0.92, 1.08, 0.62);
       headPivot.add(innerFace);
+      const face = makeFaceParts(headPivot, { cy: 0.170, z: 0.192, s: 1.0 });
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), innerFace.material);
+      nose.position.set(0, 0.158, 0.205); nose.scale.set(0.85, 1.05, 1.1); headPivot.add(nose);
 
       // Hinged reflective gold-tinted clear curved face shield
       const visorPivot = new THREE.Group();
@@ -1507,7 +1587,7 @@
       const leftArm = makeArm(-1);
       const rightArm = makeArm(1);
 
-      root.userData = { headPivot, visorPivot, leftLeg, rightLeg, leftArm, rightArm, torso };
+      root.userData = { headPivot, visorPivot, leftLeg, rightLeg, leftArm, rightArm, torso, face };
       return root;
     }
 
@@ -2886,6 +2966,20 @@
         camLook.set(bankX - 0.12, 1.08, bankZ - 0.4);
       }
 
+      // EKSPRESI: peneliti per emosi cue (+override beat), kepala miring + badan bereaksi
+      {
+        let exprState = cues[idx].state;
+        if (cueNum === 4 || cueNum === 9) exprState = 'dramatic';   // lava masuk ember / quench steam
+        else if (cueNum === 21) exprState = 'proud';                // payoff chunk beku
+        else if (cueNum === 17 || cueNum === 18) exprState = 'dramatic'; // fountain 80m / rumah hancur
+        const e = applyFace(scientist1.userData.face, exprState, t, 1);
+        if (scientistGroup.visible) {
+          scientist1.userData.headPivot.rotation.z += e.headTilt + Math.sin(t * 1.8) * 0.02;
+          bodyReact(scientistGroup, exprState, t);
+        }
+        const e2 = applyFace(scientist2.userData.face, cueNum === 14 ? 'curious' : 'serious', t, 2);
+        if (researcher2Group.visible) scientist2.userData.headPivot.rotation.z += e2.headTilt;
+      }
       skyUniforms.uErupt.value = eruptSky;
       lavaLight.intensity = 4.9 + Math.sin(t * 7.2) * 0.7;
 
@@ -2927,8 +3021,10 @@
 
     // DIRECT JS API CONNECTOR (STUDIO_SANDBOX — NO BUILT-IN AUDIO)
     const STUDIO_SANDBOX = {
+      lowerThird: { title: 'Why Scientists Scoop Lava Into a Bucket', sub: 'One frozen chunk, read like a message', style: 'mechly' },
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
+        lowerThird: STUDIO_SANDBOX.lowerThird,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,
@@ -2991,6 +3087,7 @@
       three: { THREE, scene, camera, renderer, controls, canvas }
     };
 
+    window.__exprFaces = [scientist1.userData.headPivot, scientist2.userData.headPivot, scientist1.userData.rightArm.mitt, scientist1.userData.leftArm.mitt];
     window.STUDIO_SANDBOX = STUDIO_SANDBOX;
     window.CONTENT_DATA = CONTENT_DATA;
     if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {

@@ -2305,12 +2305,14 @@
 
     // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — EXACT CONTRACT)
     const STUDIO_SANDBOX = {
+      lowerThird: { title: "Built an Electric Motor", sub: 'Piece by Piece · Mechly', style: 'mechly' },
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,
-        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript,
+        lowerThird: STUDIO_SANDBOX.lowerThird
       }),
       getContent: () => structuredClone(CONTENT_DATA),
       setContent(patch = {}) {

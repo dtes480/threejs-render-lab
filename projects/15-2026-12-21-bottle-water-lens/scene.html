@@ -1852,6 +1852,8 @@
       elbow.position.set(side * 0.19, -0.029, -0.016);
       hand.add(elbow);
 
+      hand.userData.fingersGroup = fingersGroup;
+      hand.userData.thumbSocket = thumbSocket;
       return hand;
     }
 
@@ -2710,6 +2712,21 @@
         latestTelemetry = { m1: 100, m2: 18, rpm: 105, out: 'Flame ON' };
       }
 
+      // Hands-only content (no face in shot): mitten grip visibly flexes per cue
+      // (Damar 2026-12-21) — squeeze when pressing/sealing, micro-tremble aiming
+      // the lens, firm hold at payoff. Small scale only, grip contact preserved.
+      {
+        const cue15 = Math.min(8, Math.floor(t / 6.6));
+        const squeeze = [0.05, 0.10, 0.04, 0.035, 0.09, 0.03, 0.07, 0.06, 0.08][cue15]
+          * (0.65 + 0.35 * Math.sin(t * (cue15 === 7 ? 17 : 5.5)));
+        [leftHand, rightHand].forEach(h => {
+          if (!h.visible) return;
+          const fg = h.userData.fingersGroup, th = h.userData.thumbSocket;
+          fg.scale.set(1 - squeeze * 0.5, 1 - squeeze, 1 + squeeze * 0.6);
+          th.scale.setScalar(1 - squeeze * 0.35);
+        });
+      }
+
       // Sync optional telemetry DOM text
       const m1 = document.getElementById('ph-m1');
       const m2 = document.getElementById('ph-m2');
@@ -2750,12 +2767,14 @@
 
     // 6. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — EXACT INTERFACE)
     const STUDIO_SANDBOX = {
+      lowerThird: { title: "Water Lens Starts Fire", sub: 'Mechly · How It Works', style: 'mechly' },
       getMetadata: () => ({
         ...CONTENT_DATA.meta,
         scenes: CONTENT_DATA.scenes,
         captions: CONTENT_DATA.captions,
         sfxCues: CONTENT_DATA.sfxCues,
-        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript,
+        lowerThird: STUDIO_SANDBOX.lowerThird
       }),
       getContent: () => structuredClone(CONTENT_DATA),
       setContent(patch = {}) {

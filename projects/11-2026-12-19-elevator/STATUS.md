@@ -125,3 +125,9 @@ terjebak tulis komentar).
   final wajib setelah VO masuk). Kelemahan tersisa: TIDAK ADA
   menurut QC sendiri.
 - VO + render manual Damar. Tanpa render/VO/upload oleh agen.
+
+## Ekspresi + lower third (2026-12-21)
+- Passenger/operator/Otis: wajah tekstur canvas statis diganti wajah 3D Roblox berekspresi (mata/alis/mulut/pipi/hidung) per state cue + override cue 2 dramatic scream, cue 3 sheepish, cue 12/27 dramatic, cue 28 operator relieved, cue 30 happy wave; Otis proud (cue 18/20) / dramatic (cue 19). Kepala miring + badan bereaksi. Crowd 1854 punggung ke kamera (muka tidak tershot) — gasp tubuh dipertahankan, wajah tidak dipaksakan.
+- lowerThird metadata: { title: 'Why Elevators Almost Never Fall', sub: 'Safety layers that mostly need no power', style: 'mechly' } di STUDIO_SANDBOX + getMetadata + meta.
+- Tangan: mitten jelas di semua cue manusia; axeRig digeser agar gagang kapak masuk genggaman mitten Otis; jenggot Otis diturunkan agar mulut terbaca.
+- Caption/lirik/timing tidak berubah (hash identik), override TTS kosong 30/30. QC headless full-size + close-up wajah; menu 3.1 menunggu VO manual Damar.

@@ -36,3 +36,20 @@ Kelemahan tersisa: TIDAK ADA bug grafis menurut QC sendiri setelah 3 ronde
 fix (tidak ada frame kosong/terhalang/melanyang, subjek mengisi frame,
 spill sequence lowest-second-third terbaca, emergency lebih tinggi terbaca).
 VO + render manual Damar. Tanpa render/VO/upload oleh agen.
+
+## Sweep ekspresi + lower third (2026-12-21)
+Pekerja/petani yang tadinya tanpa wajah kini punya mata putih+pupil, alis,
+hidung, pipi, mulut grin/open/laugh di headG pivot leher; ekspresi per cue:
+cue1 strain heave-ho menarik kapal, cue3 effort menggali + strain membawa
+batu, cue7 effort→proud menumpuk batu + supervisor bounce, cue12 worried→
+relief memantau emergency channel (kepala scan), cue16 celebrate hop+sway
+petani. Topi diangkat/dikecilkan/dimiringkan agar mata tidak tertutup brim.
+Petani cue16 digeser dari dalam dinding kanal ke atas teras sawah.
+Lower third metadata: "A Dam Floods Can't Break" / "Mechly · How It Works" /
+style mechly.
+QC: qc-expression/ cue01,03,07,12,16 full-size + close-up wajah tiap cue +
+studio-mount (mount OK, lower third HTML style mechly, tanpa pageerror).
+Kelemahan jujur: pekerja kecil di wide shot lama sehingga wajah hanya terbaca
+di close-up; gerakan tubuh (lean/heave/hop) yang terbaca di frame penuh.
+Caption/lirik/timing/SFX tidak berubah (16 caption, 48 SFX, 112.8 dtk,
+override TTS kosong). Tanpa render/VO/upload/commit.

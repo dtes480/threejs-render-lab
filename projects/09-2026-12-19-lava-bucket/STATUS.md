@@ -83,3 +83,9 @@ duluan dari lava beku di ember).
   setelah VO masuk.
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
   tidak upload, tidak generate VO.
+
+## Ekspresi + lower third (2026-12-21)
+- Peneliti 1+2 kini wajah Roblox berekspresi di balik face shield emas (visor opacity 0.78 -> 0.42, face plate kulit + mata/alis/mulut/pipi): applyFace per state cue (dramatic/serious/curious/calm) + override cue 4/9 dramatic, cue 17/18 dramatic, cue 21 proud; kepala miring + badan bereaksi (bodyReact) sinkron narasi. Pose tubuh per cue yang sudah ada dipertahankan.
+- lowerThird metadata: { title: 'Why Scientists Scoop Lava Into a Bucket', sub: 'One frozen chunk, read like a message', style: 'mechly' } di STUDIO_SANDBOX + getMetadata + meta.
+- Tangan tershot dicek: bail ember tergenggam (cue 21), handle jug saat pour (cue 9), scoop pole tertopang mitten (cue 4; ujung grip bebas, kelemahan kecil dicatat).
+- Caption/lirik/timing tidak berubah (hash identik), override TTS kosong 21/21. QC headless full-size + close-up wajah; menu 3.1 menunggu VO manual Damar.
