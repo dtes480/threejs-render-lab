@@ -75,3 +75,25 @@ tidak bergaris keras. QC: node qc.mjs 21 frame + transisi start/end 42
 frame, META caps21 elevenLabsText/ttsText kosong durasi 138.6 sfx63.
 Kelemahan grafis tersisa: nol menurut QC full-size midpoint+transisi.
 Belum QC studio/menu 3.1 (VO Damar belum masuk). VO+render manual Damar.
+
+Fix3 no-SD-painting overhaul 2026-12-21 (Damar complaint: disconnected,
+blob clouds, SD detail; caption/lirik/timing/preset TIDAK berubah):
+extensive fix dipilih atas regenerasi Gemini (21 cue cutaway terkunci,
+regenerasi berisiko connector/alur). Sky gradient + awan sprite volumetrik
+berbayang (blob sphere dihapus), bukit leaf-textured + treeline pinus
+berlapis jauh, rumah gable+fondasi batu+timber diagonal+shutter+flower
+box+woodpile+barrel, atap thatch bertemu di ridge (tidak menyilang),
+fence cap+vines dihapus (broccoli), hay spiral-cap+twine+straw lepas,
+pohon bark+root flare+26 cluster daun, tanah: 340 batu/clod tertanam
+rata + akar bercabang + retak + edge stones di bukaan, shoring timber
+tunnel/ruang, ruang plank wall+quilt+rug pattern+buku+kettle+crate,
+sumur brace diagonal+mortar rim+moss+bucket staves, air caustics+ripple
+rings, sekop blade spade extrude, pintu batu irregular, vent channel
+stone-lined rings, fabric manusia + collar + boot cuffs. Bump map di
+semua material utama. QC full-size cue 1-21 (3 batch, contact-sheet
+qc/cue*.png): nol blob cloud, nol flat solid sky/ground/hay/fence/house,
+semua elemen bertekstur+terhubung+tertumpu. META caps21
+elevenLabsText/ttsText kosong durasi 138.6 sfx63, node --check lolos.
+Gaya tetap stylized 3D cutaway (bukan fotoreal) tapi rich di semua
+elemen. Belum QC studio/menu 3.1 (VO Damar belum masuk).
+VO+render manual Damar, tanpa dispatch/upload/generate VO.
