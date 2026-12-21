@@ -124,7 +124,7 @@
       position: absolute;
       left: 6%;
       right: 6%;
-      bottom: 21%;
+      bottom: 5.5%;
       z-index: 26;
       pointer-events: none;
       display: flex;
@@ -137,7 +137,7 @@
       backdrop-filter: blur(14px) saturate(135%);
       -webkit-backdrop-filter: blur(14px) saturate(135%);
       color: #f8fafc;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.45;
       font-weight: 600;
       letter-spacing: 0.01em;
@@ -551,14 +551,14 @@
           ctx.beginPath(); ctx.ellipse(rr(0, s), rr(0, s), rr(8, 22), rr(5, 12), rr(0, 3), 0, 6.28); ctx.fill();
         }
       },
-      { roughness: 0.92, nScale: 0.45, aoInt: 0.35 }, 3, 2.5, 1.4
+      { roughness: 0.92, nScale: 0.45, aoInt: 0.35 }, 7, 4, 1.4
     );
 
     const matStucco = mkPBR(256,
       (ctx, s) => {
         ctx.fillStyle = '#ede3cf'; ctx.fillRect(0, 0, s, s);
         for (let i = 0; i < 120; i++) {
-          ctx.fillStyle = i % 2 ? 'rgba(220,206,182,0.28)' : 'rgba(255,250,238,0.26)';
+          ctx.fillStyle = i % 2 ? 'rgba(220,206,182,0.13)' : 'rgba(255,250,238,0.12)';
           ctx.beginPath(); ctx.ellipse(rr(0, s), rr(0, s), rr(18, 52), rr(14, 34), rr(0, 3), 0, 6.28); ctx.fill();
         }
         const g = ctx.createLinearGradient(0, 0, 0, s);
@@ -572,7 +572,7 @@
           ctx.beginPath(); ctx.ellipse(rr(0, s), rr(0, s), rr(12, 32), rr(8, 22), rr(0, 3), 0, 6.28); ctx.fill();
         }
       },
-      { roughness: 0.86, nScale: 0.32, aoInt: 0.35 }, 2, 1, 1.4
+      { roughness: 0.86, nScale: 0.32, aoInt: 0.35 }, 4, 2, 1.4
     );
 
     const matRoof = mkPBR(256,
@@ -644,7 +644,7 @@
           ctx.fillRect(x + 2, r * rh + 2, cw - 4, rh - 4);
           if (x + cw > s) ctx.fillRect(0, r * rh + 2, (x + cw - s) - 2, rh - 4);
         }
-        for (let i = 0; i < 90; i++) {
+        for (let i = 0; i < 170; i++) {
           ctx.fillStyle = i % 2 ? 'rgba(95,88,78,0.12)' : 'rgba(240,235,222,0.16)';
           ctx.beginPath(); ctx.ellipse(rr(0, s), rr(0, s), rr(8, 22), rr(6, 16), rr(0, 3), 0, 6.28); ctx.fill();
         }
@@ -684,7 +684,7 @@
           ctx.beginPath(); ctx.moveTo(x, r * rh); ctx.lineTo(x, (r + 1) * rh); ctx.stroke();
         }
       },
-      { roughness: 0.22, metalness: 0.04, nScale: 0.45, aoInt: 0.35 }, 2, 2, 1.8
+      { roughness: 0.22, metalness: 0.04, nScale: 0.45, aoInt: 0.35 }, 3, 3, 1.8
     );
 
     const matGalv = mkPBR(256,
@@ -735,6 +735,17 @@
           ctx.fillStyle = i % 2 ? 'rgba(60,46,34,0.16)' : 'rgba(235,215,185,0.14)';
           ctx.beginPath(); ctx.ellipse(rr(0, s), rr(0, s), rr(8, 22), rr(4, 10), rr(-0.2, 0.2), 0, 6.28); ctx.fill();
         }
+        for (let i = 0; i < 1500; i++) {
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(40,30,20,0.35)' : i % 3 === 1 ? 'rgba(240,225,195,0.30)' : 'rgba(120,95,70,0.35)';
+          ctx.beginPath(); ctx.arc(rr(0, s), rr(0, s), rr(0.7, 2.6), 0, 6.28); ctx.fill();
+        }
+        for (let i = 0; i < 46; i++) {
+          const px = rr(0, s), py = rr(0, s), pr = rr(3, 9);
+          ctx.fillStyle = i % 2 ? 'rgba(105,98,90,0.55)' : 'rgba(150,140,128,0.5)';
+          ctx.beginPath(); ctx.ellipse(px, py, pr, pr * 0.68, rr(0, 3), 0, 6.28); ctx.fill();
+          ctx.fillStyle = 'rgba(255,250,240,0.28)';
+          ctx.beginPath(); ctx.ellipse(px - pr * 0.3, py - pr * 0.3, pr * 0.4, pr * 0.24, 0, 0, 6.28); ctx.fill();
+        }
       },
       (ctx, s) => {
         ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
@@ -746,10 +757,10 @@
       { roughness: 0.94, nScale: 0.55, aoInt: 0.45 }, rx, ry, 1.8
     );
 
-    const matTopsoil = mkStrataMat('#59402b', '#4b3421', '#382515', 2, 1);
-    const matClay = mkStrataMat('#9e6f42', '#b3804e', '#7e5530', 2, 1);
-    const matSilt = mkStrataMat('#c5ab82', '#d2bc96', '#ab906a', 2, 1);
-    const matBedrock = mkStrataMat('#4a4e54', '#5c6066', '#36393e', 2, 1);
+    const matTopsoil = mkStrataMat('#59402b', '#4b3421', '#382515', 5, 1);
+    const matClay = mkStrataMat('#9e6f42', '#b3804e', '#7e5530', 5, 1);
+    const matSilt = mkStrataMat('#c5ab82', '#d2bc96', '#ab906a', 5, 1);
+    const matBedrock = mkStrataMat('#4a4e54', '#5c6066', '#36393e', 5, 1);
 
     const matZeolite = mkPBR(256,
       (ctx, s) => {
@@ -799,14 +810,14 @@
     const matPumpGreen = new THREE.MeshStandardMaterial({ color: '#2b6156', roughness: 0.42, metalness: 0.35 });
     const matDarkIron = new THREE.MeshStandardMaterial({ color: '#2d343b', roughness: 0.52, metalness: 0.65 });
     const matTankBlue = registerXRayMaterial(new THREE.MeshStandardMaterial({ color: '#2d688a', roughness: 0.38, metalness: 0.12, side: THREE.DoubleSide }), 1, '#38bdf8');
-    const matTubeWall = new THREE.MeshPhysicalMaterial({ color: '#cfe0ea', roughness: 0.12, metalness: 0.08, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide });
-    const matAcrylic = new THREE.MeshPhysicalMaterial({ color: '#dff2fb', roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide });
-    const matPVC = new THREE.MeshStandardMaterial({ color: '#cbd3d8', roughness: 0.42, metalness: 0.08 });
+    const matTubeWall = new THREE.MeshPhysicalMaterial({ color: '#cfe0ea', roughness: 0.12, metalness: 0.08, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide });
+    const matAcrylic = new THREE.MeshPhysicalMaterial({ color: '#dff2fb', roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+    const matPVC = new THREE.MeshStandardMaterial({ color: '#9fb2bc', roughness: 0.45, metalness: 0.08 });
     const matPipeClear = new THREE.MeshPhysicalMaterial({ color: '#cfeaf6', roughness: 0.12, transparent: true, opacity: 0.42, depthWrite: false });
     const matTrimCream = new THREE.MeshStandardMaterial({ color: '#f4efe2', roughness: 0.68 });
     const matShutter = new THREE.MeshStandardMaterial({ color: '#456a5d', roughness: 0.72 });
     const matRust = new THREE.MeshStandardMaterial({ color: '#c95c18', roughness: 0.88, metalness: 0.05 });
-    const matDissolved = new THREE.MeshStandardMaterial({ color: '#7be4ff', emissive: '#38bdf8', emissiveIntensity: 0.65, roughness: 0.22, metalness: 0.35 });
+    const matDissolved = new THREE.MeshStandardMaterial({ color: '#c77414', emissive: '#8a4d08', emissiveIntensity: 0.38, roughness: 0.35, metalness: 0.25 });
     const matRedValve = new THREE.MeshStandardMaterial({ color: '#c93a2b', roughness: 0.38, metalness: 0.22 });
 
     // Custom GLSL Caustic Water Shader Material factory
@@ -854,10 +865,11 @@
             float caustic = smoothstep(0.35, 0.98, (c1 * c2) * 0.5 + 0.5);
             vec3 base = mix(uDeep, uColor, 0.55 + 0.25 * sin(vUv.x * 6.28 + vUv.y * 6.28));
             base += vec3(1.0, 0.98, 0.88) * caustic * mix(0.32, 0.14, uTurbidity);
+            base += uColor * uTurbidity * 0.38;
             vec3 viewDir = normalize(cameraPosition - vWorldPos);
             float fres = pow(1.0 - max(0.0, abs(dot(normalize(vNormalW), viewDir))), 2.6);
             base = mix(base, vec3(0.88, 0.96, 1.0), fres * mix(0.42, 0.16, uTurbidity));
-            float alpha = clamp(uOpacity + uTurbidity * 0.16 + fres * 0.12, 0.4, 0.97);
+            float alpha = clamp(uOpacity + uTurbidity * 0.16 + fres * 0.12, 0.06, 0.97);
             gl_FragColor = vec4(base, alpha);
           }`
       });
@@ -865,11 +877,11 @@
 
     const bucketWaterMat = createWaterMat('#9de7fa', '#289ec4', 0.72);
     const tubWaterMat = createWaterMat('#e8b83f', '#b57b10', 0.86);
-    const aquiferWaterMat = createWaterMat('#7fdaf5', '#1d6f96', 0.52);
+    const aquiferWaterMat = createWaterMat('#9fd8e8', '#3d7f9e', 0.34);
     const basinWaterMat = createWaterMat('#c9e8f2', '#4c99b5', 0.74);
-    const tankWaterMat = createWaterMat('#e3aa30', '#ad6f12', 0.80);
-    const filterWaterMat = createWaterMat('#d8a642', '#8f6218', 0.55);
-    const clearGlassWaterMat = createWaterMat('#b4f0ff', '#3eb3d4', 0.68);
+    const tankWaterMat = createWaterMat('#e8b23e', '#b57a16', 0.42);
+    const filterWaterMat = createWaterMat('#d8a642', '#8f6218', 0.07);
+    const clearGlassWaterMat = createWaterMat('#b4f0ff', '#3eb3d4', 0.30);
     const bypassWaterMat = createWaterMat('#e89e26', '#ba690e', 0.86);
     const streamWaterMat = createWaterMat('#c4f1ff', '#5cbfe0', 0.72);
     const allWaterMats = [bucketWaterMat, tubWaterMat, aquiferWaterMat, basinWaterMat, tankWaterMat, filterWaterMat, clearGlassWaterMat, bypassWaterMat, streamWaterMat];
@@ -939,7 +951,7 @@
     fillBath.position.set(-5.6, 2.35, -1.0);
     scene.add(fillBath);
 
-    const fillAquifer = new THREE.PointLight('#a6ecff', 1.8, 7);
+    const fillAquifer = new THREE.PointLight('#a6ecff', 0.9, 7);
     fillAquifer.position.set(-1.5, -1.8, 3.6);
     scene.add(fillAquifer);
 
@@ -977,7 +989,7 @@
         // clustered layered leaf puffs around branch tip
         for (let j = 0; j < 4; j++) {
           const rad = spread * rr(0.32, 0.52);
-          const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(rad, 2), leafMats[(i + j) % 3]);
+          const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(rad, 1), leafMats[(i + j) % 3]);
           puff.position.copy(end).add(new THREE.Vector3(rr(-0.38, 0.38) * spread * 0.55, rr(-0.18, 0.35), rr(-0.38, 0.38) * spread * 0.55));
           puff.scale.set(rr(0.95, 1.2), rr(0.68, 0.9), rr(0.95, 1.2));
           puff.castShadow = true; puff.receiveShadow = true; g.add(puff);
@@ -985,7 +997,7 @@
       }
       // Crown dome clusters
       for (let j = 0; j < 5; j++) {
-        const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(spread * rr(0.38, 0.58), 2), leafMats[j % 3]);
+        const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(spread * rr(0.38, 0.58), 1), leafMats[j % 3]);
         puff.position.set(rr(-0.4, 0.4), height * rr(0.76, 0.94), rr(-0.4, 0.4));
         puff.scale.set(1.12, 0.78, 1.05); puff.castShadow = true; puff.receiveShadow = true; g.add(puff);
       }
@@ -994,10 +1006,20 @@
 
     function buildShrub(r = 0.42) {
       const g = new THREE.Group();
+      for (let i = 0; i < 16; i++) {
+        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * rr(0.30, 0.52), 1), leafMats[i % 3]);
+        const a = rr(0, 6.28), rad = rr(0, r * 0.78);
+        m.position.set(Math.cos(a) * rad, r * rr(0.30, 0.95) - rad * 0.28, Math.sin(a) * rad * 0.72);
+        m.scale.set(1.12, 0.84, 1.0); m.rotation.set(rr(0, 3), rr(0, 3), 0);
+        m.castShadow = true; m.receiveShadow = true; g.add(m);
+      }
+      const flCols = ['#e05d4f', '#f4be41', '#f7f3e8', '#e88bb0'];
       for (let i = 0; i < 5; i++) {
-        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * rr(0.55, 0.85), 2), leafMats[i % 3]);
-        m.position.set(rr(-r * 0.65, r * 0.65), r * rr(0.35, 0.65), rr(-r * 0.45, r * 0.45));
-        m.scale.set(1.15, 0.82, 1.0); m.castShadow = true; m.receiveShadow = true; g.add(m);
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.05, 8, 6),
+          new THREE.MeshStandardMaterial({ color: flCols[i % 4], roughness: 0.6 }));
+        const a = rr(0, 6.28);
+        fl.position.set(Math.cos(a) * r * rr(0.5, 0.95), r * rr(0.55, 1.0), Math.sin(a) * r * 0.6 + r * 0.35);
+        g.add(fl);
       }
       return g;
     }
@@ -1006,11 +1028,11 @@
     const houseGroup = new THREE.Group(); houseGroup.name = 'houseGroup';
     // Main lawn groundslab behind cutaway plane (z: -9.5..+2.75)
     const lawnMain = new THREE.Mesh(new THREE.BoxGeometry(24, 0.14, 12.25), matGrass);
-    lawnMain.position.set(0, -0.07, -3.375); lawnMain.receiveShadow = true; houseGroup.add(lawnMain);
+    lawnMain.position.set(0, -0.055, -3.375); lawnMain.receiveShadow = true; houseGroup.add(lawnMain);
 
     // Removable foreground lawn apron (covers cliff face z: 2.75..9.5 in surface cues; hidden ONLY in underground cues 3-4)
     const frontApron = new THREE.Mesh(new THREE.BoxGeometry(24, 0.14, 6.75), matGrass);
-    frontApron.position.set(0, -0.07, 6.125); frontApron.receiveShadow = true; houseGroup.add(frontApron);
+    frontApron.position.set(0, -0.055, 6.125); frontApron.receiveShadow = true; houseGroup.add(frontApron);
 
     // Stone garden walkway from front door toward yard
     for (let i = 0; i < 5; i++) {
@@ -1070,7 +1092,15 @@
     }
 
     // Windows with shutters + flower boxes
-    const matGlassWin = new THREE.MeshStandardMaterial({ color: '#4d7894', roughness: 0.12, metalness: 0.45, emissive: '#a6cde8', emissiveIntensity: 0.18 });
+    const matGlassWin = new THREE.MeshStandardMaterial({ map: mkTex(128, (ctx, s) => {
+        const g = ctx.createLinearGradient(0, 0, s, s);
+        g.addColorStop(0, '#9fcbe8'); g.addColorStop(0.45, '#5d8fb4'); g.addColorStop(1, '#3d688c');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath(); ctx.moveTo(s * 0.12, s); ctx.lineTo(s * 0.52, 0); ctx.lineTo(s * 0.72, 0); ctx.lineTo(s * 0.32, s); ctx.fill();
+        ctx.fillStyle = 'rgba(70,110,70,0.35)';
+        for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(rr(0, s), s * rr(0.72, 1.0), rr(9, 22), 0, 6.28); ctx.fill(); }
+      }, 1, 1, true).tex, roughness: 0.12, metalness: 0.35, emissive: '#7fb2d4', emissiveIntensity: 0.22 });
     const buildWindow = (x, y, z, w = 1.05, h = 1.15) => {
       const wg = new THREE.Group();
       const fr = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, h + 0.14, 0.1), matTrimCream); wg.add(fr);
@@ -1080,14 +1110,18 @@
       for (const s of [-1, 1]) {
         const sh = new THREE.Mesh(new THREE.BoxGeometry(0.28, h + 0.04, 0.05), matShutter);
         sh.position.set(s * (w * 0.5 + 0.21), 0, 0.02); wg.add(sh);
+        for (let k = 0; k < 7; k++) {
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.028, 0.02), matTrimCream);
+          slat.position.set(s * (w * 0.5 + 0.21), -h * 0.4 + k * h * 0.13, 0.055); slat.rotation.x = 0.5; wg.add(slat);
+        }
       }
       const fbox = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.18, 0.24), matWood);
       fbox.position.set(0, -h * 0.5 - 0.14, 0.12); wg.add(fbox);
       const fColors = ['#e05d4f', '#f4be41', '#f7f3e8'];
       for (let i = 0; i < 4; i++) {
-        const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 1), leafMats[i % 3]);
+        const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.085, 1), leafMats[i % 3]);
         lf.position.set(-w * 0.34 + i * (w * 0.23), -h * 0.5 - 0.02, 0.12); wg.add(lf);
-        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshStandardMaterial({ color: fColors[i % 3], roughness: 0.6 }));
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), new THREE.MeshStandardMaterial({ color: fColors[i % 3], roughness: 0.6 }));
         fl.position.set(-w * 0.34 + i * (w * 0.23) + 0.04, -h * 0.5 + 0.06, 0.16); wg.add(fl);
       }
       wg.position.set(x, y, z); houseGroup.add(wg);
@@ -1111,6 +1145,64 @@
       rp.position.set(4.42, DIMS.tankDeckY + 0.1, z); houseGroup.add(rp);
     }
 
+    // House trim: corner boards, gutter + downspout, lantern, number plaque, siding shadow lines
+    for (const cx of [-3.48, 3.48]) {
+      const cb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.1, 0.14), matTrimCream);
+      cb.position.set(cx, 1.55, -0.42); houseGroup.add(cb);
+    }
+    for (let k = 0; k < 6; k++) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(7.02, 0.025, 0.02),
+        new THREE.MeshStandardMaterial({ color: '#d8c9ac', roughness: 0.85 }));
+      line.position.set(0, 0.55 + k * 0.48, -0.39); houseGroup.add(line);
+    }
+    const gutter = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 7.5, 10, 1, false, 0, Math.PI), matGalv);
+    gutter.rotation.z = Math.PI / 2; gutter.rotation.y = Math.PI / 2; gutter.position.set(0, 3.02, -0.28); houseGroup.add(gutter);
+    const downspout = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 2.95, 10), matGalv);
+    downspout.position.set(3.32, 1.5, -0.30); houseGroup.add(downspout);
+    const dsElbow = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.038, 8, 10, Math.PI / 2), matGalv);
+    dsElbow.position.set(3.32, 0.06, -0.21); dsElbow.rotation.y = Math.PI / 2; houseGroup.add(dsElbow);
+    const lantern = new THREE.Group(); lantern.position.set(0.72, 2.05, -0.30);
+    const lCap = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.07, 4), matDarkIron); lCap.position.y = 0.10; lantern.add(lCap);
+    const lGlass = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.09),
+      new THREE.MeshStandardMaterial({ color: '#ffd98a', emissive: '#ffb84d', emissiveIntensity: 0.9, roughness: 0.3 }));
+    lantern.add(lGlass);
+    const lBase = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.11), matDarkIron); lBase.position.y = -0.085; lantern.add(lBase);
+    houseGroup.add(lantern);
+    const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.20, 0.03),
+      new THREE.MeshStandardMaterial({ map: mkTex(128, (ctx, sz) => {
+        ctx.fillStyle = '#2e4a5a'; ctx.fillRect(0, 0, sz, sz);
+        ctx.fillStyle = '#f7f3e8'; ctx.font = 'bold 76px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('12', sz / 2, sz / 2 + 26);
+      }, 1, 1, true).tex, roughness: 0.5 }));
+    plaque.position.set(-0.78, 1.95, -0.36); houseGroup.add(plaque);
+    // Annex detail: door, window, vent, pipe run, vine
+    const annexDoor = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.95, 0.07), matShutter);
+    annexDoor.position.set(3.95, 0.98, -1.16); houseGroup.add(annexDoor);
+    const annexKnob = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), matBrass);
+    annexKnob.position.set(4.22, 0.98, -1.10); houseGroup.add(annexKnob);
+    const annexWinFr = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.08), matTrimCream);
+    annexWinFr.position.set(4.95, 1.78, -1.16); houseGroup.add(annexWinFr);
+    const annexWin = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.60, 0.09), matGlassWin);
+    annexWin.position.set(4.95, 1.78, -1.16); houseGroup.add(annexWin);
+    for (let k = 0; k < 4; k++) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.035, 0.04), matDarkIron);
+      vent.position.set(4.95, 0.55 + k * 0.09, -1.15); vent.rotation.x = 0.5; houseGroup.add(vent);
+    }
+    for (const py of [0.55, 1.35]) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.03),
+        new THREE.MeshStandardMaterial({ color: '#3a5a4e', roughness: 0.72 }));
+      panel.position.set(3.95, py, -1.11); houseGroup.add(panel);
+    }
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.90, 2.06, 0.05), matTrimCream);
+    doorFrame.position.set(3.95, 1.0, -1.185); houseGroup.add(doorFrame);
+    const ventFrame = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.42, 0.04), matTrimCream);
+    ventFrame.position.set(4.95, 0.68, -1.17); houseGroup.add(ventFrame);
+    const annexPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.6, 10), matPVC);
+    annexPipe.position.set(5.28, 1.3, -1.45); houseGroup.add(annexPipe);
+    for (let i = 0; i < 12; i++) {
+      const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(0.07, 0.13), 1), leafMats[i % 3]);
+      leaf.position.set(3.55 + rr(-0.06, 0.10), 0.25 + i * 0.19, -1.12); houseGroup.add(leaf);
+    }
     // Back & Side Wooden Fence
     for (let x = -9.5; x <= 9.5; x += 0.38) {
       const picket = new THREE.Mesh(new THREE.BoxGeometry(0.16, rr(1.15, 1.24), 0.05), matWood);
@@ -1120,7 +1212,7 @@
     const fenceRail2 = fenceRail1.clone(); fenceRail2.position.y = 0.92; houseGroup.add(fenceRail2);
 
     // Rich Broadleaf Trees & Shrubs filling upper horizon everywhere
-    [[-5.2, -5.6, 5.4, 1.85], [-8.6, -4.4, 4.9, 1.65], [5.8, -5.4, 5.6, 1.95], [8.8, -3.8, 4.7, 1.6], [-2.5, -7.2, 5.9, 2.0], [2.4, -7.4, 5.6, 1.9]].forEach(([tx, tz, th, ts]) => {
+     [[-7.6, -5.8, 5.4, 1.85], [-8.6, -4.4, 4.9, 1.65], [7.4, -5.6, 5.6, 1.95], [8.8, -3.8, 4.7, 1.6], [-2.5, -7.2, 5.9, 2.0], [2.4, -7.4, 5.6, 1.9]].forEach(([tx, tz, th, ts]) => {
       const tr = buildTree(th, ts); tr.position.set(tx, 0, tz); houseGroup.add(tr);
     });
     [[-3.0, -0.05, 0.44], [-0.95, 0.02, 0.38], [0.95, 0.02, 0.38], [3.1, -0.02, 0.44], [6.4, -0.4, 0.52], [-7.5, 0.6, 0.48], [4.9, -0.4, 0.36]].forEach(([sx, sz, sr]) => {
@@ -1128,18 +1220,18 @@
     });
 
     // Grass tufts in foreground/midground for rich ground detail
-    const tuftGeo = new THREE.ConeGeometry(0.03, 0.14, 4);
+    const tuftGeo = new THREE.ConeGeometry(0.016, 0.13, 5);
     tuftGeo.translate(0, 0.07, 0);
     const tuftMat = new THREE.MeshStandardMaterial({ color: '#558c3b', roughness: 0.9 });
-    const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, 220);
+    const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, 420);
     const _dm = new THREE.Object3D();
     let ti = 0;
-    for (let i = 0; i < 220; i++) {
+    for (let i = 0; i < 420; i++) {
       let gx = rr(-8.5, 8.2), gz = rr(-0.4, 3.8);
       if (gx > -2.3 && gx < -0.6 && gz > 1.6 && gz < 2.8) continue;
       if (gx > 1.8 && gx < 6.7 && gz > 0.9 && gz < 2.6) continue;
       _dm.position.set(gx, 0, gz); _dm.rotation.set(rr(-0.2, 0.2), rr(0, 6.28), rr(-0.2, 0.2));
-      const sc = rr(0.7, 1.45); _dm.scale.set(sc, sc * rr(0.8, 1.3), sc); _dm.updateMatrix();
+      const sc = rr(0.45, 0.95); _dm.scale.set(sc, sc * rr(0.8, 1.2), sc); _dm.updateMatrix();
       tufts.setMatrixAt(ti++, _dm.matrix);
     }
     tufts.count = ti; tufts.instanceMatrix.needsUpdate = true;
@@ -1149,7 +1241,13 @@
     // 3H. UNIFIED HOMEOWNER MODEL (1.75m, ZERO SEAMS, ROUNDED MITTEN HANDS, NO FINGERS)
     const homeownerGroup = new THREE.Group(); homeownerGroup.name = 'homeownerGroup';
     const matSkin = new THREE.MeshStandardMaterial({ color: '#dca682', roughness: 0.58 });
-    const matShirt = new THREE.MeshStandardMaterial({ color: '#386b7d', roughness: 0.82 });
+    const matShirt = new THREE.MeshStandardMaterial({ map: mkTex(128, (ctx, sz) => {
+        ctx.fillStyle = '#386b7d'; ctx.fillRect(0, 0, sz, sz);
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        for (let x = 0; x < sz; x += 16) ctx.fillRect(x, 0, 5, sz);
+        ctx.fillStyle = 'rgba(0,0,0,0.10)';
+        for (let y = 0; y < sz; y += 7) ctx.fillRect(0, y, sz, 1.5);
+      }, 2, 2, true).tex, roughness: 0.82 });
     const matPants = new THREE.MeshStandardMaterial({ color: '#3a424d', roughness: 0.88 });
     const matBoot = new THREE.MeshStandardMaterial({ color: '#5c3c26', roughness: 0.65 });
     const matHair = new THREE.MeshStandardMaterial({ color: '#36271e', roughness: 0.84 });
@@ -1171,6 +1269,20 @@
     ], 22), matPants);
     pelvis.scale.set(1.07, 1.0, 0.72); pelvis.castShadow = true; homeownerGroup.add(pelvis);
 
+    const hem = new THREE.Mesh(new THREE.TorusGeometry(0.163, 0.030, 8, 22), matShirt);
+    hem.rotation.x = Math.PI / 2; hem.position.y = 0.87; hem.scale.set(1.07, 0.74, 1); homeownerGroup.add(hem);
+    const belt = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.028, 8, 22),
+      new THREE.MeshStandardMaterial({ color: '#4a3220', roughness: 0.6 }));
+    belt.rotation.x = Math.PI / 2; belt.position.y = 0.94; belt.scale.set(1.07, 0.74, 1); homeownerGroup.add(belt);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.045, 0.02), matBrass);
+    buckle.position.set(0, 0.94, 0.128); homeownerGroup.add(buckle);
+    const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.10, 0.018),
+      new THREE.MeshStandardMaterial({ color: '#2c5566', roughness: 0.85 }));
+    pocket.position.set(-0.085, 1.22, 0.118); pocket.rotation.x = -0.08; homeownerGroup.add(pocket);
+    for (let k = 0; k < 3; k++) {
+      const btn = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), matTrimCream);
+      btn.position.set(0, 1.32 - k * 0.13, 0.132 - k * 0.008); homeownerGroup.add(btn);
+    }
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.14, 18), matSkin);
     neck.position.y = 1.47; neck.castShadow = true; homeownerGroup.add(neck);
     const collar = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.022, 10, 20), matShirt);
@@ -1209,7 +1321,7 @@
 
     // Unified seamless legs deeply embedded inside pelvis & overlapping leather boots (y=0.0!)
     const makeLeg = (s) => {
-      const lg = new THREE.Group(); lg.position.set(s * 0.095, 0.85, 0);
+      const lg = new THREE.Group(); lg.position.set(s * 0.084, 0.85, 0);
       const legProf = [
         new THREE.Vector2(0.048, -0.77), new THREE.Vector2(0.056, -0.60), new THREE.Vector2(0.068, -0.44),
         new THREE.Vector2(0.072, -0.35), new THREE.Vector2(0.088, -0.14), new THREE.Vector2(0.098, 0.0),
@@ -1265,7 +1377,7 @@
     const gBase = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.012, 18), matAcrylic); gBase.position.y = -0.052;
     const gWater = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.027, 0.088, 18), clearGlassWaterMat); gWater.position.y = -0.008;
     glassGroup.add(gShell, gBase, gWater);
-    glassGroup.position.set(0, -0.32, 0.05);
+    glassGroup.position.set(0, -0.34, 0.06); glassGroup.scale.setScalar(1.45);
     glassGroup.rotation.x = 0.3;
     glassGroup.visible = false;
     rightArm.el.add(glassGroup);
@@ -1308,6 +1420,26 @@
     const hGrip = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), matDarkIron);
     hGrip.position.set(-0.48, -0.09, 0); handlePivot.add(hGrip);
     wellPumpGroup.add(handlePivot);
+    const pumpCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.23, 0.10, 20), matGalv);
+    pumpCollar.position.y = 0.05; wellPumpGroup.add(pumpCollar);
+    const pumpGauge = new THREE.Group(); pumpGauge.position.set(0.10, 0.86, 0.10); pumpGauge.rotation.y = 0.7;
+    const pgCase = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.025, 18), matBrass);
+    pgCase.rotation.x = Math.PI / 2; pumpGauge.add(pgCase);
+    const pgFace = new THREE.Mesh(new THREE.CircleGeometry(0.038, 18),
+      new THREE.MeshBasicMaterial({ map: mkTex(128, (ctx, sz) => {
+        ctx.fillStyle = '#fbf8ee'; ctx.beginPath(); ctx.arc(64, 64, 60, 0, 6.28); ctx.fill();
+        ctx.strokeStyle = '#c93a2b'; ctx.lineWidth = 7; ctx.beginPath();
+        ctx.moveTo(64, 64); ctx.lineTo(92, 38); ctx.stroke();
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('bar', 64, 98);
+      }, 1, 1, true).tex }));
+    pgFace.position.z = 0.014; pumpGauge.add(pgFace); wellPumpGroup.add(pumpGauge);
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.034, 0.07, 14), matBrass);
+    nozzle.position.set(0.45, 0.545, 0); nozzle.rotation.z = 0.35; wellPumpGroup.add(nozzle);
+    for (let k = 0; k < 3; k++) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.128 - k * 0.012, 0.008, 6, 20), matBrass);
+      band.rotation.x = Math.PI / 2; band.position.y = 0.52 + k * 0.20; wellPumpGroup.add(band);
+    }
     scene.add(wellPumpGroup);
 
     // 3J. GALVANIZED BUCKET (`bucketGroup`) — 0.35m tall, 0.30m wide
@@ -1332,13 +1464,15 @@
       new THREE.Vector3(0, 0.32, -0.154), new THREE.Vector3(0.02, 0.44, -0.11), new THREE.Vector3(0.03, 0.49, 0),
       new THREE.Vector3(0.02, 0.44, 0.11), new THREE.Vector3(0, 0.32, 0.154)
     ]), 16, 0.005, 8, false);
-    const bail = new THREE.Mesh(bailGeo, matDarkIron); bail.rotation.z = -1.15; bucketTiltPivot.add(bail);
+    const bail = new THREE.Mesh(bailGeo, matDarkIron); bail.rotation.set(0, 0.85, -0.10); bucketTiltPivot.add(bail);
     const bGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.075, 10), matWood);
-    bGrip.rotation.x = Math.PI / 2; bGrip.position.set(0.03, 0.49, 0); bail.add(bGrip);
+    bGrip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.sin(0.85), 0, Math.cos(0.85)));
+    bGrip.position.set(0.08, 0.485, 0.02); bucketTiltPivot.add(bGrip);
     // Bucket water surface + volume
-    const bucketWaterSurf = new THREE.Mesh(new THREE.CircleGeometry(0.142, 24), bucketWaterMat);
+    const bucketSurfMat = new THREE.MeshStandardMaterial({ color: '#9de7fa', roughness: 0.15, emissive: '#2c93b8', emissiveIntensity: 0.55 });
+    const bucketWaterSurf = new THREE.Mesh(new THREE.CircleGeometry(0.131, 24), bucketSurfMat);
     bucketWaterSurf.rotation.x = -Math.PI / 2; bucketWaterSurf.position.y = 0.25; bucketTiltPivot.add(bucketWaterSurf);
-    const bucketWaterVol = new THREE.Mesh(new THREE.CylinderGeometry(0.140, 0.110, 0.22, 22), bucketWaterMat);
+    const bucketWaterVol = new THREE.Mesh(new THREE.CylinderGeometry(0.128, 0.100, 0.22, 22), bucketWaterMat);
     bucketWaterVol.position.y = 0.14; bucketTiltPivot.add(bucketWaterVol);
     bucketGroup.add(bucketTiltPivot);
     scene.add(bucketGroup);
@@ -1366,7 +1500,12 @@
     const towel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.36), new THREE.MeshStandardMaterial({ color: '#f2e8d5', roughness: 0.96 }));
     towel.position.set(-1.39, 1.06, 0.0); bathtubGroup.add(towel);
     // Bath mat
-    const bathMat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.02, 0.52), new THREE.MeshStandardMaterial({ color: '#7ea298', roughness: 0.98 }));
+    const bathMat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.02, 0.52),
+      new THREE.MeshStandardMaterial({ map: mkTex(128, (ctx, sz) => {
+        ctx.fillStyle = '#7ea298'; ctx.fillRect(0, 0, sz, sz);
+        ctx.fillStyle = '#e8e0cc';
+        for (let x = 8; x < sz; x += 24) ctx.fillRect(x, 0, 7, sz);
+      }, 1, 1, true).tex, roughness: 0.98 }));
     bathMat.position.set(0, 0.01, 0.72); bathMat.receiveShadow = true; bathtubGroup.add(bathMat);
 
     // Sculpted White Porcelain Bathtub (1.70m x 0.78m x 0.60m, hollow thick rimmed interior!)
@@ -1390,7 +1529,7 @@
     bathShowerHead.position.set(0.60, 2.10, 0); bathtubGroup.add(bathShowerHead);
     // Yellow chicken-soup tub water
     const tubWater = new THREE.Mesh(new THREE.PlaneGeometry(1.46, 0.58, 12, 8), tubWaterMat);
-    tubWater.rotation.x = -Math.PI / 2; tubWater.position.y = 0.45; bathtubGroup.add(tubWater);
+    tubWater.rotation.x = -Math.PI / 2; tubWater.position.y = 0.52; bathtubGroup.add(tubWater);
     // Delicate translucent steam curls above warm tub
     const steamMat = new THREE.MeshBasicMaterial({ color: '#fff8e8', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
     const tubSteam = [];
@@ -1399,6 +1538,60 @@
       const sm = new THREE.Mesh(new THREE.TubeGeometry(sCurve, 12, 0.016, 6, false), steamMat);
       sm.position.set(-0.35 + i * 0.24, 0.52, rr(-0.1, 0.1)); bathtubGroup.add(sm); tubSteam.push(sm);
     }
+    // Bathroom richness: vanity+mirror, bottles, duck, faucet stream, plant, art
+    const vanity = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.82, 0.48), matWood);
+    vanity.position.set(-1.12, 0.41, -0.72); vanity.castShadow = true; bathtubGroup.add(vanity);
+    const sinkTop = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.05, 0.54), matPorcelain);
+    sinkTop.position.set(-1.12, 0.845, -0.72); bathtubGroup.add(sinkTop);
+    const sinkBasin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.13, 0.10, 20), matPorcelain);
+    sinkBasin.position.set(-1.12, 0.88, -0.72); bathtubGroup.add(sinkBasin);
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.78, 0.04),
+      new THREE.MeshStandardMaterial({ color: '#cfe6f2', roughness: 0.08, metalness: 0.4, emissive: '#9fc4d8', emissiveIntensity: 0.35 }));
+    mirror.position.set(-1.12, 1.62, -0.98); bathtubGroup.add(mirror);
+    const mirrorFr = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.86, 0.03), matWood);
+    mirrorFr.position.set(-1.12, 1.62, -1.005); bathtubGroup.add(mirrorFr);
+    [['#e05d4f', -0.55], ['#48a4cf', -0.42], ['#68b891', 0.52]].forEach(([col, bx]) => {
+      const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.038, 0.17, 12),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.35 }));
+      bottle.position.set(bx, 0.68, -0.34); bathtubGroup.add(bottle);
+      const bCap = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.045, 10), matTrimCream);
+      bCap.position.set(bx, 0.785, -0.34); bathtubGroup.add(bCap);
+    });
+    const duck = new THREE.Group(); duck.position.set(-0.38, 0.59, 0.10); duck.rotation.y = 0.6;
+    const duckMat = new THREE.MeshStandardMaterial({ color: '#f7c948', roughness: 0.45 });
+    const duckBody = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 12), duckMat);
+    duckBody.scale.set(1.25, 0.85, 0.95); duck.add(duckBody);
+    const duckHead = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), duckMat);
+    duckHead.position.set(0.055, 0.05, 0); duck.add(duckHead);
+    const duckBeak = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.035, 10),
+      new THREE.MeshStandardMaterial({ color: '#e07b2a', roughness: 0.5 }));
+    duckBeak.rotation.z = -Math.PI / 2; duckBeak.position.set(0.095, 0.045, 0); duck.add(duckBeak);
+    bathtubGroup.add(duck);
+    const tubStream = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.24, 10), tubWaterMat);
+    tubStream.position.set(0.66, 0.55, 0); bathtubGroup.add(tubStream);
+    for (const s of [-1, 1]) {
+      const tapH = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.009, 6, 14), s < 0 ? matRedValve :
+        new THREE.MeshStandardMaterial({ color: '#2a6db0', roughness: 0.4 }));
+      tapH.rotation.x = Math.PI / 2; tapH.position.set(0.88, 0.70, s * 0.11); bathtubGroup.add(tapH);
+    }
+    const plantPot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.14, 14),
+      new THREE.MeshStandardMaterial({ color: '#b05a35', roughness: 0.8 }));
+    plantPot.position.set(1.28, 0.07, 0.72); bathtubGroup.add(plantPot);
+    for (let i = 0; i < 7; i++) {
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.34, 6), leafMats[i % 3]);
+      const a = i / 7 * 6.28;
+      leaf.position.set(1.28 + Math.cos(a) * 0.045, 0.30, 0.72 + Math.sin(a) * 0.045);
+      leaf.rotation.set(Math.sin(a) * 0.45, 0, Math.cos(a) * 0.45); bathtubGroup.add(leaf);
+    }
+    const art = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.40, 0.035),
+      new THREE.MeshStandardMaterial({ map: mkTex(128, (ctx, sz) => {
+        ctx.fillStyle = '#a8d4ea'; ctx.fillRect(0, 0, sz, sz);
+        ctx.fillStyle = '#f7c948'; ctx.beginPath(); ctx.arc(96, 32, 17, 0, 6.28); ctx.fill();
+        ctx.fillStyle = '#2a7ab0'; ctx.beginPath();
+        ctx.moveTo(0, 92); ctx.quadraticCurveTo(32, 72, 64, 92); ctx.quadraticCurveTo(96, 112, 128, 92);
+        ctx.lineTo(128, 128); ctx.lineTo(0, 128); ctx.fill();
+      }, 1, 1, true).tex, roughness: 0.6 }));
+    art.position.set(1.46, 1.85, -0.45); art.rotation.y = -Math.PI / 2; bathtubGroup.add(art);
     scene.add(bathtubGroup);
 
     // 3L. UNDERGROUND AQUIFER CUTAWAY (`aquiferGroup`)
@@ -1419,28 +1612,28 @@
     const aqWaterBox = new THREE.Mesh(new THREE.BoxGeometry(24, 1.08, 0.68), aquiferWaterMat);
     aqWaterBox.position.set(0, -2.63, 2.41); aquiferGroup.add(aqWaterBox);
     // Rounded sandstone cobbles & pebbles embedded along aquifer front cutaway
-    const aqStoneGeo = new THREE.IcosahedronGeometry(0.11, 1);
-    const aqStones = new THREE.InstancedMesh(aqStoneGeo, new THREE.MeshStandardMaterial({ color: '#8f8474', roughness: 0.9 }), 90);
+    const aqStoneGeo = new THREE.IcosahedronGeometry(0.075, 1);
+    const aqStones = new THREE.InstancedMesh(aqStoneGeo, new THREE.MeshStandardMaterial({ color: '#8f8474', roughness: 0.9 }), 170);
     for (let i = 0; i < 90; i++) {
       _dm.position.set(rr(-6.5, 3.8), rr(-3.12, -2.12), rr(2.12, 2.72));
-      _dm.rotation.set(rr(0, 3), rr(0, 3), 0); _dm.scale.set(rr(0.8, 1.9), rr(0.55, 1.1), rr(0.7, 1.3)); _dm.updateMatrix();
+      _dm.rotation.set(rr(0, 3), rr(0, 3), 0); _dm.scale.set(rr(0.7, 1.6), rr(0.5, 1.0), rr(0.6, 1.1)); _dm.updateMatrix();
       aqStones.setMatrixAt(i, _dm.matrix);
-      aqStones.setColorAt(i, new THREE.Color().setHSL(0.09, 0.14, rr(0.36, 0.62)));
+      aqStones.setColorAt(i, new THREE.Color().setHSL(0.09, 0.15, rr(0.28, 0.5)));
     }
     aqStones.instanceMatrix.needsUpdate = true; aqStones.instanceColor.needsUpdate = true;
     aquiferGroup.add(aqStones);
 
     // Cutaway Vertical Well Pipe directly below pump (-1.65, y: -2.95..0.05, z: 2.35)
     const wellPipeRear = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 3.05, 18, 1, true, Math.PI * 0.5, Math.PI), matGalv);
-    wellPipeRear.position.set(-1.65, -1.46, 2.35); aquiferGroup.add(wellPipeRear);
+    wellPipeRear.position.set(-1.65, -1.46, 2.83); aquiferGroup.add(wellPipeRear);
     const wellPipeFrontGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 3.05, 18, 1, true, -Math.PI * 0.5, Math.PI), matAcrylic);
-    wellPipeFrontGlass.position.set(-1.65, -1.46, 2.35); aquiferGroup.add(wellPipeFrontGlass);
+    wellPipeFrontGlass.position.set(-1.65, -1.46, 2.83); aquiferGroup.add(wellPipeFrontGlass);
     const wellWaterCol = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 2.98, 14), aquiferWaterMat);
-    wellWaterCol.position.set(-1.65, -1.46, 2.35); aquiferGroup.add(wellWaterCol);
+    wellWaterCol.position.set(-1.65, -1.46, 2.83); aquiferGroup.add(wellWaterCol);
     // Brass screen rings at bottom aquifer intake
     for (let k = 0; k < 5; k++) {
       const sr = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.008, 6, 18), matBrass);
-      sr.rotation.x = Math.PI / 2; sr.position.set(-1.65, -2.35 - k * 0.12, 2.35); aquiferGroup.add(sr);
+      sr.rotation.x = Math.PI / 2; sr.position.set(-1.65, -2.35 - k * 0.12, 2.83); aquiferGroup.add(sr);
     }
 
     // Instanced tiny silver-cyan dissolved iron specks inside aquifer & rising well pipe
@@ -1452,6 +1645,52 @@
       ph: rr(0, 1), rad: rr(0.01, 0.052), ang: rr(0, 6.28), spd: rr(0.18, 0.36)
     }));
     aquiferGroup.add(aqSpecks);
+    // Embedded pebbles + roots on strata cut faces, gravel pack + screen slots at well intake
+    const strataPebbles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.045, 1),
+      new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92 }), 240);
+    for (let i = 0; i < 240; i++) {
+      const band = i % 3;
+      const y = band === 0 ? rr(-0.52, -0.06) : band === 1 ? rr(-1.36, -0.64) : rr(-2.02, -1.48);
+      let px = rr(-4.6, 2.2); if (px > -1.95 && px < -1.35) px += 0.85;
+      _dm.position.set(px, y, 2.745);
+      _dm.rotation.set(rr(0, 3), rr(0, 3), 0);
+      const sc = rr(0.32, 0.85); _dm.scale.set(sc, sc * 0.7, sc * 0.32); _dm.updateMatrix();
+      strataPebbles.setMatrixAt(i, _dm.matrix);
+      strataPebbles.setColorAt(i, new THREE.Color().setHSL(0.08, rr(0.12, 0.34), rr(0.14, 0.3)));
+    }
+    strataPebbles.instanceMatrix.needsUpdate = true; strataPebbles.instanceColor.needsUpdate = true;
+    aquiferGroup.add(strataPebbles);
+    for (let i = 0; i < 9; i++) {
+      const rx = -3.6 + i * 0.62 + rr(-0.15, 0.15);
+      const root = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(rx, 0.0, 2.72), new THREE.Vector3(rx + rr(-0.12, 0.12), -0.28, 2.74),
+        new THREE.Vector3(rx + rr(-0.22, 0.22), rr(-0.62, -0.45), 2.74)
+      ]), 8, 0.012, 6, false), matBark);
+      aquiferGroup.add(root);
+    }
+    const gravelPack = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.030, 0),
+      new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), 130);
+    for (let i = 0; i < 95; i++) {
+      const a = rr(-1.2, 1.2), rad = rr(0.15, 0.34);
+      _dm.position.set(-1.65 + Math.sin(a) * rad, rr(-3.05, -2.15), 2.83 + Math.cos(a) * rad * 0.4);
+      _dm.rotation.set(rr(0, 3), rr(0, 3), 0);
+      const sc = rr(0.7, 1.5); _dm.scale.set(sc, sc * 0.8, sc); _dm.updateMatrix();
+      gravelPack.setMatrixAt(i, _dm.matrix);
+      gravelPack.setColorAt(i, new THREE.Color().setHSL(0.09, 0.2, rr(0.14, 0.3)));
+    }
+    gravelPack.instanceMatrix.needsUpdate = true; gravelPack.instanceColor.needsUpdate = true;
+    aquiferGroup.add(gravelPack);
+    for (let k = 0; k < 16; k++) {
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.07, 0.01), matDarkIron);
+      const a = (k / 16) * Math.PI * 2;
+      slot.position.set(-1.65 + Math.sin(a) * 0.084, -2.62, 2.83 + Math.cos(a) * 0.084);
+      slot.rotation.y = a; aquiferGroup.add(slot);
+    }
+    const trench = new THREE.Mesh(new THREE.BoxGeometry(0.30, 3.15, 0.05),
+      new THREE.MeshStandardMaterial({ color: '#4a3826', roughness: 0.95 }));
+    trench.position.set(-1.65, -1.55, 2.755); aquiferGroup.add(trench);
+    const casingCap = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.09, 18), matGalv);
+    casingCap.position.set(-1.65, 0.02, 2.55); aquiferGroup.add(casingCap);
     scene.add(aquiferGroup);
 
     // 3M. OXIDATION PARTICLES, BUCKET SWIRL & FILTER MESH RIG (`rustGroup`)
@@ -1466,7 +1705,7 @@
 
     // Cutaway Fine Filter Mesh Test Rig (Cue 7, at x=0.45, z=2.15)
     const meshRig = new THREE.Group(); meshRig.position.set(0.45, 0, 2.15);
-    const standPost = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.72, 10), matWood); standPost.position.y = 0.36; standPost.castShadow = true; meshRig.add(standPost);
+    const standPost = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.72, 10), matWood); standPost.position.y = 0.36; standPost.visible = false; meshRig.add(standPost);
     const standTop = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.045, 0.42), matWood); standTop.position.y = 0.72; standTop.receiveShadow = true; meshRig.add(standTop);
     const mCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.44, 24, 1, true), matAcrylic); mCyl.position.y = 0.96; meshRig.add(mCyl);
     const mTopCol = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.045, 24), matBrass); mTopCol.position.y = 1.18; meshRig.add(mTopCol);
@@ -1486,6 +1725,29 @@
     meshRig.add(meshSpecks);
     const meshWater = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.39, 18), clearGlassWaterMat);
     meshWater.position.y = 0.96; meshRig.add(meshWater);
+    const meshInlet = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.85, 0.30, -0.10), new THREE.Vector3(-0.55, 0.30, -0.05),
+      new THREE.Vector3(-0.30, 1.18, 0), new THREE.Vector3(-0.10, 1.20, 0)
+    ]), 16, 0.021, 10, false), matPVC);
+    meshRig.add(meshInlet);
+    const meshOutlet = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.10, 0.78, 0), new THREE.Vector3(0.42, 0.78, 0.05),
+      new THREE.Vector3(0.62, 0.35, 0.10), new THREE.Vector3(0.95, 0.32, 0.12)
+    ]), 16, 0.021, 10, false), matPVC);
+    meshRig.add(meshOutlet);
+    const meshValve = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 8, 16), matRedValve);
+    meshValve.rotation.x = Math.PI / 2; meshValve.position.set(-0.30, 1.24, 0); meshRig.add(meshValve);
+    for (const sx of [-0.18, 0.18]) for (const sz of [-0.15, 0.15]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.72, 8), matWood);
+      leg.position.set(sx, 0.36, sz); meshRig.add(leg);
+    }
+    const meshLabel = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.075, 0.015),
+      new THREE.MeshStandardMaterial({ map: mkTex(256, (ctx, sz) => {
+        ctx.fillStyle = '#20303c'; ctx.fillRect(0, 0, sz, sz);
+        ctx.fillStyle = '#f7f3e8'; ctx.font = 'bold 52px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('FINE MESH', sz / 2, sz / 2 + 18);
+      }, 1, 1, true).tex, roughness: 0.5 }));
+    meshLabel.position.set(0, 0.60, 0.275); meshLabel.rotation.x = -0.15; meshRig.add(meshLabel);
     rustGroup.add(meshRig);
     scene.add(rustGroup);
 
@@ -1513,8 +1775,8 @@
     const aerHead = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.135, 0.06, 24), matBrass);
     aerHead.position.set(0, 2.10, 0); aerHead.castShadow = true; aerationGroup.add(aerHead);
     // Instanced falling sparkling droplets + rust grains forming INSIDE droplets mid-air
-    const dropGeo = new THREE.SphereGeometry(0.014, 10, 8); dropGeo.scale(0.85, 1.55, 0.85);
-    const dropMat = new THREE.MeshPhysicalMaterial({ color: '#d7f4ff', roughness: 0.06, transparent: true, opacity: 0.62, depthWrite: false });
+    const dropGeo = new THREE.SphereGeometry(0.011, 10, 8); dropGeo.scale(0.82, 1.7, 0.82);
+    const dropMat = new THREE.MeshPhysicalMaterial({ color: '#bfe6f7', roughness: 0.06, transparent: true, opacity: 0.55, depthWrite: false });
     const droplets = new THREE.InstancedMesh(dropGeo, dropMat, 210);
     const dropRust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.0085, 0), matRust, 210);
     const dropData = Array.from({ length: 210 }, () => ({ a: rr(0, 6.28), r: rr(0.015, 0.11), spread: rr(1.0, 2.45), ph: rr(0, 1), spd: rr(0.65, 1.05) }));
@@ -1524,6 +1786,32 @@
       new THREE.Vector3(0.42, 0.30, 0), new THREE.Vector3(0.68, 0.30, 0), new THREE.Vector3(0.76, 1.44, 0), new THREE.Vector3(1.10, 1.44, 0)
     ]), 18, 0.022, 10, false), matPVC);
     aerationGroup.add(connPipe);
+    const nozzleDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.012, 24), matDarkIron);
+    nozzleDisc.position.set(0, 2.068, 0); aerationGroup.add(nozzleDisc);
+    for (let i = 0; i < 19; i++) {
+      const a = rr(0, 6.28), rad = rr(0.015, 0.105);
+      const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.014, 8), matBrass);
+      hole.position.set(Math.cos(a) * rad, 2.062, Math.sin(a) * rad); aerationGroup.add(hole);
+    }
+    const aerValve = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 16), matRedValve);
+    aerValve.position.set(-0.46, 0.85, 0.055); aerationGroup.add(aerValve);
+    [[0.16, 0.418], [0.29, 0.442], [0.42, 0.468]].forEach(([ry, rr2]) => {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(rr2, 0.009, 8, 28), matStone);
+      rib.rotation.x = Math.PI / 2; rib.position.y = ry; rib.visible = false; aerationGroup.add(rib);
+    });
+    const splashMat = new THREE.MeshBasicMaterial({ color: '#eaf7ff', transparent: true, opacity: 0.5, depthWrite: false });
+    for (let k = 0; k < 4; k++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07 + k * 0.075, 0.005, 6, 28), splashMat);
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.395; aerationGroup.add(ring);
+    }
+    const basinRustGrains = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.009, 0), matRust, 90);
+    for (let i = 0; i < 90; i++) {
+      const a = rr(0, 6.28), rad = rr(0.03, 0.36);
+      _dm.position.set(Math.cos(a) * rad, 0.398, Math.sin(a) * rad);
+      _dm.rotation.set(rr(0, 3), rr(0, 3), 0); _dm.scale.setScalar(rr(0.7, 1.5)); _dm.updateMatrix();
+      basinRustGrains.setMatrixAt(i, _dm.matrix);
+    }
+    basinRustGrains.instanceMatrix.needsUpdate = true; aerationGroup.add(basinRustGrains);
     scene.add(aerationGroup);
 
     // 3O. ROOFTOP STORAGE TANK (`tankGroup`) — 1.20m dia x 1.40m tall on house annex roof
@@ -1559,7 +1847,7 @@
       }
     }
     sedGeo.computeVertexNormals();
-    const sedimentLayer = new THREE.Mesh(sedGeo, matRust);
+    const sedimentLayer = new THREE.Mesh(sedGeo, new THREE.MeshStandardMaterial({ color: '#8a3d10', roughness: 0.95 }));
     sedimentLayer.position.y = 0.10; sedimentLayer.scale.y = 0.02; tankGroup.add(sedimentLayer);
     // Yellow water column inside tank
     const tankWater = new THREE.Mesh(new THREE.CylinderGeometry(0.575, 0.575, 1.05, 28), tankWaterMat);
@@ -1570,13 +1858,45 @@
     tankGroup.add(tankFlakes);
     // Warning bypass pipe (world space curve up from aeration zone straight into top tank inlet)
     const bypassCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-2.35, -2.1, 4.35), new THREE.Vector3(-1.35, -2.1, 4.35),
-      new THREE.Vector3(-1.35, 1.55, 1.45), new THREE.Vector3(-0.35, 1.80, 0.35), new THREE.Vector3(0, 1.55, 0)
+      new THREE.Vector3(-1.55, -2.35, 4.30), new THREE.Vector3(-0.70, -2.45, 3.20),
+      new THREE.Vector3(-0.20, -2.45, 1.60), new THREE.Vector3(0.78, -2.45, 1.35),
+      new THREE.Vector3(0.78, -1.20, 1.35),
+      new THREE.Vector3(0.78, 0.90, 0.75), new THREE.Vector3(0.55, 1.55, 0.25),
+      new THREE.Vector3(0.28, 1.52, 0.02)
     ]);
-    const bypassPipe = new THREE.Mesh(new THREE.TubeGeometry(bypassCurve, 28, 0.036, 12, false), matPipeClear);
+    const bypassPipe = new THREE.Mesh(new THREE.TubeGeometry(bypassCurve, 36, 0.034, 12, false), matPipeClear);
     tankGroup.add(bypassPipe);
-    const bypassWater = new THREE.Mesh(new THREE.TubeGeometry(bypassCurve, 28, 0.026, 10, false), bypassWaterMat);
+    const bypassWater = new THREE.Mesh(new THREE.TubeGeometry(bypassCurve, 36, 0.024, 10, false), bypassWaterMat);
     tankGroup.add(bypassWater);
+    // Tank ladder, level sight tube, inlet elbow, overflow, sediment chunks
+    for (const lx of [0.52, 0.72]) {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.75, 8), matGalv);
+      rail.position.set(lx, 0.75, 0.30); tankGroup.add(rail);
+    }
+    for (let k = 0; k < 6; k++) {
+      const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.20, 8), matGalv);
+      rung.rotation.z = Math.PI / 2; rung.position.set(0.62, 0.08 + k * 0.28, 0.30); tankGroup.add(rung);
+    }
+    const sightTube = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.05, 10), matAcrylic);
+    sightTube.position.set(-0.63, 0.72, 0.22); tankGroup.add(sightTube);
+    const sightWater = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.82, 8), tankWaterMat);
+    sightWater.position.set(-0.63, 0.60, 0.22); tankGroup.add(sightWater);
+    const inletElbow = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.032, 10, 14, Math.PI / 2), matPVC);
+    inletElbow.position.set(0.28, 1.58, 0); inletElbow.rotation.z = Math.PI; tankGroup.add(inletElbow);
+    const overflow = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.58, 1.30, -0.15), new THREE.Vector3(-0.72, 1.28, -0.20),
+      new THREE.Vector3(-0.74, 0.30, -0.22), new THREE.Vector3(-0.74, -0.55, -0.22)
+    ]), 14, 0.020, 8, false), matPVC);
+    tankGroup.add(overflow);
+    const sedChunks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.035, 0),
+      new THREE.MeshStandardMaterial({ color: '#a34d14', roughness: 0.95 }), 70);
+    for (let i = 0; i < 70; i++) {
+      const a = rr(-1.1, 1.1), rad = rr(0.05, 0.50);
+      _dm.position.set(Math.sin(a) * rad, 0.52 + 0.14 * Math.exp(-rad * rad * 4.0) + rr(-0.02, 0.03), Math.cos(a) * rad);
+      _dm.rotation.set(rr(0, 3), rr(0, 3), 0); _dm.scale.set(rr(0.7, 1.6), rr(0.5, 0.9), rr(0.7, 1.4)); _dm.updateMatrix();
+      sedChunks.setMatrixAt(i, _dm.matrix);
+    }
+    sedChunks.instanceMatrix.needsUpdate = true; sedChunks.name = 'sedChunks'; tankGroup.add(sedChunks);
     scene.add(tankGroup);
 
     // 3P. LAYERED CUTAWAY FILTER TUBE (`filterTubeGroup`) — 0.25m dia x 1.40m tall
@@ -1613,7 +1933,7 @@
     // 4 Real Instanced Media Layers inside Filter Tube (bottom->top: gravel, silica sand, zeolite, carbon)
     function makeMediaLayer(count, geo, mat, colors, baseH = 0.28, yCenter = 0.2, rMin = 0.02, rMax = 0.105, scaleMin = 0.8, scaleMax = 1.25) {
       const grp = new THREE.Group(); grp.position.y = yCenter;
-      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, baseH, 20), new THREE.MeshStandardMaterial({ color: colors[0], roughness: 0.92 }));
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.104, baseH, 20), new THREE.MeshStandardMaterial({ color: colors[0], roughness: 0.95 }));
       grp.add(core);
       const im = new THREE.InstancedMesh(geo, mat, count);
       for (let i = 0; i < count; i++) {
@@ -1632,16 +1952,16 @@
     }
 
     const matPebble = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.88 });
-    const gravelLayer = makeMediaLayer(160, new THREE.IcosahedronGeometry(0.022, 1), matPebble, ['#6c655c', '#8e8679', '#5a554e', '#a39b8e'], 0.28, 0.22, 0.03, 0.104, 0.8, 1.35);
-    const silicaSandLayer = makeMediaLayer(220, new THREE.IcosahedronGeometry(0.011, 0), matPebble, ['#ddd0b3', '#cbb997', '#e8dec7', '#d6c6a6'], 0.30, 0.51, 0.04, 0.112, 0.75, 1.3);
-    const zeoliteLayer = makeMediaLayer(125, new THREE.DodecahedronGeometry(0.021, 0), matZeolite, ['#7da895', '#648f7c', '#92bba9', '#709b88'], 0.28, 0.80, 0.03, 0.104, 0.8, 1.28);
-    const carbonLayer = makeMediaLayer(210, new THREE.BoxGeometry(0.016, 0.024, 0.014), matCarbon, ['#23272e', '#17191e', '#2f343c', '#1e2228'], 0.28, 1.08, 0.04, 0.112, 0.75, 1.35);
+    const gravelLayer = makeMediaLayer(300, new THREE.IcosahedronGeometry(0.021, 1), matPebble, ['#6c655c', '#8e8679', '#4f4a44', '#a39b8e'], 0.28, 0.22, 0.02, 0.106, 0.8, 1.35);
+    const silicaSandLayer = makeMediaLayer(640, new THREE.IcosahedronGeometry(0.009, 0), matPebble, ['#dcc49c', '#c9ad7c', '#eeddba', '#bfa071'], 0.30, 0.51, 0.02, 0.112, 0.75, 1.3);
+    const zeoliteLayer = makeMediaLayer(260, new THREE.DodecahedronGeometry(0.020, 0), matZeolite, ['#5f9a7d', '#477a63', '#7db69a', '#548a70'], 0.28, 0.80, 0.02, 0.106, 0.8, 1.28);
+    const carbonLayer = makeMediaLayer(380, new THREE.BoxGeometry(0.016, 0.024, 0.014), matCarbon, ['#14161a', '#0c0e11', '#262b33', '#171a1f'], 0.28, 1.08, 0.02, 0.112, 0.75, 1.35);
     gravelLayer.name = 'gravelLayer'; silicaSandLayer.name = 'silicaSandLayer'; zeoliteLayer.name = 'zeoliteLayer'; carbonLayer.name = 'carbonLayer';
     filterTubeGroup.add(gravelLayer, silicaSandLayer, zeoliteLayer, carbonLayer);
 
     // Trapped rust grains inside silica sand & gravel boundary (Cue 14)
     const trappedRust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.008, 0), matRust, 85);
-    const trRustData = Array.from({ length: 85 }, () => ({ a: rr(-1.1, 1.1), r: rr(0.095, 0.118), yStart: rr(0.68, 1.18), yEnd: rr(0.36, 0.64), ph: rr(0, 1) }));
+    const trRustData = Array.from({ length: 85 }, () => ({ a: rr(-1.1, 1.1), r: rr(0.095, 0.118), yStart: rr(0.62, 0.82), yEnd: rr(0.38, 0.60), ph: rr(0, 1) }));
     filterTubeGroup.add(trappedRust);
 
     // Dissolved iron specks binding onto green porous zeolite surfaces (Cue 15)
@@ -1660,7 +1980,7 @@
         new THREE.Vector3(Math.sin(a - 0.12) * 0.08, 1.15, Math.cos(a) * 0.142),
         new THREE.Vector3(Math.sin(a + 0.1) * 0.07, 1.28, Math.cos(a) * 0.148)
       ]);
-      const wm = new THREE.Mesh(new THREE.TubeGeometry(wc, 16, 0.005, 6, false), smellMat);
+      const wm = new THREE.Mesh(new THREE.TubeGeometry(wc, 16, 0.0028, 6, false), smellMat);
       filterTubeGroup.add(wm); smellWisps.push(wm);
     }
 
@@ -1670,9 +1990,48 @@
     ]), 10, 0.014, 8, false), matChrome);
     filterTubeGroup.add(outSpigot);
     const outPipeToTank = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.12, -0.12), new THREE.Vector3(0, 0.12, -1.6), new THREE.Vector3(0.85, 2.85, -3.2), new THREE.Vector3(0.85, 4.10, -4.35)
-    ]), 22, 0.022, 10, false), matPVC);
+      new THREE.Vector3(0.05, 0.16, -0.14), new THREE.Vector3(0.35, 0.18, -1.40),
+      new THREE.Vector3(1.45, 0.22, -2.95), new THREE.Vector3(1.78, 2.20, -3.60),
+      new THREE.Vector3(1.55, 4.05, -4.20), new THREE.Vector3(1.00, 4.28, -4.35)
+    ]), 30, 0.022, 10, false), matPVC);
     filterTubeGroup.add(outPipeToTank);
+    // Layer separator screens + physical label plates + gauges + inlet fitting
+    const mkLabel = (txt, bg) => new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.062, 0.014),
+      new THREE.MeshStandardMaterial({ map: mkTex(256, (ctx, sz) => {
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, sz, sz);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(txt, sz / 2, sz / 2 + 20);
+      }, 1, 1, true).tex, roughness: 0.5 }));
+    [['GRAVEL', '#5a554e', 0.22], ['SILICA', '#a8895a', 0.51], ['ZEOLITE', '#477a63', 0.80], ['CARBON', '#23272e', 1.08]]
+      .forEach(([txt, bg, ly]) => {
+        const plate = mkLabel(txt, bg);
+        plate.position.set(0.20, ly, 0.10); plate.rotation.y = 0.35; filterTubeGroup.add(plate);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.10, 6), matChrome);
+        stem.rotation.z = Math.PI / 2; stem.rotation.y = -0.35; stem.position.set(0.145, ly, 0.075);
+        filterTubeGroup.add(stem);
+      });
+    [0.365, 0.665, 0.945].forEach(sy => {
+      const sep = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.118, 0.012, 24), matBrass);
+      sep.position.y = sy; filterTubeGroup.add(sep);
+    });
+    const inletPipe = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.02, 1.44, 0), new THREE.Vector3(-0.45, 1.46, 0), new THREE.Vector3(-0.08, 1.45, 0)
+    ]), 12, 0.022, 10, false), matPVC);
+    inletPipe.visible = false; filterTubeGroup.add(inletPipe);
+    for (const gy of [1.30, 0.20]) {
+      const gg = new THREE.Group(); gg.position.set(-0.17, gy, 0.10); gg.rotation.y = -0.5;
+      const gc = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.024, 18), matBrass);
+      gc.rotation.x = Math.PI / 2; gg.add(gc);
+      const gf = new THREE.Mesh(new THREE.CircleGeometry(0.035, 18),
+        new THREE.MeshBasicMaterial({ color: '#fbf8ee' }));
+      gf.position.z = 0.013; gg.add(gf);
+      const gn = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.028, 0.004), matRedValve);
+      gn.position.set(0.008, 0.010, 0.016); gn.rotation.z = -0.7; gg.add(gn);
+      filterTubeGroup.add(gg);
+    }
+    const spigotStream = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.20, 10), streamWaterMat);
+    spigotStream.position.set(-0.40, 0.02, 0.24); spigotStream.name = 'spigotStream';
+    spigotStream.visible = false; filterTubeGroup.add(spigotStream);
     scene.add(filterTubeGroup);
 
     // 3Q. RETAIL FILTER BOX SHELF (Cue 19)
@@ -1698,6 +2057,25 @@
     boxSpecs.forEach(([bx, by, c1, c2, lbl]) => {
       const bm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.22), new THREE.MeshStandardMaterial({ map: mkBoxTex(c1, c2, lbl), roughness: 0.72 }));
       bm.position.set(bx, by, 0); bm.castShadow = true; shelfGroup.add(bm);
+    });
+    const shelfSign = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.26, 0.04),
+      new THREE.MeshStandardMaterial({ map: mkTex(512, (ctx, sz) => {
+        ctx.fillStyle = '#2e4a5a'; ctx.fillRect(0, 0, sz, sz);
+        ctx.fillStyle = '#f7c948'; ctx.font = 'bold 52px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('WATER FILTERS', sz / 2, sz / 2 + 26);
+      }, 1, 1, true).tex, roughness: 0.55 }));
+    shelfSign.position.set(0, 1.60, 0.08); shelfGroup.add(shelfSign);
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.035, 0.52),
+      new THREE.MeshStandardMaterial({ color: '#c95c3a', roughness: 0.8 }));
+    awning.position.set(0, 2.02, 0.02); awning.rotation.x = 0.28; shelfGroup.add(awning);
+    boxSpecs.forEach(([bx, by]) => {
+      const tag = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.055, 0.01),
+        new THREE.MeshStandardMaterial({ map: mkTex(128, (ctx, sz) => {
+          ctx.fillStyle = '#fff8e6'; ctx.fillRect(0, 0, sz, sz);
+          ctx.fillStyle = '#c93a2b'; ctx.font = 'bold 64px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('$ ?', sz / 2, sz / 2 + 22);
+        }, 1, 1, true).tex, roughness: 0.6 }));
+      tag.position.set(bx + 0.05, by - 0.20, 0.17); tag.rotation.z = -0.12; shelfGroup.add(tag);
     });
     scene.add(shelfGroup);
 
@@ -1734,7 +2112,7 @@
       scrCtx.fillStyle = '#0c1d2c'; scrCtx.fillRect(0, 0, 256, 140);
       scrCtx.strokeStyle = '#1f4b66'; scrCtx.lineWidth = 1;
       for (let x = 20; x < 240; x += 36) { scrCtx.beginPath(); scrCtx.moveTo(x, 28); scrCtx.lineTo(x, 118); scrCtx.stroke(); }
-      scrCtx.fillStyle = '#7dd3fc'; scrCtx.font = 'bold 16px sans-serif'; scrCtx.fillText(`Fe: ${feVal.toFixed(1)} mg/L`, 18, 22);
+      scrCtx.fillStyle = '#7dd3fc'; scrCtx.font = 'bold 24px sans-serif'; scrCtx.fillText(`Fe: ${feVal.toFixed(1)} mg/L`, 18, 22);
       scrCtx.strokeStyle = '#f59e0b'; scrCtx.lineWidth = 4; scrCtx.beginPath();
       for (let i = 0; i <= 20; i++) {
         const px = 18 + i * 11, py = 112 - Math.min(82, (feVal / 10) * 76 * Math.sin((i / 20) * Math.PI));
@@ -1781,10 +2159,71 @@
     const mtGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.56, 20), matTubeWall); mtGlass.position.y = 0.28; miniTube.add(mtGlass);
     const mtCap = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.03, 20), matDarkIron); mtCap.position.y = 0.57; miniTube.add(mtCap);
     const mtLayers = ['#7e7769', '#dccca9', '#6e9c88', '#22262c'].map(col => {
-      const lm = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.060, 1.0, 18), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 }));
+      const lm = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.060, 1.0, 18),
+        new THREE.MeshStandardMaterial({ map: mkTex(128, (ctx, sz) => {
+          ctx.fillStyle = col; ctx.fillRect(0, 0, sz, sz);
+          for (let i = 0; i < 700; i++) {
+            ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.30)';
+            ctx.beginPath(); ctx.arc(rr(0, sz), rr(0, sz), rr(1, 3.4), 0, 6.28); ctx.fill();
+          }
+        }, 2, 1, true).tex, roughness: 0.92 }));
       miniTube.add(lm); return lm;
     });
     labGroup.add(miniTube);
+    // Lab richness: cabinet doors, sink+faucet, shelf bottles, poster, cable, jar labels
+    for (const dx of [-0.46, 0.46]) {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.68, 0.03), matWood);
+      door.position.set(dx, 0.42, 0.395); labGroup.add(door);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.20, 8), matChrome);
+      handle.rotation.z = Math.PI / 2; handle.position.set(dx, 0.68, 0.425); labGroup.add(handle);
+    }
+    const labSink = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.34), matGalv);
+    labSink.position.set(0.72, 0.885, 0.10); labGroup.add(labSink);
+    const labFaucet = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.72, 0.90, -0.06), new THREE.Vector3(0.72, 1.14, -0.06), new THREE.Vector3(0.72, 1.16, 0.08)
+    ]), 10, 0.014, 8, false), matChrome);
+    labGroup.add(labFaucet);
+    const poster = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.60, 0.025),
+      new THREE.MeshStandardMaterial({ map: mkTex(256, (ctx, sz) => {
+        ctx.fillStyle = '#eef6fa'; ctx.fillRect(0, 0, sz, 330);
+        ctx.fillStyle = '#20303c'; ctx.font = 'bold 44px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('IRON Fe', sz / 2, 58);
+        const cols = ['#48a868', '#eab308', '#dc2626'];
+        cols.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(38, 92 + i * 62, 180, 42); });
+        ctx.fillStyle = '#20303c'; ctx.font = 'bold 30px sans-serif';
+        ctx.fillText('mg/L', sz / 2, 316);
+      }, 1, 1, true).tex, roughness: 0.6 }));
+    poster.position.set(0.80, 1.72, -0.36); poster.scale.setScalar(0.88); labGroup.add(poster);
+    const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.18, 0.98, -0.10), new THREE.Vector3(-0.05, 0.92, -0.16),
+      new THREE.Vector3(-0.28, 1.05, -0.20), new THREE.Vector3(-0.32, 1.18, -0.22)
+    ]), 14, 0.008, 6, false), matDarkIron);
+    labGroup.add(cable);
+    [['GRAVEL', -0.58], ['SILICA', -0.46], ['ZEOLITE', -0.34], ['CARBON', -0.22]].forEach(([txt, jx]) => {
+      const jl = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.032, 0.008),
+        new THREE.MeshStandardMaterial({ map: mkTex(256, (ctx, sz) => {
+          ctx.fillStyle = '#f7f3e8'; ctx.fillRect(0, 0, sz, sz);
+          ctx.fillStyle = '#20303c'; ctx.font = 'bold 58px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(txt, sz / 2, sz / 2 + 20);
+        }, 1, 1, true).tex, roughness: 0.6 }));
+      jl.position.set(jx, 0.945, 0.196); labGroup.add(jl);
+    });
+    for (let i = 0; i < 5; i++) {
+      const rb = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.032, rr(0.11, 0.17), 12),
+        new THREE.MeshStandardMaterial({ color: ['#48a4cf', '#e8b83f', '#68b891', '#e05d4f', '#9b7ed9'][i], roughness: 0.3 }));
+      rb.position.set(-0.92 + i * 0.10, 1.34, -0.30); labGroup.add(rb);
+    }
+    const labShelf = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.035, 0.20), matWood);
+    labShelf.position.set(-0.74, 1.26, -0.30); labShelf.scale.x = 0.68; labGroup.add(labShelf);
+    const labFloor = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.09, 3.3), matTile);
+    labFloor.position.set(0, 0.02, 0.95); labFloor.receiveShadow = true; labGroup.add(labFloor);
+    const labSide = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 1.5), matTile);
+    labSide.position.set(1.08, 1.3, -0.05); labGroup.add(labSide);
+    const labCeil = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.10, 1.7), matTrimCream);
+    labCeil.position.set(0, 2.66, 0.05); labGroup.add(labCeil);
+    const labLight = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 0.18),
+      new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#eaf4ff', emissiveIntensity: 1.2 }));
+    labLight.position.set(0, 2.60, 0.25); labGroup.add(labLight);
     scene.add(labGroup);
 
     // 4. DETERMINISTIC CINEMA DIRECTOR FUNCTION
@@ -1809,7 +2248,7 @@
 
     const colClear = new THREE.Color('#9be8fa');
     const colClearDeep = new THREE.Color('#289ec4');
-    const colYel = new THREE.Color('#e3a72b');
+    const colYel = new THREE.Color('#f2b52e');
     const colYelDeep = new THREE.Color('#b06c0e');
     const colSoup = new THREE.Color('#d89c22');
     const colSoupDeep = new THREE.Color('#9c630b');
@@ -1849,7 +2288,8 @@
 
       // Defaults reset cleanly each frame
       frontApron.visible = !(cueIdx === 2 || cueIdx === 3);
-      aquiferGroup.visible = true;
+      tufts.visible = !(cueIdx === 2 || cueIdx === 3);
+      aquiferGroup.visible = (cueIdx === 2 || cueIdx === 3);
       bucketGroup.visible = true;
       bucketGroup.position.set(-1.12, 0.05, 2.35);
       bucketTiltPivot.rotation.z = 0;
@@ -1859,9 +2299,18 @@
       smellWisps.forEach(w => { w.visible = false; });
       trappedRust.visible = (cueIdx === 12 || cueIdx === 13);
       zeoSpecks.visible = (cueIdx === 14);
-      bucketDissolved.visible = (cueIdx === 4 || cueIdx === 5);
+      bucketDissolved.visible = (cueIdx === 4);
       bucketRust.visible = (cueIdx === 4 || cueIdx === 5);
       bypassWater.visible = (cueIdx === 9 || cueIdx === 10);
+      bypassPipe.visible = (cueIdx === 9 || cueIdx === 10);
+      shelfGroup.visible = (cueIdx === 18);
+      labGroup.visible = (cueIdx === 19 || cueIdx === 20);
+      tubStream.visible = (cueIdx === 1);
+      spigotStream.visible = (cueIdx === 17);
+      sedChunks.visible = (cueIdx === 10);
+      droplets.visible = (cueIdx === 7 || cueIdx === 8);
+      dropRust.visible = (cueIdx === 7 || cueIdx === 8);
+      basinRustGrains.visible = (cueIdx === 8 || cueIdx === 11);
       tankFlakes.visible = (cueIdx === 10);
       valveHandlePivot.rotation.y = 0;
       homeownerGroup.visible = true;
@@ -1880,10 +2329,10 @@
       bucketWaterMat.uniforms.uColor.value.copy(colClear);
       bucketWaterMat.uniforms.uDeep.value.copy(colClearDeep);
       bucketWaterMat.uniforms.uTurbidity.value = 0.0;
-      bucketWaterSurf.position.y = 0.26; bucketWaterVol.scale.y = 1.0; bucketWaterVol.position.y = 0.14;
+      bucketWaterSurf.position.y = 0.325; bucketWaterVol.scale.y = 1.28; bucketWaterVol.position.y = 0.17;
       filterWaterMat.uniforms.uColor.value.copy(colYel);
       filterWaterMat.uniforms.uDeep.value.copy(colYelDeep);
-      filterWaterMat.uniforms.uTurbidity.value = 0.45;
+      filterWaterMat.uniforms.uTurbidity.value = 0.18;
       basinWaterMat.uniforms.uColor.value.copy(colClear);
       basinWaterMat.uniforms.uTurbidity.value = 0.05;
 
@@ -1892,7 +2341,7 @@
         const d = aqSpeckData[i];
         if (d.inPipe) {
           const p = (t * d.spd + d.ph) % 1.0;
-          _dm.position.set(-1.65 + Math.cos(d.ang + t) * d.rad, THREE.MathUtils.lerp(-2.85, 0.02, p), 2.35 + Math.sin(d.ang + t) * d.rad);
+          _dm.position.set(-1.65 + Math.cos(d.ang + t) * d.rad, THREE.MathUtils.lerp(-2.85, 0.02, p), 2.83 + Math.sin(d.ang + t) * d.rad);
           _dm.scale.setScalar(cueIdx === 2 || cueIdx === 3 ? 1.15 : 0.6);
         } else {
           _dm.position.set(d.x + Math.sin(t * 0.6 + d.ang) * 0.14, d.y + Math.cos(t * 0.5 + d.ang) * 0.06, d.z);
@@ -1909,12 +2358,12 @@
         const p = (t * d.spd + d.ph) % 1.0;
         const rad = d.r * (1.0 + p * d.spread);
         const dy = THREE.MathUtils.lerp(2.07, 0.39, p * p);
-        const sc = aerActive ? (cueIdx === 8 ? 1.45 : 1.0) : 0.65;
+        const sc = aerActive ? (cueIdx === 8 ? 1.05 : 0.85) : 0.65;
         _dm.position.set(Math.cos(d.a) * rad, dy, Math.sin(d.a) * rad);
         _dm.rotation.set(0, 0, 0); _dm.scale.setScalar(sc); _dm.updateMatrix();
         droplets.setMatrixAt(i, _dm.matrix);
         // Orange rust grain grows inside falling droplet once meeting air (p > 0.25)
-        const rGrow = aerActive ? THREE.MathUtils.smoothstep(p, cueIdx === 8 ? 0.1 : 0.35, 0.85) * (cueIdx === 8 ? 1.55 : 0.95) : 0.001;
+        const rGrow = aerActive ? THREE.MathUtils.smoothstep(p, cueIdx === 8 ? 0.1 : 0.35, 0.85) * (cueIdx === 8 ? 1.35 : 0.85) : 0.001;
         _dm.scale.setScalar(Math.max(0.001, rGrow)); _dm.updateMatrix();
         dropRust.setMatrixAt(i, _dm.matrix);
       }
@@ -1934,24 +2383,26 @@
           spoutStream.visible = true;
           const pumpBob = Math.sin(t * 3.8);
           handlePivot.rotation.z = pumpBob * 0.36;
-          rightArm.sh.rotation.set(-0.88 - pumpBob * 0.18, -0.25, 0.10);
-          rightArm.el.rotation.set(-0.55, 0, 0);
+          rightArm.sh.rotation.set(-0.55 - pumpBob * 0.20, -0.30, 0.05);
+          rightArm.el.rotation.set(-0.20, 0, 0);
           leftArm.sh.rotation.set(-0.35, 0.15, -0.18);
           headGroup.rotation.set(0.18, 0.16, 0.04);
           // Fill rises clear first, visibly yellowing across cue 1
-          const yel = THREE.MathUtils.smoothstep(u, 0.32, 0.98);
+          const yel = THREE.MathUtils.smoothstep(u, 0.05, 0.72);
+          homeownerGroup.position.set(-2.44, 0, 2.28);
+          homeownerGroup.rotation.y = 0.95;
           bucketWaterMat.uniforms.uColor.value.lerpColors(colClear, colYel, yel);
           bucketWaterMat.uniforms.uDeep.value.lerpColors(colClearDeep, colYelDeep, yel);
           bucketWaterMat.uniforms.uTurbidity.value = yel * 0.72;
           const hFrac = THREE.MathUtils.lerp(0.68, 1.0, easeU);
-          bucketWaterSurf.position.y = 0.06 + hFrac * 0.21; bucketWaterVol.scale.y = hFrac; bucketWaterVol.position.y = 0.03 + hFrac * 0.11;
-          camPos.set(THREE.MathUtils.lerp(-1.35, -1.25, easeU), THREE.MathUtils.lerp(1.42, 1.32, easeU), THREE.MathUtils.lerp(7.15, 6.45, easeU));
-          camLook.set(-1.55, 1.08, 1.85);
+          bucketWaterSurf.position.y = 0.16 + hFrac * 0.165; bucketWaterVol.scale.y = hFrac * 1.28; bucketWaterVol.position.y = 0.03 + hFrac * 0.14;
+          camPos.set(THREE.MathUtils.lerp(-0.72, -0.80, easeU), THREE.MathUtils.lerp(1.68, 1.58, easeU), THREE.MathUtils.lerp(7.05, 6.65, easeU));
+          camLook.set(-1.62, 0.88, 2.28);
           latestTelemetry = { m1: yel * 4.5, m2: yel * 85, rpm: 0, out: 0 };
         } else {
           // Cue 2: Bathroom chicken-soup bathtub
-          homeownerGroup.position.set(-5.65, 0.08, -1.16);
-          homeownerGroup.rotation.y = Math.PI;
+          homeownerGroup.position.set(-4.98, 0.08, -1.02);
+          homeownerGroup.rotation.y = -0.85;
           leftArm.sh.rotation.set(-0.72, 0.35, -0.45); leftArm.el.rotation.set(-0.95, 0, 0);
           rightArm.sh.rotation.set(-0.72, -0.35, 0.45); rightArm.el.rotation.set(-0.95, 0, 0);
           headGroup.rotation.set(0.16, Math.sin(u * Math.PI * 3.0) * 0.22, 0);
@@ -1960,23 +2411,23 @@
           tubWaterMat.uniforms.uColor.value.lerpColors(colYel, colSoup, easeU);
           tubWaterMat.uniforms.uDeep.value.lerpColors(colYelDeep, colSoupDeep, easeU);
           tubWaterMat.uniforms.uTurbidity.value = THREE.MathUtils.lerp(0.35, 0.92, easeU);
-          tubWater.position.y = 0.38 + easeU * 0.11;
-          tubSteam.forEach((sm, idx) => { sm.position.y = 0.50 + ((t * 0.22 + idx * 0.25) % 0.35); sm.rotation.y = t * 0.7 + idx; });
-          camPos.set(-5.25 + easeU * 0.3, 1.56, 3.05);
-          camLook.set(-5.65, 1.05, -2.05);
+          tubWater.position.y = 0.50 + easeU * 0.055;
+          tubSteam.forEach((sm, idx) => { sm.position.y = 0.58 + ((t * 0.22 + idx * 0.25) % 0.35); sm.rotation.y = t * 0.7 + idx; });
+          camPos.set(-4.30 + easeU * 0.20, 2.32, 1.75);
+          camLook.set(-5.82, 0.68, -2.02);
         }
       } else if (cueIdx <= 6) {
         // STAGE B: Dissolved iron underground (3-4), meets air rust (5), yellow bucket (6), hard to filter mesh (7)
         if (cueIdx === 2) {
           allowSub = true;
           homeownerGroup.visible = false;
-          camPos.set(-1.35, -0.45, 7.65);
-          camLook.set(-1.62, -0.82, 2.35);
+          camPos.set(-1.48, 0.22, 7.05);
+          camLook.set(-1.60, -1.18, 2.35);
         } else if (cueIdx === 3) {
           allowSub = true;
           homeownerGroup.visible = false;
-          camPos.set(-1.55 + easeU * 0.35, -2.42, 4.95);
-          camLook.set(-1.65, -2.55, 2.35);
+          camPos.set(-1.30 + easeU * 0.30, -2.05, 6.05);
+          camLook.set(-1.65, -2.52, 2.35);
         } else if (cueIdx === 4) {
           spoutStream.visible = true;
           handlePivot.rotation.z = Math.sin(t * 2.5) * 0.15;
@@ -1993,43 +2444,50 @@
           for (let i = 0; i < 120; i++) {
             const d = bPartData[i];
             const swirl = t * d.spd + d.ang;
-            _dm.position.set(Math.cos(swirl) * d.rad, d.y, Math.sin(swirl) * d.rad);
-            _dm.scale.setScalar(Math.max(0.001, ox * 1.15)); _dm.updateMatrix(); bucketRust.setMatrixAt(i, _dm.matrix);
+            _dm.position.set(Math.cos(swirl) * d.rad * 0.85, 0.16 + (d.y % 0.11), Math.sin(swirl) * d.rad * 0.85);
+            _dm.scale.setScalar(Math.max(0.001, ox * 1.3)); _dm.updateMatrix(); bucketRust.setMatrixAt(i, _dm.matrix);
           }
           bucketRust.instanceMatrix.needsUpdate = true;
-          camPos.set(-0.68, 0.88, 3.65);
-          camLook.set(-1.14, 0.38, 2.35);
+          homeownerGroup.position.set(-2.45, 0, 2.55);
+          homeownerGroup.rotation.y = 0.70;
+          rightArm.sh.rotation.set(-0.75, -0.2, 0.1); rightArm.el.rotation.set(-0.35, 0, 0);
+          camPos.set(-0.15, 1.35, 6.20);
+          camLook.set(-1.50, 0.60, 2.40);
         } else if (cueIdx === 5) {
           // Close-up bucket turns yellow-orange; homeowner mitten hand tilts bucket
           bucketWaterMat.uniforms.uColor.value.copy(colYel);
           bucketWaterMat.uniforms.uDeep.value.copy(colYelDeep);
           bucketWaterMat.uniforms.uTurbidity.value = THREE.MathUtils.lerp(0.6, 0.96, easeU);
-          bucketTiltPivot.rotation.z = Math.sin(u * Math.PI) * 0.22;
-          homeownerGroup.position.set(-1.72, 0, 2.55);
-          homeownerGroup.rotation.y = Math.PI * 0.52;
+          bucketTiltPivot.rotation.z = Math.sin(u * Math.PI) * 0.07;
+          homeownerGroup.position.set(-2.45, 0, 2.55);
+          homeownerGroup.rotation.y = 0.70;
           rightArm.sh.rotation.set(-0.98, -0.35, 0.12); rightArm.el.rotation.set(-0.42, 0, 0);
           headGroup.rotation.set(0.32, 0.18, 0);
           for (let i = 0; i < 120; i++) {
             const d = bPartData[i];
             const swirl = t * d.spd * 1.4 + d.ang;
-            _dm.position.set(Math.cos(swirl) * d.rad, 0.08 + (d.y % 0.18), Math.sin(swirl) * d.rad);
+            _dm.position.set(Math.cos(swirl) * d.rad * 0.82, 0.14 + (d.y % 0.13), Math.sin(swirl) * d.rad * 0.82);
             _dm.scale.setScalar(1.25); _dm.updateMatrix(); bucketRust.setMatrixAt(i, _dm.matrix);
           }
           bucketRust.instanceMatrix.needsUpdate = true;
-          camPos.set(-0.92, 0.72, 3.28);
-          camLook.set(-1.12, 0.24, 2.35);
+          camPos.set(-0.15, 1.35, 6.20);
+          camLook.set(-1.50, 0.60, 2.40);
         } else {
           // Cue 7: Dissolved iron slips straight through fine filter mesh
-          homeownerGroup.visible = false;
+          homeownerGroup.visible = true;
+          homeownerGroup.position.set(-0.38, 0, 2.52);
+          homeownerGroup.rotation.y = 0.75;
+          rightArm.sh.rotation.set(-0.95, -0.25, 0.12); rightArm.el.rotation.set(-0.30, 0, 0);
+          headGroup.rotation.set(0.22, 0.15, 0);
           for (let i = 0; i < 65; i++) {
             const d = meshSpeckData[i];
             const p = (t * d.spd + d.ph) % 1.0;
             _dm.position.set(d.x, THREE.MathUtils.lerp(1.16, 0.78, p), d.z);
-            _dm.scale.setScalar(1.15); _dm.updateMatrix(); meshSpecks.setMatrixAt(i, _dm.matrix);
+            _dm.scale.setScalar(1.7); _dm.updateMatrix(); meshSpecks.setMatrixAt(i, _dm.matrix);
           }
           meshSpecks.instanceMatrix.needsUpdate = true;
-          camPos.set(0.50, 1.06, 3.22);
-          camLook.set(0.45, 0.96, 2.15);
+          camPos.set(0.30, 1.40, 5.95);
+          camLook.set(0.22, 0.90, 2.15);
         }
       } else if (cueIdx <= 10) {
         // STAGE C: Aeration shower (8-9), Bypass warning pipe (10), Tank iron mine (11)
@@ -2037,21 +2495,22 @@
         if (cueIdx === 7) {
           basinWaterMat.uniforms.uColor.value.lerpColors(colClear, colYel, easeU * 0.45);
           basinWaterMat.uniforms.uTurbidity.value = easeU * 0.35;
-          camPos.set(2.35 + easeU * 0.25, 1.48, 6.25);
-          camLook.set(2.42, 1.15, 1.85);
+          camPos.set(2.28 + easeU * 0.22, 1.62, 6.15);
+          camLook.set(2.45, 1.02, 1.85);
         } else if (cueIdx === 8) {
           basinWaterMat.uniforms.uColor.value.lerpColors(colClear, colYel, 0.65);
-          camPos.set(2.48, 1.46, 3.22);
-          camLook.set(2.45, 1.38, 1.85);
+          camPos.set(2.52, 1.55, 4.55);
+          camLook.set(2.45, 1.18, 1.85);
         } else if (cueIdx === 9) {
           // Pipe bypasses filter and pours yellow water straight into rooftop tank, house below
-          camPos.set(3.25, 2.25, 5.15);
-          camLook.set(3.95, 2.75, -1.75);
+          camPos.set(2.95, 2.35, 4.65);
+          camLook.set(4.05, 2.72, -1.95);
         } else {
           // Cue 11: Tank cutaway — rust sediment piles thicker like an iron mine
           scriptL1 = 0.0;
-          sedimentLayer.scale.y = THREE.MathUtils.lerp(0.04, 0.46, easeU);
-          tankWaterMat.uniforms.uTurbidity.value = THREE.MathUtils.lerp(0.55, 0.92, easeU);
+          sedimentLayer.scale.y = THREE.MathUtils.lerp(0.10, 0.52, easeU);
+          sedimentLayer.position.y = 0.10 + sedimentLayer.scale.y * 0.5;
+          tankWaterMat.uniforms.uTurbidity.value = THREE.MathUtils.lerp(0.32, 0.58, easeU);
           for (let i = 0; i < 110; i++) {
             const d = tankFlakeData[i];
             const p = (t * d.spd + d.ph) % 1.0;
@@ -2061,19 +2520,19 @@
             tankFlakes.setMatrixAt(i, _dm.matrix);
           }
           tankFlakes.instanceMatrix.needsUpdate = true;
-          camPos.set(4.52, 3.55, 1.05);
-          camLook.set(4.42, 3.38, -2.50);
+          camPos.set(4.38, 4.05, 1.75);
+          camLook.set(4.42, 3.52, -2.50);
         }
       } else if (cueIdx <= 17) {
         // STAGE D: Layered filter tube (12-17) & Clear water glass payoff (18)
         homeownerGroup.visible = (cueIdx === 17);
         if (cueIdx === 11) {
           valveHandlePivot.rotation.y = easeU * (Math.PI * 0.5);
-          camPos.set(3.38, 1.18, 5.25);
-          camLook.set(3.55, 0.85, 1.85);
+          camPos.set(3.28, 1.32, 5.65);
+          camLook.set(3.62, 0.92, 1.82);
         } else if (cueIdx === 12) {
-          camPos.set(3.55, 0.46, 3.12);
-          camLook.set(3.55, 0.36, 1.85);
+          camPos.set(3.42, 0.72, 3.55);
+          camLook.set(3.55, 0.48, 1.85);
         } else if (cueIdx === 13) {
           for (let i = 0; i < 85; i++) {
             const d = trRustData[i];
@@ -2083,8 +2542,8 @@
           }
           trappedRust.instanceMatrix.needsUpdate = true;
           filterWaterMat.uniforms.uColor.value.lerpColors(colYel, colClear, easeU * 0.55);
-          camPos.set(3.55, 0.52, 2.94);
-          camLook.set(3.55, 0.48, 1.85);
+          camPos.set(3.42, 0.82, 3.60);
+          camLook.set(3.55, 0.60, 1.85);
         } else if (cueIdx === 14) {
           for (let i = 0; i < 65; i++) {
             const d = zeoSpeckData[i];
@@ -2095,59 +2554,60 @@
           }
           zeoSpecks.instanceMatrix.needsUpdate = true;
           filterWaterMat.uniforms.uColor.value.lerpColors(colYel, colClear, 0.52 + easeU * 0.2);
-          camPos.set(3.55, 0.84, 2.86);
-          camLook.set(3.55, 0.80, 1.85);
+          camPos.set(3.42, 1.08, 3.60);
+          camLook.set(3.55, 0.88, 1.85);
         } else if (cueIdx === 15) {
           smellWisps.forEach((w, idx) => {
             w.visible = true;
             w.position.y = Math.sin(t * 2.2 + idx) * 0.03;
             w.scale.y = 0.75 + 0.35 * Math.sin(t * 1.8 + idx);
           });
-          smellMat.opacity = 0.52;
+          smellMat.opacity = 0.34;
           filterWaterMat.uniforms.uColor.value.lerpColors(colYel, colClear, 0.42);
-          camPos.set(3.55, 1.12, 2.90);
-          camLook.set(3.55, 1.08, 1.85);
+          camPos.set(3.42, 1.36, 3.65);
+          camLook.set(3.55, 1.14, 1.85);
         } else if (cueIdx === 16) {
           smellWisps.forEach((w, idx) => {
             w.visible = easeU < 0.92;
             w.position.y = easeU * 0.08 + Math.sin(t * 2.0 + idx) * 0.02;
           });
-          smellMat.opacity = (1.0 - easeU) * 0.48;
+          smellMat.opacity = (1.0 - easeU) * 0.32;
           filterWaterMat.uniforms.uColor.value.lerpColors(colYel, colClear, 0.42 + easeU * 0.58);
           filterWaterMat.uniforms.uDeep.value.lerpColors(colYelDeep, colClearDeep, 0.42 + easeU * 0.58);
           filterWaterMat.uniforms.uTurbidity.value = (1.0 - easeU) * 0.4;
-          camPos.set(3.55, 1.12, THREE.MathUtils.lerp(2.90, 3.25, easeU));
-          camLook.set(3.55, 1.08, 1.85);
+          camPos.set(3.42, 1.36, THREE.MathUtils.lerp(3.65, 3.95, easeU));
+          camLook.set(3.55, 1.14, 1.85);
         } else {
           // Cue 18: Crystal clear glass & bucket payoff beside filter tube
-          bucketGroup.position.set(3.05, 0.05, 2.32);
+          bucketGroup.position.set(3.15, 0.02, 2.10);
           bucketWaterMat.uniforms.uColor.value.copy(colClear);
           bucketWaterMat.uniforms.uDeep.value.copy(colClearDeep);
           bucketWaterMat.uniforms.uTurbidity.value = 0.0;
           filterWaterMat.uniforms.uColor.value.copy(colClear);
           filterWaterMat.uniforms.uDeep.value.copy(colClearDeep);
           filterWaterMat.uniforms.uTurbidity.value = 0.0;
-          homeownerGroup.position.set(2.95, 0, 1.72);
-          homeownerGroup.rotation.y = 0.12;
+          homeownerGroup.position.set(2.76, 0, 2.62);
+          homeownerGroup.rotation.y = 0.30;
+          glassGroup.rotation.set(-1.15, 0, 0);
           rightArm.sh.rotation.set(-1.35 + easeU * -0.18, -0.15, 0.08);
           rightArm.el.rotation.set(-0.65, 0, 0);
           glassGroup.visible = true;
-          camPos.set(3.15, 1.38, 6.05);
-          camLook.set(3.15, 1.05, 1.95);
+          camPos.set(3.02, 1.52, 6.05);
+          camLook.set(3.12, 0.98, 1.92);
         }
       } else {
         // STAGE E: Don't buy blindly (19), Lab test (20), Iron gauge & layers (21), Loop bucket payoff (22)
         if (cueIdx === 18) {
           bucketGroup.visible = false;
-          homeownerGroup.position.set(1.85, 0, 0.96);
-          homeownerGroup.rotation.y = Math.PI;
+          homeownerGroup.position.set(1.00, 0, 0.58);
+          homeownerGroup.rotation.y = 0.95;
           // Reach toward box, pause, gently shake head
           const reach = u < 0.45 ? (u / 0.45) : 1.0 - (u - 0.45) * 0.25;
           rightArm.sh.rotation.set(-reach * 1.05, -0.1, 0.12);
           rightArm.el.rotation.set(-0.4, 0, 0);
           headGroup.rotation.y = u > 0.45 ? Math.sin((u - 0.45) * Math.PI * 5.0) * 0.18 : 0;
-          camPos.set(1.85, 1.38, 5.10);
-          camLook.set(1.85, 1.05, 0.25);
+          camPos.set(1.36, 1.56, 4.35);
+          camLook.set(1.58, 1.00, 0.05);
         } else if (cueIdx === 19) {
           bucketGroup.visible = false;
           homeownerGroup.position.set(6.22, 0, 2.08);
@@ -2155,8 +2615,8 @@
           headGroup.rotation.set(0.18, 0.12, 0);
           leftArm.sh.rotation.set(-0.55, 0.25, -0.15);
           if (Math.abs(lastFeDraw - 4.8) > 0.1) { drawAnalyzer(4.8); lastFeDraw = 4.8; }
-          camPos.set(5.65, 1.48, 5.25);
-          camLook.set(5.65, 1.15, 1.45);
+          camPos.set(5.38, 1.62, 6.25);
+          camLook.set(5.62, 1.06, 1.42);
         } else if (cueIdx === 20) {
           bucketGroup.visible = false;
           homeownerGroup.visible = false;
@@ -2165,22 +2625,24 @@
           if (Math.abs(lastFeDraw - feLevel) > 0.18) { drawAnalyzer(feLevel); lastFeDraw = feLevel; }
           // Layer thicknesses dynamically adjust to match measured iron level!
           setFilterHeights(0.24, THREE.MathUtils.lerp(0.22, 0.36, easeU), THREE.MathUtils.lerp(0.18, 0.36, easeU), THREE.MathUtils.lerp(0.18, 0.30, easeU));
-          camPos.set(5.21, 1.24, 3.02);
-          camLook.set(5.21, 1.18, 1.25);
+          camPos.set(5.18, 1.38, 4.05);
+          camLook.set(5.28, 1.12, 1.28);
         } else {
           // Cue 22: PAYOFF loop to opening bucket framing — now crystal clear, homeowner waves mitten hand!
           bucketWaterMat.uniforms.uColor.value.copy(colClear);
           bucketWaterMat.uniforms.uDeep.value.copy(colClearDeep);
           bucketWaterMat.uniforms.uTurbidity.value = 0.0;
-          homeownerGroup.position.set(-2.12, 0, 2.35);
-          homeownerGroup.rotation.y = 0.25;
+          homeownerGroup.position.set(-2.38, 0, 2.26);
+          homeownerGroup.rotation.y = 0.35;
           rightArm.sh.rotation.set(-2.35, 0.1, 0.22 + Math.sin(t * 7.5) * 0.28);
           rightArm.el.rotation.set(-0.35 + Math.sin(t * 7.5) * 0.18, 0, 0);
-          camPos.set(-1.35, 1.42, 7.15);
-          camLook.set(-1.55, 1.08, 1.85);
+          camPos.set(-0.78, 1.64, 6.95);
+          camLook.set(-1.62, 0.88, 2.28);
         }
       }
 
+      bucketSurfMat.color.copy(bucketWaterMat.uniforms.uColor.value).lerp(bucketWaterMat.uniforms.uDeep.value, 0.30);
+      bucketSurfMat.emissive.copy(bucketWaterMat.uniforms.uDeep.value);
       if (!controls.enabled) {
         enforceCameraClearance(camPos, camLook, minDist, allowSub);
         camera.position.copy(camPos);

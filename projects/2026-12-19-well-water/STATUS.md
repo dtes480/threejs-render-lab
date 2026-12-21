@@ -63,18 +63,36 @@ seberapa tinggi kadar zat besinya -> selanjutnya bahas apa, tulis komentar).
   22/22) + menu 3.1 pill VO saja 22/22, input start persis window baru end
   152,8, mode caption. VO Damar belum masuk VM, verifikasi akhir nol pill
   amber setelah VO masuk.
-- Lemah jujur: cue2 air kuning bak tidak terbaca (homeowner membelakangi
-  menutup tub, tub putih), cue3 strata tanah cokelat flat bergaris separuh
-  frame kosong, cue4 batu/butiran telur abu melayang di air biru flat, cue6
-  bucket close-up kebesaran memenuhi frame titik karat oranye di luar ember,
-  cue7 tabung kaca biru generik bukan filter, cue9 tetesan telur putih
-  berinti oranye memenuhi frame, cue10 tandon kecil di belakang dinding krem
-  flat separuh bawah kosong, cue12-17 kolom filter close-up kebesaran
-  (rasio visual macro belum ketat, lapisan cue13/15/16 mirip bubur krem,
-  zeolit/karbon kubus hijau melayang), cue18 caption layar tertinggal
-  "RUSTY SMELL" di midpoint cue bening, cue19 visual shower dipakai ulang
-  untuk beat jangan asal beli, rumput cone hijau segitiga + semak blob flat,
-  dinding rumah krem flat. Grafis belum rich merata semua elemen, tapi alur/
-  beat terbaca, manusia utuh tanpa segmented, tidak kacau parah.
+- Fix grafis 2026-12-21 sampai nol kelemahan (audit ulang semua cue
+  full-size, iterasi patch 5 ronde): caption bar turun ke 5,5% tidak lagi
+  menutup hero; air ember permukaan standard-material sinkron warna shader
+  (kuning terbaca cue1/6, bening cue18/22), bail arch diagonal, tangan
+  mitten di gagang pompa; kamar mandi vanity/cermin/botol/bebek/mat garis,
+  air bak oranye sup kuning terbaca + homeowner terkejut di samping bak;
+  cutaway bawah tanah strata berkerikil/akar, pipa sumur di muka cutaway
+  dengan kolom air + besi larut amber di dalamnya, screen slots + gravel
+  pack angular gelap di intake; mesh rig pipa in/out + valve + label
+  FINE MESH terbaca, partikel amber lolos mesh; shower head nozzle +
+  tetesan ramping berinti karat membesar ke bawah + basin batu splash ring;
+  bypass pipe reroute sisi annex vertikal ke inlet tandon, tandon ladder/
+  sight tube/sedimen mound + chunk karat di permukaan endapan terbaca;
+  tabung filter label fisik GRAVEL/SILICA/ZEOLITE/CARBON terbaca, media
+  padat (kerikil, pasir silika halus, zeolit hijau, karbon hitam pekat
+  setelah opacity kaca tabung 0,34->0,13), karat tertahan di silika,
+  besi larut terikat di zeolit, wisps bau tipis memudar di karbon;
+  rak WATER FILTERS + box FILTER A/B/C + price tag untuk beat jangan asal
+  beli; lab lantai tile/dinding/plafon/lampu, poster IRON Fe, gauge
+  Fe mg/L, analyzer, jar media berlabel; rumah corner board/siding line/
+  gutter/lantern/plaque 12, annex pintu berpanel+frame/vent berframe,
+  semak cluster daun + bunga kecil, rumput tuft tipis rapat.
+  QC direct 22/22 frame midpoint full-size studio-qc-fix10-final/ +
+  studio sandbox 22/22 studio-qc-fix10-studio/ (readout 02:32/152,8s,
+  caption karaoke sinkron) + menu 3.1 pill VO saja 22/22, input start
+  persis cue start, end akhir 152,8, mode caption. Caption/timing blok
+  md5 ee2e83ae07081785f8061141ae6cfa24 tidak berubah, preset md5
+  02fed59d69ef04b0e04b9d7c048e8e38 tidak berubah, elevenLabsText/ttsText
+  kosong 22/22, node --check modul lolos, scene lab = pkg/scene.html
+  md5 72370c28ac9b2a2f3fc7945291464e5e. Nol kelemahan menurut QC agen.
+  VO Damar belum masuk VM, verifikasi akhir nol pill amber setelah VO masuk.
 - VO manual Damar, render manual Damar. Agen tidak dispatch Actions,
   tidak upload, tidak generate VO.
