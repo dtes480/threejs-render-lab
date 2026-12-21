@@ -97,3 +97,50 @@ elevenLabsText/ttsText kosong durasi 138.6 sfx63, node --check lolos.
 Gaya tetap stylized 3D cutaway (bukan fotoreal) tapi rich di semua
 elemen. Belum QC studio/menu 3.1 (VO Damar belum masuk).
 VO+render manual Damar, tanpa dispatch/upload/generate VO.
+
+REFACTOR PENUH 2026-12-21 malam (Damar: #16 terburuk, grafis kacau, kayu
+rumah tidak nyatu, nyemplung timba seperti perenang, tangan acak):
+scene.html ditulis ulang dari nol (bukan tambal), caption/lirik/timing/cue
+TIDAK berubah (hash blok CUE_TEXTS identik sebelum/sesudah, 21 cue x 6.6s
+= 138.6s, SFX bracket 63, elevenLabsText/ttsText kosong 21/21).
+Setting desa Vietnam era PD2/Vietcong: rumah kayu tiang panggung yang
+tiangnya lanjut jadi kolom dinding sampai wall plate, balok lantai di atas
+tiang, dinding papan di antara kolom + rel, kasau plate->ridge beam, atap
+rumbia mengikuti kasau bertemu ridge roll, pintu/jendela berengsel + kusen,
+tangga stringer tanah->lantai — semua sambungan overlap fisik, tidak
+melayang/tembus. Pria baju ba ba hitam + caping, tentara helm baja +
+seragam zaitun + puttee + senapan bolt-action + ransel, sumur batu + rangka
+kayu + windlass + timba kayu stave/band besi, lampu minyak, tombak, granat
+era. Tanpa properti modern.
+Masuk sumur: lari -> panjat bibir sumur -> turun vertikal terkendali
+hand-over-hand pegang tali, kaki menapak dinding sumur bergantian, masuk
+air kaki dulu + splash/ripple, caping mengapung. Bukan gaya berenang;
+bawah air jongkok tahan napas, gali tunnel prone sinkron muka galian.
+Tangan mitten melengkung #12 (palm+fingers bend+thumb, sendi padat) via IK
+dua-tulang: menggenggam tali/sekop dua tangan/tombak/lampu/pintu batu/batu
+kamuflase tepat di grip; kaki IK menapak dinding/step/bed/platform.
+Ekspresi muka per cue (fear/tense/determined/pain/relief/joy/surprise/
+shout: alis, mata, mulut smile/frown/open, pipi) + gerak tubuh tidak flat,
+blend antar cue. Earth cutaway satu solid extrude, cavity tunnel/ruang/
+blast chamber terukir di outline mengikuti progres gali; vent channel
+ramping stone-lined lurus->bengkok S; pintu batu engsel besi lipat ke
+tunnel, tombak kena muka pintu (spark), granat busur->splash->tenggelam->
+blast ring lewat tunnel dialihkan ke dead-end chamber; hujan/banjir/
+platform+bed naik/musim kering kamuflase batu dilem; final pull-back
+sistem rumah+sumur+ruang, pria wave di bed.
+Lower third: STUDIO_SANDBOX.lowerThird {title, sub:'Mechly · How It
+Works', style:'mechly'} + di getMetadata/meta + LT HTML scene + @mechly.
+QC: node --check lolos; headless Chromium 21 frame midpoint full-size
+540x960 + close-up rumah/masuk sumur/wajah-tangan/pintu-tombak/kamuflase
+(qc-refactor/, contact-sheet-refactor.png), iterasi 7 round fix framing/
+grip/pose/beam/vent/pintu/platform. Studio Mechly (bun :8812) mount
+berhasil: scene jalan, durasi 02:18, menu 3.1 Lirik VO Timeline tampil,
+cue VO 0.0/6.6..., chip SFX terparse, Override TTS kosong ("TTS dari
+caption"); pill amber menu 3.1 belum bisa dinilai karena VO Damar belum
+masuk (pill muncul setelah VO generate) — verifikasi nol amber setelah VO.
+Kelemahan jujur tersisa: gaya tetap stylized 3D cutaway (bukan fotoreal);
+dinding slope tunnel segitiga tanah besar di beberapa frame; cue4 pria
+kecil saat ruang setengah tergali; LT brand studio tidak tampil di mount
+QC (metadata LT ada, LT HTML scene tampil di preview mandiri; tampil di
+studio tergantung setting brand LT). VO+render manual Damar, tanpa
+dispatch/upload/generate VO, tanpa commit (koordinator serial).

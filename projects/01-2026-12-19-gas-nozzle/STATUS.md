@@ -119,3 +119,30 @@ nyambung, cairan di dalam kontainer, cutaway terbaca, komposisi
 atas/bawah terisi, tekstur bersih, tanpa tangan/HUD menutupi).
 VO+render manual Damar, agen tidak render/VO/upload. Menunggu perintah
 sebelum #2.
+
+## Refactor PENUH (Damar 2026-12-21 20:50 WIB, "#1 terburuk, refactor penuh bukan tambal")
+Scene ditulis ulang dari nol (bukan patch scene lama, bukan Gemini): dunia warung
+bensin rich (kanopi, pompa 1,5m, warung plank+rak botol+counter tray koin, pohon
+instanced, bukit, awan berlapis, rumah/tiang seberang jalan), James + pelanggan +
+antrean pengendara berekspresi Roblox-style (mata/alis/mulut per emosi cue: curious,
+excited, dramatic, serious, tired, calm, happy, annoyed + blink + gesture badan),
+tangan mitten melengkung standar #12 simetris sendi padat, motor 2,0m tangki
+teardrop, nozzle 0,28m mekanisme internal xray (venturi, diaphragm karet teal di
+chamber, saluran udara dari sensing hole + gelembung, latch pawl, valve+spring),
+selang nyambung pompa-ke-nozzle, cutaway tangki bawah tanah cue2, aliran/splash/
+spill/steam/click-ring satisfying per beat, kamera blend halus antar cue.
+Caption/lirik/timing TIDAK berubah: 18 cue 142,2 dtk, hash blok caption
+100b072795989026ab621938310a1f17 sebelum=sesudah, elevenLabsText/ttsText kosong
+18/18, tag SFX bracket pendek tetap di caption. lowerThird metadata persis:
+STUDIO_SANDBOX.lowerThird = { title: 'The Hose Never Knows the Tank Is Full',
+sub: '3D Breakdown', style: 'mechly' } (juga di getMetadata), watermark @mechly.
+QC: probe headless 19 frame midpoint semua cue di qc-refactor/shots-final/
+(+ shots-final2 cue7/16, iterasi v1-v8 di qc-refactor/), studio Mechly mount +
+menu 3.1 di qc-refactor/studio-v2/ (pill VO saja, start persis, readout 02:22,
+nol elemen amber/fitted lokal; VO Damar belum masuk, verifikasi nol amber final
+setelah VO masuk). node --check lolos, nol pageerror.
+Kelemahan jujur sisa: apron oranye James masih terbaca papan datar di shot dekat;
+tangki motor masih cenderung bulat; sensing hole kecil sulit terbaca di frame
+midpoint (glow biru membantu); wajah James terpotong atas di close-up mekanisme
+(kamera sisi berlawanan tangan agar nozzle tidak tertutup mitten); stream botol
+cue1 tipis. VO+render manual Damar, agen tidak render/VO/upload/commit.
