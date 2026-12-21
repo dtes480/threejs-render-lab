@@ -12,3 +12,4 @@ contains `scene.html`, `preset.json`, and `meta.json`. Copy
 | [2026-12-21-well-hideout](2026-12-21-well-hideout/) | Congratulations, You've Built a Secret Hideout Inside a Well | 138.6s | scene ready - render manual Damar |
 | [2026-12-21-bottle-water-lens](2026-12-21-bottle-water-lens/) | A Water Lens That Starts Fire | 58.8s | scene ready - render manual Damar |
 | [2026-12-21-electric-motor](2026-12-21-electric-motor/) | You Built an Electric Motor Piece by Piece | 211.2s | scene ready - render manual Damar |
+| [2026-12-21-electric-motor-anime-v2](2026-12-21-electric-motor-anime-v2/) | You Built an Electric Motor Piece by Piece (Anime v2) | 211.2s | scene ready - render manual Damar |
