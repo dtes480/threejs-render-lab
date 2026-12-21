@@ -1,476 +1,2402 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>You Built an Electric Motor Piece by Piece</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#101820;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
-#app-shell{position:relative;width:100%;height:100%;overflow:hidden;background:#2b3a4a}
-canvas{width:100%;height:100%;display:block}
-#physics-hud{display:none;position:absolute;top:12%;right:6%;z-index:22;background:rgba(18,25,38,.72);border-radius:11px;padding:7px 11px;color:#f1f5f9;font-size:10.5px}
-#flash-overlay{position:absolute;inset:0;background:#fff6e6;opacity:0;pointer-events:none;z-index:18}
-#caption-bar{position:absolute;left:5%;right:5%;bottom:6%;z-index:26;pointer-events:none;display:flex;flex-direction:column;align-items:center}
-.lower-third-title{margin-bottom:5px;padding:2px 10px;border-radius:999px;background:rgba(22,16,12,.68);color:#fde68a;font-size:9.5px;font-weight:700;border:1px solid rgba(253,230,138,.28);text-align:center}
-#caption-text{width:100%;background:linear-gradient(180deg,rgba(22,18,14,.70),rgba(15,12,10,.82));color:#f8fafc;font-size:12.8px;line-height:1.4;font-weight:600;padding:8px 14px;border-radius:13px;border:1px solid rgba(255,238,204,.18);text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45)}
-#watermark-pill{margin-top:5px;padding:2px 9px;border-radius:999px;background:rgba(15,12,10,.60);color:rgba(241,245,249,.88);font-size:9px;font-weight:600;border:1px solid rgba(255,255,255,.14)}
-</style>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.169.0/examples/jsm/"}}</script>
-</head><body>
-<div id="app-shell"><canvas id="gl-canvas"></canvas><div id="flash-overlay"></div>
-<div id="physics-hud"></div>
-<div id="caption-bar"><div class="lower-third-title">You Built an Electric Motor Piece by Piece</div>
-<div id="caption-text"></div><div id="watermark-pill">@wildwarningnew</div></div></div>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-const TOTAL_DURATION=211.2;
-const CUE_TEXTS=["Bring one magnet near axle magnet; it pivots toward it. [magnet humming] [axle creaking] [metal clicking]", "Congratulations, that pivoting magnet already is a tiny electric motor. [motor whirring] [magnet clicking] [soft chime]", "But after one half turn, magnets lock completely and stop. [magnet clacking] [motor stalling] [silence falling]", "You need many magnets around it, switchable on and off. [switches clicking] [magnet humming] [relays ticking]", "Wrap copper wire, send current through: instant electromagnet appears suddenly. [wire winding] [current buzzing] [sparks crackling]", "Cut current, magnetism vanishes instantly; that wound copper is coil. [switch clicking] [current fading] [wire humming]", "Place coils all around, energize only the one just ahead. [coils humming] [switches clicking] [current pulsing]", "Rotor magnet chases it like a donkey chasing hanging carrot. [motor whirring] [magnet humming] [hooves trotting]", "Turning part is the rotor; stationary part is the stator. [rotor spinning] [bearings whirring] [metal humming]", "No human hand switches coils thousands of times every second. [switches racing] [relays chattering] [current buzzing]", "Ultra fast electronic switches route battery power to coils: inverter. [inverter humming] [switches clicking] [current pulsing]", "Inverter is blind, so axle sensor reports magnet position constantly. [sensor beeping] [rotor spinning] [signals ticking]", "Three coil groups relay: one, two, three, then repeat forever. [coils pulsing] [rotor spinning] [rhythm ticking]", "That relay pattern makes a real three phase electric motor. [motor whirring] [coils humming] [soft chime]", "Twelve volt car battery cannot push a two tonne car. [battery straining] [motor groaning] [metal creaking]", "Huge floor battery: four hundred, sometimes eight hundred volts total. [battery humming] [cells clicking] [current surging]", "Still too weak: add powerful permanent magnets all around rotor. [magnets snapping] [rotor humming] [metal clicking]", "An iron core inside each coil multiplies its magnetic strength. [iron clanking] [coil humming] [current surging]", "But solid iron spawns wasteful swirling currents and dangerous heat. [iron sizzling] [heat hissing] [current buzzing]", "Slice iron into hundreds of thin insulated sheets stacked together. [sheets slicing] [metal stacking] [plates clicking]", "Stator becomes layered millefeuille where wasteful currents barely circulate now. [plates humming] [rotor spinning] [air flowing]", "Small computer reads pedal and sensor, then commands inverter precisely. [computer beeping] [pedal clicking] [signals ticking]", "Pedal only makes a request; computer doses exact current needed. [pedal pressing] [computer humming] [current flowing]", "Heat builds everywhere, so coolant channels carry it safely away. [coolant flowing] [heat hissing] [pump humming]", "Pump sends coolant to front radiator where fan cools it. [pump whirring] [fan spinning] [coolant gurgling]", "Rotor spins far too fast; gears divide speed by nine. [gears meshing] [rotor whirring] [wheel rolling]", "One gear is enough: no gearbox and no starter needed. [gear clicking] [motor starting] [wheel rolling]", "Reverse simply energizes coils in opposite order, no extra gear. [switches clicking] [motor reversing] [wheel rolling]", "Slowing down, wheels drive motor, recharging battery through regenerative braking. [brakes humming] [current flowing] [battery charging]", "Highway one thirty: motor spins one fifty revolutions every second. [motor screaming] [wind rushing] [wheel rolling]", "Petrol wastes heat; three quarters of electricity moves your car. [engine rumbling] [motor humming] [road rolling]", "Congratulations, you built an electric motor piece by piece yourself. [motor whirring] [soft chime] [fan spinning]"];
-const EMOTIONS=["curious", "excited", "serious", "curious", "excited", "serious", "curious", "playful", "serious", "dramatic", "curious", "serious", "playful", "excited", "serious", "dramatic", "curious", "excited", "dramatic", "curious", "playful", "serious", "calm", "serious", "curious", "excited", "playful", "curious", "calm", "dramatic", "serious", "excited"];
-const CONTENT_DATA={meta:{totalDuration:TOTAL_DURATION,title:"You Built an Electric Motor Piece by Piece",watermark:'@wildwarningnew'},
-scenes:[{time:0,label:'One magnet motor'},{time:26.4,label:'Coils and rotor'},{time:66,label:'Inverter sensor three phase'},{time:99,label:'Battery magnets iron'},{time:145.2,label:'Computer cooling gears'},{time:184.8,label:'Reverse regen efficiency'}],
-captions:CUE_TEXTS.map((text,i)=>({time:+(i*6.6).toFixed(1),end:i===CUE_TEXTS.length-1?TOTAL_DURATION:'',state:EMOTIONS[i],elevenLabsText:'',ttsText:'',text})),
-sfxCues:[],fullVoiceoverScript:''};
-CONTENT_DATA.captions.forEach(c=>{(c.text.match(/\[[^\]]+\]/g)||[]).forEach(sfx=>CONTENT_DATA.sfxCues.push({time:c.time,sfx}));});
-CONTENT_DATA.fullVoiceoverScript=CONTENT_DATA.captions.map(c=>c.text).join(' ');
-const PROJECT_META={...CONTENT_DATA.meta,cueCount:CUE_TEXTS.length,scale:'bench demonstrator 1:1 parts: motor dia 0.36m, wheel dia 0.66m, coil spool dia 0.14m'};
-const shell=document.getElementById('app-shell'),canvas=document.getElementById('gl-canvas');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#33465c');scene.fog=new THREE.Fog('#33465c',9,22);
-const camera=new THREE.PerspectiveCamera(42,9/16,0.05,60);camera.position.set(0,0.8,4);
-const controls=new OrbitControls(camera,canvas);controls.enabled=false;controls.enableDamping=true;
-let seed=98765;const rnd=()=>((seed=(seed*16807)%2147483647)-1)/2147483646;
-const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
-const eio=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-const seg=(u,a,b)=>eio(clamp((u-a)/(b-a),0,1));
-function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
-const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
-function speckle(x,w,h,n,cols,s=3){for(let i=0;i<n;i++){x.fillStyle=cols[Math.floor(rnd()*cols.length)];x.globalAlpha=.12+rnd()*.25;
-x.fillRect(rnd()*w,rnd()*h,1+rnd()*s,1+rnd()*s);}x.globalAlpha=1;}
-const matTex=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#2456a6';x.fillRect(0,0,w,h);
-x.strokeStyle='rgba(160,205,255,.35)';x.lineWidth=1;for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}
-x.strokeStyle='rgba(210,235,255,.6)';for(let i=0;i<=w;i+=160){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}
-speckle(x,w,h,900,['#1a4486','#2f66bb','#173a72'],3);},3,2);
-const woodTex=canvasTex(512,256,(x,w,h)=>{x.fillStyle='#9a6b3d';x.fillRect(0,0,w,h);
-for(let i=0;i<130;i++){x.strokeStyle=rnd()>.5?'rgba(210,160,100,.35)':'rgba(90,55,25,.35)';x.lineWidth=1+rnd()*2.4;
-x.beginPath();const y=rnd()*h;x.moveTo(0,y);x.bezierCurveTo(w*.3,y+(rnd()-.5)*14,w*.7,y+(rnd()-.5)*14,w,y);x.stroke();}
-for(let i=0;i<7;i++){x.strokeStyle='rgba(70,42,18,.7)';x.beginPath();x.ellipse(rnd()*w,rnd()*h,10+rnd()*16,5+rnd()*7,0,0,7);x.stroke();}
-x.fillStyle='rgba(60,36,16,.8)';x.fillRect(0,h/2-2,w,4);},2,1);
-const pegTex=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#c8a06a';x.fillRect(0,0,w,h);
-speckle(x,w,h,1200,['#b28a52','#dec08a','#a37c46'],3);
-x.fillStyle='#5d4426';for(let r=16;r<h;r+=32)for(let c=16;c<w;c+=32){x.beginPath();x.arc(c,r,4,0,7);x.fill();}},4,3);
-const metalTex=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#9aa6b2';x.fillRect(0,0,w,h);
-for(let i=0;i<400;i++){x.fillStyle=rnd()>.5?'rgba(230,238,245,.28)':'rgba(90,102,116,.28)';x.fillRect(0,rnd()*h,w,1);}
-speckle(x,w,h,500,['#7c8896','#c4ced8'],3);},2,2);
-const lamTex=canvasTex(256,256,(x,w,h)=>{for(let i=0;i<h;i+=5){x.fillStyle=i%10?'#aeb9c4':'#78848f';x.fillRect(0,i,w,5);}
-speckle(x,w,h,400,['#8b97a3','#d2dae2'],2);},1,3);
-const pcbTex=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#14603c';x.fillRect(0,0,w,h);
-x.strokeStyle='rgba(120,230,170,.75)';x.lineWidth=2;
-for(let i=0;i<46;i++){x.beginPath();let px=rnd()*w,py=rnd()*h;x.moveTo(px,py);
-px+=(rnd()-.5)*120;x.lineTo(px,py);py+=(rnd()-.5)*120;x.lineTo(px,py);x.stroke();
-x.fillStyle='#e8c85a';x.beginPath();x.arc(px,py,3.4,0,7);x.fill();}
-speckle(x,w,h,300,['#0d4a2e','#1c7a4c'],3);});
-const screenTex=canvasTex(512,320,(x,w,h)=>{x.fillStyle='#0d1b2c';x.fillRect(0,0,w,h);
-x.strokeStyle='rgba(90,160,220,.35)';for(let i=0;i<w;i+=42){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();}
-for(let i=0;i<h;i+=42){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}
-[['#ffb84d',0],['#4dd8ff',2.1],['#ff7a9e',4.2]].forEach(([col,ph])=>{x.strokeStyle=col;x.lineWidth=5;x.beginPath();
-for(let px=0;px<w;px+=6){const py=h/2+Math.sin(px*.028+ph)*86;px===0?x.moveTo(px,py):x.lineTo(px,py);}x.stroke();});});
-const tyreTex=canvasTex(256,128,(x,w,h)=>{x.fillStyle='#22262b';x.fillRect(0,0,w,h);
-x.fillStyle='#343a42';for(let i=0;i<w;i+=26){x.save();x.translate(i,h/2);x.rotate(.5);x.fillRect(-6,-h/2,12,h);x.restore();}
-speckle(x,w,h,500,['#15181c','#454d57'],3);},6,1);
-const labelTex=canvasTex(256,160,(x,w,h)=>{x.fillStyle='#1c222b';x.fillRect(0,0,w,h);
-x.fillStyle='#f2c230';x.fillRect(14,14,w-28,34);x.fillStyle='#14181f';x.font='bold 25px Arial';x.fillText('400 V',86,40);
-x.fillStyle='#dbe6f2';for(let i=0;i<4;i++)x.fillRect(18,66+i*22,w-36-(i%2)*46,9);});
-const M={
-mat:new THREE.MeshStandardMaterial({map:matTex,bumpMap:matTex,bumpScale:.15,roughness:.85}),
-wood:new THREE.MeshStandardMaterial({map:woodTex,bumpMap:woodTex,bumpScale:.3,roughness:.82}),
-woodDark:new THREE.MeshStandardMaterial({map:woodTex,color:'#8a6a4e',roughness:.87}),
-peg:new THREE.MeshStandardMaterial({map:pegTex,bumpMap:pegTex,bumpScale:.3,roughness:.92}),
-wall:new THREE.MeshStandardMaterial({color:'#7d8b99',roughness:.95}),
-metal:new THREE.MeshStandardMaterial({map:metalTex,bumpMap:metalTex,bumpScale:.2,roughness:.38,metalness:.78}),
-steel:new THREE.MeshStandardMaterial({color:'#c8d2da',roughness:.24,metalness:.92}),
-iron:new THREE.MeshStandardMaterial({color:'#3c434a',roughness:.48,metalness:.72}),
-lam:new THREE.MeshStandardMaterial({map:lamTex,bumpMap:lamTex,bumpScale:.35,roughness:.45,metalness:.65}),
-copper:new THREE.MeshStandardMaterial({color:'#c46a32',roughness:.3,metalness:.9,emissive:'#000000'}),
-copperHot:new THREE.MeshStandardMaterial({color:'#e07f3a',roughness:.3,metalness:.9,emissive:'#ff6a00',emissiveIntensity:.0}),
-red:new THREE.MeshStandardMaterial({color:'#c9332b',roughness:.45,metalness:.25}),
-white:new THREE.MeshStandardMaterial({color:'#eef1f4',roughness:.5}),
-blue:new THREE.MeshStandardMaterial({color:'#2456a6',roughness:.5,metalness:.2}),
-black:new THREE.MeshStandardMaterial({color:'#1d232b',roughness:.62,metalness:.3}),
-rubber:new THREE.MeshStandardMaterial({map:tyreTex,bumpMap:tyreTex,bumpScale:.5,roughness:.96}),
-pcb:new THREE.MeshStandardMaterial({map:pcbTex,bumpMap:pcbTex,bumpScale:.2,roughness:.65}),
-screen:new THREE.MeshBasicMaterial({map:screenTex}),
-brass:new THREE.MeshStandardMaterial({color:'#c9973f',roughness:.3,metalness:.88}),
-orange:new THREE.MeshStandardMaterial({color:'#e86a17',roughness:.55}),
-yellow:new THREE.MeshStandardMaterial({color:'#f2c230',roughness:.55}),
-green:new THREE.MeshStandardMaterial({color:'#2e9e5b',roughness:.55}),
-cell:new THREE.MeshStandardMaterial({color:'#3a6ea8',roughness:.35,metalness:.55}),
-cellTop:new THREE.MeshStandardMaterial({color:'#d8dee6',roughness:.3,metalness:.85}),
-coolant:new THREE.MeshPhysicalMaterial({color:'#27b8d8',transparent:true,opacity:.72,roughness:.12,emissive:'#0a4a5e',emissiveIntensity:.5}),
-};
-function mesh(geo,mat,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
-m.castShadow=true;m.receiveShadow=true;if(parent)parent.add(m);return m;}
-const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-const sph=(r,a=18,b=14)=>new THREE.SphereGeometry(r,a,b);
-const cyl=(rt,rb,h,s=20)=>new THREE.CylinderGeometry(rt,rb,h,s);
-scene.add(new THREE.HemisphereLight('#d6e8ff','#4a3a28',1.0));
-const key=new THREE.DirectionalLight('#fff0d8',2.7);key.position.set(3.5,5,5);key.castShadow=true;
-key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-4;key.shadow.camera.right=4;
-key.shadow.camera.top=4;key.shadow.camera.bottom=-3;key.shadow.bias=-0.0006;scene.add(key);
-const fill=new THREE.DirectionalLight('#bcd8ff',.75);fill.position.set(-4,2.4,5);scene.add(fill);
-const glowLight=new THREE.PointLight('#ffb84d',0,4,1.6);glowLight.position.set(0,0.75,0.8);scene.add(glowLight);
-/* ===== workshop: pegboard wall, shelf, monitor, tools, bench ===== */
-const room=new THREE.Group();scene.add(room);
-mesh(box(9,5.4,.18),M.wall,room,0,1.55,-2.15).castShadow=false;
-mesh(box(5.6,2.7,.09),M.peg,room,-0.4,1.18,-2.02).castShadow=false;
-mesh(box(3.4,.09,.42),M.wood,room,1.15,2.18,-1.88);
-for(let i=0;i<6;i++){const jar=mesh(cyl(.09,.09,.26,14),[M.red,M.blue,M.yellow,M.green,M.orange,M.metal][i],room,-0.15+i*0.42,2.36,-1.88);
-mesh(cyl(.095,.095,.045,14),M.iron,room,-0.15+i*0.42,2.51,-1.88);}
-const monitor=new THREE.Group();monitor.position.set(-2.15,1.5,-1.8);monitor.rotation.y=.32;room.add(monitor);
-mesh(box(1.35,.86,.07),M.black,monitor,0,0,0);
-mesh(box(1.22,.73,.02),M.screen,monitor,0,0,0.045).castShadow=false;
-mesh(box(.12,.55,.09),M.iron,monitor,0,-0.68,-0.05);mesh(box(.62,.05,.4),M.iron,monitor,0,-0.96,0);
-/* hanging tools on pegboard: wrench, screwdrivers, pliers (shaped, hooked) */
-function hookTool(x,y){mesh(cyl(.012,.012,.14,8),M.steel,room,x,y,-1.94).rotation.x=Math.PI/2;}
-[[-2.35,1.42],[-1.95,1.38],[1.55,1.46],[1.95,1.4],[2.35,1.48]].forEach(([x,y])=>hookTool(x,y));
-const wrench=new THREE.Group();wrench.position.set(-2.35,1.1,-1.92);room.add(wrench);
-mesh(box(.07,.52,.035),M.steel,wrench,0,0,0);
-mesh(new THREE.TorusGeometry(.085,.032,9,18,Math.PI*1.55),M.steel,wrench,0,0.32,0).rotation.z=2.2;
-[-1.95,1.55,1.95].forEach((x,i)=>{mesh(cyl(.035,.042,.2,12),[M.red,M.blue,M.yellow][i],room,x,1.2,-1.92);
-mesh(cyl(.013,.013,.34,9),M.steel,room,x,0.94,-1.92);});
-const pliers=new THREE.Group();pliers.position.set(2.35,1.14,-1.92);room.add(pliers);
-[-1,1].forEach(sd=>{const hnd=mesh(cyl(.026,.032,.34,10),M.orange,pliers,sd*0.07,-0.12,0);hnd.rotation.z=sd*0.28;
-const jaw=mesh(box(.045,.24,.035),M.steel,pliers,sd*0.035,0.2,0);jaw.rotation.z=sd*-0.16;});
-mesh(cyl(.04,.04,.06,12),M.iron,pliers,0,0.05,0).rotation.x=Math.PI/2;
-const posterTex=canvasTex(256,340,(x,w,h)=>{x.fillStyle='#e8eef4';x.fillRect(0,0,w,h);
-x.strokeStyle='#2456a6';x.lineWidth=6;x.strokeRect(10,10,w-20,h-20);
-x.beginPath();x.arc(128,140,86,0,7);x.stroke();
-for(let i=0;i<9;i++){const a=i/9*6.28;x.fillStyle=i%3?'#c46a32':'#ffb84d';
-x.beginPath();x.ellipse(128+Math.cos(a)*62,140+Math.sin(a)*62,17,24,a,0,7);x.fill();}
-x.fillStyle='#33465c';x.beginPath();x.arc(128,140,34,0,7);x.fill();
-x.fillStyle='#c9332b';x.fillRect(112,96,32,30);x.fillStyle='#eef1f4';x.fillRect(112,154,32,30);
-x.fillStyle='#22303e';for(let i=0;i<4;i++)x.fillRect(34,252+i*20,w-68-(i%2)*50,9);});
-mesh(box(.78,1.04,.04),M.woodDark,room,2.35,1.62,-1.96);
-mesh(box(.68,.94,.05),new THREE.MeshStandardMaterial({map:posterTex,roughness:.85}),room,2.35,1.62,-1.95);
-const clockG=new THREE.Group();clockG.position.set(-2.45,1.78,-1.95);room.add(clockG);
-mesh(cyl(.3,.3,.06,32),M.black,clockG,0,0,0).rotation.x=Math.PI/2;
-mesh(new THREE.CircleGeometry(.26,32),M.white,clockG,0,0,0.04);
-mesh(box(.03,.19,.02),M.black,clockG,0.05,0.06,0.055).rotation.z=-0.7;
-mesh(box(.025,.24,.02),M.red,clockG,-0.07,0.05,0.055).rotation.z=0.9;
-mesh(cyl(.015,.015,1.1,8),M.iron,room,0.4,2.6,-1.2);
-mesh(new THREE.ConeGeometry(.3,.26,24,1,true),new THREE.MeshStandardMaterial({color:'#2e4a5e',roughness:.5,metalness:.6,side:THREE.DoubleSide}),room,0.4,2.0,-1.2);
-mesh(sph(.07,14,10),new THREE.MeshBasicMaterial({color:'#ffe2a0'}),room,0.4,1.9,-1.2);
-/* bench */
-const bench=new THREE.Group();scene.add(bench);
-mesh(box(6.4,.16,2.5),M.wood,bench,0,-0.58,-0.35);
-mesh(box(5.2,.045,1.9),M.mat,bench,0,-0.475,-0.28);
-[[-2.9,-1.3],[2.9,-1.3],[-2.9,0.6],[2.9,0.6]].forEach(([x,z])=>mesh(box(.16,1.5,.16),M.iron,bench,x,-1.4,z));
-mesh(box(6.0,.12,.12),M.iron,bench,0,-1.95,-1.3);mesh(box(6.0,.12,.12),M.iron,bench,0,-1.95,0.6);
-/* scattered bench props: bolts, screwdriver, caliper, rag */
-for(let i=0;i<16;i++){const b=mesh(cyl(.028,.028,.035,6),M.steel,bench,-2.3+rnd()*4.6,-0.44,0.42+rnd()*.35);b.rotation.y=rnd()*3;}
-const sd2=new THREE.Group();sd2.position.set(1.95,-0.43,0.55);sd2.rotation.y=-.6;bench.add(sd2);
-mesh(cyl(.04,.048,.24,12),M.red,sd2,0,0,0).rotation.z=Math.PI/2;
-mesh(cyl(.014,.014,.4,9),M.steel,sd2,0.32,0,0).rotation.z=Math.PI/2;
-room.traverse(o=>{if(o.isMesh)o.castShadow=false;});
-/* ===== demo 1: bar magnet + pivoting axle magnet ===== */
-const demo=new THREE.Group();demo.position.set(-0.15,-0.45,0.05);scene.add(demo);
-mesh(box(1.15,.07,.62),M.iron,demo,0,0.035,0);
-[-0.48,0.48].forEach(x=>mesh(box(.09,.42,.09),M.iron,demo,x,0.27,0));
-const demoAxle=mesh(cyl(.035,.035,1.05,14),M.steel,demo,0,0.46,0);demoAxle.rotation.z=Math.PI/2;
-const demoRotor=new THREE.Group();demoRotor.position.set(0,0.46,0);demo.add(demoRotor);
-mesh(cyl(.11,.11,.22,20),M.brass,demoRotor,0,0,0).rotation.z=Math.PI/2;
-const pivTop=mesh(box(.19,.36,.19),M.red,demoRotor,0,0.27,0);
-const pivBot=mesh(box(.19,.36,.19),M.white,demoRotor,0,-0.27,0);
-const barMagnet=new THREE.Group();scene.add(barMagnet);
-mesh(box(.17,.42,.17),M.white,barMagnet,0,0.21,0);
-mesh(box(.17,.42,.17),M.red,barMagnet,0,-0.21,0);
-mesh(box(.19,.05,.19),M.iron,barMagnet,0,0.44,0);
-/* ===== coil spool demo ===== */
-const spool=new THREE.Group();spool.position.set(0.1,-0.45,0.08);scene.add(spool);
-mesh(cyl(.3,.3,.06,28),M.black,spool,0,0.5,0);mesh(cyl(.3,.3,.06,28),M.black,spool,0,0.03,0);
-const spoolCoil=new THREE.Group();spool.add(spoolCoil);
-for(let i=0;i<9;i++)mesh(new THREE.TorusGeometry(.21,.032,10,36),M.copper,spoolCoil,0,0.1+i*0.042,0).rotation.x=Math.PI/2;
-const spoolCore=mesh(cyl(.09,.09,.62,18),M.lam,spool,0,0.27,0);
-/* ===== main motor: stator coils, rotor magnets, housing, sensor ===== */
-const motor=new THREE.Group();motor.position.set(-0.25,0.32,-0.15);scene.add(motor);
-mesh(box(1.05,.09,.72),M.iron,motor,0,-0.78,0);
-[-0.36,0.36].forEach(x=>{mesh(box(.11,.62,.11),M.iron,motor,x,-0.46,0);
-mesh(box(.2,.07,.34),M.iron,motor,x,-0.72,0);});
-const housing=mesh(new THREE.CylinderGeometry(.47,.47,.52,36,1,true,Math.PI*0.62,Math.PI*1.15),
-new THREE.MeshStandardMaterial({map:metalTex,color:'#7e8b99',roughness:.42,metalness:.75,side:THREE.DoubleSide}),motor,0,0,-0.08);
-housing.rotation.x=Math.PI/2;
-for(let i=0;i<14;i++){const a=Math.PI*0.68+i*(Math.PI*1.02/13);
-const fin=mesh(box(.035,.09,.5),M.iron,motor,Math.cos(a)*0.5,Math.sin(a)*0.5,-0.08);fin.rotation.z=a;}
-const stator=new THREE.Group();motor.add(stator);
-const statorRing=mesh(new THREE.TorusGeometry(.385,.075,14,44),M.lam,stator,0,0,-0.05);
-const coils=[];
-for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const cg=new THREE.Group();
-cg.position.set(Math.cos(a)*0.335,Math.sin(a)*0.335,-0.02);cg.rotation.z=a-Math.PI/2;stator.add(cg);
-mesh(box(.13,.19,.26),M.lam,cg,0,0,-0.06); /* iron tooth/core */
-const windings=[];
-for(let wI=0;wI<5;wI++){const t=mesh(new THREE.TorusGeometry(.085,.021,9,24),
-new THREE.MeshStandardMaterial({color:'#c46a32',roughness:.3,metalness:.9,emissive:'#ff6a00',emissiveIntensity:0}),cg,0,0,0.02+wI*0.045);
-t.scale.set(.82,1.18,1);windings.push(t);}
-coils.push({group:cg,windings,phase:i%3,angle:a});}
-const rotor=new THREE.Group();motor.add(rotor);
-const rotorDisc=mesh(cyl(.195,.195,.3,32),M.lam,rotor,0,0,-0.02);rotorDisc.rotation.x=Math.PI/2;
-const rotorMagnets=[];
-for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
-const mg=mesh(box(.13,.1,.36),i%2?M.white:M.red,rotor,Math.cos(a)*0.185,Math.sin(a)*0.185,0.0);
-mg.rotation.z=a;rotorMagnets.push(mg);}
-const axle=mesh(cyl(.045,.045,1.05,16),M.steel,rotor,0,0,0.12);axle.rotation.x=Math.PI/2;
-mesh(cyl(.085,.085,.12,18),M.brass,rotor,0,0,0.42).rotation.x=Math.PI/2;
-/* position sensor at axle end + reader */
-const sensorDisc=new THREE.Group();sensorDisc.position.set(0,0,0.56);rotor.add(sensorDisc);
-mesh(cyl(.13,.13,.035,28),M.black,sensorDisc,0,0,0).rotation.x=Math.PI/2;
-for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
-mesh(box(.035,.05,.045),i%2?M.yellow:M.steel,sensorDisc,Math.cos(a)*0.105,Math.sin(a)*0.105,0);}
-const sensorReader=new THREE.Group();sensorReader.position.set(0.24,0.16,0.5);sensorReader.scale.setScalar(0.8);motor.add(sensorReader);
-mesh(box(.11,.13,.09),M.pcb,sensorReader,0,0,0);
-mesh(sph(.022,10,8),new THREE.MeshBasicMaterial({color:'#4dff88'}),sensorReader,-0.03,0.02,0.055);
-mesh(box(.05,.3,.05),M.iron,sensorReader,0.05,-0.2,-0.02);
-/* carrot gag (cue 8): stick + carrot ahead of rotor magnet, on a stand */
-const carrotG=new THREE.Group();scene.add(carrotG);
-mesh(box(.5,.06,.3),M.iron,carrotG,0.62,-0.42,0.25);
-const stick=mesh(cyl(.014,.014,1.3,8),M.woodDark,carrotG,0.38,0.18,0.38);stick.rotation.z=0.42;
-const carrot=new THREE.Group();carrot.position.set(0.02,0.72,0.42);carrot.rotation.z=-2.25;carrot.scale.setScalar(0.8);carrotG.add(carrot);
-mesh(new THREE.ConeGeometry(.07,.34,14),M.orange,carrot,0,0,0);
-for(let i=0;i<5;i++){const leaf=mesh(new THREE.ConeGeometry(.025,.17,7),M.green,carrot,(rnd()-.5)*.07,0.24,(rnd()-.5)*.07);
-leaf.rotation.z=(rnd()-.5)*.7;}
-/* ===== inverter + controller + pedal ===== */
-const inverter=new THREE.Group();inverter.position.set(1.28,-0.12,-0.35);inverter.rotation.y=-0.28;scene.add(inverter);
-mesh(box(.78,.62,.42),M.metal,inverter,0,0,0);
-for(let i=0;i<7;i++)mesh(box(.7,.035,.44),M.iron,inverter,0,-0.24+i*0.08,0);
-const invLid=mesh(box(.7,.5,.04),M.pcb,inverter,0,0.02,0.23);
-for(let i=0;i<5;i++){mesh(cyl(.055,.055,.16,14),M.black,inverter,-0.26+i*0.13,0.12,0.3).rotation.x=Math.PI/2;
-mesh(cyl(.04,.04,.02,14),M.cellTop,inverter,-0.26+i*0.13,0.12,0.39).rotation.x=Math.PI/2;}
-for(let i=0;i<4;i++)mesh(box(.11,.07,.05),M.black,inverter,-0.24+i*0.16,-0.14,0.28);
-[-0.24,0,0.24].forEach((x,i)=>mesh(cyl(.04,.04,.1,12),[M.yellow,M.blue,M.red][i],inverter,x,-0.36,0.1));
-const controller=new THREE.Group();controller.position.set(1.35,0.62,-0.5);controller.rotation.y=-0.3;scene.add(controller);
-mesh(box(.55,.36,.07),M.pcb,controller,0,0,0);
-mesh(box(.2,.2,.05),M.black,controller,-0.08,0.02,0.06);
-for(let i=0;i<8;i++){mesh(box(.02,.05,.03),M.brass,controller,-0.2+i*0.035,0.15,0.06);
-mesh(box(.02,.05,.03),M.brass,controller,-0.2+i*0.035,-0.11,0.06);}
-for(let i=0;i<4;i++)mesh(cyl(.035,.035,.09,12),M.blue,controller,0.17,-0.12+i*0.09,0.07).rotation.x=Math.PI/2;
-mesh(box(.06,.5,.06),M.iron,controller,0,-0.42,-0.03);
-const pedal=new THREE.Group();pedal.position.set(0.95,-0.45,0.62);scene.add(pedal);
-mesh(box(.34,.07,.5),M.iron,pedal,0,0.035,0);
-const pedalArm=new THREE.Group();pedalArm.position.set(0,0.07,-0.18);pedal.add(pedalArm);
-const pedalPad=mesh(box(.22,.38,.05),M.black,pedalArm,0,0.2,0);pedalPad.rotation.x=-0.35;
-for(let i=0;i<4;i++)mesh(box(.2,.035,.02),M.iron,pedalArm,0,0.1+i*0.11,0.045-i*0.038);
-/* cables: battery->inverter->motor phases, sensor->controller */
-function cable(pts,r,mat,parent){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
-const t=mesh(new THREE.TubeGeometry(curve,36,r,9,false),mat,parent||scene);t.castShadow=false;return t;}
-const phaseCables=[
-cable([[1.05,-0.42,-0.2],[0.55,-0.38,-0.05],[0.08,0.28,-0.02]],.032,M.yellow),
-cable([[1.28,-0.45,-0.22],[0.7,-0.44,-0.1],[0.1,0.12,0.0]],.032,M.blue),
-cable([[1.5,-0.42,-0.25],[0.85,-0.4,-0.15],[0.12,-0.02,-0.02]],.032,M.red)];
-const orangeCable=cable([[1.15,-0.3,-0.55],[0.4,-0.44,-0.6],[-0.7,-0.4,-0.45]],.045,M.orange);
-const sensorCable=cable([[0.05,0.52,0.3],[0.65,0.92,-0.25],[1.2,0.72,-0.42]],.011,M.green);
-/* ===== batteries: 12V block + floor pack of cells ===== */
-const batt12=new THREE.Group();batt12.position.set(-1.55,-0.45,0.15);scene.add(batt12);
-mesh(box(.62,.46,.42),M.black,batt12,0,0.23,0);
-mesh(box(.56,.3,.02),M.blue,batt12,0,0.22,0.22);
-mesh(box(.5,.07,.36),M.iron,batt12,0,0.5,0);
-[[-0.18,M.red],[0.18,M.iron]].forEach(([x,mat])=>{mesh(cyl(.045,.045,.09,12),M.steel,batt12,x,0.57,0);
-mesh(cyl(.06,.06,.05,12),mat,batt12,x,0.55,0);});
-const pack=new THREE.Group();pack.position.set(-0.2,-0.5,0.55);scene.add(pack);
-mesh(box(2.3,.16,0.78),M.iron,pack,0,0.02,0);
-mesh(box(2.3,.3,.06),M.metal,pack,0,0.2,-0.39);mesh(box(2.3,.16,.06),M.metal,pack,0,0.12,0.39);
-const packCells=[];
-for(let rI=0;rI<3;rI++)for(let cI=0;cI<12;cI++){
-const cell=mesh(cyl(.062,.062,.3,14),M.cell,pack,-1.02+cI*0.185,0.25,-0.22+rI*0.22);
-mesh(cyl(.045,.045,.025,12),M.cellTop,pack,-1.02+cI*0.185,0.41,-0.22+rI*0.22);packCells.push(cell);}
-for(let rI=0;rI<3;rI++)mesh(box(2.15,.025,.09),M.copper,pack,0,0.435,-0.22+rI*0.22);
-const packLabel=mesh(box(.62,.38,.02),new THREE.MeshStandardMaterial({map:labelTex,roughness:.6}),pack,0.55,0.22,0.43);
-/* ===== cooling: radiator, fan, pump, hoses ===== */
-const cooling=new THREE.Group();cooling.position.set(1.45,0.18,-0.75);cooling.rotation.y=-0.35;scene.add(cooling);
-mesh(box(1.0,1.05,.12),M.metal,cooling,0,0,0);
-for(let i=0;i<16;i++)mesh(box(.92,.028,.05),M.iron,cooling,0,-0.46+i*0.062,0.07);
-for(let i=0;i<9;i++)mesh(box(.028,.96,.05),M.iron,cooling,-0.42+i*0.105,0,0.075);
-const fan=new THREE.Group();fan.position.set(0,0,0.22);cooling.add(fan);
-mesh(new THREE.TorusGeometry(.42,.035,10,40),M.black,fan,0,0,0);
-const fanBlades=new THREE.Group();fan.add(fanBlades);
-for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
-const bl=mesh(box(.13,.34,.025),M.black,fanBlades,Math.cos(a)*0.24,Math.sin(a)*0.24,0);
-bl.rotation.z=a-Math.PI/2;bl.rotation.y=0.55;}
-mesh(cyl(.11,.11,.12,18),M.iron,fan,0,0,0).rotation.x=Math.PI/2;
-const pump=new THREE.Group();pump.position.set(0.55,-0.38,0.35);scene.add(pump);
-mesh(cyl(.17,.17,.2,22),M.metal,pump,0,0,0).rotation.x=Math.PI/2;
-mesh(cyl(.07,.07,.16,14),M.iron,pump,0.14,0.1,0).rotation.z=0.7;
-mesh(box(.3,.08,.3),M.iron,pump,0,-0.14,0);
-const coolantHoses=[
-cable([[0.25,0.55,-0.4],[0.85,0.72,-0.6],[1.25,0.55,-0.7]],.042,M.coolant),
-cable([[0.3,-0.05,-0.42],[0.6,-0.32,-0.15],[0.55,-0.36,0.28]],.042,M.coolant),
-cable([[0.68,-0.3,0.3],[1.05,-0.38,-0.35],[1.3,-0.15,-0.68]],.042,M.coolant)];
-/* ===== gears + wheel + gauge ===== */
-const drive=new THREE.Group();drive.position.set(0.95,0.05,0.15);scene.add(drive);
-function gear(r,teeth,mat){const g=new THREE.Group();
-mesh(cyl(r,r,.11,36),mat,g,0,0,0).rotation.x=Math.PI/2;
-for(let i=0;i<teeth;i++){const a=i/teeth*Math.PI*2;
-const tooth=mesh(box(r*.22,r*.2,.11),mat,g,Math.cos(a)*(r+r*.08),Math.sin(a)*(r+r*.08),0);tooth.rotation.z=a;}
-mesh(cyl(r*.22,r*.22,.16,18),M.iron,g,0,0,0).rotation.x=Math.PI/2;
-for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
-mesh(cyl(r*.13,r*.13,.13,14),M.black,g,Math.cos(a)*r*.58,Math.sin(a)*r*.58,0).rotation.x=Math.PI/2;}
-return g;}
-const gearSmall=gear(.17,12,M.steel);gearSmall.position.set(-0.42,0.28,0);drive.add(gearSmall);
-const gearBig=gear(.38,24,M.brass);gearBig.position.set(0.13,-0.08,0);drive.add(gearBig);
-const driveShaft=cable([[0.35,0.32,0.02],[0.5,0.33,0.1]],.04,M.steel);
-const wheel=new THREE.Group();wheel.position.set(1.55,-0.12,0.55);scene.add(wheel);
-const tyre=mesh(new THREE.TorusGeometry(.27,.105,18,44),M.rubber,wheel,0,0,0);
-mesh(cyl(.2,.2,.09,28),M.metal,wheel,0,0,0).rotation.x=Math.PI/2;
-const wheelSpin=new THREE.Group();wheel.add(wheelSpin);
-for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
-const spoke=mesh(box(.07,.34,.1),M.metal,wheelSpin,Math.cos(a)*0.13,Math.sin(a)*0.13,0.01);spoke.rotation.z=a-Math.PI/2;}
-mesh(cyl(.07,.07,.14,16),M.iron,wheel,0,0,0.02).rotation.x=Math.PI/2;
-const gauge=new THREE.Group();gauge.position.set(-1.18,0.82,-0.6);gauge.rotation.y=.3;scene.add(gauge);
-mesh(cyl(.34,.34,.09,36),M.black,gauge,0,0,0).rotation.x=Math.PI/2;
-const dialTex=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#eef2f6';x.beginPath();x.arc(128,128,124,0,7);x.fill();
-x.strokeStyle='#22303e';x.lineWidth=5;
-for(let i=0;i<=12;i++){const a=Math.PI*0.75+i*(Math.PI*1.5/12);
-x.beginPath();x.moveTo(128+Math.cos(a)*96,128+Math.sin(a)*96);x.lineTo(128+Math.cos(a)*114,128+Math.sin(a)*114);x.stroke();}
-x.fillStyle='#c9332b';x.beginPath();x.arc(128,128,124,Math.PI*1.85,Math.PI*2.25);x.lineTo(128,128);x.fill();
-x.fillStyle='#22303e';x.font='bold 30px Arial';x.fillText('km/h',92,196);});
-mesh(new THREE.CircleGeometry(.31,36),new THREE.MeshBasicMaterial({map:dialTex}),gauge,0,0,0.055);
-const needle=new THREE.Group();needle.position.set(0,0,0.07);gauge.add(needle);
-mesh(box(.025,.26,.015),M.red,needle,0,0.1,0);
-mesh(cyl(.035,.035,.04,14),M.iron,gauge,0,0,0.07).rotation.x=Math.PI/2;
-mesh(box(.08,.62,.08),M.iron,gauge,0,-0.6,-0.05);
-/* heat shimmer / steam sprites + current dots */
-const puffTex=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,6,64,64,62);
-g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.4,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');
-x.fillStyle=g;x.fillRect(0,0,128,128);});
-const puffs=[];let pIdx=0;
-for(let i=0;i<90;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
-new THREE.MeshBasicMaterial({map:puffTex,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
-m.visible=false;scene.add(m);puffs.push(m);}
-function emit(x,y,z,s,op,color){if(pIdx>=puffs.length)return;const m=puffs[pIdx++];m.visible=true;
-m.position.set(x,y,z);m.scale.set(s,s,s);m.material.opacity=op;m.material.color.set(color);m.quaternion.copy(camera.quaternion);}
-function stream(t,count,rate,fn){for(let i=0;i<count;i++){const a=((t*rate+i/count)%1+1)%1;fn(a,i);}}
-const dots=[];
-for(let i=0;i<36;i++){const d=mesh(sph(.026,10,8),new THREE.MeshBasicMaterial({color:'#ffd24d'}),scene,0,0,0);
-d.castShadow=false;dots.push(d);}
-/* ===== director ===== */
-const cueTimes=CONTENT_DATA.captions.map(c=>c.time);
-function getCue(t){let idx=0;for(let i=0;i<cueTimes.length;i++)if(t>=cueTimes[i])idx=i;
-const t0=cueTimes[idx],t1=idx<cueTimes.length-1?cueTimes[idx+1]:TOTAL_DURATION;
-return{idx,u:clamp((t-t0)/(t1-t0),0,1)};}
-const capEl=document.getElementById('caption-text');
-/* camera: [lookX,lookY, camX,camY,camZ] per cue */
-const CAMS=[
-[[-0.15,0.15],[-0.1,0.55,3.4]],[[-0.15,0.15],[-0.1,0.55,3.2]],[[-0.15,0.15],[0.15,0.6,3.1]],
-[[-0.25,0.3],[-0.2,0.7,3.5]],[[0.1,0.05],[0.15,0.5,3.0]],[[0.1,0.05],[0.4,0.55,3.0]],
-[[-0.25,0.32],[-0.2,0.72,3.3]],[[-0.1,0.32],[0.05,0.72,3.5]],[[-0.25,0.32],[-0.55,0.75,3.0]],
-[[0.65,0.2],[0.7,0.65,3.7]],[[0.75,0.1],[0.8,0.55,3.5]],[[0.35,0.45],[0.4,0.85,3.6]],
-[[-0.1,0.3],[0.0,0.72,3.8]],[[-0.25,0.32],[-0.2,0.72,3.2]],[[-1.2,0.05],[-1.1,0.5,3.4]],
-[[-0.2,-0.05],[-0.15,0.5,4.1]],[[-0.25,0.32],[-0.2,0.72,3.1]],[[-0.25,0.32],[0.05,0.72,3.0]],
-[[-0.7,0.1],[-0.65,0.55,3.6]],[[-0.25,0.32],[-0.2,0.72,3.2]],[[-0.25,0.32],[-0.5,0.75,3.1]],
-[[0.95,0.3],[1.0,0.75,3.8]],[[0.95,0.15],[1.0,0.6,3.7]],[[0.85,0.2],[0.9,0.65,3.9]],
-[[1.1,0.25],[1.15,0.68,3.7]],[[0.95,0.05],[1.0,0.5,3.7]],[[1.05,0.0],[1.1,0.45,3.8]],
-[[-0.1,0.25],[0.0,0.68,4.0]],[[0.7,0.05],[0.75,0.5,4.0]],[[-0.6,0.4],[-0.5,0.85,4.1]],
-[[0.3,0.2],[0.35,0.65,4.2]],[[-0.1,0.25],[0.0,0.68,4.0]]];
-const SPEEDS=[0,2.2,0,0.6,0,0,2.6,3.2,3.6,4.5,4.8,4.8,5.2,5.6,1.2,3.5,5.8,6.2,4.0,3.0,6.4,5.0,6.8,6.0,6.4,7.5,7.5,-5.5,5.0,16,8.0,6.0];
-let simTime=0,isPlaying=true,playbackSpeed=1,isExportLocked=false,manualXRay=null;
-const flashEl=document.getElementById('flash-overlay');
-function rotorAngle(t){const{idx,u}=getCue(t);let a=0;
-for(let i=0;i<idx;i++)a+=SPEEDS[i]*6.6;a+=SPEEDS[idx]*u*6.6;return a;}
-function updateDirector(t){
-const{idx,u}=getCue(t),cue=idx+1;
-capEl.textContent=CONTENT_DATA.captions[idx].text.replace(/\s*\[[^\]]+\]/g,'').trim();
-puffs.forEach(p=>p.visible=false);pIdx=0;dots.forEach(d=>d.visible=false);
-const ang=rotorAngle(t);
-rotor.rotation.z=-ang;demoRotor.rotation.x=cue===1?seg(u,.15,.8)*2.4:cue===2?2.4+u*6.28:cue===3?2.4+6.28+seg(u,0,.5)*3.14:0;
-barMagnet.visible=cue<=3;
-barMagnet.scale.setScalar(0.82);barMagnet.position.set(-0.15,lerp(1.08,0.74,cue===1?seg(u,.1,.75):1),0.05);
-barMagnet.rotation.z=cue===3?seg(u,.2,.7)*0.5:0;
-demo.visible=cue<=3;
-spool.visible=[5,6,18,19].includes(cue);
-spool.position.x=cue>=18?-1.35:0.1;
-spoolCore.visible=true;
-spoolCoil.children.forEach((w,i)=>{w.visible=cue!==5||u>i/11;
-w.material.emissive=new THREE.Color(cue===5&&u>0.6?'#7a3400':'#000000');});
-motor.visible=![1,2,3,5,6].includes(cue)||cue===4;
-if(cue===4)motor.visible=true;
-stator.visible=cue>=4;rotor.visible=cue>=4;
-rotorMagnets.forEach(m=>m.visible=cue>=8);
-sensorDisc.visible=cue>=12;sensorReader.visible=cue>=12;
-carrotG.visible=cue===8;
-inverter.visible=(cue>=10&&cue<=24)||cue===29||cue===32;controller.visible=(cue>=22&&cue<=24)||cue===32;pedal.visible=cue>=22&&cue<=24;
-phaseCables.forEach(c=>c.visible=inverter.visible);
-batt12.visible=cue===15||cue===10;
-pack.visible=[16,17,23,29,31,32].includes(cue);
-cooling.visible=cue===24||cue===25;pump.visible=cue===24||cue===25;coolantHoses.forEach(h=>h.visible=cue===24||cue===25);orangeCable.visible=inverter.visible&&pack.visible;sensorCable.visible=controller.visible;driveShaft.visible=cue>=26;
-drive.visible=cue>=26;wheel.visible=cue>=26;gauge.visible=cue>=30;
-housing.visible=cue>=14;
-/* coil phase glow */
-const activePhase=Math.floor(t*2.4)%3;
-const coilsOn=[4,7,8,9,10,11,12,13,14,16,17,18,21,22,23,24,25,26,27,28,29,30,31,32].includes(cue);
-coils.forEach(c=>{const on=coilsOn&&c.phase===activePhase;
-c.windings.forEach(w=>w.material.emissiveIntensity=on?0.95:0.04);});
-glowLight.intensity=coilsOn?1.1:0;
-glowLight.position.set(-0.25+Math.cos(activePhase*2.1)*0.35,0.32+Math.sin(activePhase*2.1)*0.35,0.7);
-/* fan, gears, wheel, needle, pedal */
-fanBlades.rotation.z=-t*(cue>=24?9:0);
-gearSmall.rotation.z=-ang*2.2;gearBig.rotation.z=ang*0.95;
-wheelSpin.rotation.z=-ang*(cue===26?0.24:0.95);tyre.rotation.z=-ang*0.24;
-needle.rotation.z=lerp(2.35,-2.35,cue===30?seg(u,.1,.8):cue===31?0.72:0.25);
-pedalArm.rotation.x=cue===22||cue===23?-seg(u,.15,.7)*0.42:-0.12;
-/* current dots along phase cables */
-if(inverter.visible&&cue!==15){let di=0;
-phaseCables.forEach((cableMesh,ci)=>{const curve=cableMesh.geometry.parameters.path;
-for(let i=0;i<7;i++){const a=((t*0.55+i/7+ci*0.33)%1+1)%1;const pt=curve.getPoint(cue===29?1-a:a);
-const d=dots[di++];d.visible=true;d.position.copy(pt);
-d.material.color.set(cue===29?'#4dff88':'#ffd24d');}});}
-/* heat steam */
-if(cue===19||cue===24)stream(t,26,0.9,(a,i)=>emit((cue===19?-1.35:0.1)+Math.sin(i*4.3+a*6)*0.3,0.25+a*0.85,0.35,0.14+a*0.3,(1-a)*0.4,'#ffb08a'));
-if(cue===5&&u>0.6)stream(t,18,2.4,(a,i)=>emit(0.1+Math.sin(i*5.1)*0.3,0.35+a*0.4,0.35,0.05+a*0.09,(1-a)*0.7,'#ffd24d'));
-if(cue===32)stream(t,24,1.0,(a,i)=>emit(-0.25+Math.sin(i*4.8+a*5)*0.65,0.75+a*0.35,0.45,0.08+a*0.13,Math.sin(a*Math.PI)*0.4,'#ffe2a0'));
-/* camera */
-const[[lx,ly],[cx,cy,cz]]=CAMS[idx];const push=lerp(0.92,0.85,u);
-if(controls.enabled){controls.update();}
-else{camera.position.set(lx+(cx-lx)*push,ly+(cy-ly)*push,cz*push);
-camera.up.set(0,1,0);camera.lookAt(lx,ly,0);}
-puffs.forEach(p=>{if(p.visible)p.quaternion.copy(camera.quaternion);});
-}
-function handleResize(){if(isExportLocked)return;const r=shell.getBoundingClientRect();
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);
-camera.aspect=Math.max(1,r.width)/Math.max(1,r.height);camera.updateProjectionMatrix();}
-addEventListener('resize',handleResize);handleResize();
-const STUDIO_SANDBOX={
-getMetadata:()=>({...CONTENT_DATA.meta,scenes:CONTENT_DATA.scenes,captions:CONTENT_DATA.captions,
-sfxCues:CONTENT_DATA.sfxCues,fullVoiceoverScript:CONTENT_DATA.fullVoiceoverScript}),
-getContent:()=>structuredClone(CONTENT_DATA),
-setContent(patch={}){if(patch.meta)Object.assign(CONTENT_DATA.meta,patch.meta);
-if(Array.isArray(patch.scenes))CONTENT_DATA.scenes=patch.scenes;
-if(Array.isArray(patch.captions)){CONTENT_DATA.captions=patch.captions;
-CONTENT_DATA.fullVoiceoverScript=patch.captions.map(c=>c.text).join(' ');}
-if(Array.isArray(patch.sfxCues))CONTENT_DATA.sfxCues=patch.sfxCues;
-updateDirector(simTime);renderer.render(scene,camera);},
-getState:()=>({time:simTime,duration:TOTAL_DURATION,isPlaying,playbackSpeed,orbitMode:controls.enabled}),
-play:()=>{isPlaying=true;},pause:()=>{isPlaying=false;},
-seek:s=>{simTime=clamp(s,0,TOTAL_DURATION);updateDirector(simTime);renderer.render(scene,camera);},
-stepFrame:s=>{isPlaying=false;simTime=clamp(s,0,TOTAL_DURATION);updateDirector(simTime);renderer.render(scene,camera);},
-setSpeed:s=>{playbackSpeed=s;},setOrbit:v=>{controls.enabled=Boolean(v);},
-setXRay:v=>{manualXRay=v===null?null:clamp(Number(v),0,1);},
-setAudio:()=>{},
-setOverlays(o={}){const cb=document.getElementById('caption-bar');
-if(typeof o.captions==='boolean')cb.style.display=o.captions?'':'none';
-if(typeof o.watermarkText==='string')document.getElementById('watermark-pill').textContent=o.watermarkText;},
-setExportResolution(w=1080,h=1920){isExportLocked=true;renderer.setPixelRatio(1);
-renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},
-restorePreviewResolution(){isExportLocked=false;handleResize();},
-three:{THREE,scene,camera,renderer,controls,canvas}};
-window.STUDIO_SANDBOX=STUDIO_SANDBOX;window.CONTENT_DATA=CONTENT_DATA;window.PROJECT_META=PROJECT_META;
-if(typeof __studio!=='undefined'&&typeof __studio.registerSandbox==='function')__studio.registerSandbox(STUDIO_SANDBOX);
-updateDirector(0);renderer.render(scene,camera);
-let lastNow=performance.now(),lastT=-1;
-function animate(now=performance.now()){requestAnimationFrame(animate);
-const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));lastNow=now;
-const sp=typeof __studio!=='undefined'&&typeof __studio.isPlaying==='function'?__studio.isPlaying():isPlaying;
-if(typeof __studio!=='undefined'&&typeof __studio.getTime==='function')simTime=__studio.getTime();
-else if(isPlaying)simTime=(simTime+dt*playbackSpeed)%TOTAL_DURATION;
-if(sp||controls.enabled||simTime!==lastT){lastT=simTime;updateDirector(simTime);renderer.render(scene,camera);}}
-requestAnimationFrame(animate);
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>You Built an Electric Motor Piece by Piece</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090e16;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #7c828a;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    /* Telemetry HUD (Hidden by default per spec; toggleable via STUDIO_SANDBOX.setOverlays) */
+    #physics-hud {
+      position: absolute;
+      top: 12%;
+      right: 6%;
+      z-index: 22;
+      display: none;
+      pointer-events: none;
+      background: rgba(18, 25, 38, 0.72);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 7px 11px;
+      color: #f1f5f9;
+      font-size: 10.5px;
+      line-height: 1.42;
+      font-variant-numeric: tabular-nums;
+      min-width: 132px;
+      box-shadow: 0 6px 18px rgba(10, 15, 26, 0.28);
+    }
+    .phys-row { display: flex; justify-content: space-between; gap: 10px; }
+    .phys-label { color: #cbd5e1; font-weight: 500; }
+    .phys-val { font-weight: 700; color: #7dd3fc; }
+    .phys-val.ok { color: #86efac; }
+    .phys-val.warn { color: #fde68a; }
+    .phys-val.crit { color: #fca5a5; }
+
+    /* Screen Flash Overlay */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #eef6ff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    /* 3D Callout Pills (Hidden by default per spec) */
+    #callouts-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+    .studio-callout {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.9);
+      opacity: 0;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 20px rgba(10, 15, 26, 0.28);
+      pointer-events: none;
+    }
+    .studio-callout.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .studio-callout.dark { background: rgba(20, 27, 39, 0.78); color: #f8fafc; }
+    .studio-callout.orange {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.9), rgba(234, 88, 12, 0.94));
+      color: #fffaf5;
+      border-color: rgba(255, 237, 213, 0.45);
+    }
+    .studio-callout.xray {
+      background: rgba(14, 116, 144, 0.84);
+      color: #ecfeff;
+      border-color: rgba(103, 232, 249, 0.5);
+    }
+    .studio-callout.small { font-size: 9.8px; padding: 4px 10px; border-radius: 9px; }
+    .studio-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: rgba(249, 115, 22, 0.95);
+      color: #fffaf5;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Subtitle, Lower-Third Title & Watermark Pill */
+    #caption-bar {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 8.5%;
+      z-index: 26;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    #caption-text {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(22, 29, 42, 0.72) 0%, rgba(15, 20, 30, 0.84) 100%);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      color: #f8fafc;
+      font-size: 12.5px;
+      line-height: 1.42;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 8px 13px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(10, 15, 26, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-shadow: 0 1px 2px rgba(10, 14, 22, 0.35);
+    }
+    .cap-accent { color: #fde68a; font-weight: 700; }
+    .cap-sfx { color: #38bdf8; font-weight: 700; font-style: italic; }
+
+    #lower-third-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    #title-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.72);
+      color: #f8fafc;
+      font-size: 9.2px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #watermark-pill {
+      margin-top: 0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.66);
+      color: rgba(241, 245, 249, 0.94);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <canvas id="gl-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <div id="physics-hud">
+      <div class="phys-row"><span id="lbl-m1" class="phys-label">Voltage:</span><span id="ph-m1" class="phys-val">400 V</span></div>
+      <div class="phys-row"><span id="lbl-m2" class="phys-label">Phase:</span><span id="ph-m2" class="phys-val">U-V-W</span></div>
+      <div class="phys-row"><span id="lbl-m3" class="phys-label">Rotor:</span><span id="ph-m3" class="phys-val">0 RPM</span></div>
+      <div class="phys-row"><span id="lbl-out" class="phys-label">Efficiency:</span><span id="ph-out" class="phys-val ok">75 %</span></div>
+    </div>
+
+    <div id="callouts-layer"></div>
+
+    <div id="caption-bar">
+      <div id="caption-text"></div>
+      <div id="lower-third-row">
+        <div id="title-pill">You Built an Electric Motor Piece by Piece</div>
+        <div id="watermark-pill">@wildwarningnew</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // 1. METADATA, NARRATIVE CHAPTERS, SFX CUES & LOCKED 32 CUES (211.2s)
+    const TOTAL_DURATION = 211.2;
+    const CUES_RAW = [
+      ["1. Pivoting Magnet Opening", "Bring one magnet near axle magnet; it pivots toward it. [magnet humming] [axle creaking] [metal clicking]"],
+      ["2. Tiny Electric Motor", "Congratulations, that pivoting magnet already is a tiny electric motor. [motor whirring] [magnet clicking] [soft chime]"],
+      ["3. Half-Turn Lock & Stall", "But after one half turn, magnets lock completely and stop. [magnet clacking] [motor stalling] [silence falling]"],
+      ["4. Switchable Stator Disc", "You need many magnets around it, switchable on and off. [switches clicking] [magnet humming] [relays ticking]"],
+      ["5. Copper Wire Electromagnet", "Wrap copper wire, send current through: instant electromagnet appears suddenly. [wire winding] [current buzzing] [sparks crackling]"],
+      ["6. Finished Coil Off", "Cut current, magnetism vanishes instantly; that wound copper is coil. [switch clicking] [current fading] [wire humming]"],
+      ["7. Energize Coil Ahead", "Place coils all around, energize only the one just ahead. [coils humming] [switches clicking] [current pulsing]"],
+      ["8. Chasing Hanging Carrot", "Rotor magnet chases it like a donkey chasing hanging carrot. [motor whirring] [magnet humming] [hooves trotting]"],
+      ["9. Rotor vs Stator", "Turning part is the rotor; stationary part is the stator. [rotor spinning] [bearings whirring] [metal humming]"],
+      ["10. Finned Inverter Box", "No human hand switches coils thousands of times every second. [switches racing] [relays chattering] [current buzzing]"],
+      ["11. Inside the Inverter", "Ultra fast electronic switches route battery power to coils: inverter. [inverter humming] [switches clicking] [current pulsing]"],
+      ["12. Axle Position Sensor", "Inverter is blind, so axle sensor reports magnet position constantly. [sensor beeping] [rotor spinning] [signals ticking]"],
+      ["13. Three Coil Groups U V W", "Three coil groups relay: one, two, three, then repeat forever. [coils pulsing] [rotor spinning] [rhythm ticking]"],
+      ["14. Three-Phase Electric Motor", "That relay pattern makes a real three phase electric motor. [motor whirring] [coils humming] [soft chime]"],
+      ["15. 12V Battery Too Weak", "Twelve volt car battery cannot push a two tonne car. [battery straining] [motor groaning] [metal creaking]"],
+      ["16. 400V-800V Floor Pack", "Huge floor battery: four hundred, sometimes eight hundred volts total. [battery humming] [cells clicking] [current surging]"],
+      ["17. Permanent Magnet Rotor", "Still too weak: add powerful permanent magnets all around rotor. [magnets snapping] [rotor humming] [metal clicking]"],
+      ["18. Iron Core Boost", "An iron core inside each coil multiplies its magnetic strength. [iron clanking] [coil humming] [current surging]"],
+      ["19. Solid Core Eddy Heat", "But solid iron spawns wasteful swirling currents and dangerous heat. [iron sizzling] [heat hissing] [current buzzing]"],
+      ["20. Slicing Thin Steel Sheets", "Slice iron into hundreds of thin insulated sheets stacked together. [sheets slicing] [metal stacking] [plates clicking]"],
+      ["21. Laminated Millefeuille Stator", "Stator becomes layered millefeuille where wasteful currents barely circulate now. [plates humming] [rotor spinning] [air flowing]"],
+      ["22. ECU Control System", "Small computer reads pedal and sensor, then commands inverter precisely. [computer beeping] [pedal clicking] [signals ticking]"],
+      ["23. Pedal Request Dosing", "Pedal only makes a request; computer doses exact current needed. [pedal pressing] [computer humming] [current flowing]"],
+      ["24. Coolant Closed Loop", "Heat builds everywhere, so coolant channels carry it safely away. [coolant flowing] [heat hissing] [pump humming]"],
+      ["25. Radiator & Cooling Fan", "Pump sends coolant to front radiator where fan cools it. [pump whirring] [fan spinning] [coolant gurgling]"],
+      ["26. 9:1 Speed Reduction Gears", "Rotor spins far too fast; gears divide speed by nine. [gears meshing] [rotor whirring] [wheel rolling]"],
+      ["27. Single Pair No Gearbox", "One gear is enough: no gearbox and no starter needed. [gear clicking] [motor starting] [wheel rolling]"],
+      ["28. Reverse Coil Order", "Reverse simply energizes coils in opposite order, no extra gear. [switches clicking] [motor reversing] [wheel rolling]"],
+      ["29. Regenerative Braking", "Slowing down, wheels drive motor, recharging battery through regenerative braking. [brakes humming] [current flowing] [battery charging]"],
+      ["30. 130 km/h 150 Rev/s", "Highway one thirty: motor spins one fifty revolutions every second. [motor screaming] [wind rushing] [wheel rolling]"],
+      ["31. Petrol Heat vs Electric", "Petrol wastes heat; three quarters of electricity moves your car. [engine rumbling] [motor humming] [road rolling]"],
+      ["32. Complete Connected Build", "Congratulations, you built an electric motor piece by piece yourself. [motor whirring] [soft chime] [fan spinning]"]
+    ];
+
+    const fmtMMSS = (s) => {
+      const m = Math.floor(s / 60), r = Math.floor(s % 60);
+      return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+    };
+
+    const CONTENT_DATA = {
+      meta: {
+        totalDuration: TOTAL_DURATION,
+        title: 'You Built an Electric Motor Piece by Piece',
+        watermark: '@wildwarningnew'
+      },
+      scenes: CUES_RAW.map((c, i) => ({
+        time: Number((i * 6.6).toFixed(1)),
+        label: `${fmtMMSS(i * 6.6)} — ${c[0]}`
+      })),
+      sfxCues: CUES_RAW.flatMap((c, i) => (c[1].match(/\[[^\]]+\]/g) || []).map(sfx => ({
+        time: Number((i * 6.6).toFixed(1)), sfx
+      }))),
+      captions: CUES_RAW.map((c, i) => ({
+        time: Number((i * 6.6).toFixed(1)),
+        end: i === 31 ? 211.2 : '',
+        text: c[1],
+        elevenLabsText: '',
+        ttsText: ''
+      })),
+      fullVoiceoverScript: ''
+    };
+    CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+
+    // 2. REAL-WORLD 1:1 PARAMETRIC DIMENSIONS (meters)
+    const DIMS = {
+      matW: 0.90, matD: 0.60, matH: 0.004,
+      deskW: 2.80, deskD: 1.50, deskH: 0.055,
+      frameW: 0.55, frameD: 0.35, railS: 0.024,
+      axleDia: 0.03, axleLen: 0.50, axleY: 0.235,
+      barW: 0.05, barH: 0.16, barD: 0.036,
+      statorDia: 0.34, statorThick: 0.042,
+      coilW: 0.07, coilH: 0.05, coilD: 0.06,
+      spoolDia: 0.14, spoolH: 0.12,
+      invW: 0.28, invD: 0.18, invH: 0.10,
+      bat12W: 0.24, bat12D: 0.19, bat12H: 0.17,
+      packW: 0.90, packD: 0.55, packH: 0.12,
+      motorDia: 0.24, motorLen: 0.34,
+      radW: 0.42, radH: 0.42, radT: 0.048,
+      wheelDia: 0.66, wheelW: 0.185, wheelY: 0.338,
+      gearSmallDia: 0.12, gearBigDia: 0.34,
+      gearZSmall: 12, gearZBig: 34, gearMod: 0.01, gearT: 0.030,
+      xrayTriggerRadius: 0.0
+    };
+    const MAT_Y = DIMS.matH;
+    const RAIL_TOP = MAT_Y + DIMS.railS;
+    const GEAR_D = (DIMS.gearSmallDia + DIMS.gearBigDia) * 0.5; // 0.23 exact
+    const GEAR_DY = DIMS.wheelY - DIMS.axleY; // +0.103
+    const GEAR_DZ = -Math.sqrt(GEAR_D * GEAR_D - GEAR_DY * GEAR_DY); // -0.20565 exact
+    const GEAR_PHI = Math.atan2(GEAR_DY, -GEAR_DZ);
+
+    // 3. THREE.JS SETUP (40 DEG 9:16 VERTICAL CINEMA LENS, SOFT SHADOWS, PBR)
+    const shell = document.getElementById('app-shell');
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.localClippingEnabled = false;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#7c828a');
+    scene.fog = new THREE.FogExp2('#7c828a', 0.045);
+
+    const camera = new THREE.PerspectiveCamera(40, 9 / 16, 0.04, 40);
+    camera.position.set(0.55, 0.45, 1.05);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enabled = false;
+    controls.enableDamping = true;
+    controls.target.set(0, DIMS.axleY, 0);
+
+    // 3B. 4-CHANNEL PROCEDURAL PBR GENERATOR (ALBEDO + SOBEL NORMAL + ROUGHNESS + CAVITY AO)
+    function heightCanvasToNormalAndAOTextures(heightCanvas, strength = 2.4, repeatX = 1, repeatY = 1) {
+      const w = heightCanvas.width, h = heightCanvas.height;
+      const src = heightCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const normCanvas = document.createElement('canvas'); normCanvas.width = w; normCanvas.height = h;
+      const normCtx = normCanvas.getContext('2d'), normImg = normCtx.createImageData(w, h);
+      const aoCanvas = document.createElement('canvas'); aoCanvas.width = w; aoCanvas.height = h;
+      const aoCtx = aoCanvas.getContext('2d'), aoImg = aoCtx.createImageData(w, h);
+      const sample = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = sample(x-1,y-1), t = sample(x,y-1), tr = sample(x+1,y-1);
+          const l = sample(x-1,y), c = sample(x,y), r = sample(x+1,y);
+          const bl = sample(x-1,y+1), b = sample(x,y+1), br = sample(x+1,y+1);
+          let nx = -((tr+2*r+br)-(tl+2*l+bl))*strength, ny = -((bl+2*b+br)-(tl+2*t+tr))*strength, nz = 1.0;
+          const inv = 1.0 / Math.hypot(nx, ny, nz);
+          const idx = (y * w + x) * 4;
+          normImg.data[idx]   = Math.round((nx*inv*0.5+0.5)*255);
+          normImg.data[idx+1] = Math.round((ny*inv*0.5+0.5)*255);
+          normImg.data[idx+2] = Math.round((nz*inv*0.5+0.5)*255);
+          normImg.data[idx+3] = 255;
+          const avg = (tl+t+tr+l+r+bl+b+br)/8;
+          const ao = Math.round(THREE.MathUtils.clamp(1.0 - Math.max(0, avg - c) * 2.6, 0.35, 1.0) * 255);
+          aoImg.data[idx] = aoImg.data[idx+1] = aoImg.data[idx+2] = ao; aoImg.data[idx+3] = 255;
+        }
+      }
+      normCtx.putImageData(normImg, 0, 0);
+      aoCtx.putImageData(aoImg, 0, 0);
+      const normalMap = new THREE.CanvasTexture(normCanvas);
+      const aoMap = new THREE.CanvasTexture(aoCanvas);
+      [normalMap, aoMap].forEach((tx) => {
+        tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+        tx.repeat.set(repeatX, repeatY);
+        tx.anisotropy = 8;
+        tx.needsUpdate = true;
+      });
+      return { normalMap, aoMap };
+    }
+
+    // 3C. FRESNEL X-RAY ENGINE, 3D EXPLAINER ARROWS & CAMERA CLEARANCE
+    const blockerMeshes = [];
+    const layer1XRayMaterials = [];
+    const layer2XRayMaterials = [];
+    function getTerrainHeight() { return 0.0; }
+
+    function registerXRayMaterial(mat, layer = 1, rimHex = '#22c55e') {
+      const uniforms = { uXRayFactor: { value: 0.0 }, uXRayRimColor: { value: new THREE.Color(rimHex) } };
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uXRayFactor = uniforms.uXRayFactor;
+        shader.uniforms.uXRayRimColor = uniforms.uXRayRimColor;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `#include <common>\nuniform float uXRayFactor;\nuniform vec3 uXRayRimColor;`)
+          .replace('#include <dithering_fragment>', `if (uXRayFactor > 0.01) {
+            vec3 vDir = normalize(vViewPosition);
+            float fr = pow(1.0 - abs(dot(normalize(vNormal), vDir)), 2.2);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, uXRayRimColor * (0.45 + fr * 1.4), uXRayFactor * (0.28 + fr * 0.72));
+          }\n#include <dithering_fragment>`);
+      };
+      const entry = { mat, uniforms, baseOpacity: mat.opacity !== undefined ? mat.opacity : 1.0 };
+      (layer === 1 ? layer1XRayMaterials : layer2XRayMaterials).push(entry);
+      return mat;
+    }
+
+    function applyXRayState(l1, l2 = 0.0) {
+      const run = (list, f) => {
+        const cf = THREE.MathUtils.clamp(f, 0, 1);
+        for (let i = 0; i < list.length; i++) list[i].uniforms.uXRayFactor.value = cf;
+      };
+      run(layer1XRayMaterials, l1);
+      run(layer2XRayMaterials, l2);
+    }
+
+    function createExplainerArrow({ points, color = '#facc15', radius = 0.0085, headLength = 0.042, headRadius = 0.022, chevronCount = 3 }) {
+      const group = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3(points);
+      const len = curve.getLength();
+      const sf = Math.max(0.1, (len - headLength) / len);
+      const pts = []; for (let i = 0; i <= 26; i++) pts.push(curve.getPointAt((i / 26) * sf));
+      const sc = new THREE.CatmullRomCurve3(pts);
+      const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.15 });
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(sc, 24, radius, 12, false), mat));
+      const headGeo = new THREE.ConeGeometry(headRadius, headLength, 16);
+      headGeo.translate(0, headLength * 0.5, 0); headGeo.rotateX(Math.PI * 0.5);
+      const head = new THREE.Mesh(headGeo, mat);
+      const tip = curve.getPointAt(sf);
+      head.position.copy(tip);
+      head.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), curve.getTangentAt(Math.min(1, sf + 0.02)).normalize());
+      group.add(head);
+      const rg = new THREE.TorusGeometry(radius * 1.45, radius * 0.34, 8, 16);
+      const rm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 });
+      const rings = [];
+      for (let i = 0; i < chevronCount; i++) { const m = new THREE.Mesh(rg, rm); group.add(m); rings.push({ m, o: i / chevronCount }); }
+      group.userData.updateFlow = (t, spd = 0.9) => {
+        rings.forEach(({ m, o }) => {
+          const u = ((t * spd + o) % 1.0 + 1.0) % 1.0 * sf;
+          m.position.copy(curve.getPointAt(u));
+          m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), curve.getTangentAt(u).normalize());
+        });
+      };
+      return group;
+    }
+
+    function enforceCameraClearance(camPos, camLook, minHeroDist = 0.28) {
+      if (camPos.y < 0.065) camPos.y = 0.065;
+      if (camPos.z < -0.70) camPos.z = -0.70;
+      const toCam = camPos.clone().sub(camLook);
+      const d = toCam.length();
+      if (d < minHeroDist && d > 1e-4) camPos.copy(camLook).add(toCam.normalize().multiplyScalar(minHeroDist));
+      return camPos;
+    }
+
+    // 3D. PROCEDURAL STUDIO ENVIRONMENT (PMREM FOR REALISTIC COPPER/ALUMINIUM HIGHLIGHTS)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#6f7782');
+    const makePanel = (w, h, col, px, py, pz, rx, ry) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      m.position.set(px, py, pz); m.rotation.set(rx, ry, 0); envScene.add(m);
+    };
+    makePanel(8, 5, '#fff6ea', 0, 5, 1, Math.PI/2, 0);
+    makePanel(6, 4, '#dceeff', -5, 2.5, 2, 0, Math.PI/2.4);
+    makePanel(6, 4, '#ffecd4', 5, 2.2, 2.5, 0, -Math.PI/2.4);
+    makePanel(10, 4, '#7a7266', 0, -2, 0, -Math.PI/2, 0);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    pmrem.dispose();
+
+    // 3E. STUDIO 4-POINT LIGHTING (SOFT SHADOWS, RICH DEPTH)
+    scene.add(new THREE.HemisphereLight('#e5eef8', '#7d6e58', 0.85));
+    const keyLight = new THREE.DirectionalLight('#fff5e4', 2.05);
+    keyLight.position.set(1.25, 2.35, 1.55);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 7.0;
+    const sc = 1.18;
+    keyLight.shadow.camera.left = -sc; keyLight.shadow.camera.right = sc;
+    keyLight.shadow.camera.top = sc; keyLight.shadow.camera.bottom = -sc;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.012;
+    keyLight.shadow.radius = 3.2;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight('#c9e0ff', 0.72);
+    fillLight.position.set(-1.6, 1.1, 1.2);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight('#fff0dc', 0.88);
+    rimLight.position.set(-0.4, 1.3, -1.6);
+    scene.add(rimLight);
+
+    // 3F. PROCEDURAL TEXTURE LIBRARY
+    const mkCvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+    const rng = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+
+    function makeCuttingMatTex() {
+      const W = 1024, H = 682;
+      const [c, g] = mkCvs(W, H), [hc, hg] = mkCvs(W, H);
+      g.fillStyle = '#1f6794'; g.fillRect(0, 0, W, H);
+      hg.fillStyle = '#808080'; hg.fillRect(0, 0, W, H);
+      const R = rng(42);
+      for (let i = 0; i < 6500; i++) {
+        const x = R()*W, y = R()*H, v = R() > 0.5 ? 255 : 0;
+        g.fillStyle = `rgba(${v},${v},${v},0.025)`; g.fillRect(x, y, 2, 2);
+        hg.fillStyle = `rgba(${v>0?142:114},${v>0?142:114},${v>0?142:114},0.16)`; hg.fillRect(x, y, 2, 2);
+      }
+      // Subtle blade cut scuffs
+      for (let i = 0; i < 60; i++) {
+        const x = 60+R()*(W-120), y = 60+R()*(H-120), a = (R()-0.5)*1.8, l = 18+R()*75;
+        g.strokeStyle = 'rgba(130,195,232,0.12)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*l, y+Math.sin(a)*l); g.stroke();
+        hg.strokeStyle = 'rgba(70,70,70,0.22)'; hg.beginPath(); hg.moveTo(x,y); hg.lineTo(x+Math.cos(a)*l, y+Math.sin(a)*l); hg.stroke();
+      }
+      // 90cm x 60cm grid inside 32px border
+      const px = 38, py = 32, gw = W - 2*px, gh = H - 2*py;
+      const sx = gw / 90, sy = gh / 60;
+      g.strokeStyle = 'rgba(235,246,255,0.28)'; g.lineWidth = 1;
+      for (let i = 0; i <= 90; i++) {
+        const x = px + i*sx;
+        if (i % 5 !== 0) { g.beginPath(); g.moveTo(x, py); g.lineTo(x, py+gh); g.stroke(); }
+      }
+      for (let j = 0; j <= 60; j++) {
+        const y = py + j*sy;
+        if (j % 5 !== 0) { g.beginPath(); g.moveTo(px, y); g.lineTo(px+gw, y); g.stroke(); }
+      }
+      g.strokeStyle = 'rgba(248,252,255,0.78)'; g.lineWidth = 1.6;
+      for (let i = 0; i <= 90; i += 5) { const x = px+i*sx; g.beginPath(); g.moveTo(x, py-5); g.lineTo(x, py+gh+5); g.stroke(); }
+      for (let j = 0; j <= 60; j += 5) { const y = py+j*sy; g.beginPath(); g.moveTo(px-5, y); g.lineTo(px+gw+5, y); g.stroke(); }
+      g.lineWidth = 3; g.strokeRect(px, py, gw, gh);
+      // 45° & 30° guide lines
+      g.save(); g.strokeStyle = 'rgba(240,249,255,0.45)'; g.setLineDash([8,6]); g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(px, py+gh); g.lineTo(px+gh, py); g.moveTo(px+gw, py+gh); g.lineTo(px+gw-gh, py);
+      g.moveTo(px+gw*0.5, py); g.lineTo(px+gw*0.5, py+gh); g.moveTo(px, py+gh*0.5); g.lineTo(px+gw, py+gh*0.5); g.stroke();
+      g.restore();
+      // Crisp ruler numbers
+      g.fillStyle = '#f8fafc'; g.font = 'bold 14px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let i = 0; i <= 90; i += 5) {
+        const x = px + i*sx;
+        g.fillText(String(i), x, py - 16);
+        g.fillText(String(i), x, py + gh + 16);
+      }
+      for (let j = 0; j <= 60; j += 5) {
+        const y = py + (60-j)*sy;
+        g.fillText(String(j), px - 20, y);
+        g.fillText(String(j), px + gw + 20, y);
+      }
+      g.font = 'bold 11px Inter, sans-serif'; g.fillStyle = 'rgba(235,246,255,0.82)';
+      g.fillText('CM  •  90 × 60  •  SELF-HEALING BENCH MAT', W*0.5, py + 12);
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 1.3);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeBeechWoodTex() {
+      const S = 512, [c, g] = mkCvs(S, S), [hc, hg] = mkCvs(S, S), R = rng(108);
+      g.fillStyle = '#d7b484'; g.fillRect(0,0,S,S);
+      hg.fillStyle = '#808080'; hg.fillRect(0,0,S,S);
+      for (let y = 0; y < S; y++) {
+        const w = Math.sin(y*0.045)*14 + Math.sin(y*0.17)*5 + (R()-0.5)*7;
+        const lv = THREE.MathUtils.clamp(w/22, -1, 1);
+        const rr = Math.round(215 + lv*18), gg = Math.round(179 + lv*18), bb = Math.round(130 + lv*16);
+        g.fillStyle = `rgb(${rr},${gg},${bb})`; g.fillRect(0,y,S,1);
+        const hv = Math.round(128 + lv*26); hg.fillStyle = `rgb(${hv},${hv},${hv})`; hg.fillRect(0,y,S,1);
+      }
+      for (let i = 0; i < 420; i++) { // classic beechwood short medullary flecks
+        const x = R()*S, y = R()*S, l = 6+R()*18;
+        g.fillStyle = 'rgba(150,104,58,0.22)'; g.fillRect(x, y, l, 1.6);
+        hg.fillStyle = 'rgba(95,95,95,0.4)'; hg.fillRect(x, y, l, 1.6);
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(3, 2); map.anisotropy = 8;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 1.5, 3, 2);
+      return { map, normalMap, aoMap };
+    }
+
+    function makePegboardTex() {
+      const S = 512, [c, g] = mkCvs(S, S), [hc, hg] = mkCvs(S, S), R = rng(7);
+      g.fillStyle = '#c19a6b'; g.fillRect(0,0,S,S);
+      hg.fillStyle = '#c8c8c8'; hg.fillRect(0,0,S,S);
+      for (let i = 0; i < 4000; i++) {
+        const x = R()*S, y = R()*S; g.fillStyle = R()>0.5?'rgba(255,235,205,0.08)':'rgba(95,62,32,0.08)';
+        g.fillRect(x,y,3,2);
+      }
+      const step = 32;
+      for (let y = step/2; y < S; y += step) {
+        for (let x = step/2; x < S; x += step) {
+          g.fillStyle = '#936e42'; g.beginPath(); g.arc(x, y, 5.6, 0, Math.PI*2); g.fill();
+          g.fillStyle = '#33281d'; g.beginPath(); g.arc(x, y, 4.1, 0, Math.PI*2); g.fill();
+          hg.fillStyle = '#141414'; hg.beginPath(); hg.arc(x, y, 4.6, 0, Math.PI*2); hg.fill();
+        }
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2.2, 1.5); map.anisotropy = 8;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 2.8, 2.2, 1.5);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeCopperTex() {
+      const S = 512, [c, g] = mkCvs(S, S), [hc, hg] = mkCvs(S, S);
+      const strands = 48, sh = S / strands;
+      for (let i = 0; i < strands; i++) {
+        const y0 = i * sh;
+        const gr = g.createLinearGradient(0, y0, 0, y0 + sh);
+        gr.addColorStop(0.0, '#6e3112'); gr.addColorStop(0.28, '#c86a35');
+        gr.addColorStop(0.50, '#f4a46a'); gr.addColorStop(0.75, '#b85c2b'); gr.addColorStop(1.0, '#5a240c');
+        g.fillStyle = gr; g.fillRect(0, y0, S, sh + 1);
+        const hr = hg.createLinearGradient(0, y0, 0, y0 + sh);
+        hr.addColorStop(0.0, '#101010'); hr.addColorStop(0.5, '#ffffff'); hr.addColorStop(1.0, '#101010');
+        hg.fillStyle = hr; hg.fillRect(0, y0, S, sh + 1);
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hg ? hc : hc, 3.8);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeLaminationTex() {
+      const S = 256, [c, g] = mkCvs(S, S), [hc, hg] = mkCvs(S, S), R = rng(99);
+      const n = 56, sh = S / n;
+      for (let i = 0; i < n; i++) {
+        const y0 = i * sh, tone = Math.round(92 + (R()-0.5)*36);
+        g.fillStyle = `rgb(${tone},${tone+5},${tone+12})`; g.fillRect(0, y0, S, sh-1);
+        g.fillStyle = '#2d333b'; g.fillRect(0, y0+sh-1.1, S, 1.1);
+        hg.fillStyle = '#dcdcdc'; hg.fillRect(0, y0, S, sh-1);
+        hg.fillStyle = '#222222'; hg.fillRect(0, y0+sh-1.1, S, 1.1);
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 2.8);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeBrushedMetalTex() {
+      const S = 256, [c, g] = mkCvs(S, S), [hc, hg] = mkCvs(S, S), R = rng(5);
+      g.fillStyle = '#c4cbd2'; g.fillRect(0,0,S,S);
+      hg.fillStyle = '#808080'; hg.fillRect(0,0,S,S);
+      for (let y = 0; y < S; y++) {
+        const v = Math.round(188 + (R()-0.5)*32);
+        g.fillStyle = `rgb(${v},${v+3},${v+7})`; g.fillRect(0, y, S, 1);
+        const h = Math.round(128 + (R()-0.5)*40);
+        hg.fillStyle = `rgb(${h},${h},${h})`; hg.fillRect(0, y, S, 1);
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 1.4);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeTireTreadTex() {
+      const W = 512, H = 256, [c, g] = mkCvs(W, H), [hc, hg] = mkCvs(W, H);
+      g.fillStyle = '#1f2329'; g.fillRect(0,0,W,H);
+      hg.fillStyle = '#d8d8d8'; hg.fillRect(0,0,W,H);
+      // Circumferential grooves
+      [48, 96, 160, 208].forEach((y) => {
+        g.fillStyle = '#0e1114'; g.fillRect(0, y-7, W, 14);
+        hg.fillStyle = '#161616'; hg.fillRect(0, y-7, W, 14);
+      });
+      // Angled siping ribs
+      for (let x = -32; x < W + 32; x += 32) {
+        g.strokeStyle = '#101318'; g.lineWidth = 7;
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x+18, 92); g.moveTo(x+18, 164); g.lineTo(x, 256); g.stroke();
+        g.beginPath(); g.moveTo(x+6, 100); g.lineTo(x+22, 156); g.stroke();
+        hg.strokeStyle = '#181818'; hg.lineWidth = 7;
+        hg.beginPath(); hg.moveTo(x, 0); hg.lineTo(x+18, 92); hg.moveTo(x+18, 164); hg.lineTo(x, 256); hg.stroke();
+        hg.beginPath(); hg.moveTo(x+6, 100); hg.lineTo(x+22, 156); hg.stroke();
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(3, 1); map.anisotropy = 8;
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 3.2, 3, 1);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeWallTex() {
+      const S = 256, [c, g] = mkCvs(S, S), [hc, hg] = mkCvs(S, S), R = rng(31);
+      g.fillStyle = '#8b9097'; g.fillRect(0,0,S,S);
+      hg.fillStyle = '#808080'; hg.fillRect(0,0,S,S);
+      for (let i = 0; i < 6500; i++) {
+        const x = R()*S, y = R()*S, v = R()>0.5?255:0;
+        g.fillStyle = `rgba(${v},${v},${v},0.032)`; g.fillRect(x,y,2,2);
+        hg.fillStyle = `rgba(${v?148:108},${v?148:108},${v?148:108},0.22)`; hg.fillRect(x,y,2,2);
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(4, 3);
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 1.1, 4, 3);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeBarMagnetFaceTex() {
+      const [c, g] = mkCvs(256, 512);
+      g.fillStyle = '#f2f4f7'; g.fillRect(0, 0, 256, 256); // Top S white
+      g.fillStyle = '#c82924'; g.fillRect(0, 256, 256, 256); // Bottom N red
+      g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(0, 252, 256, 8);
+      g.fillStyle = '#14171c'; g.font = '900 132px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('S', 128, 128);
+      g.fillText('N', 128, 384);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx;
+    }
+
+    function makePCBTex() {
+      const S = 512, [c, g] = mkCvs(S, S);
+      g.fillStyle = '#145a36'; g.fillRect(0,0,S,S);
+      g.strokeStyle = '#3fb86a'; g.lineWidth = 3;
+      for (let i = 0; i < 34; i++) {
+        const x = 24 + (i % 8)*58, y = 24 + Math.floor(i/8)*100;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + 38, y); g.lineTo(x + 56, y + 36); g.stroke();
+      }
+      g.strokeStyle = '#e5e7eb'; g.lineWidth = 2;
+      g.strokeRect(20, 20, 472, 472);
+      g.strokeRect(48, 52, 160, 120); g.strokeRect(250, 62, 210, 150);
+      g.fillStyle = '#e6c260';
+      for (let i = 0; i < 20; i++) { g.beginPath(); g.arc(40 + i*22, 460, 5, 0, Math.PI*2); g.fill(); }
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx;
+    }
+
+    function makeMonitorTex() {
+      const [c, g] = mkCvs(512, 320);
+      g.fillStyle = '#101822'; g.fillRect(0,0,512,320);
+      g.strokeStyle = 'rgba(71,95,122,0.35)'; g.lineWidth = 1;
+      for (let x = 32; x < 512; x += 32) { g.beginPath(); g.moveTo(x,0); g.lineTo(x,320); g.stroke(); }
+      for (let y = 32; y < 320; y += 32) { g.beginPath(); g.moveTo(0,y); g.lineTo(512,y); g.stroke(); }
+      const cols = ['#facc15','#38bdf8','#c084fc'];
+      cols.forEach((col, p) => {
+        g.strokeStyle = col; g.lineWidth = 3; g.beginPath();
+        for (let x = 28; x <= 320; x += 4) {
+          const y = 165 + Math.sin((x-28)*0.035 + p*(Math.PI*2/3)) * 58;
+          if (x === 28) g.moveTo(x,y); else g.lineTo(x,y);
+        }
+        g.stroke();
+      });
+      g.strokeStyle = '#94a3b8'; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(416, 165, 62, 0, Math.PI*2); g.stroke();
+      g.beginPath(); g.arc(416, 165, 36, 0, Math.PI*2); g.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = i*Math.PI/3;
+        g.fillStyle = cols[i%3];
+        g.beginPath(); g.arc(416+Math.cos(a)*49, 165+Math.sin(a)*49, 8, 0, Math.PI*2); g.fill();
+      }
+      g.fillStyle = '#cbd5e1'; g.font = 'bold 14px monospace';
+      g.fillText('3-PHASE WAVEFORMS  U / V / W', 28, 32);
+      g.fillText('STATOR SYNC', 368, 32);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+    }
+
+    function makeCardTex(lines, bg = '#131922', accent = '#38bdf8') {
+      const [c, g] = mkCvs(512, 256);
+      g.fillStyle = bg; g.fillRect(0,0,512,256);
+      g.strokeStyle = accent; g.lineWidth = 6; g.strokeRect(8,8,496,240);
+      lines.forEach(([txt, y, sz, col]) => {
+        g.fillStyle = col; g.font = `900 ${sz}px Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(txt, 256, y);
+      });
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+    }
+
+    function makeEfficiencyBoardTex() {
+      const [c, g] = mkCvs(512, 280);
+      g.fillStyle = '#151c26'; g.fillRect(0,0,512,280);
+      g.strokeStyle = '#64748b'; g.lineWidth = 5; g.strokeRect(6,6,500,268);
+      g.fillStyle = '#f8fafc'; g.font = '800 22px Inter, sans-serif'; g.fillText('ENERGY TO WHEELS', 24, 38);
+      // Petrol bar
+      g.fillStyle = '#cbd5e1'; g.font = '700 18px Inter, sans-serif'; g.fillText('PETROL ENGINE (~25%)', 24, 86);
+      g.fillStyle = '#f97316'; g.fillRect(24, 98, 115, 42);
+      g.fillStyle = '#b91c1c'; g.fillRect(142, 98, 342, 42);
+      g.fillStyle = '#fff'; g.font = '800 17px Inter, sans-serif';
+      g.fillText('DRIVE', 46, 125); g.fillText('~75% WASTE HEAT', 218, 125);
+      // Electric bar
+      g.fillStyle = '#cbd5e1'; g.font = '700 18px Inter, sans-serif'; g.fillText('ELECTRIC MOTOR (~75%)', 24, 184);
+      g.fillStyle = '#22c55e'; g.fillRect(24, 196, 345, 42);
+      g.fillStyle = '#991b1b'; g.fillRect(372, 196, 112, 42);
+      g.fillStyle = '#052e16'; g.font = '800 17px Inter, sans-serif'; g.fillText('~75% DRIVES CAR', 98, 223);
+      g.fillStyle = '#fecaca'; g.font = '700 15px Inter, sans-serif'; g.fillText('HEAT', 404, 222);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+    }
+
+    function makeRadFinTex() {
+      const S = 256, [c, g] = mkCvs(S, S), [hc, hg] = mkCvs(S, S);
+      g.fillStyle = '#181c22'; g.fillRect(0,0,S,S);
+      hg.fillStyle = '#202020'; hg.fillRect(0,0,S,S);
+      for (let y = 0; y < S; y += 6) {
+        g.fillStyle = '#333b45'; g.fillRect(0, y, S, 3);
+        hg.fillStyle = '#dcdcdc'; hg.fillRect(0, y, S, 3);
+      }
+      for (let x = 0; x < S; x += 24) {
+        g.fillStyle = '#242a32'; g.fillRect(x, 0, 5, S);
+        hg.fillStyle = '#9e9e9e'; hg.fillRect(x, 0, 5, S);
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 2);
+      const { normalMap, aoMap } = heightCanvasToNormalAndAOTextures(hc, 2.8, 2, 2);
+      return { map, normalMap, aoMap };
+    }
+
+    function makeUVWBadgeTex(letter, bg) {
+      const [c, g] = mkCvs(128, 128);
+      g.fillStyle = bg; g.fillRect(0,0,128,128);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.strokeRect(6,6,116,116);
+      g.fillStyle = '#0b1119'; g.font = '900 84px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(letter, 64, 68);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+    }
+
+    const tMat = makeCuttingMatTex();
+    const tWood = makeBeechWoodTex();
+    const tPeg = makePegboardTex();
+    const tCopper = makeCopperTex();
+    const tLam = makeLaminationTex();
+    const tMetal = makeBrushedMetalTex();
+    const tTire = makeTireTreadTex();
+    const tWall = makeWallTex();
+    const tMagFace = makeBarMagnetFaceTex();
+    const tPCB = makePCBTex();
+    const tRadFin = makeRadFinTex();
+
+    // 3G. PBR MATERIAL PALETTE (FLAT-SHADED STYLIZED MECHANICAL PBR)
+    const M = {
+      matBlue: new THREE.MeshStandardMaterial({ map: tMat.map, normalMap: tMat.normalMap, normalScale: new THREE.Vector2(0.35,0.35), aoMap: tMat.aoMap, roughness: 0.78, metalness: 0.02 }),
+      matEdge: new THREE.MeshStandardMaterial({ color: '#14496a', roughness: 0.8, metalness: 0.05 }),
+      wood: new THREE.MeshStandardMaterial({ map: tWood.map, normalMap: tWood.normalMap, normalScale: new THREE.Vector2(0.45,0.45), aoMap: tWood.aoMap, roughness: 0.62, metalness: 0.02 }),
+      wall: new THREE.MeshStandardMaterial({ map: tWall.map, normalMap: tWall.normalMap, normalScale: new THREE.Vector2(0.3,0.3), roughness: 0.92, metalness: 0.0 }),
+      peg: new THREE.MeshStandardMaterial({ map: tPeg.map, normalMap: tPeg.normalMap, normalScale: new THREE.Vector2(0.85,0.85), aoMap: tPeg.aoMap, roughness: 0.86, metalness: 0.0 }),
+      frameBlack: new THREE.MeshStandardMaterial({ color: '#22262d', roughness: 0.48, metalness: 0.55, flatShading: true }),
+      darkIron: new THREE.MeshStandardMaterial({ color: '#39404a', roughness: 0.58, metalness: 0.78, flatShading: true }),
+      silver: new THREE.MeshStandardMaterial({ map: tMetal.map, normalMap: tMetal.normalMap, normalScale: new THREE.Vector2(0.28,0.28), roughness: 0.30, metalness: 0.88 }),
+      silverBright: new THREE.MeshStandardMaterial({ color: '#dbe2e9', roughness: 0.20, metalness: 0.94 }),
+      brass: new THREE.MeshStandardMaterial({ color: '#d4a644', roughness: 0.26, metalness: 0.90 }),
+      copper: new THREE.MeshStandardMaterial({ map: tCopper.map, normalMap: tCopper.normalMap, normalScale: new THREE.Vector2(1.0,1.0), aoMap: tCopper.aoMap, roughness: 0.28, metalness: 0.88 }),
+      statorBlue: new THREE.MeshStandardMaterial({ color: '#9ab3c8', roughness: 0.52, metalness: 0.28, flatShading: true }),
+      lamSteel: registerXRayMaterial(new THREE.MeshStandardMaterial({ map: tLam.map, normalMap: tLam.normalMap, normalScale: new THREE.Vector2(0.95,0.95), roughness: 0.42, metalness: 0.82 }), 1, '#22c55e'),
+      magWhite: new THREE.MeshStandardMaterial({ color: '#f1f3f5', roughness: 0.42, metalness: 0.08, flatShading: true }),
+      magRed: new THREE.MeshStandardMaterial({ color: '#c82b24', roughness: 0.40, metalness: 0.08, flatShading: true }),
+      magBarFace: new THREE.MeshStandardMaterial({ map: tMagFace, roughness: 0.42, metalness: 0.08 }),
+      bobbinPale: new THREE.MeshStandardMaterial({ color: '#ddd8ce', roughness: 0.72, metalness: 0.05 }),
+      spoolBlack: new THREE.MeshStandardMaterial({ color: '#1b1e23', roughness: 0.56, metalness: 0.15, flatShading: true }),
+      cabY: new THREE.MeshStandardMaterial({ color: '#eab308', roughness: 0.44, metalness: 0.06 }),
+      cabB: new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.44, metalness: 0.06 }),
+      cabP: new THREE.MeshStandardMaterial({ color: '#9333ea', roughness: 0.44, metalness: 0.06 }),
+      cabHV: new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.42, metalness: 0.06 }),
+      cabRed: new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.44, metalness: 0.06 }),
+      cabBlk: new THREE.MeshStandardMaterial({ color: '#1c2026', roughness: 0.55, metalness: 0.06 }),
+      cabSig: new THREE.MeshStandardMaterial({ color: '#525b66', roughness: 0.52, metalness: 0.12 }),
+      hoseBlue: new THREE.MeshStandardMaterial({ color: '#2570c9', roughness: 0.36, metalness: 0.05 }),
+      hoseRed: new THREE.MeshStandardMaterial({ color: '#cf342a', roughness: 0.36, metalness: 0.05 }),
+      pcb: new THREE.MeshStandardMaterial({ map: tPCB, roughness: 0.45, metalness: 0.18 }),
+      radBlack: new THREE.MeshStandardMaterial({ map: tRadFin.map, normalMap: tRadFin.normalMap, normalScale: new THREE.Vector2(1.0,1.0), roughness: 0.52, metalness: 0.65 }),
+      fanGreen: new THREE.MeshStandardMaterial({ color: '#22c55e', emissive: '#16a34a', emissiveIntensity: 0.48, roughness: 0.32, metalness: 0.15 }),
+      tire: new THREE.MeshStandardMaterial({ map: tTire.map, normalMap: tTire.normalMap, normalScale: new THREE.Vector2(0.85,0.85), roughness: 0.86, metalness: 0.04 }),
+      whiteBox: new THREE.MeshStandardMaterial({ color: '#eceff3', roughness: 0.46, metalness: 0.08, flatShading: true }),
+      cellPale: new THREE.MeshStandardMaterial({ color: '#b7cec4', roughness: 0.36, metalness: 0.35 }),
+      carrotOrg: new THREE.MeshStandardMaterial({ color: '#f06e1f', roughness: 0.68, metalness: 0.0, flatShading: true }),
+      carrotGrn: new THREE.MeshStandardMaterial({ color: '#2d9941', roughness: 0.72, metalness: 0.0, flatShading: true }),
+      woodStick: new THREE.MeshStandardMaterial({ color: '#b88c5a', roughness: 0.78, metalness: 0.0 }),
+      stringTan: new THREE.MeshStandardMaterial({ color: '#e6d8be', roughness: 0.92, metalness: 0.0 })
+    };
+
+    // Helper functions for clean solid geometry
+    const addShadow = (obj) => { obj.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return obj; };
+    const mkBolt = (r = 0.0055, h = 0.006, mat = M.silverBright) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 6), mat);
+      m.castShadow = true; return m;
+    };
+
+    function createPluggedCable({ points, radius = 0.007, mat = M.cabY, plugMat = M.frameBlack, pinMat = M.brass, plugLen = 0.026, plugR = 1.65, tubular = 30 }) {
+      const grp = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3(points.map(p => p.isVector3 ? p : new THREE.Vector3(p[0], p[1], p[2])));
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, tubular, radius, 10, false), mat));
+      [0, 1].forEach((end) => {
+        const pt = curve.getPointAt(end);
+        const tan = curve.getTangentAt(end).normalize();
+        const plug = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(radius * plugR, radius * plugR, plugLen, 10), plugMat);
+        body.rotation.x = Math.PI / 2;
+        plug.add(body);
+        const boot = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.25, radius * 1.6, plugLen * 0.45, 10), mat);
+        boot.rotation.x = Math.PI / 2;
+        boot.position.z = end === 0 ? plugLen * 0.55 : -plugLen * 0.55;
+        plug.add(boot);
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius * 0.55, plugLen * 0.35, 8), pinMat);
+        pin.rotation.x = Math.PI / 2;
+        pin.position.z = end === 0 ? -plugLen * 0.55 : plugLen * 0.55;
+        plug.add(pin);
+        plug.position.copy(pt);
+        plug.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan);
+        grp.add(plug);
+      });
+      grp.userData.curve = curve;
+      return addShadow(grp);
+    }
+
+    function createFlowBeads(curve, count = 6, color = '#fde047', radius = 0.0085) {
+      const grp = new THREE.Group();
+      const geo = new THREE.SphereGeometry(radius, 8, 8);
+      const mat = new THREE.MeshBasicMaterial({ color });
+      const beads = [];
+      for (let i = 0; i < count; i++) {
+        const b = new THREE.Mesh(geo, mat); grp.add(b); beads.push({ b, o: i / count });
+      }
+      grp.userData.update = (t, spd = 0.8) => {
+        beads.forEach(({ b, o }) => {
+          const u = ((t * spd + o) % 1.0 + 1.0) % 1.0;
+          b.position.copy(curve.getPointAt(u));
+        });
+      };
+      return grp;
+    }
+
+    function createClampedHose(points, mat, radius = 0.011) {
+      const grp = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, radius, 12, false), mat));
+      // Stainless steel worm-gear hose clamps seated tightly at BOTH ports
+      [0.015, 0.985].forEach((u) => {
+        const p = curve.getPointAt(u), tan = curve.getTangentAt(u).normalize();
+        const cg = new THREE.Group();
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.24, radius * 1.24, 0.014, 14), M.silverBright);
+        band.rotation.x = Math.PI / 2; cg.add(band);
+        const screwBox = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 0.016), M.brass);
+        screwBox.position.set(0, radius * 1.38, 0); cg.add(screwBox);
+        cg.position.copy(p);
+        cg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan);
+        grp.add(cg);
+      });
+      grp.userData.curve = curve;
+      return addShadow(grp);
+    }
+
+    // Precision involute-style extruded gear builder
+    function createGearMesh(z, mod, thickness, mat, holeR = 0.015, spokes = 0) {
+      const rPitch = (z * mod) * 0.5;
+      const rAdd = rPitch + mod * 0.90;
+      const rDed = Math.max(holeR + 0.012, rPitch - mod * 1.15);
+      const step = (Math.PI * 2) / z;
+      const shape = new THREE.Shape();
+      for (let i = 0; i < z; i++) {
+        const a0 = i * step;
+        const p = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
+        const pts = [
+          p(a0 - step * 0.34, rDed),
+          p(a0 - step * 0.21, rPitch),
+          p(a0 - step * 0.14, rAdd),
+          p(a0 + step * 0.14, rAdd),
+          p(a0 + step * 0.21, rPitch),
+          p(a0 + step * 0.34, rDed)
+        ];
+        if (i === 0) shape.moveTo(pts[0][0], pts[0][1]);
+        else shape.lineTo(pts[0][0], pts[0][1]);
+        for (let k = 1; k < pts.length; k++) shape.lineTo(pts[k][0], pts[k][1]);
+      }
+      shape.closePath();
+      const bore = new THREE.Path(); bore.absarc(0, 0, holeR, 0, Math.PI * 2, true); shape.holes.push(bore);
+      if (spokes > 0) {
+        const rIn = holeR + 0.026, rOut = rDed - 0.018;
+        for (let s = 0; s < spokes; s++) {
+          const sa = (s * Math.PI * 2) / spokes, d = 0.38;
+          const sp = new THREE.Path();
+          sp.absarc(0, 0, rIn, sa - d, sa + d, false);
+          sp.absarc(0, 0, rOut, sa + d, sa - d, true);
+          sp.closePath();
+          shape.holes.push(sp);
+        }
+      }
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0015, bevelSegments: 2 });
+      geo.translate(0, 0, -thickness * 0.5);
+      const mesh = new THREE.Mesh(geo, mat);
+      // Hub boss
+      const grp = new THREE.Group();
+      grp.add(mesh);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(holeR + 0.016, holeR + 0.016, thickness + 0.014, 18), M.silverBright);
+      hub.rotation.x = Math.PI / 2; grp.add(hub);
+      grp.rotation.y = Math.PI / 2; // Gear faces +/-X (spins around world X)
+      return addShadow(grp);
+    }
+
+    // 4. SHARED STUDIO WORKBENCH DIORAMA (ALWAYS VISIBLE)
+    const benchGroup = new THREE.Group();
+    scene.add(benchGroup);
+
+    // Light beech wood desk slab with bevel apron + dark legs
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(DIMS.deskW, DIMS.deskH, DIMS.deskD), M.wood);
+    desk.position.set(0.05, -DIMS.deskH * 0.5, -0.05); desk.receiveShadow = true; desk.castShadow = true;
+    benchGroup.add(desk);
+    const deskFrontTrim = new THREE.Mesh(new THREE.BoxGeometry(DIMS.deskW, 0.012, 0.018), M.wood);
+    deskFrontTrim.position.set(0.05, -0.006, DIMS.deskD * 0.5 - 0.045); benchGroup.add(deskFrontTrim);
+    const apron = new THREE.Mesh(new THREE.BoxGeometry(DIMS.deskW - 0.16, 0.06, DIMS.deskD - 0.18), M.frameBlack);
+    apron.position.set(0.05, -DIMS.deskH - 0.03, -0.05); benchGroup.add(apron);
+
+    // Blue cutting mat (0.90 x 0.60 x 0.004)
+    const matGeo = new THREE.BoxGeometry(DIMS.matW, DIMS.matH, DIMS.matD);
+    const cuttingMat = new THREE.Mesh(matGeo, [M.matEdge, M.matEdge, M.matBlue, M.matEdge, M.matEdge, M.matEdge]);
+    cuttingMat.position.set(0, DIMS.matH * 0.5, 0); cuttingMat.receiveShadow = true;
+    benchGroup.add(cuttingMat);
+
+    // Matte grey studio wall & baseboard
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.8), M.wall);
+    backWall.position.set(0.05, 1.35, -0.80); backWall.receiveShadow = true;
+    benchGroup.add(backWall);
+    const baseboard = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.025), new THREE.MeshStandardMaterial({ color: '#5c626a', roughness: 0.78 }));
+    baseboard.position.set(0.05, 0.04, -0.788); baseboard.receiveShadow = true;
+    benchGroup.add(baseboard);
+
+    // Tan pegboard with hole grid upper right + metal frame + hanging tools
+    const pegGrp = new THREE.Group();
+    pegGrp.position.set(0.56, 0.66, -0.784);
+    const pegPanel = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.56, 0.016), M.peg);
+    pegPanel.receiveShadow = true; pegPanel.castShadow = true; pegGrp.add(pegPanel);
+    const trim = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.026), M.silver); m.position.set(x, y, 0.004); pegGrp.add(m); };
+    trim(0.88, 0.018, 0, 0.28); trim(0.88, 0.018, 0, -0.28); trim(0.018, 0.58, -0.43, 0); trim(0.018, 0.58, 0.43, 0);
+    // Hanging wrench
+    const wrGrp = new THREE.Group(); wrGrp.position.set(-0.24, 0.04, 0.025);
+    const wrShaft = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.20, 0.006), M.silverBright); wrGrp.add(wrShaft);
+    [0.10, -0.10].forEach(y => { const hd = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.008, 6, 10, Math.PI * 1.45), M.silverBright); hd.position.y = y; hd.rotation.z = y > 0 ? 0.8 : -2.3; wrGrp.add(hd); });
+    pegGrp.add(wrGrp);
+    // Hanging screwdriver
+    const sdGrp = new THREE.Group(); sdGrp.position.set(-0.04, 0.05, 0.026);
+    const sdHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.014, 0.10, 8), M.cabRed); sdHandle.position.y = 0.04; sdGrp.add(sdHandle);
+    const sdBlade = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 8), M.silverBright); sdBlade.position.y = -0.07; sdGrp.add(sdBlade);
+    pegGrp.add(sdGrp);
+    // Hex key rack
+    [0.14, 0.175, 0.21, 0.245].forEach((hx, i) => {
+      const k = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.13 - i * 0.018, 6), M.darkIron);
+      k.position.set(hx, 0.06 - i * 0.009, 0.024); pegGrp.add(k);
+    });
+    benchGroup.add(addShadow(pegGrp));
+
+    // Black monitor on brushed silver stand behind bench (no brand logo)
+    const monGrp = new THREE.Group();
+    monGrp.position.set(-0.28, 0, -0.58); monGrp.rotation.y = 0.16;
+    const monBase = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.012, 0.16), M.silver); monBase.position.y = 0.006; monGrp.add(monBase);
+    const monNeck = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.22, 0.024), M.silver); monNeck.position.set(0, 0.115, -0.045); monNeck.rotation.x = -0.10; monGrp.add(monNeck);
+    const monBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.022), M.frameBlack); monBody.position.set(0, 0.32, -0.01); monGrp.add(monBody);
+    const monScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.525, 0.305), new THREE.MeshStandardMaterial({ map: makeMonitorTex(), emissive: '#0c1c2c', emissiveMap: makeMonitorTex(), emissiveIntensity: 0.42, roughness: 0.25 }));
+    monScreen.position.set(0, 0.32, 0.002); monGrp.add(monScreen);
+    benchGroup.add(addShadow(monGrp));
+
+    // Subtle bench props: brass calipers/screws corner edge
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.030, 0.055, 16), M.darkIron);
+    cup.position.set(-0.40, 0.0275, -0.25); cup.castShadow = true; cup.receiveShadow = true; benchGroup.add(cup);
+    const rimCap = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.004, 16), M.brass);
+    rimCap.position.set(-0.40, 0.053, -0.25); benchGroup.add(rimCap);
+
+    // 5. BLACK RECTANGULAR TUBE FRAME RIG + PILLOW BEARINGS + HORIZONTAL SILVER AXLE
+    const frameRig = new THREE.Group();
+    scene.add(frameRig);
+    const { frameW, frameD, railS, axleY, axleDia, axleLen } = DIMS;
+    // Lower perimeter rectangle rails bolted to cutting mat
+    const mkRail = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.frameBlack); m.position.set(x, y, z); frameRig.add(m); return m; };
+    mkRail(frameW, railS, railS, 0, MAT_Y + railS * 0.5, frameD * 0.5 - railS * 0.5);
+    mkRail(frameW, railS, railS, 0, MAT_Y + railS * 0.5, -frameD * 0.5 + railS * 0.5);
+    mkRail(railS, railS, frameD - railS * 2, -frameW * 0.5 + railS * 0.5, MAT_Y + railS * 0.5, 0);
+    mkRail(railS, railS, frameD - railS * 2,  frameW * 0.5 - railS * 0.5, MAT_Y + railS * 0.5, 0);
+    // 4 Corner bolt plates with hex bolts into cutting mat
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sz]) => {
+      const px = sx * (frameW * 0.5 + 0.012), pz = sz * (frameD * 0.5 - 0.018);
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.008, 0.046), M.darkIron);
+      plate.position.set(px, MAT_Y + 0.004, pz); frameRig.add(plate);
+      const b = mkBolt(0.006, 0.010, M.silverBright); b.position.set(px + sx*0.011, MAT_Y + 0.011, pz); frameRig.add(b);
+    });
+    // Twin vertical bearing towers at x = +/- 0.22 rising from rails to axle center
+    [-0.22, 0.22].forEach((bx) => {
+      // Crossbeam beneath tower spanning z rails
+      mkRail(0.036, railS, frameD - railS * 2, bx, MAT_Y + railS * 0.5, 0);
+      // Tapered A-frame upright legs
+      [-1, 1].forEach((sz) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.20, 0.024), M.frameBlack);
+        leg.position.set(bx, RAIL_TOP + 0.095, sz * 0.056);
+        leg.rotation.x = sz * 0.42; frameRig.add(leg);
+      });
+      // Vertical steel bearing pedestal
+      const ped = new THREE.Mesh(new THREE.BoxGeometry(0.034, axleY - RAIL_TOP, 0.068), M.frameBlack);
+      ped.position.set(bx, (RAIL_TOP + axleY) * 0.5 - 0.01, 0); frameRig.add(ped);
+      // Machined pillow block housing
+      const pb = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.034, 20), M.darkIron);
+      pb.rotation.z = Math.PI / 2; pb.position.set(bx, axleY, 0); frameRig.add(pb);
+      // Inner silver ball bearing race + brass dust seal ring
+      const race = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.005, 10, 20), M.silverBright);
+      race.rotation.y = Math.PI / 2; race.position.set(bx + (bx < 0 ? -0.016 : 0.016), axleY, 0); frameRig.add(race);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.014, 18), M.brass);
+      collar.rotation.z = Math.PI / 2; collar.position.set(bx + (bx < 0 ? 0.020 : -0.020), axleY, 0); frameRig.add(collar);
+      // Pillow block mounting bolts
+      [-0.024, 0.024].forEach((bz) => {
+        const bl = mkBolt(0.005, 0.008, M.silverBright); bl.position.set(bx, axleY - 0.032, bz); frameRig.add(bl);
+      });
+    });
+
+    // Horizontal silver axle rotating inside bearings
+    const axleGroup = new THREE.Group();
+    axleGroup.position.set(0, axleY, 0);
+    const axleMesh = new THREE.Mesh(new THREE.CylinderGeometry(axleDia * 0.5, axleDia * 0.5, axleLen, 24), M.silverBright);
+    axleMesh.rotation.z = Math.PI / 2; axleGroup.add(axleMesh);
+    // Subtle keyway bar so rotation reads unmistakably
+    const keyway = new THREE.Mesh(new THREE.BoxGeometry(axleLen * 0.9, 0.005, 0.006), M.darkIron);
+    keyway.position.y = axleDia * 0.5 - 0.001; axleGroup.add(keyway);
+    frameRig.add(axleGroup);
+
+    // Output shaft coupler extending rightward to pinion gear (Cues 26-32)
+    const couplerMesh = new THREE.Mesh(new THREE.CylinderGeometry(axleDia * 0.52, axleDia * 0.52, 0.11, 20), M.silverBright);
+    couplerMesh.rotation.z = Math.PI / 2; couplerMesh.position.set(0.295, 0, 0); axleGroup.add(couplerMesh);
+    const couplerCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.022, 18), M.brass);
+    couplerCollar.rotation.z = Math.PI / 2; couplerCollar.position.set(0.262, 0, 0); axleGroup.add(couplerCollar);
+
+    addShadow(frameRig);
+
+    // 6. DIPOLE ROTOR MAGNET + BAR MAGNET ON RIG ARM (CUES 1-4, 7-14, 28)
+    const rotorMagnet = new THREE.Group();
+    axleGroup.add(rotorMagnet);
+    const rmHalfN = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.052, 20), M.magRed);
+    rmHalfN.position.y = 0.032; rotorMagnet.add(rmHalfN);
+    const rmHalfS = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.052, 20), M.magWhite);
+    rmHalfS.position.y = -0.032; rotorMagnet.add(rmHalfS);
+    const rmBrass = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.068, 18), M.brass);
+    rmBrass.rotation.z = Math.PI / 2; rotorMagnet.add(rmBrass);
+    addShadow(rotorMagnet);
+
+    // Overhead bar magnet supported by physical steel C-arm bolted to rear frame rail (ZERO floating!)
+    const barRigArm = new THREE.Group();
+    frameRig.add(barRigArm);
+    const armPost = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.50, 0.022), M.darkIron);
+    armPost.position.set(0, RAIL_TOP + 0.25, -frameD * 0.5 + railS * 0.5); barRigArm.add(armPost);
+    const armBasePlate = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.012, 0.044), M.frameBlack);
+    armBasePlate.position.set(0, RAIL_TOP + 0.006, -frameD * 0.5 + railS * 0.5); barRigArm.add(armBasePlate);
+    const armBoom = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.020, frameD * 0.5 - railS * 0.5 + 0.012), M.darkIron);
+    armBoom.position.set(0, 0.525, -(frameD * 0.5 - railS * 0.5) * 0.5); barRigArm.add(armBoom);
+    const armClamp = new THREE.Group(); armClamp.position.set(0, 0.525, 0);
+    const dropRod = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.075, 12), M.silverBright);
+    dropRod.position.y = -0.038; armClamp.add(dropRod);
+    const barMagnetPivot = new THREE.Group(); barMagnetPivot.position.y = -0.075;
+    const magClip = new THREE.Mesh(new THREE.BoxGeometry(DIMS.barW + 0.012, 0.022, DIMS.barD + 0.012), M.brass);
+    magClip.position.y = -0.011; barMagnetPivot.add(magClip);
+    // Bar magnet: white S top, red N bottom, crisp black letters
+    const barGeo = new THREE.BoxGeometry(DIMS.barW, DIMS.barH, DIMS.barD);
+    const bm = new THREE.Mesh(barGeo, [M.magBarFace, M.magBarFace, M.magWhite, M.magRed, M.magBarFace, M.magBarFace]);
+    bm.position.y = -0.02 - DIMS.barH * 0.5;
+    barMagnetPivot.add(bm);
+    armClamp.add(barMagnetPivot);
+    barRigArm.add(armClamp);
+    addShadow(barRigArm);
+
+    // Subtle field glow bridge arc between dipole poles (Cues 1-3)
+    const dipoleArc = createExplainerArrow({
+      points: [new THREE.Vector3(0, 0.295, 0.02), new THREE.Vector3(0.022, 0.315, 0.028), new THREE.Vector3(0, 0.335, 0.02)],
+      color: '#38bdf8', radius: 0.0038, headLength: 0.018, headRadius: 0.010, chevronCount: 2
+    });
+    scene.add(dipoleArc);
+
+    // 7. STATOR DISC + 6 COPPER COIL BLOCKS + U/V/W TABS + CARROT GAG (CUES 4,7-14,28)
+    const statorGroup = new THREE.Group();
+    statorGroup.position.set(0, axleY, 0);
+    scene.add(statorGroup);
+    // Pale grey-blue machined stator disc with center hole
+    const stShape = new THREE.Shape(); stShape.absarc(0, 0, DIMS.statorDia * 0.5, 0, Math.PI * 2, false);
+    const stHole = new THREE.Path(); stHole.absarc(0, 0, 0.095, 0, Math.PI * 2, true); stShape.holes.push(stHole);
+    const stGeo = new THREE.ExtrudeGeometry(stShape, { depth: DIMS.statorThick, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2 });
+    stGeo.translate(0, 0, -DIMS.statorThick * 0.5);
+    const statorDisc = new THREE.Mesh(stGeo, M.statorBlue);
+    statorDisc.rotation.y = Math.PI / 2;
+    statorGroup.add(statorDisc);
+    // Rigid mounting feet connecting stator lower rim to frame rails (no floating!)
+    [-0.088, 0.088].forEach((fz) => {
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.145, 0.026), M.darkIron);
+      foot.position.set(0, -0.14, fz); statorGroup.add(foot);
+      const flange = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.010, 0.044), M.frameBlack);
+      flange.position.set(0, -(axleY - RAIL_TOP) + 0.005, fz); statorGroup.add(flange);
+    });
+    // Bottom terminal junction box seated rigidly below disc
+    const termBox = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.042, 0.078), M.darkIron);
+    termBox.position.set(0, -0.175, 0); statorGroup.add(termBox);
+    // 6 Rectangular Copper Coil Blocks around rim on dark steel laminated cores
+    const statorCoils = [];
+    const phaseCols = ['#eab308', '#2563eb', '#9333ea'];
+    for (let i = 0; i < 6; i++) {
+      const ang = (i * Math.PI) / 3 + Math.PI / 6; // spaced evenly around YZ plane
+      const cg = new THREE.Group();
+      cg.rotation.x = ang;
+      const core = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.068, 0.040), M.darkIron);
+      core.position.set(0, 0.118, 0); cg.add(core);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.014, 0.054), M.darkIron);
+      shoe.position.set(0, 0.084, 0); cg.add(shoe);
+      const coilMat = M.copper.clone();
+      coilMat.emissive = new THREE.Color('#ff6a00');
+      coilMat.emissiveIntensity = 0.0;
+      const winding = new THREE.Mesh(new THREE.BoxGeometry(DIMS.coilD, 0.046, DIMS.coilW * 0.85), coilMat);
+      winding.position.set(0, 0.122, 0); cg.add(winding);
+      // Small terminal stud on back face + color jumper collar
+      const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.020, 8), M.brass);
+      stud.rotation.z = Math.PI / 2; stud.position.set(-0.036, 0.140, 0); cg.add(stud);
+      const pBand = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.016, 0.020), new THREE.MeshStandardMaterial({ color: phaseCols[i % 3], roughness: 0.4 }));
+      pBand.position.set(-0.044, 0.140, 0); cg.add(pBand);
+      statorGroup.add(cg);
+      statorCoils.push({ cg, mat: coilMat, ang, phase: i % 3 });
+      // Jumper wire connecting back stud down toward bottom terminal box
+      const sx = -0.044, sy = Math.cos(ang) * 0.140, sz = Math.sin(ang) * 0.140;
+      const jWire = createPluggedCable({
+        points: [[sx, sy, sz], [sx - 0.018, sy * 0.55 - 0.04, sz * 0.72], [-0.034, -0.168, (i % 3 - 1) * 0.020]],
+        radius: 0.0038,
+        mat: [M.cabY, M.cabB, M.cabP][i % 3],
+        plugLen: 0.012, plugR: 1.5, tubular: 14
+      });
+      statorGroup.add(jWire);
+    }
+    // Front bolted U / V / W badge labels (Cue 13)
+    const uvwLabelsGrp = new THREE.Group();
+    [['U', 0, '#facc15'], ['V', 1, '#60a5fa'], ['W', 2, '#c084fc']].forEach(([lbl, idx, bg]) => {
+      const a = idx * (Math.PI / 3) + Math.PI / 6;
+      const tab = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.038, 0.038), new THREE.MeshStandardMaterial({ map: makeUVWBadgeTex(lbl, bg), roughness: 0.4 }));
+      tab.position.set(0.038, Math.cos(a) * 0.175, Math.sin(a) * 0.175);
+      uvwLabelsGrp.add(tab);
+    });
+    statorGroup.add(uvwLabelsGrp);
+    addShadow(statorGroup);
+
+    // Subtle Donkey Gag: Carrot on stick bolted to front bearing housing + taut string (Cue 8)
+    const carrotRig = new THREE.Group();
+    carrotRig.position.set(0.22, axleY, 0);
+    const cClamp = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.020, 12), M.brass);
+    cClamp.rotation.z = Math.PI / 2; cClamp.position.set(0.022, 0.036, 0.01); carrotRig.add(cClamp);
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.006, 0.25, 10), M.woodStick);
+    stick.rotation.z = 1.24; stick.position.set(-0.095, 0.072, 0.024); carrotRig.add(stick);
+    const carrotPivot = new THREE.Group(); carrotPivot.position.set(-0.205, 0.112, 0.024);
+    const cString = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.056, 6), M.stringTan);
+    cString.position.y = -0.028; carrotPivot.add(cString);
+    const cBody = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.058, 10), M.carrotOrg);
+    cBody.rotation.x = Math.PI; cBody.position.y = -0.088; carrotPivot.add(cBody);
+    [-0.25, 0, 0.28].forEach(az => {
+      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.006, 0.028, 6), M.carrotGrn);
+      lf.position.set(Math.sin(az) * 0.006, -0.054, Math.cos(az) * 0.005); lf.rotation.z = az; carrotPivot.add(lf);
+    });
+    carrotRig.add(carrotPivot);
+    scene.add(addShadow(carrotRig));
+
+    // Bold 3D Rotation Arrows (Cue 14 forward yellow / Cue 28 reverse cyan-orange)
+    const arcPts = [];
+    for (let i = 0; i <= 16; i++) {
+      const a = -0.95 + (i / 16) * 1.9;
+      arcPts.push(new THREE.Vector3(0.05, axleY + Math.cos(a) * 0.225, Math.sin(a) * 0.225));
+    }
+    const arrowFwd = createExplainerArrow({ points: arcPts, color: '#facc15', radius: 0.008, headLength: 0.044, headRadius: 0.022, chevronCount: 3 });
+    const arrowRev = createExplainerArrow({ points: [...arcPts].reverse(), color: '#38bdf8', radius: 0.008, headLength: 0.044, headRadius: 0.022, chevronCount: 3 });
+    scene.add(arrowFwd); scene.add(arrowRev);
+
+    // 8. COPPER WIRE SPOOL, BENCH POWER TERMINAL, COMPARISON & EDDY HEAT (CUES 5,6,18,19)
+    function makeSpool(withCore = false, solidHeat = false) {
+      const grp = new THREE.Group();
+      const baseB = new THREE.Mesh(new THREE.CylinderGeometry(DIMS.spoolDia * 0.5, DIMS.spoolDia * 0.5, 0.014, 28), M.spoolBlack);
+      baseB.position.y = 0.007; grp.add(baseB);
+      const topB = new THREE.Mesh(new THREE.CylinderGeometry(DIMS.spoolDia * 0.5, DIMS.spoolDia * 0.5, 0.014, 28), M.spoolBlack);
+      topB.position.y = DIMS.spoolH - 0.007; grp.add(topB);
+      const coreTube = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, DIMS.spoolH - 0.02, 24), M.bobbinPale);
+      coreTube.position.y = DIMS.spoolH * 0.5; grp.add(coreTube);
+      // Glossy wound copper turns body
+      const wireMat = M.copper.clone();
+      const wireCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, DIMS.spoolH - 0.030, 32), wireMat);
+      wireCyl.position.y = DIMS.spoolH * 0.5; grp.add(wireCyl);
+      // Raised brass wire terminal posts on bottom flange
+      const pPos = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.022, 10), M.cabRed);
+      pPos.position.set(0.064, 0.022, 0.016); grp.add(pPos);
+      const pNeg = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.022, 10), M.cabBlk);
+      pNeg.position.set(0.064, 0.022, -0.016); grp.add(pNeg);
+      let ironCore = null;
+      if (withCore) {
+        const iMat = solidHeat
+          ? new THREE.MeshStandardMaterial({ color: '#453835', emissive: '#ff4800', emissiveIntensity: 0.0, roughness: 0.5, metalness: 0.72 })
+          : M.darkIron.clone();
+        ironCore = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, DIMS.spoolH + 0.038, 22), iMat);
+        ironCore.position.y = DIMS.spoolH * 0.5 + 0.012;
+        grp.add(ironCore);
+      }
+      grp.userData = { wireCyl, wireMat, ironCore };
+      return addShadow(grp);
+    }
+
+    const spoolSceneGroup = new THREE.Group();
+    scene.add(spoolSceneGroup);
+    const spoolMain = makeSpool(false, false);
+    spoolMain.position.set(-0.08, MAT_Y, 0.02);
+    spoolSceneGroup.add(spoolMain);
+    // Compact bench DC power terminal box with toggle switch
+    const psuBox = new THREE.Group(); psuBox.position.set(0.14, MAT_Y, 0.02);
+    const psuBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.085, 0.11), M.whiteBox); psuBody.position.set(0, 0.0425, 0); psuBox.add(addShadow(psuBody));
+    const psuFace = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.065, 0.006), M.frameBlack); psuFace.position.set(0, 0.045, 0.056); psuBox.add(psuFace);
+    const psuSwitch = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.028, 0.018), M.cabRed); psuSwitch.position.set(-0.03, 0.046, 0.064); psuBox.add(psuSwitch);
+    const psuLed = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 10), new THREE.MeshBasicMaterial({ color: '#22c55e' }));
+    psuLed.position.set(0.035, 0.058, 0.062); psuBox.add(psuLed);
+    spoolSceneGroup.add(psuBox);
+    // Plugged red/black lead wires connecting spool terminals to bench power block
+    const spoolLeadRed = createPluggedCable({ points: [[-0.016, MAT_Y + 0.030, 0.036], [0.035, MAT_Y + 0.055, 0.068], [0.10, MAT_Y + 0.026, 0.082]], radius: 0.0048, mat: M.cabRed, plugLen: 0.016 });
+    const spoolLeadBlk = createPluggedCable({ points: [[-0.016, MAT_Y + 0.030, 0.004], [0.035, MAT_Y + 0.045, -0.022], [0.10, MAT_Y + 0.026, 0.066]], radius: 0.0048, mat: M.cabBlk, plugLen: 0.016 });
+    spoolSceneGroup.add(spoolLeadRed); spoolSceneGroup.add(spoolLeadBlk);
+    const spoolDotR = createFlowBeads(spoolLeadRed.userData.curve, 5, '#fef08a', 0.006);
+    const spoolDotB = createFlowBeads(spoolLeadBlk.userData.curve, 5, '#38bdf8', 0.006);
+    spoolSceneGroup.add(spoolDotR); spoolSceneGroup.add(spoolDotB);
+    // Magnetic field line arcs above spool
+    const spoolFieldGroup = new THREE.Group();
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      const pts = [];
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14;
+        pts.push(new THREE.Vector3(-0.08 + Math.cos(a) * Math.sin(u * Math.PI) * 0.11, MAT_Y + DIMS.spoolH * u + Math.sin(u * Math.PI) * 0.08, 0.02 + Math.sin(a) * Math.sin(u * Math.PI) * 0.11));
+      }
+      spoolFieldGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 22, 0.0028, 8, false), new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.72 })));
+    }
+    spoolSceneGroup.add(spoolFieldGroup);
+
+    // Cue 18: Side-by-side iron core comparison
+    const compareGroup = new THREE.Group();
+    scene.add(compareGroup);
+    const cmpLeft = makeSpool(true, false); cmpLeft.position.set(-0.15, MAT_Y, 0.0); compareGroup.add(cmpLeft);
+    const cmpRight = makeSpool(true, false); cmpRight.position.set(0.15, MAT_Y, 0.0); compareGroup.add(cmpRight);
+    const cmpStrip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.024, 0.06), M.darkIron);
+    cmpStrip.position.set(0, MAT_Y + 0.012, 0.11); compareGroup.add(cmpStrip);
+    compareGroup.add(createPluggedCable({ points: [[-0.086, MAT_Y + 0.026, 0.016], [-0.04, MAT_Y + 0.032, 0.07], [-0.035, MAT_Y + 0.024, 0.10]], radius: 0.004, mat: M.cabRed, plugLen: 0.014 }));
+    compareGroup.add(createPluggedCable({ points: [[0.214, MAT_Y + 0.026, 0.016], [0.16, MAT_Y + 0.042, 0.08], [0.035, MAT_Y + 0.024, 0.10]], radius: 0.004, mat: M.cabRed, plugLen: 0.014 }));
+    const cmpArcsBig = new THREE.Group();
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14; pts.push(new THREE.Vector3(0.15 + Math.cos(a)*Math.sin(u*Math.PI)*0.14, MAT_Y + DIMS.spoolH*u + Math.sin(u*Math.PI)*0.13, Math.sin(a)*Math.sin(u*Math.PI)*0.14)); }
+      cmpArcsBig.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 22, 0.0038, 8, false), new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.85 })));
+    }
+    compareGroup.add(cmpArcsBig);
+
+    // Cue 19: Solid iron core eddy currents + glowing heat + rising steam wisps
+    const eddyGroup = new THREE.Group();
+    scene.add(eddyGroup);
+    const eddySpool = makeSpool(true, true);
+    eddySpool.userData.wireCyl.material.transparent = true; eddySpool.userData.wireCyl.material.opacity = 0.52;
+    eddySpool.position.set(0, MAT_Y, 0); eddyGroup.add(eddySpool);
+    const eddyRings = [];
+    for (let i = 0; i < 4; i++) {
+      const rg = new THREE.Mesh(new THREE.TorusGeometry(0.020 + (i % 2) * 0.005, 0.0032, 8, 22), new THREE.MeshBasicMaterial({ color: '#fde047' }));
+      rg.rotation.x = Math.PI / 2; rg.position.set(0, MAT_Y + 0.036 + i * 0.026, 0);
+      eddyGroup.add(rg); eddyRings.push(rg);
+    }
+    const steamWisps = [];
+    for (let i = 0; i < 10; i++) {
+      const w = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 10), new THREE.MeshBasicMaterial({ color: '#e5e7eb', transparent: true, opacity: 0.35 }));
+      eddyGroup.add(w); steamWisps.push({ m: w, o: i / 10, a: i * 1.9 });
+    }
+
+    // 9. SILVER FINNED INVERTER BOX (OPENABLE LID, PCB, CAPACITORS, BUSBARS)
+    const inverterGroup = new THREE.Group();
+    inverterGroup.position.set(-0.46, MAT_Y, 0.02);
+    scene.add(inverterGroup);
+    const invBase = new THREE.Mesh(new THREE.BoxGeometry(DIMS.invW, DIMS.invH - 0.016, DIMS.invD), M.silver);
+    invBase.position.y = (DIMS.invH - 0.016) * 0.5; inverterGroup.add(invBase);
+    // Cast heatsink fins on sides & front
+    for (let i = 0; i < 9; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(DIMS.invW - 0.02, 0.005, DIMS.invD + 0.018), M.silverBright);
+      fin.position.set(0, 0.010 + i * 0.0085, 0); inverterGroup.add(fin);
+    }
+    // Corner flange mounting bolts to mat/desk
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sz]) => {
+      const bl = mkBolt(0.005, 0.008, M.darkIron); bl.position.set(sx*(DIMS.invW*0.5-0.014), 0.006, sz*(DIMS.invD*0.5-0.014)); inverterGroup.add(bl);
+    });
+    // Interior bay PCB + capacitors + copper busbars + IGBTs (visible when lid opens)
+    const invPcb = new THREE.Mesh(new THREE.BoxGeometry(DIMS.invW - 0.028, 0.006, DIMS.invD - 0.028), M.pcb);
+    invPcb.position.y = DIMS.invH - 0.020; inverterGroup.add(invPcb);
+    for (let i = 0; i < 6; i++) {
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.036, 14), M.cabBlk);
+      cap.position.set(-0.078 + (i % 3) * 0.036, DIMS.invH - 0.002, i < 3 ? -0.044 : -0.008);
+      inverterGroup.add(cap);
+      const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.003, 12), M.silverBright);
+      capTop.position.set(cap.position.x, cap.position.y + 0.018, cap.position.z); inverterGroup.add(capTop);
+    }
+    for (let i = 0; i < 3; i++) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.008, 0.012), M.copper);
+      bar.position.set(0.064, DIMS.invH - 0.008, -0.042 + i * 0.038); inverterGroup.add(bar);
+      const igbt = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.016, 0.026), M.frameBlack);
+      igbt.position.set(0.038, DIMS.invH - 0.010, -0.042 + i * 0.038); inverterGroup.add(igbt);
+    }
+    // Hinged top lid
+    const invLidPivot = new THREE.Group();
+    invLidPivot.position.set(0, DIMS.invH - 0.014, -DIMS.invD * 0.5 + 0.008);
+    const invLidMesh = new THREE.Mesh(new THREE.BoxGeometry(DIMS.invW, 0.016, DIMS.invD), M.silverBright);
+    invLidMesh.position.set(0, 0.008, DIMS.invD * 0.5 - 0.008); invLidPivot.add(invLidMesh);
+    for (let i = 0; i < 7; i++) {
+      const lf = new THREE.Mesh(new THREE.BoxGeometry(DIMS.invW - 0.03, 0.006, 0.010), M.silver);
+      lf.position.set(0, 0.019, 0.020 + i * 0.022); invLidPivot.add(lf);
+    }
+    inverterGroup.add(invLidPivot);
+    // Left HV socket gland + right U/V/W glands
+    const invHVSock = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.026, 12), M.cabHV);
+    invHVSock.rotation.z = Math.PI / 2; invHVSock.position.set(-DIMS.invW * 0.5 - 0.008, 0.042, 0.0); inverterGroup.add(invHVSock);
+    [M.cabY, M.cabB, M.cabP].forEach((m, i) => {
+      const g = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.020, 10), m);
+      g.rotation.z = Math.PI / 2; g.position.set(DIMS.invW * 0.5 + 0.008, 0.042, -0.044 + i * 0.044);
+      inverterGroup.add(g);
+    });
+    addShadow(inverterGroup);
+
+    // Plugged Yellow / Blue / Purple U/V/W Phase Cables (Inverter -> Stator/Motor terminal box)
+    const uvwCablesGroup = new THREE.Group();
+    const uvwBeads = [];
+    [[M.cabY, -0.044, -0.024, '#fef08a'], [M.cabB, 0.0, 0.0, '#7dd3fc'], [M.cabP, 0.044, 0.024, '#e9d5ff']].forEach(([cm, iz, mz, bc]) => {
+      const cb = createPluggedCable({
+        points: [
+          [-0.46 + DIMS.invW * 0.5 + 0.012, MAT_Y + 0.042, 0.02 + iz],
+          [-0.24, MAT_Y + 0.018, 0.04 + iz * 0.85],
+          [-0.08, MAT_Y + 0.032, 0.02 + mz],
+          [0.0, 0.058, mz]
+        ],
+        radius: 0.0072, mat: cm, plugLen: 0.020
+      });
+      uvwCablesGroup.add(cb);
+      const bd = createFlowBeads(cb.userData.curve, 5, bc, 0.009);
+      uvwCablesGroup.add(bd); uvwBeads.push(bd);
+    });
+    scene.add(uvwCablesGroup);
+
+    // 10. RIBBED CYLINDRICAL LAMINATED MOTOR HOUSING + END BELLS + SENSOR DISC (CUES 12,21-32)
+    const motorGroup = new THREE.Group();
+    motorGroup.position.set(0, axleY, 0);
+    scene.add(motorGroup);
+    const mRad = DIMS.motorDia * 0.5;
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(mRad, mRad, DIMS.motorLen - 0.056, 36), M.lamSteel);
+    barrel.rotation.z = Math.PI / 2; motorGroup.add(barrel);
+    // Longitudinal cooling ribs around barrel
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(DIMS.motorLen - 0.064, 0.010, 0.014), M.silver);
+      rib.position.set(0, Math.sin(a) * (mRad + 0.004), Math.cos(a) * (mRad + 0.004));
+      rib.rotation.x = -a; motorGroup.add(rib);
+    }
+    // Front & rear bolted aluminum end bells
+    [-1, 1].forEach((sx) => {
+      const bell = new THREE.Mesh(new THREE.CylinderGeometry(mRad + 0.006, mRad + 0.002, 0.032, 32), M.silverBright);
+      bell.rotation.z = Math.PI / 2; bell.position.x = sx * (DIMS.motorLen * 0.5 - 0.016); motorGroup.add(bell);
+      for (let b = 0; b < 8; b++) {
+        const a = (b / 8) * Math.PI * 2;
+        const bt = mkBolt(0.005, 0.010, M.darkIron);
+        bt.rotation.z = Math.PI / 2;
+        bt.position.set(sx * (DIMS.motorLen * 0.5 + 0.002), Math.sin(a) * (mRad - 0.014), Math.cos(a) * (mRad - 0.014));
+        motorGroup.add(bt);
+      }
+    });
+    // Cast feet bolted down onto frame rails
+    [-0.088, 0.088].forEach((fz) => {
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.24, axleY - RAIL_TOP - 0.085, 0.028), M.darkIron);
+      foot.position.set(0, -mRad + 0.004, fz); motorGroup.add(foot);
+      const flange = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.012, 0.044), M.frameBlack);
+      flange.position.set(0, -(axleY - RAIL_TOP) + 0.006, fz); motorGroup.add(flange);
+    });
+    // Bottom terminal box + coolant brass spigots (top hot out, bottom cold in)
+    const mTermBox = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.056, 0.084), M.darkIron);
+    mTermBox.position.set(0, -mRad - 0.028, 0); motorGroup.add(mTermBox);
+    const hotSpigot = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.036, 12), M.brass);
+    hotSpigot.position.set(0.08, mRad + 0.016, -0.02); motorGroup.add(hotSpigot);
+    const coldSpigot = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.036, 12), M.brass);
+    coldSpigot.rotation.x = Math.PI / 2; coldSpigot.position.set(0.08, -0.045, -mRad - 0.016); motorGroup.add(coldSpigot);
+    addShadow(motorGroup);
+
+    // Cue 12: Optical slotted encoder sensor disc + green PCB reader bracket + signal cable
+    const sensorGroup = new THREE.Group();
+    scene.add(sensorGroup);
+    const encDisc = new THREE.Group(); encDisc.position.set(-0.188, axleY, 0);
+    const encShape = new THREE.Shape(); encShape.absarc(0, 0, 0.068, 0, Math.PI * 2, false);
+    const encHubH = new THREE.Path(); encHubH.absarc(0, 0, 0.016, 0, Math.PI * 2, true); encShape.holes.push(encHubH);
+    for (let s = 0; s < 12; s++) {
+      const a = (s / 12) * Math.PI * 2;
+      const sl = new THREE.Path();
+      sl.absarc(0, 0, 0.042, a - 0.09, a + 0.09, false);
+      sl.absarc(0, 0, 0.058, a + 0.09, a - 0.09, true);
+      sl.closePath(); encShape.holes.push(sl);
+    }
+    const edGeo = new THREE.ExtrudeGeometry(encShape, { depth: 0.004, bevelEnabled: false }); edGeo.translate(0, 0, -0.002);
+    const edMesh = new THREE.Mesh(edGeo, M.silverBright); edMesh.rotation.y = Math.PI / 2; encDisc.add(edMesh);
+    sensorGroup.add(encDisc);
+    // Bolted L-bracket + green PCB optical reader straddling disc edge
+    const brkLeg = new THREE.Mesh(new THREE.BoxGeometry(0.016, axleY - RAIL_TOP + 0.058, 0.016), M.darkIron);
+    brkLeg.position.set(-0.188, (RAIL_TOP + axleY + 0.058) * 0.5, 0.072); sensorGroup.add(brkLeg);
+    const rdrPCB = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.036, 0.032), M.pcb);
+    rdrPCB.position.set(-0.188, axleY + 0.056, 0.058); sensorGroup.add(rdrPCB);
+    const rdrLED = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 8), new THREE.MeshBasicMaterial({ color: '#22c55e' }));
+    rdrLED.position.set(-0.188, axleY + 0.075, 0.068); sensorGroup.add(rdrLED);
+    const sensorCable = createPluggedCable({
+      points: [[-0.188, axleY + 0.052, 0.074], [-0.26, axleY + 0.02, 0.14], [-0.34, MAT_Y + 0.055, 0.11], [-0.42, MAT_Y + 0.055, 0.095]],
+      radius: 0.0038, mat: M.cabSig, plugLen: 0.014
+    });
+    sensorGroup.add(sensorCable);
+    const sensDot = createFlowBeads(sensorCable.userData.curve, 4, '#4ade80', 0.005); sensorGroup.add(sensDot);
+    addShadow(sensorGroup);
+
+    // 11. 12V CAR BATTERY + CAR SILHOUETTE (CUE 15) & 400V-800V FLOOR BATTERY PACK (CUES 16,29,32)
+    const bat12Group = new THREE.Group();
+    scene.add(bat12Group);
+    const b12Body = new THREE.Mesh(new THREE.BoxGeometry(DIMS.bat12W, DIMS.bat12H, DIMS.bat12D), M.spoolBlack);
+    b12Body.position.set(-0.20, MAT_Y + DIMS.bat12H * 0.5, 0.05); bat12Group.add(b12Body);
+    const b12Lid = new THREE.Mesh(new THREE.BoxGeometry(DIMS.bat12W + 0.008, 0.026, DIMS.bat12D + 0.008), M.frameBlack);
+    b12Lid.position.set(-0.20, MAT_Y + DIMS.bat12H - 0.012, 0.05); bat12Group.add(b12Lid);
+    const b12Label = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.08), new THREE.MeshStandardMaterial({ map: makeCardTex([['12V', 108, 118, '#facc15'], ['LEAD-ACID', 198, 40, '#e2e8f0']], '#1c2026', '#facc15'), roughness: 0.5 }));
+    b12Label.position.set(-0.20, MAT_Y + DIMS.bat12H * 0.5, 0.05 + DIMS.bat12D * 0.5 + 0.002); bat12Group.add(b12Label);
+    // + Red and - Black posts + brass alligator clamps
+    [-0.075, 0.075].forEach((ox, i) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.024, 12), M.silver);
+      post.position.set(-0.20 + ox, MAT_Y + DIMS.bat12H + 0.010, 0.01); bat12Group.add(post);
+      const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.018, 0.036), i === 0 ? M.cabRed : M.cabBlk);
+      clamp.position.set(-0.20 + ox, MAT_Y + DIMS.bat12H + 0.014, 0.01); bat12Group.add(clamp);
+    });
+    bat12Group.add(createPluggedCable({ points: [[-0.275, MAT_Y + DIMS.bat12H + 0.018, 0.01], [-0.36, MAT_Y + 0.14, 0.04], [-0.46 - DIMS.invW * 0.5 - 0.006, MAT_Y + 0.042, 0.02]], radius: 0.0075, mat: M.cabRed, plugLen: 0.018 }));
+    bat12Group.add(createPluggedCable({ points: [[-0.125, MAT_Y + DIMS.bat12H + 0.018, 0.01], [-0.04, MAT_Y + 0.12, 0.06], [0.02, MAT_Y + 0.025, 0.14]], radius: 0.0075, mat: M.cabBlk, plugLen: 0.018 }));
+    // Dark matte 2-tonne sedan car silhouette on stand behind bench for scale contrast
+    const carShape = new THREE.Shape();
+    carShape.moveTo(-0.34, 0); carShape.lineTo(0.34, 0); carShape.lineTo(0.34, 0.11); carShape.lineTo(0.18, 0.14);
+    carShape.lineTo(0.06, 0.25); carShape.lineTo(-0.18, 0.25); carShape.lineTo(-0.30, 0.14); carShape.lineTo(-0.34, 0.11); carShape.closePath();
+    const carSil = new THREE.Mesh(new THREE.ExtrudeGeometry(carShape, { depth: 0.036, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#272c34', roughness: 0.85, metalness: 0.15 }));
+    carSil.position.set(0.18, 0.035, -0.34); bat12Group.add(carSil);
+    const carPlinth = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.035, 0.08), M.darkIron);
+    carPlinth.position.set(0.18, 0.0175, -0.322); bat12Group.add(carPlinth);
+    addShadow(bat12Group);
+
+    // Flat floor EV Battery Pack (0.90 x 0.55 x 0.12) with 120 instanced pale cylindrical cells!
+    const packGroup = new THREE.Group();
+    scene.add(packGroup);
+    const trayFloor = new THREE.Mesh(new THREE.BoxGeometry(DIMS.packW, 0.022, DIMS.packD), M.frameBlack);
+    trayFloor.position.y = 0.011; packGroup.add(trayFloor);
+    // Perimeter walls
+    [[DIMS.packW, 0.10, 0.022, 0, 0.06, DIMS.packD*0.5-0.011],
+     [DIMS.packW, 0.10, 0.022, 0, 0.06, -DIMS.packD*0.5+0.011],
+     [0.022, 0.10, DIMS.packD-0.044, -DIMS.packW*0.5+0.011, 0.06, 0],
+     [0.022, 0.10, DIMS.packD-0.044, DIMS.packW*0.5-0.011, 0.06, 0],
+     [0.020, 0.095, DIMS.packD-0.044, 0, 0.058, 0]].forEach(([w,h,d,x,y,z]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), M.frameBlack); m.position.set(x,y,z); packGroup.add(m);
+    });
+    // 2 Modules × 10×6 = 120 pale cylindrical cells
+    const cellGeo = new THREE.CylinderGeometry(0.0175, 0.0175, 0.088, 12);
+    const cellInst = new THREE.InstancedMesh(cellGeo, M.cellPale, 120);
+    const capGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.005, 8);
+    const capInst = new THREE.InstancedMesh(capGeo, M.silverBright, 120);
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+    for (let mod = 0; mod < 2; mod++) {
+      const cx0 = mod === 0 ? -0.22 : 0.22;
+      for (let r = 0; r < 6; r++) {
+        for (let col = 0; col < 10; col++) {
+          const x = cx0 + (col - 4.5) * 0.041, z = (r - 2.5) * 0.072;
+          dummy.position.set(x, 0.066, z); dummy.updateMatrix(); cellInst.setMatrixAt(idx, dummy.matrix);
+          dummy.position.set(x, 0.112, z); dummy.updateMatrix(); capInst.setMatrixAt(idx, dummy.matrix);
+          idx++;
+        }
+      }
+      // Module busbar strips connecting rows
+      for (let r = 0; r < 3; r++) {
+        const bus = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.004, 0.014), M.silverBright);
+        bus.position.set(cx0, 0.114, -0.145 + r * 0.145); packGroup.add(bus);
+      }
+    }
+    packGroup.add(cellInst); packGroup.add(capInst);
+    // Orange HV side connector socket
+    const hvSock = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.056, 0.068), M.cabHV);
+    hvSock.position.set(DIMS.packW * 0.5 + 0.018, 0.065, 0.14); packGroup.add(hvSock);
+    addShadow(packGroup);
+
+    // Plugged HV orange cable linking pack -> inverter (used in Cue 11, 16, 29, 32)
+    const hvCableGroup = new THREE.Group();
+    const hvCableMain = createPluggedCable({
+      points: [[-0.46 - DIMS.invW * 0.5 - 0.012, MAT_Y + 0.042, 0.02], [-0.66, MAT_Y + 0.050, -0.02], [-0.68, MAT_Y + 0.055, -0.18], [-0.30, 0.065, -0.34]],
+      radius: 0.0105, mat: M.cabHV, plugMat: M.cabHV, plugLen: 0.026
+    });
+    hvCableGroup.add(hvCableMain);
+    const hvBeads = createFlowBeads(hvCableMain.userData.curve, 6, '#fde047', 0.012);
+    hvCableGroup.add(hvBeads);
+    scene.add(hvCableGroup);
+
+    // 12. PERMANENT MAGNET ROTOR SIDE-BY-SIDE (CUE 17) & BAND SAW LAMINATION (CUE 20)
+    const pmGroup = new THREE.Group();
+    scene.add(pmGroup);
+    // Slide rails mounted on frame top
+    [-0.08, 0.08].forEach(z => {
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.52, 10), M.silverBright);
+      r.rotation.z = Math.PI / 2; r.position.set(0.02, RAIL_TOP + 0.015, z); pmGroup.add(r);
+    });
+    // Left half: stator copper coil ring cutaway
+    const pmStator = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.026, 12, 24), M.copper);
+    pmStator.rotation.y = Math.PI / 2; pmStator.position.set(-0.12, axleY, 0); pmGroup.add(pmStator);
+    const pmFootL = new THREE.Mesh(new THREE.BoxGeometry(0.05, axleY - RAIL_TOP - 0.08, 0.14), M.darkIron);
+    pmFootL.position.set(-0.12, (RAIL_TOP + axleY - 0.08)*0.5, 0); pmGroup.add(pmFootL);
+    // Right half: silver rotor cylinder with 8 embedded curved red/white magnets snapping in
+    const pmRotorBody = new THREE.Group(); pmRotorBody.position.set(0.14, axleY, 0);
+    const pmCore = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.14, 24), M.silverBright);
+    pmCore.rotation.z = Math.PI / 2; pmRotorBody.add(pmCore);
+    const pmSegs = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.024, 0.044), i % 2 === 0 ? M.magRed : M.magWhite);
+      pmRotorBody.add(seg); pmSegs.push({ seg, a });
+    }
+    pmGroup.add(pmRotorBody);
+    const pmFootR = new THREE.Mesh(new THREE.BoxGeometry(0.05, axleY - RAIL_TOP - 0.06, 0.14), M.darkIron);
+    pmFootR.position.set(0.14, (RAIL_TOP + axleY - 0.06)*0.5, 0); pmGroup.add(pmFootR);
+    addShadow(pmGroup);
+
+    // Cue 20: Tabletop band saw slicing glowing iron cylinder into thin stacked sheets
+    const lamSawGroup = new THREE.Group();
+    scene.add(lamSawGroup);
+    const sawBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.026, 0.24), M.frameBlack);
+    sawBase.position.set(-0.08, MAT_Y + 0.013, 0); lamSawGroup.add(sawBase);
+    const sawC = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.34, 0.044), M.darkIron);
+    sawC.position.set(-0.20, MAT_Y + 0.18, -0.04); lamSawGroup.add(sawC);
+    const sawTop = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.034, 0.042), M.darkIron);
+    sawTop.position.set(-0.12, MAT_Y + 0.34, -0.04); lamSawGroup.add(sawTop);
+    const sawBlade = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.29, 0.020), M.silverBright);
+    sawBlade.position.set(-0.05, MAT_Y + 0.19, -0.01); lamSawGroup.add(sawBlade);
+    // Glowing red-orange iron block being sliced
+    const hotBlock = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.13, 24), new THREE.MeshStandardMaterial({ color: '#c2410c', emissive: '#ff4d00', emissiveIntensity: 0.72, roughness: 0.45, metalness: 0.65 }));
+    hotBlock.rotation.z = Math.PI / 2; hotBlock.position.set(-0.08, MAT_Y + 0.092, 0); lamSawGroup.add(hotBlock);
+    // Growing stack of 18 thin dark-grey insulated steel sheets on right alignment pins
+    const lamSheets = [];
+    for (let i = 0; i < 18; i++) {
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.0045, 24), M.lamSteel);
+      sh.position.set(0.17, MAT_Y + 0.006 + i * 0.0065, 0); lamSawGroup.add(sh); lamSheets.push(sh);
+    }
+    const pinStack = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.15, 8), M.silverBright);
+    pinStack.position.set(0.17, MAT_Y + 0.075, 0); lamSawGroup.add(pinStack);
+    addShadow(lamSawGroup);
+
+    // 13. WHITE ECU COMPUTER BOX + BLACK ACCELERATOR PEDAL (CUES 22, 23, 32)
+    const controlGroup = new THREE.Group();
+    scene.add(controlGroup);
+    // White computer box (ECU) front-right on mat
+    const ecu = new THREE.Group(); ecu.position.set(0.20, MAT_Y, 0.23);
+    const ecuBody = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.044, 0.10), M.whiteBox); ecuBody.position.y = 0.022; ecu.add(ecuBody);
+    for (let i = 0; i < 5; i++) {
+      const f = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.008, 0.085), M.silver);
+      f.position.set(-0.048 + i * 0.024, 0.046, 0); ecu.add(f);
+    }
+    const ecuLED = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 10, 10), new THREE.MeshBasicMaterial({ color: '#22c55e' }));
+    ecuLED.position.set(0.056, 0.048, 0.036); ecu.add(ecuLED);
+    controlGroup.add(ecu);
+    // Black accelerator pedal front-left
+    const pedal = new THREE.Group(); pedal.position.set(-0.44, MAT_Y, 0.24);
+    const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.024, 0.11), M.frameBlack); pBase.position.y = 0.012; pedal.add(pBase);
+    const pPivot = new THREE.Group(); pPivot.position.set(0, 0.024, 0.040);
+    const pArm = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.095, 0.014), M.darkIron);
+    pArm.position.set(0, 0.042, -0.026); pArm.rotation.x = -0.58; pPivot.add(pArm);
+    const pPad = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.014, 0.105), M.spoolBlack);
+    pPad.position.set(0, 0.072, -0.064); pPad.rotation.x = -0.62; pPivot.add(pPad);
+    pedal.add(pPivot); controlGroup.add(pedal);
+    // Signal cables plugged BOTH ends: pedal->computer, computer->inverter
+    const sigPedal = createPluggedCable({
+      points: [[-0.39, MAT_Y + 0.018, 0.25], [-0.18, MAT_Y + 0.010, 0.28], [0.125, MAT_Y + 0.020, 0.245]],
+      radius: 0.0045, mat: M.cabBlk, plugLen: 0.015
+    });
+    const sigInv = createPluggedCable({
+      points: [[0.125, MAT_Y + 0.022, 0.215], [-0.08, MAT_Y + 0.012, 0.19], [-0.32, MAT_Y + 0.028, 0.125]],
+      radius: 0.0045, mat: M.cabB, plugLen: 0.015
+    });
+    controlGroup.add(sigPedal); controlGroup.add(sigInv);
+    const sigDotP = createFlowBeads(sigPedal.userData.curve, 5, '#fde047', 0.006);
+    const sigDotI = createFlowBeads(sigInv.userData.curve, 5, '#38bdf8', 0.006);
+    controlGroup.add(sigDotP); controlGroup.add(sigDotI);
+    addShadow(controlGroup);
+
+    // 14. RADIATOR + GREEN FAN + ELECTRIC PUMP + CLOSED CLAMPED HOSE LOOPS (CUES 24,25,31,32)
+    const radiatorGroup = new THREE.Group();
+    scene.add(radiatorGroup);
+    const rw = DIMS.radW, rh = DIMS.radH, rt = DIMS.radT;
+    const radCore = new THREE.Mesh(new THREE.BoxGeometry(rw - 0.04, rh - 0.08, rt * 0.72), M.radBlack);
+    radCore.position.y = rh * 0.5 + 0.03; radiatorGroup.add(radCore);
+    // Top & bottom aluminum tanks + side end frames
+    [[rw, 0.044, rt, 0, rh + 0.01, 0], [rw, 0.044, rt, 0, 0.05, 0],
+     [0.024, rh, rt, -rw*0.5+0.012, rh*0.5+0.03, 0], [0.024, rh, rt, rw*0.5-0.012, rh*0.5+0.03, 0]].forEach(([w,h,d,x,y,z]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), M.frameBlack); m.position.set(x,y,z); radiatorGroup.add(m);
+    });
+    // Steel foot stands bolted to desk
+    [-0.16, 0.16].forEach(fx => {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.030, 0.14), M.darkIron);
+      st.position.set(fx, 0.015, 0); radiatorGroup.add(st);
+    });
+    // Shroud ring + green-lit 7-blade cooling fan
+    const shroud = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.018, 12, 32), M.frameBlack);
+    shroud.position.set(0, rh * 0.5 + 0.03, rt * 0.5 + 0.008); radiatorGroup.add(shroud);
+    const fanHub = new THREE.Group(); fanHub.position.set(0, rh * 0.5 + 0.03, rt * 0.5 + 0.010);
+    const hubDisk = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.040, 0.022, 18), M.darkIron);
+    hubDisk.rotation.x = Math.PI / 2; fanHub.add(hubDisk);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      const bGrp = new THREE.Group(); bGrp.rotation.z = a;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.125, 0.006), M.fanGreen);
+      blade.position.set(0, 0.095, 0); blade.rotation.y = 0.42; bGrp.add(blade);
+      fanHub.add(bGrp);
+    }
+    radiatorGroup.add(fanHub);
+    // Brass hose spigots on radiator top & bottom tanks (local left side)
+    const radTopPort = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.034, 12), M.brass);
+    radTopPort.rotation.z = Math.PI / 2; radTopPort.position.set(-rw * 0.5 - 0.010, rh + 0.01, 0.01); radiatorGroup.add(radTopPort);
+    const radBotPort = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.034, 12), M.brass);
+    radBotPort.rotation.z = Math.PI / 2; radBotPort.position.set(-rw * 0.5 - 0.010, 0.055, 0.01); radiatorGroup.add(radBotPort);
+    addShadow(radiatorGroup);
+
+    // Electric coolant pump bolted rigidly to mat right-rear of motor
+    const pumpGroup = new THREE.Group();
+    pumpGroup.position.set(0.24, MAT_Y, -0.175);
+    const pumpBase = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.012, 0.075), M.frameBlack); pumpBase.position.y = 0.006; pumpGroup.add(pumpBase);
+    const pumpBody = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.092, 18), M.darkIron);
+    pumpBody.rotation.z = Math.PI / 2; pumpBody.position.set(0, 0.044, 0); pumpGroup.add(pumpBody);
+    const pumpOut = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.028, 12), M.brass);
+    pumpOut.position.set(-0.024, 0.078, 0); pumpGroup.add(pumpOut);
+    const pumpIn = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.028, 12), M.brass);
+    pumpIn.rotation.z = Math.PI / 2; pumpIn.position.set(0.052, 0.044, 0); pumpGroup.add(pumpIn);
+    scene.add(addShadow(pumpGroup));
+
+    // Exact closed clamped hose loops built dynamically per radiator pose
+    const buildHoseLoop = (rPos, rRotY) => {
+      const grp = new THREE.Group();
+      const tmp = new THREE.Object3D(); tmp.position.set(...rPos); tmp.rotation.y = rRotY; tmp.updateMatrixWorld(true);
+      const wPt = (lx, ly, lz) => new THREE.Vector3(lx, ly, lz).applyMatrix4(tmp.matrixWorld);
+      const rtP = wPt(-rw * 0.5 - 0.026, rh + 0.01, 0.01);
+      const rbP = wPt(-rw * 0.5 - 0.026, 0.055, 0.01);
+      const mHot = [0.08, axleY + mRad + 0.030, -0.02];
+      const mCold = [0.08, axleY - 0.045, -mRad - 0.032];
+      const pOut = [0.24 - 0.024, MAT_Y + 0.088, -0.175];
+      const pIn = [0.24 + 0.064, MAT_Y + 0.044, -0.175];
+      const hHot = createClampedHose([mHot, [0.16, axleY + 0.19, -0.18], [rtP.x - 0.04, rtP.y + 0.03, rtP.z + 0.04], [rtP.x, rtP.y, rtP.z]], M.hoseRed, 0.0115);
+      const hCold1 = createClampedHose([[rbP.x, rbP.y, rbP.z], [(rbP.x + pIn[0])*0.5, 0.06, (rbP.z + pIn[2])*0.5 + 0.03], pIn], M.hoseBlue, 0.0115);
+      const hCold2 = createClampedHose([pOut, [0.18, 0.13, -0.18], mCold], M.hoseBlue, 0.0115);
+      grp.add(hHot, hCold1, hCold2);
+      const beads = [
+        createFlowBeads(hHot.userData.curve, 5, '#fca5a5', 0.0085),
+        createFlowBeads(hCold1.userData.curve, 4, '#93c5fd', 0.0085),
+        createFlowBeads(hCold2.userData.curve, 4, '#93c5fd', 0.0085)
+      ];
+      beads.forEach(b => grp.add(b));
+      grp.userData.beads = beads;
+      scene.add(grp);
+      return grp;
+    };
+    const hosesSide = buildHoseLoop([0.46, 0, -0.22], -0.45);
+    const hosesBack = buildHoseLoop([0.04, 0, -0.46], 0.0);
+
+    // 15. EXACT MESHING GEARS (0.12m & 0.34m) + WHEEL (0.66m) ON FORK STAND (CUES 26,27,29-32)
+    const driveGroup = new THREE.Group();
+    scene.add(driveGroup);
+    const gearSmall = createGearMesh(DIMS.gearZSmall, DIMS.gearMod, DIMS.gearT, M.darkIron, 0.015, 0);
+    gearSmall.position.set(0.34, axleY, 0); driveGroup.add(gearSmall);
+    const gearBig = createGearMesh(DIMS.gearZBig, DIMS.gearMod, DIMS.gearT, M.silver, 0.018, 5);
+    gearBig.position.set(0.34, DIMS.wheelY, GEAR_DZ); driveGroup.add(gearBig);
+    // Big gear + wheel horizontal solid steel axle running from bearing block through wheel fork
+    const wheelAxleGrp = new THREE.Group();
+    wheelAxleGrp.position.set(0.34, DIMS.wheelY, GEAR_DZ);
+    const wShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.42, 18), M.silverBright);
+    wShaft.rotation.z = Math.PI / 2; wShaft.position.x = 0.17; wheelAxleGrp.add(wShaft);
+    driveGroup.add(wheelAxleGrp);
+    // Rear bearing pedestal holding left end of wheel shaft bolted to desk
+    const rearPed = new THREE.Mesh(new THREE.BoxGeometry(0.036, DIMS.wheelY, 0.056), M.frameBlack);
+    rearPed.position.set(0.30, DIMS.wheelY * 0.5, GEAR_DZ); driveGroup.add(rearPed);
+    // Sturdy twin-leg wheel support fork anchored to desk surface
+    [0.42, 0.70].forEach(fx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.028, DIMS.wheelY + 0.02, 0.044), M.frameBlack);
+      leg.position.set(fx, (DIMS.wheelY + 0.02) * 0.5, GEAR_DZ); driveGroup.add(leg);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.014, 0.14), M.darkIron);
+      foot.position.set(fx, 0.007, GEAR_DZ); driveGroup.add(foot);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.034, 16), M.brass);
+      cap.rotation.z = Math.PI / 2; cap.position.set(fx, DIMS.wheelY, GEAR_DZ); driveGroup.add(cap);
+    });
+    // Realistic Wheel (dia 0.66m): rubber tyre LatheGeometry + silver 5-spoke rim + brake rotor
+    const wheelSpin = new THREE.Group();
+    wheelSpin.position.set(0.56, DIMS.wheelY, GEAR_DZ);
+    const wR = DIMS.wheelDia * 0.5; // 0.33
+    const hw = DIMS.wheelW * 0.5;
+    const tProf = [
+      new THREE.Vector2(wR - 0.105, -hw + 0.014),
+      new THREE.Vector2(wR - 0.048, -hw),
+      new THREE.Vector2(wR, -hw + 0.022),
+      new THREE.Vector2(wR, hw - 0.022),
+      new THREE.Vector2(wR - 0.048, hw),
+      new THREE.Vector2(wR - 0.105, hw - 0.014),
+      new THREE.Vector2(wR - 0.105, -hw + 0.014)
+    ];
+    const tireMesh = new THREE.Mesh(new THREE.LatheGeometry(tProf, 42), M.tire);
+    tireMesh.rotation.z = Math.PI / 2; wheelSpin.add(tireMesh);
+    // Silver alloy outer barrel lip + 5 sculpted spokes + central hub
+    const rimRing = new THREE.Mesh(new THREE.TorusGeometry(wR - 0.105, 0.015, 12, 36), M.silverBright);
+    rimRing.rotation.y = Math.PI / 2; rimRing.position.x = 0.068; wheelSpin.add(rimRing);
+    const rimBack = new THREE.Mesh(new THREE.TorusGeometry(wR - 0.105, 0.012, 10, 32), M.silver);
+    rimBack.rotation.y = Math.PI / 2; rimBack.position.x = -0.065; wheelSpin.add(rimBack);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, wR - 0.115, 0.042), M.silverBright);
+      spoke.position.set(0.064, Math.cos(a) * (wR - 0.115) * 0.5, Math.sin(a) * (wR - 0.115) * 0.5);
+      spoke.rotation.x = -a; wheelSpin.add(spoke);
+    }
+    const wHub = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.16, 20), M.silver);
+    wHub.rotation.z = Math.PI / 2; wheelSpin.add(wHub);
+    for (let b = 0; b < 5; b++) {
+      const a = (b / 5) * Math.PI * 2;
+      const lug = mkBolt(0.008, 0.014, M.darkIron); lug.rotation.z = Math.PI / 2;
+      lug.position.set(0.084, Math.cos(a) * 0.036, Math.sin(a) * 0.036); wheelSpin.add(lug);
+    }
+    // Brake disc rotor inside rim
+    const brakeDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.010, 28), M.darkIron);
+    brakeDisc.rotation.z = Math.PI / 2; brakeDisc.position.x = -0.048; wheelSpin.add(brakeDisc);
+    driveGroup.add(wheelSpin);
+    addShadow(driveGroup);
+
+    // 16. DIEGETIC TABLETOP INFO BOARDS (CUE 30 SPEED GAUGE, CUE 31 EFFICIENCY BAR — NO HUD!)
+    const speedBoard = new THREE.Group();
+    speedBoard.position.set(0.20, MAT_Y, 0.25); speedBoard.rotation.y = -0.18;
+    const sbStand = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.06), M.frameBlack); sbStand.position.y = 0.006; speedBoard.add(sbStand);
+    const sbPlate = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.010), new THREE.MeshStandardMaterial({ map: makeCardTex([['130 km/h', 96, 86, '#38bdf8'], ['150 rev/s MOTOR', 184, 42, '#fde68a']], '#0f172a', '#38bdf8'), roughness: 0.4 }));
+    sbPlate.position.set(0, 0.068, 0); sbPlate.rotation.x = -0.25; speedBoard.add(sbPlate);
+    scene.add(addShadow(speedBoard));
+
+    const effBoard = new THREE.Group();
+    effBoard.position.set(-0.08, 0.56, -0.44);
+    const ebPole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.20, 8), M.darkIron);
+    ebPole.position.set(-0.20, -0.14, 0); effBoard.add(ebPole);
+    const ebPlate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.25, 0.014), new THREE.MeshStandardMaterial({ map: makeEfficiencyBoardTex(), roughness: 0.38 }));
+    effBoard.add(ebPlate);
+    scene.add(addShadow(effBoard));
+
+    // 17. DETERMINISTIC CINEMA DIRECTOR (32 EXACT CUES x 6.6s)
+    let simTime = 0, isPlaying = true, playbackSpeed = 1.0, isExportLocked = false, manualXRay = null;
+    let latestTelemetry = { m1: 0, m2: 0, rpm: 0, out: 0 };
+
+    const hudEl = document.getElementById('physics-hud');
+    const calloutsEl = document.getElementById('callouts-layer');
+    const capBarEl = document.getElementById('caption-bar');
+    const capTextEl = document.getElementById('caption-text');
+    const wmEl = document.getElementById('watermark-pill');
+    const titleEl = document.getElementById('title-pill');
+
+    function renderFormattedCaption(text) {
+      const escaped = text.replace(/\s*\[[^\]]+\]/g, '').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      capTextEl.innerHTML = escaped
+        .replace(/(\[[^\]]+\])/g, '<span class="cap-sfx">$1</span>')
+        .replace(/(\b\d+(?:,\d+)*(?:\.\d+)?\s*(?:kW|MW|Hz|RPM|°C|km\/h|rev\/s|V|A|%))/g, '<span class="cap-accent">$1</span>');
+    }
+
+    const easeOutCubic = (x) => 1 - Math.pow(1 - THREE.MathUtils.clamp(x, 0, 1), 3);
+    const easeOutBack = (x) => { x = THREE.MathUtils.clamp(x, 0, 1); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+    const damp = (x, f = 14, d = 5.5) => Math.sin(x * f) * Math.exp(-x * d);
+
+    const setVis = (map) => {
+      frameRig.visible = !!map.frame;
+      barRigArm.visible = !!map.bar;
+      rotorMagnet.visible = !!map.rmag;
+      dipoleArc.visible = !!map.dArc;
+      statorGroup.visible = !!map.stator;
+      uvwLabelsGrp.visible = !!map.uvwLbl;
+      carrotRig.visible = !!map.carrot;
+      arrowFwd.visible = !!map.aFwd;
+      arrowRev.visible = !!map.aRev;
+      spoolSceneGroup.visible = !!map.spool;
+      compareGroup.visible = !!map.cmp;
+      eddyGroup.visible = !!map.eddy;
+      inverterGroup.visible = !!map.inv;
+      uvwCablesGroup.visible = !!map.uvwCab;
+      motorGroup.visible = !!map.motor;
+      sensorGroup.visible = !!map.sens;
+      bat12Group.visible = !!map.bat12;
+      packGroup.visible = !!map.pack;
+      hvCableGroup.visible = !!map.hvCab;
+      pmGroup.visible = !!map.pm;
+      lamSawGroup.visible = !!map.saw;
+      controlGroup.visible = !!map.ctrl;
+      radiatorGroup.visible = !!map.rad;
+      pumpGroup.visible = !!map.pump;
+      hosesSide.visible = !!map.hSide;
+      hosesBack.visible = !!map.hBack;
+      driveGroup.visible = !!map.drive;
+      speedBoard.visible = !!map.spdB;
+      effBoard.visible = !!map.effB;
+    };
+
+    const setMeshedGears = (thetaSmall) => {
+      gearSmall.rotation.x = thetaSmall + GEAR_PHI;
+      gearBig.rotation.x = -thetaSmall * (DIMS.gearZSmall / DIMS.gearZBig) + (GEAR_PHI + Math.PI + Math.PI / DIMS.gearZBig);
+      wheelSpin.rotation.x = gearBig.rotation.x;
+    };
+
+    const setRadPose = (x, y, z, ry) => { radiatorGroup.position.set(x, y, z); radiatorGroup.rotation.y = ry; };
+    const setPackPose = (x, y, z, ry, sc = 1.0) => { packGroup.position.set(x, y, z); packGroup.rotation.set(0, ry, 0); packGroup.scale.setScalar(sc); };
+
+    function resetCoilGlow() {
+      statorCoils.forEach(c => { c.mat.emissiveIntensity = 0.0; c.mat.emissive.set('#ff6a00'); });
+    }
+
+    function updateDirector(t) {
+      const cueIdx = Math.min(31, Math.max(0, Math.floor(t / 6.6)));
+      const lt = t - cueIdx * 6.6;
+      const u = THREE.MathUtils.clamp(lt / 6.6, 0, 1);
+      renderFormattedCaption(CONTENT_DATA.captions[cueIdx]?.text || '');
+
+      // Defaults every frame (deterministic stateless seek!)
+      barMagnetPivot.rotation.set(0, 0, 0);
+      barRigArm.children[2].position.y = 0.525; // boom
+      armClamp.position.set(0, 0.525, 0);
+      invLidPivot.rotation.x = 0.0;
+      pPivot.rotation.x = 0.0;
+      resetCoilGlow();
+      spoolFieldGroup.visible = false;
+      hvCableGroup.visible = false;
+      let l1XRay = 0.0;
+      let rpmVal = 0;
+
+      // Default camera pose (updated per cue below)
+      let cp = new THREE.Vector3(0.42, 0.44, 0.88);
+      let cl = new THREE.Vector3(0.0, 0.25, 0.0);
+
+      switch (cueIdx) {
+        case 0: { // Bring bar magnet near axle magnet; it pivots toward it
+          setVis({ frame:1, bar:1, rmag:1, dArc:1 });
+          const slide = easeOutCubic(Math.min(1, lt / 2.2));
+          armClamp.position.y = THREE.MathUtils.lerp(0.60, 0.525, slide);
+          const pivot = easeOutBack(Math.min(1, Math.max(0, lt - 0.8) / 1.8));
+          axleGroup.rotation.x = THREE.MathUtils.lerp(-1.15, 0.0, pivot) + damp(Math.max(0, lt - 1.5)) * 0.12;
+          dipoleArc.userData.updateFlow(t, 1.2);
+          cp.set(THREE.MathUtils.lerp(0.54, 0.42, u), 0.40, THREE.MathUtils.lerp(1.12, 0.90, u));
+          cl.set(0.0, 0.28, -0.02);
+          break;
+        }
+        case 1: { // Congratulations, already a tiny electric motor
+          setVis({ frame:1, bar:1, rmag:1, dArc:1 });
+          axleGroup.rotation.x = Math.sin(t * 2.1) * 0.09;
+          armClamp.position.y = 0.525;
+          dipoleArc.userData.updateFlow(t, 1.6);
+          cp.set(0.32 + Math.sin(u * 1.4) * 0.12, 0.35, 0.72);
+          cl.set(0.0, 0.26, 0.0);
+          rpmVal = 12;
+          break;
+        }
+        case 2: { // Half-turn lock & stall
+          setVis({ frame:1, bar:1, rmag:1, dArc:1 });
+          const turn = easeOutCubic(Math.min(1, lt / 2.4));
+          axleGroup.rotation.x = turn * Math.PI + (lt > 2.4 ? damp(lt - 2.4, 22, 7) * 0.15 : 0);
+          barMagnetPivot.rotation.z = lt > 2.2 ? Math.min(0.14, (lt - 2.2) * 0.12) * Math.exp(-(lt - 2.2) * 0.4) : 0;
+          dipoleArc.userData.updateFlow(t, lt > 2.4 ? 0.15 : 1.5);
+          cp.set(0.46, 0.36, 0.80);
+          cl.set(0.0, 0.27, 0.0);
+          break;
+        }
+        case 3: { // Stator disc with 6 copper coils snaps onto frame
+          setVis({ frame:1, rmag:1, stator:1 });
+          const snap = easeOutBack(Math.min(1, lt / 1.4));
+          statorGroup.scale.setScalar(0.82 + 0.18 * snap);
+          axleGroup.rotation.x = Math.sin(t * 1.6) * 0.08;
+          cp.set(THREE.MathUtils.lerp(0.68, 0.56, u), 0.39, 0.78);
+          cl.set(0.0, 0.24, 0.0);
+          break;
+        }
+        case 4: { // Copper wire spool winding + instant electromagnet
+          setVis({ spool:1 });
+          spoolSceneGroup.visible = true;
+          const pwr = easeOutCubic(Math.min(1, Math.max(0, lt - 1.6) / 0.6));
+          spoolMain.userData.wireCyl.scale.y = 0.25 + 0.75 * easeOutCubic(Math.min(1, lt / 2.6));
+          psuSwitch.rotation.x = pwr > 0.5 ? -0.35 : 0.35;
+          psuLed.material.color.set(pwr > 0.5 ? '#22c55e' : '#334155');
+          spoolFieldGroup.visible = pwr > 0.4;
+          spoolDotR.visible = spoolDotB.visible = pwr > 0.4;
+          spoolDotR.userData.update(t, 1.5); spoolDotB.userData.update(t, -1.5);
+          spoolMain.userData.wireMat.emissive.set('#f97316');
+          spoolMain.userData.wireMat.emissiveIntensity = pwr * 0.25;
+          cp.set(0.24 - u * 0.08, 0.28, 0.52);
+          cl.set(0.02, 0.08, 0.02);
+          break;
+        }
+        case 5: { // Cut current, magnetism vanishes instantly
+          setVis({ spool:1 });
+          spoolMain.userData.wireCyl.scale.y = 1.0;
+          const off = lt > 1.8;
+          psuSwitch.rotation.x = off ? 0.38 : -0.35;
+          psuLed.material.color.set(off ? '#334155' : '#22c55e');
+          spoolFieldGroup.visible = !off;
+          spoolDotR.visible = spoolDotB.visible = !off;
+          spoolDotR.userData.update(t, 1.4); spoolDotB.userData.update(t, -1.4);
+          spoolMain.userData.wireMat.emissiveIntensity = off ? 0.0 : 0.22;
+          cp.set(-0.08 + u * 0.14, 0.26, 0.48);
+          cl.set(-0.01, 0.075, 0.02);
+          break;
+        }
+        case 6: { // Stator disc: energize only coil just ahead
+          setVis({ frame:1, rmag:1, stator:1 });
+          statorGroup.scale.setScalar(1.0);
+          axleGroup.rotation.x = lt * 1.45;
+          const activeIdx = (Math.floor((lt * 1.45) / (Math.PI / 3)) + 1) % 6;
+          statorCoils[activeIdx].mat.emissiveIntensity = 1.45;
+          cp.set(0.60, 0.36, 0.62);
+          cl.set(0.0, 0.24, 0.0);
+          rpmVal = 140;
+          break;
+        }
+        case 7: { // Donkey gag: rotor chases hanging carrot on stick
+          setVis({ frame:1, rmag:1, stator:1, carrot:1 });
+          axleGroup.rotation.x = t * 2.4;
+          carrotPivot.rotation.z = Math.sin(t * 4.5) * 0.08;
+          const ai = (Math.floor((t * 2.4) / (Math.PI / 3)) + 1) % 6;
+          statorCoils[ai].mat.emissiveIntensity = 1.25;
+          cp.set(0.58, 0.38, 0.64);
+          cl.set(0.0, 0.25, 0.01);
+          rpmVal = 240;
+          break;
+        }
+        case 8: { // Rotor turning vs stationary stator
+          setVis({ frame:1, rmag:1, stator:1 });
+          axleGroup.rotation.x = t * 3.8;
+          statorCoils.forEach((c, i) => c.mat.emissiveIntensity = i === Math.floor(t * 3.8) % 6 ? 0.9 : 0.0);
+          cp.set(0.52 - u * 0.14, 0.34, 0.62);
+          cl.set(0.0, 0.235, 0.0);
+          rpmVal = 360;
+          break;
+        }
+        case 9: { // Silver finned inverter box left, U/V/W plugged into stator right
+          setVis({ frame:1, rmag:1, stator:1, inv:1, uvwCab:1 });
+          axleGroup.rotation.x = t * 5.2;
+          uvwBeads.forEach((b, i) => b.userData.update(t + i * 0.33, 2.0));
+          statorCoils.forEach((c, i) => c.mat.emissiveIntensity = (i % 3) === Math.floor(t * 5) % 3 ? 1.15 : 0.0);
+          cp.set(-0.08, 0.44, 1.06);
+          cl.set(-0.18, 0.19, 0.0);
+          rpmVal = 520;
+          break;
+        }
+        case 10: { // Inverter lid swings open revealing PCB/capacitors/busbars + orange HV
+          setVis({ frame:1, rmag:1, stator:1, inv:1, uvwCab:1, hvCab:1 });
+          invLidPivot.rotation.x = -1.92 * easeOutBack(Math.min(1, lt / 1.5));
+          axleGroup.rotation.x = t * 6.0;
+          uvwBeads.forEach((b, i) => b.userData.update(t + i * 0.33, 2.8));
+          hvBeads.userData.update(t, -1.8);
+          cp.set(-0.36 + u * 0.14, 0.40, 0.56);
+          cl.set(-0.42, 0.09, 0.02);
+          rpmVal = 640;
+          break;
+        }
+        case 11: { // Close motor rear end bell + optical sensor disc + green PCB reader
+          setVis({ frame:1, motor:1, sens:1, inv:1, uvwCab:1 });
+          encDisc.rotation.x = axleGroup.rotation.x = t * 4.5;
+          rdrLED.material.color.set(Math.sin(t * 28) > 0 ? '#4ade80' : '#065f46');
+          sensDot.userData.update(t, 2.2);
+          uvwBeads.forEach((b, i) => b.userData.update(t + i * 0.33, 1.8));
+          cp.set(-0.30, 0.37, 0.46);
+          cl.set(-0.19, 0.25, 0.03);
+          rpmVal = 720;
+          break;
+        }
+        case 12: { // Three coil groups U/V/W relay 1-2-3
+          setVis({ frame:1, rmag:1, stator:1, uvwLbl:1, uvwCab:1, inv:1 });
+          const step = Math.floor(t * 2.2) % 3;
+          const pColors = ['#facc15', '#38bdf8', '#c084fc'];
+          statorCoils.forEach((c) => {
+            c.mat.emissive.set(pColors[c.phase]);
+            c.mat.emissiveIntensity = c.phase === step ? 1.55 : 0.0;
+          });
+          axleGroup.rotation.x = t * 2.2 * (Math.PI / 3);
+          uvwBeads.forEach((b, i) => b.userData.update(t, i === step ? 2.6 : 0.6));
+          cp.set(0.58, 0.35, 0.56);
+          cl.set(0.0, 0.235, 0.0);
+          rpmVal = 840;
+          break;
+        }
+        case 13: { // Real 3-phase motor spinning with yellow curved arrow arc above
+          setVis({ frame:1, rmag:1, stator:1, uvwLbl:1, uvwCab:1, inv:1, aFwd:1 });
+          axleGroup.rotation.x = t * 6.8;
+          arrowFwd.userData.updateFlow(t, 1.3);
+          const step = Math.floor(t * 6.8) % 3;
+          statorCoils.forEach(c => c.mat.emissiveIntensity = c.phase === step ? 1.25 : 0.0);
+          uvwBeads.forEach((b, i) => b.userData.update(t + i * 0.33, 2.4));
+          cp.set(0.56, 0.44, 0.88);
+          cl.set(-0.08, 0.26, 0.0);
+          rpmVal = 1200;
+          break;
+        }
+        case 14: { // 12V car battery straining against 2-tonne car silhouette
+          setVis({ frame:1, motor:1, inv:1, uvwCab:1, bat12:1 });
+          axleGroup.rotation.x = Math.sin(t * 14) * 0.04;
+          uvwBeads.forEach(b => b.userData.update(t, 0.18));
+          cp.set(-0.10, 0.38, 1.08);
+          cl.set(-0.08, 0.17, -0.05);
+          break;
+        }
+        case 15: { // Huge 400V-800V floor battery pack top-angled view
+          setVis({ pack:1 });
+          setPackPose(0, MAT_Y, 0, 0, 1.0);
+          cp.set(0.0 + Math.sin(u * 0.9) * 0.16, 0.72, 0.92);
+          cl.set(0.0, 0.05, 0.0);
+          break;
+        }
+        case 16: { // Permanent magnets snapping onto pulled-out rotor cylinder
+          setVis({ frame:1, pm:1 });
+          const sn = easeOutBack(Math.min(1, lt / 1.8));
+          pmSegs.forEach(({ seg, a }, i) => {
+            const delay = easeOutBack(Math.min(1, Math.max(0, lt - i * 0.14) / 0.75));
+            const rr = THREE.MathUtils.lerp(0.145, 0.074, delay);
+            seg.position.set(0, Math.sin(a) * rr, Math.cos(a) * rr);
+            seg.rotation.x = -a;
+          });
+          pmRotorBody.rotation.x = lt > 2.2 ? (lt - 2.2) * 1.4 : 0;
+          cp.set(0.06, 0.42, 0.88);
+          cl.set(0.01, 0.23, 0.0);
+          break;
+        }
+        case 17: { // Two spools comparison: iron core multiplying magnetic strength
+          setVis({ cmp:1 });
+          const rise = easeOutCubic(Math.min(1, lt / 2.2));
+          cmpLeft.userData.ironCore.position.y = THREE.MathUtils.lerp(-0.03, 0.025, rise);
+          cmpRight.userData.ironCore.position.y = THREE.MathUtils.lerp(-0.03, 0.075, rise);
+          cmpArcsBig.scale.setScalar(0.55 + 0.55 * rise);
+          cp.set(0.02, 0.34, 0.78);
+          cl.set(0.0, 0.12, 0.0);
+          break;
+        }
+        case 18: { // Solid iron core eddy swirl currents + scorching glow + steam
+          setVis({ eddy:1 });
+          const heat = easeOutCubic(Math.min(1, lt / 2.4));
+          eddySpool.userData.ironCore.material.emissiveIntensity = heat * 1.95;
+          eddyRings.forEach((rg, i) => { rg.rotation.z = t * (3.5 + i * 0.9); rg.scale.setScalar(0.8 + 0.35 * Math.sin(t * 6 + i)); });
+          steamWisps.forEach(({ m, o, a }) => {
+            const p = ((t * 0.45 + o) % 1.0);
+            m.position.set(Math.cos(a + t) * (0.02 + p * 0.045), MAT_Y + DIMS.spoolH + p * 0.22, Math.sin(a + t) * (0.02 + p * 0.045));
+            m.scale.setScalar(0.6 + p * 1.9);
+            m.material.opacity = (1 - p) * 0.42 * heat;
+          });
+          cp.set(0.18, 0.28, 0.50);
+          cl.set(0.0, 0.11, 0.0);
+          break;
+        }
+        case 19: { // Band saw slicing hot iron into thin insulated stacked sheets
+          setVis({ saw:1 });
+          sawBlade.position.y = MAT_Y + 0.19 - Math.abs(Math.sin(lt * 2.2)) * 0.05;
+          lamSheets.forEach((sh, i) => {
+            const show = Math.min(1, Math.max(0, (lt - i * 0.22) / 0.35));
+            sh.visible = show > 0.01;
+            sh.position.y = MAT_Y + 0.006 + i * 0.0065 + (1 - easeOutCubic(show)) * 0.12;
+          });
+          cp.set(0.18, 0.38, 0.72);
+          cl.set(0.02, 0.14, 0.0);
+          break;
+        }
+        case 20: { // Laminated millefeuille stator housing with crisp green Fresnel outline
+          setVis({ frame:1, motor:1, uvwCab:1 });
+          axleGroup.rotation.x = t * 5.0;
+          l1XRay = 0.72 + Math.sin(t * 2.8) * 0.12;
+          uvwBeads.forEach((b, i) => b.userData.update(t + i * 0.33, 2.0));
+          cp.set(0.32 - u * 0.16, 0.40, 0.76);
+          cl.set(0.0, 0.23, 0.0);
+          rpmVal = 1800;
+          break;
+        }
+        case 21: { // Whole bench control loop: inverter + motor + white computer + pedal
+          setVis({ frame:1, motor:1, inv:1, uvwCab:1, sens:1, ctrl:1 });
+          axleGroup.rotation.x = t * 4.0;
+          sigDotP.userData.update(t, 1.5); sigDotI.userData.update(t, 1.6);
+          sensDot.userData.update(t, 1.8); uvwBeads.forEach((b, i) => b.userData.update(t + i * 0.33, 1.8));
+          cp.set(-0.08, 0.56, 1.12);
+          cl.set(-0.10, 0.15, 0.06);
+          rpmVal = 1100;
+          break;
+        }
+        case 22: { // Pedal depressed; computer doses exact current dots along cables
+          setVis({ frame:1, motor:1, inv:1, uvwCab:1, sens:1, ctrl:1 });
+          const press = 0.5 - 0.5 * Math.cos(lt * 1.4);
+          pPivot.rotation.x = press * 0.42;
+          ecuLED.material.color.set(press > 0.35 ? '#4ade80' : '#facc15');
+          axleGroup.rotation.x = t * (2.5 + press * 6.0);
+          sigDotP.userData.update(t, 1.0 + press * 2.5); sigDotI.userData.update(t, 1.2 + press * 2.6);
+          sensDot.userData.update(t, 1.5 + press * 2.0);
+          uvwBeads.forEach((b, i) => b.userData.update(t + i * 0.33, 1.2 + press * 2.8));
+          cp.set(-0.20, 0.46, 0.96);
+          cl.set(-0.14, 0.13, 0.10);
+          rpmVal = Math.round(600 + press * 2200);
+          break;
+        }
+        case 23: { // Coolant closed loop: motor -> red hose -> radiator -> pump -> blue hose -> motor
+          setVis({ frame:1, motor:1, rad:1, pump:1, hSide:1 });
+          setRadPose(0.46, 0, -0.22, -0.45);
+          fanHub.rotation.z = t * 14;
+          axleGroup.rotation.x = t * 5.2;
+          hosesSide.userData.beads.forEach(b => b.userData.update(t, 1.15));
+          cp.set(0.28, 0.48, 0.98);
+          cl.set(0.20, 0.22, -0.10);
+          rpmVal = 1900;
+          break;
+        }
+        case 24: { // Radiator front fan spinning + clamped hoses close-up
+          setVis({ frame:1, motor:1, rad:1, pump:1, hSide:1 });
+          setRadPose(0.46, 0, -0.22, -0.45);
+          fanHub.rotation.z = t * 22;
+          axleGroup.rotation.x = t * 5.2;
+          hosesSide.userData.beads.forEach(b => b.userData.update(t, 1.55));
+          cp.set(0.56, 0.34, 0.64);
+          cl.set(0.36, 0.22, -0.18);
+          rpmVal = 2100;
+          break;
+        }
+        case 25: { // Gears divide speed by nine: meshing pinion + big gear + wheel + radiator behind
+          setVis({ frame:1, motor:1, rad:1, pump:1, hBack:1, drive:1 });
+          setRadPose(0.04, 0, -0.46, 0.0);
+          fanHub.rotation.z = t * 16;
+          const th = t * 6.5;
+          axleGroup.rotation.x = th;
+          setMeshedGears(th);
+          hosesBack.userData.beads.forEach(b => b.userData.update(t, 1.1));
+          cp.set(1.25, 0.55, 1.25);
+          cl.set(0.30, 0.26, -0.10);
+          rpmVal = 4800;
+          break;
+        }
+        case 26: { // Single reduction gear pair close-up, no gearbox housing
+          setVis({ frame:1, motor:1, drive:1 });
+          const th = t * 5.2;
+          axleGroup.rotation.x = th;
+          setMeshedGears(th);
+          cp.set(1.05, 0.48, 1.05);
+          cl.set(0.30, 0.26, -0.10);
+          rpmVal = 3800;
+          break;
+        }
+        case 27: { // Reverse coil order: opposite rotation arrow arc
+          setVis({ frame:1, rmag:1, stator:1, uvwLbl:1, uvwCab:1, inv:1, aRev:1 });
+          const th = -t * 5.4;
+          axleGroup.rotation.x = th;
+          arrowRev.userData.updateFlow(t, 1.35);
+          const step = (2 - (Math.floor(t * 5.4) % 3) + 3) % 3;
+          statorCoils.forEach(c => { c.mat.emissive.set('#38bdf8'); c.mat.emissiveIntensity = c.phase === step ? 1.35 : 0.0; });
+          uvwBeads.forEach((b, i) => b.userData.update(t, -2.2));
+          cp.set(0.56, 0.42, 0.86);
+          cl.set(-0.06, 0.24, 0.0);
+          rpmVal = -1400;
+          break;
+        }
+        case 28: { // Regenerative braking: wheels drive motor, charge flows backward to battery pack
+          setVis({ frame:1, motor:1, inv:1, uvwCab:1, drive:1, pack:1, hvCab:1 });
+          setPackPose(-0.62, 0, -0.44, 0.0, 0.72);
+          const th = -t * 3.8;
+          axleGroup.rotation.x = th;
+          setMeshedGears(th);
+          uvwBeads.forEach(b => b.userData.update(t, -1.9));
+          hvBeads.userData.update(t, 2.2); // backward toward pack!
+          cp.set(0.28, 0.58, 1.48);
+          cl.set(-0.02, 0.25, -0.12);
+          rpmVal = 1900;
+          break;
+        }
+        case 29: { // 130 km/h highway speed: 150 rev/s motor + speed gauge board
+          setVis({ frame:1, motor:1, rad:1, pump:1, hBack:1, drive:1, spdB:1 });
+          setRadPose(0.04, 0, -0.46, 0.0);
+          fanHub.rotation.z = t * 28;
+          const th = t * 24.0;
+          axleGroup.rotation.x = th;
+          setMeshedGears(th);
+          hosesBack.userData.beads.forEach(b => b.userData.update(t, 2.0));
+          cp.set(0.96, 0.44, 1.02);
+          cl.set(0.26, 0.24, -0.06);
+          rpmVal = 9000;
+          break;
+        }
+        case 30: { // Petrol heat waste vs Electric ~75% efficiency comparison board
+          setVis({ frame:1, motor:1, rad:1, pump:1, hBack:1, drive:1, effB:1 });
+          setRadPose(0.04, 0, -0.46, 0.0);
+          fanHub.rotation.z = t * 18;
+          const th = t * 8.0;
+          axleGroup.rotation.x = th;
+          setMeshedGears(th);
+          hosesBack.userData.beads.forEach(b => b.userData.update(t, 1.4));
+          cp.set(0.18, 0.52, 1.38);
+          cl.set(0.06, 0.36, -0.16);
+          rpmVal = 4500;
+          break;
+        }
+        case 31: default: { // Final Hero Whole Connected System pull-back
+          setVis({ frame:1, motor:1, inv:1, uvwCab:1, sens:1, ctrl:1, rad:1, pump:1, hBack:1, drive:1, pack:1, hvCab:1 });
+          setRadPose(0.04, 0, -0.46, 0.0);
+          setPackPose(-0.62, 0, -0.44, 0.0, 0.72);
+          invLidPivot.rotation.x = -0.85;
+          fanHub.rotation.z = t * 15;
+          const th = t * 6.2;
+          axleGroup.rotation.x = th;
+          setMeshedGears(th);
+          uvwBeads.forEach((b, i) => b.userData.update(t + i * 0.33, 2.0));
+          hvBeads.userData.update(t, -1.6);
+          sigDotP.userData.update(t, 1.4); sigDotI.userData.update(t, 1.5); sensDot.userData.update(t, 1.6);
+          hosesBack.userData.beads.forEach(b => b.userData.update(t, 1.25));
+          cp.set(THREE.MathUtils.lerp(0.55, 0.72, u), THREE.MathUtils.lerp(0.62, 0.72, u), THREE.MathUtils.lerp(1.56, 1.88, u));
+          cl.set(-0.02, 0.27, -0.12);
+          rpmVal = 3600;
+          break;
+        }
+      }
+
+      latestTelemetry = { m1: 400, m2: cueIdx + 1, rpm: rpmVal, out: 75 };
+      if (hudEl && hudEl.style.display !== 'none') {
+        document.getElementById('ph-m1').textContent = cueIdx === 14 ? '12 V' : '400 V';
+        document.getElementById('ph-m2').textContent = `Cue ${cueIdx + 1}/32`;
+        document.getElementById('ph-m3').textContent = `${rpmVal} RPM`;
+        document.getElementById('ph-out').textContent = cueIdx === 30 ? '75 % EV' : 'Active';
+      }
+
+      if (!controls.enabled) {
+        enforceCameraClearance(cp, cl, 0.28);
+        camera.position.copy(cp);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(cl);
+      } else {
+        controls.update();
+      }
+
+      const finalL1 = manualXRay !== null ? manualXRay : l1XRay;
+      applyXRayState(finalL1, manualXRay !== null ? manualXRay * 0.85 : 0.0);
+    }
+
+    function handleResize() {
+      if (isExportLocked) return;
+      const rect = shell.getBoundingClientRect();
+      const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // 5. DIRECT JS API CONNECTOR (STUDIO_SANDBOX — EXACT CONTRACT)
+    const STUDIO_SANDBOX = {
+      getMetadata: () => ({
+        ...CONTENT_DATA.meta,
+        scenes: CONTENT_DATA.scenes,
+        captions: CONTENT_DATA.captions,
+        sfxCues: CONTENT_DATA.sfxCues,
+        fullVoiceoverScript: CONTENT_DATA.fullVoiceoverScript
+      }),
+      getContent: () => structuredClone(CONTENT_DATA),
+      setContent(patch = {}) {
+        if (patch.meta) Object.assign(CONTENT_DATA.meta, patch.meta);
+        if (Array.isArray(patch.scenes)) CONTENT_DATA.scenes = patch.scenes;
+        if (Array.isArray(patch.captions)) {
+          CONTENT_DATA.captions = patch.captions;
+          CONTENT_DATA.fullVoiceoverScript = CONTENT_DATA.captions.map(c => c.text).join(' ');
+        }
+        if (Array.isArray(patch.sfxCues)) CONTENT_DATA.sfxCues = patch.sfxCues;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      getState: () => ({
+        time: simTime,
+        duration: TOTAL_DURATION,
+        isPlaying,
+        playbackSpeed,
+        orbitMode: controls.enabled,
+        telemetry: latestTelemetry
+      }),
+      play: () => { isPlaying = true; },
+      pause: () => { isPlaying = false; },
+      seek: (sec) => {
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      stepFrame: (sec) => {
+        isPlaying = false;
+        simTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      },
+      setSpeed: (spd) => { playbackSpeed = spd; },
+      setOrbit: (val) => { controls.enabled = Boolean(val); },
+      setXRay: (val) => { manualXRay = val === null ? null : THREE.MathUtils.clamp(Number(val), 0, 1); updateDirector(simTime); renderer.render(scene, camera); },
+      setAudio: () => {},
+      setOverlays(opts = {}) {
+        if (typeof opts.telemetry === 'boolean' && hudEl) hudEl.style.display = opts.telemetry ? '' : 'none';
+        if (typeof opts.captions === 'boolean' && capBarEl) capBarEl.style.display = opts.captions ? '' : 'none';
+        if (typeof opts.callouts === 'boolean' && calloutsEl) calloutsEl.style.display = opts.callouts ? '' : 'none';
+        if (typeof opts.watermarkText === 'string' && wmEl) wmEl.textContent = opts.watermarkText;
+        if (typeof opts.watermark === 'boolean' && wmEl) wmEl.style.display = opts.watermark ? 'inline-block' : 'none';
+        if (typeof opts.title === 'boolean' && titleEl) titleEl.style.display = opts.title ? 'inline-block' : 'none';
+      },
+      setExportResolution(w = 1080, h = 1920) {
+        isExportLocked = true;
+        renderer.setPixelRatio(1);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      },
+      restorePreviewResolution() {
+        isExportLocked = false;
+        handleResize();
+      },
+      three: { THREE, scene, camera, renderer, controls, canvas }
+    };
+
+    window.STUDIO_SANDBOX = STUDIO_SANDBOX;
+    window.CONTENT_DATA = CONTENT_DATA;
+    if (typeof __studio !== 'undefined' && typeof __studio.registerSandbox === 'function') {
+      __studio.registerSandbox(STUDIO_SANDBOX);
+    }
+
+    // 6. MAIN ANIMATION LOOP CONNECTED TO __studio
+    let lastNow = performance.now();
+    let lastRenderedSimTime = -1;
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      const studioPlaying = typeof __studio !== 'undefined' && typeof __studio.isPlaying === 'function' ? __studio.isPlaying() : isPlaying;
+      if (typeof __studio !== 'undefined' && typeof __studio.getTime === 'function') {
+        simTime = __studio.getTime();
+      } else if (isPlaying) {
+        simTime = (simTime + dt * playbackSpeed) % TOTAL_DURATION;
+      }
+      if (studioPlaying || controls.enabled || simTime !== lastRenderedSimTime) {
+        lastRenderedSimTime = simTime;
+        updateDirector(simTime);
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

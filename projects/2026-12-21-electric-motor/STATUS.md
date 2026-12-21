@@ -36,3 +36,18 @@ gaya stylized 3D bench demonstrator, bukan fotoreal. Belum QC studio
 sandbox/menu 3.1 (VO Damar belum masuk; nol amber setelah VO masuk).
 VO + render manual Damar. Tanpa dispatch GitHub Actions, tanpa upload,
 tanpa generate VO.
+
+## Recreate Gemini 2026-12-21 (Damar: grafis/texture/spesifikasi ikuti 100% referensi)
+Scene digenerate ulang via Gemini Helium Sangat menyeluruh ahsiap480 Plus
+(prompt-recreate17.md, attempt1 error, attempt2 sukses 133.767 char),
+texture/spec referensi: blue cutting mat grid+ruler, beech desk, grey wall,
+tan pegboard, monitor, black tube frame rig+bearing, horizontal axle,
+S/N bar magnet, pale stator disc rectangular copper coils, silver finned
+inverter, U/V/W plugs both ends, orange HV, 12V clamped, flat cell pack,
+ribbed laminated cylinder, radiator green fan, coolant hoses clamped
+closed loop, gears meshing shafts bearings, wheel fork axle.
+Fix lokal: Object.assign position crash, caption bracket SFX disembunyikan
+di layar, sfxCues 96, kamera cue26/27 mundur.
+Peraturan satisfying wajib/unsatisfying dilarang keras terkunci
+PRODUCTION_RULES.md commit 0a245cb, diterapkan prompt+QC.
+QC 32 frame contact-sheet-17-recreate.png, META caps32 empty dur211.2 sfx96.
