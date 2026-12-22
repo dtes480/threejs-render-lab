@@ -1,9 +1,0 @@
-{
- "title": "A Hillside House Fights the Whole Slope",
- "durationSec": 184.4,
- "cueCount": 26,
- "status": "scene ready - render manual oleh Damar, jangan dispatch GitHub Actions",
- "vo": "manual oleh Damar (ElevenLabs/Gemini), lirik final script.md, caption scene persis kata per kata + tag SFX bracket pendek di caption text 26/26, elevenLabsText/ttsText kosong 26/26; verifikasi akhir menu 3.1 nol pill amber setelah VO masuk",
- "lyricSafeLimit": "audit alur 2026-12-20: 26 cue 281 kata, window kata/1.6 + 0.3s jeda bulat ke atas 0.2s, durasi 87.6s -> 184.4s",
- "sceneSource": "gemini-result-flow.html (regenerate Gemini ahsiap480 Plus Helium Sangat menyeluruh, baris pertama (send result as file .html), alur persis referensi i9tUBfSYy8g, fix lokal shader/exposure/pohon foreground/mudslide)"
-}

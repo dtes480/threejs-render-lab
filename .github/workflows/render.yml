@@ -2,12 +2,24 @@ name: Render
 
 # Renders are started manually, one project at a time. A normal push
 # never triggers a render.
+#
+# Content projects live in the private Mechly repo
+# (damartripamungkas/mechly-shorts-studio-sandbox, folder projects/),
+# moved there 2026-12-22. This workflow fetches only the requested
+# project folder via sparse checkout, authenticated with the
+# MECHLY_REPO_TOKEN secret (fine-grained PAT, read-only Contents on
+# that one repo). See README "Secret setup".
 on:
   workflow_dispatch:
     inputs:
       project:
-        description: "Project folder name under projects/ (e.g. 01-2026-12-19-gas-nozzle)"
+        description: "Project folder name under projects/ in the Mechly repo (e.g. 01-2026-12-19-gas-nozzle)"
         required: true
+        type: string
+      mechly_ref:
+        description: "Mechly repo ref to fetch projects from"
+        required: false
+        default: "master"
         type: string
 
 concurrency:
@@ -21,13 +33,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate project folder
+      - name: Fetch project from private Mechly repo
+        uses: actions/checkout@v4
+        with:
+          repository: damartripamungkas/mechly-shorts-studio-sandbox
+          ref: ${{ inputs.mechly_ref }}
+          token: ${{ secrets.MECHLY_REPO_TOKEN }}
+          path: mechly-src
+          sparse-checkout: |
+            projects/${{ inputs.project }}
+          sparse-checkout-cone-mode: false
+
+      - name: Stage fetched project into projects/
         run: |
-          test -f "projects/${{ inputs.project }}/scene.html" || {
-            echo "projects/${{ inputs.project }}/scene.html not found"
-            ls projects/
+          test -f "mechly-src/projects/${{ inputs.project }}/scene.html" || {
+            echo "projects/${{ inputs.project }}/scene.html not found in Mechly repo"
+            ls mechly-src/projects/ || true
             exit 1
           }
+          mkdir -p projects
+          cp -R "mechly-src/projects/${{ inputs.project }}" "projects/${{ inputs.project }}"
+          rm -rf mechly-src
 
       - uses: actions/setup-node@v4
         with:

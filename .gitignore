@@ -3,3 +3,7 @@ out.mp4
 result.json
 *.log
 .DS_Store
+
+# Fetched from the private Mechly repo at render time; never commit.
+/projects/
+/mechly-src/
