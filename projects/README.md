@@ -25,5 +25,5 @@ to start a new one.
 | 16 | [16-2026-12-21-well-hideout](16-2026-12-21-well-hideout/) | Congratulations, You've Built a Secret Hideout Inside a Well | 138.6s | 21 |
 | 17-1 | [17-1-2026-12-21-electric-motor](17-1-2026-12-21-electric-motor/) | You Built an Electric Motor Piece by Piece | 211.2s | 32 |
 | 17-2 | [17-2-2026-12-21-electric-motor-anime-v2](17-2-2026-12-21-electric-motor-anime-v2/) | You Built an Electric Motor Piece by Piece (Anime v2) | 211.2s | 32 |
-| 18 | [18-2026-12-22-bridge](18-2026-12-22-bridge/) | Congratulations, You've Built a Bridge | 231.0s | 35 |
+| 18 | [18-1-2026-12-22-bridge](18-1-2026-12-22-bridge/) | Congratulations, You've Built a Bridge | 231.0s | 35 |
 | 18-2 | [18-2-2026-12-22-bridge-bobi](18-2-2026-12-22-bridge-bobi/) | Congratulations, You've Built a Bridge (Bobi) | 231.0s | 35 |
