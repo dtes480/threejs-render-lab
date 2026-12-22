@@ -33,3 +33,34 @@ di preview studio tertutup safe-zone overlay. Nol amber final
 menunggu VO manual Damar.
 VO + render manual Damar. Tanpa dispatch GitHub Actions, tanpa
 upload, tanpa generate VO.
+
+## Refactor penuh 2026-12-22 12:05 WIB (perintah Damar)
+Damar: "sangat tidak realistis dari grafis maupun fisika contohnya
+ujung jalan yg tidak ada maupun ujung sungai yg keliatan, refactor
+penuh dan ganti char orang dengan char roblox". Scene ditulis ulang
+total, bukan tambal. Caption/lirik/timing identik byte-per-byte
+(35 cue 231.0s, override TTS kosong 35/35, terverifikasi script).
+- Dunia menerus: terrain lembah 440x440m heightfield, sungai
+  melengkung mengalir hulu-hilir ke horizon (shader arus+foam tepi),
+  jalan aspal bermarka + bahu + guardrail + lampu ke dua horizon,
+  jalur tanah era awal, bukit cincin + fog menutup semua tepi dunia.
+  Tidak ada ujung jalan/sungai/plane terpotong di 35 cue QC.
+- Fisika: plank melendut+patah, Kevin jatuh gravitasi+cipratan+arus
+  menyeret, hujan debit naik jembatan kayu hanyut miring berputar ke
+  rumah nenek, deck sag, truss Warren gusset+baut mengikuti kurva
+  deck, truk bata suspensi bounce + dek melendut beban, expansion
+  joint gap membuka-menutup + bump mobil, scour partikel tanah +
+  fondasi miring, piles+riprap, barrier toll terangkat.
+- Char: Kevin Roblox rich Bob (helm safety, rompi reflektif
+  bertekstur, boot; 62 part watertight, GLB 773.896 byte base64
+  embed scene 1.095.424 byte) untuk semua orang: Kevin, nenek
+  (bun+kacamata), tetangga, sopir truk, crowd; ekspresi mulut
+  senyum/O + alis + blink, gerakan pivot bahu/pinggul/leher per cue.
+- QC: 35 frame full-size qc-refactor18/ + contact-all1-3 +
+  before-after.jpg, iterasi framing 4 ronde, 0 pageerror.
+  Studio Mechly: mounted, lower third "You've Built a Bridge"
+  tampil, readout 03:51, menu 3.1 pill VO, Kevin tampil.
+- Kelemahan jujur sisa: pohon masih stylized low-poly (bukan
+  fotoreal), scour di bawah air terbaca dari partikel tanah saja,
+  tangan mitten tanpa jari, scene 1,07 MB karena GLB embed.
+  Nol amber final menunggu VO manual Damar. Tanpa render/VO/upload.
