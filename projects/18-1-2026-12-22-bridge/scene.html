@@ -709,25 +709,128 @@ function walkPose(P,ph,amp=1){const s=Math.sin(ph);
           legL:[-s*.8*amp,0,0],legR:[s*.8*amp,0,0],head:[0,Math.sin(ph*.5)*.08,0]});}
 
 /* ---------- director: deterministic in t, seek-safe ---------- */
-const CAM=[
- [[-10,5.4,15],[-8.5,5,13.5],[-1,2.4,0]], [[-9,4.6,13],[-8,4.2,12],[0,2.4,0]],
- [[-8.5,4.4,12.5],[-7.5,4,11.5],[0,2.4,0]], [[-8,3.8,12],[-7,3.4,11],[0,1.2,1]],
- [[-10,5.6,15],[-9,5.2,13.5],[-2,2.9,0]], [[-10,5.2,14],[-9,4.9,12.5],[0,3.1,0]],
- [[7.5,4.8,11],[6.5,4.5,10],[3.6,3.6,0]], [[-12,6.8,19],[-10.5,6.3,17],[0,2.8,3]],
- [[riverCX(34)-4,6,44],[riverCX(34)-2.5,5.6,41.5],[riverCX(34)+8.5,2.4,31.5]],
- [[-14,7.4,19],[-12.5,6.9,17],[-4,4.2,0]], [[-13,6.6,17],[-11.5,6.2,15.5],[-4,4,0]],
- [[-12,6.4,17],[-10.5,6,15.5],[2,4.4,0]], [[-10,5.4,14.5],[-9,5.1,13],[0,3.8,0]],
- [[6.5,5.4,11.5],[5.8,5.1,10.5],[2.8,4.5,0]], [[-16,6,13],[-15,5.7,12],[-12.8,4.7,1.8]],
- [[-10,6.2,15],[-9,5.9,13.5],[-2,5.2,0]], [[-11,7.8,15],[-10,7.5,13.5],[0,5.2,0]],
- [[-11,6.8,16],[-10,6.4,14.5],[0,5,0]], [[-11,6.6,15.5],[-10,6.3,14],[-2,4.9,0]],
- [[-12,6.8,17],[-11,6.4,15.5],[0,5,0]], [[-19,6.8,15],[-18,6.5,13.5],[-13,5,0]],
- [[-12.5,6.2,16],[-11.5,5.9,14.5],[-4,5,0]], [[-11,5.8,14.5],[-10,5.5,13],[0,4.8,0]],
- [[-10,7.6,15],[-9,7.3,13.5],[0,5.3,0]], [[-10,6.2,15],[-9,5.9,13.5],[0,5.5,0]],
- [[13,6.2,12],[11.8,5.9,11],[10.6,4.7,0]], [[14,6,14],[13,5.7,13],[10.8,4.7,0]],
- [[12,4.4,16],[11,4.1,14.5],[7.8,1.6,0]], [[-11,6.2,16],[-10,5.9,14.5],[0,4.8,0]],
- [[15,5.8,15],[14,5.5,14],[10.2,3.2,0]], [[-11,7,17],[-10,6.6,15.5],[4,5.2,0]],
- [[-12,7.4,19],[-11,7,17.5],[0,5.4,0]], [[11,6,13],[10,5.7,12],[11.5,4.9,-1]],
- [[15.5,6.4,15],[14.5,6.1,14],[13,4.9,1.5]], [[-13.5,5.8,13],[-12.5,5.5,12],[-10.5,4.7,0]]];
+/* CAMERA CHOREOGRAPHY ZACK D. FILMS (refactor 2026-12-22, perintah Damar)
+   Kanonik: docs/CAMERA-MOVEMENT-ZACK-D-FILMS.md repo Mechly.
+   Satu movement bernama per cue, pose menerus P0..P35 (akhir cue =
+   awal cue berikutnya, tanpa hard cut/teleport), lintasan bezier
+   melengkung + lift, roll + FOV dinamis, drift halus global,
+   target-locked tracking benda bergerak. Posisi kamera fungsi
+   waktu murni: seek bolak-balik hasil identik. */
+const CHOREO=[
+ ['Initial Hold + Slow Push-In','slow',0,1.2],
+ ['Rapid Pull-Back + Camera Roll','rush',-1,2.2],
+ ['Rushing Push-In + Tilt Down','rush',1,-.6],
+ ['Dive-In + Target-Locked Tracking','track',-1,-.8],
+ ['Fly-In','rush',1,1.6],
+ ['Tracking Orbit','track',1,.8],
+ ['Slow Orbit','slow',1,.4],
+ ['Extreme Pull-Back Reveal','rush',-1,2.6],
+ ['Fly-Through + Depth Dive','rush',1,3.2],
+ ['Orbiting Pull-Back','slow',-1,2.4],
+ ['Slow Push-In','slow',-1,.5],
+ ['Dynamic Reframing','rush',1,1.4],
+ ['Push-In + Tilt Down','rush',-1,-.4],
+ ['Slow Orbit','slow',1,.6],
+ ['Rapid Camera Reorientation','rush',-1,1.8],
+ ['Fly-In','rush',1,1.2],
+ ['Slow Orbit','slow',-1,1.6],
+ ['Target-Locked Tracking','track',1,.7],
+ ['Dive-In (Crane Down + Push-In)','rush',-1,2.0],
+ ['Object Tracking (Parallel)','track',1,.8],
+ ['Rushing Push-In + Object Intercept','rush',-1,1.4],
+ ['Roll-Assisted Tracking','track',1,.7],
+ ['Tracking Orbit','track',1,1.0],
+ ['Slow Push-In + Scale Transition','slow',-1,.8],
+ ['Rapid Pull-Back Reveal','rush',-1,2.2],
+ ['Macro Fly-In','rush',1,.6],
+ ['Object Tracking','track',1,.6],
+ ['Dive-In','rush',-1,-.5],
+ ['Slow Orbit + Continuous Drift','slow',-1,2.4],
+ ['Fly-In','rush',1,1.6],
+ ['Orbiting Pull-Back','slow',-1,2.2],
+ ['Extreme Pull-Back Reveal','rush',1,2.6],
+ ['Fast Push-In','rush',1,1.2],
+ ['Dynamic Reframing','slow',1,.6],
+ ['Final Pull-Back + Hold','rush',-1,2.4]];
+/* pose: [pos, target, rollDeg, fov] */
+const POSE=[
+ [[-7,3.6,10],[-4,2.4,0],0,50],
+ [[-4.5,3.4,8.5],[0,2.3,0],1,50],
+ [[-13,7.5,20],[0,2.4,0],-7,54],
+ [[-4.2,3.2,7.5],[-.2,2,0],3,48],
+ [[-3.5,2.6,11],[.5,.8,3],-3,50],
+ [[-10.5,6.4,10.5],[-5,3.6,1.2],0,50],
+ [[3,4.6,11.5],[2,3.4,0],2,50],
+ [[9.5,4.8,7],[5.2,4.2,.6],0,48],
+ [[-14,9,26],[0,2.5,8],6,56],
+ [[5.5,4.2,37],[11.5,2.8,30.5],-4,49],
+ [[-13,7.5,17],[-4,4.3,0],-4,52],
+ [[-10,5.6,12],[-7.5,3.6,0],0,49],
+ [[-6,6.5,17],[2,4.5,0],3,52],
+ [[-5,4.2,9],[0,3.6,0],-2,48],
+ [[7.5,5,9.5],[3.2,4.6,.7],2,48],
+ [[-17.5,5.8,9],[-13.8,4.8,2],-5,48],
+ [[-7,6,7.5],[-3.5,5,2.8],0,47],
+ [[-9.5,7.2,13],[0,5.3,0],-3,50],
+ [[2,5.2,12],[0,4.9,.8],2,50],
+ [[-9,6.2,12.5],[-3,4.9,0],-2,50],
+ [[10,5.8,12.5],[4,4.9,0],2,50],
+ [[-19,6.2,14.5],[-15,5,0],-5,50],
+ [[-4,5.4,12],[-2,5,0],6,49],
+ [[10,6.4,15],[5,5,0],-3,51],
+ [[-6.5,6.2,11],[-3,5.2,1],2,49],
+ [[-14,8.5,19],[0,5.4,0],-6,54],
+ [[13.5,5.6,8.5],[10.8,4.7,0],2,46],
+ [[16,6,13],[11.5,4.8,0],0,50],
+ [[13,4.2,12],[8.6,2,0],-3,48],
+ [[-10,6.4,16],[0,4.4,0],3,52],
+ [[15,5.8,11.5],[10,3.6,0],-2,50],
+ [[-12,8.5,20],[0,5.2,0],3,53],
+ [[-17,10,27],[0,5.2,0],5,56],
+ [[15.5,6.2,11],[12.2,5,1.5],-2,48],
+ [[17.5,6.4,12],[12.8,5,.5],2,49],
+ [[-14,7.5,21],[-4,4.6,0],0,52]];
+const camEase=(kind,p)=>kind==='rush'
+  ?1-Math.pow(1-p,3) /* melesat lalu settle: aksi terbaca mayoritas cue */
+  :kind==='track'?p*p*(3-2*p)*.35+p*.65
+  :smooth(p);
+/* subject-locked offset (0 di kedua ujung cue, kontinu) */
+function trackOffset(c,p){
+  const w=Math.pow(Math.sin(Math.PI*clamp01(p)),.6);
+  const mid=(fn)=> (fn(p)-fn(.5))*w;
+  if(c===1)return[mid(q=>lerp(-10.5,3.5,smooth(q)))*.45,0];
+  if(c===4)return[0,mid(q=>q*5)*.55];
+  if(c===6)return[mid(q=>lerp(-9,7.5,smooth(q)))*.4,0];
+  if(c===18)return[mid(q=>lerp(-10,9,smooth(clamp01(q*1.25))))*.35,0];
+  if(c===20)return[mid(q=>lerp(-24,26,easeOut(clamp01(q*1.5))))*.3,0];
+  if(c===21)return[mid(q=>lerp(-27,-14.8,easeOut(q)))*.45,0];
+  if(c===22)return[mid(q=>lerp(-17,2,smooth(q)))*.4,0];
+  if(c===23)return[mid(q=>lerp(2,30,smooth(q)))*.3,0];
+  if(c===27)return[mid(q=>lerp(-8,30,q))*.3,0];
+  if(c===32)return[mid(q=>lerp(-30,36,easeOut(clamp01(q*1.3))))*.22,0];
+  return[0,0];}
+function cameraAt(t,cue,p){
+  const[name,kind,curve,lift]=CHOREO[cue];
+  const A=POSE[cue],B=POSE[cue+1],e=camEase(kind,p);
+  const pos=[0,1,2].map(i=>lerp(A[0][i],B[0][i],e));
+  const tgt=[0,1,2].map(i=>lerp(A[1][i],B[1][i],e));
+  /* lintasan melengkung: offset tegak lurus arah gerak + lift,
+     nol di ujung cue sehingga sambungan antar cue mulus */
+  const dx=B[0][0]-A[0][0],dz=B[0][2]-A[0][2],dl=Math.hypot(dx,dz)||1;
+  const arc=Math.sin(Math.PI*e);
+  pos[0]+=(-dz/dl)*curve*arc*Math.min(3.2,dl*.16);
+  pos[2]+=(dx/dl)*curve*arc*Math.min(3.2,dl*.16);
+  pos[1]+=lift*arc;
+  const[ox,oz]=trackOffset(cue+1,p);
+  pos[0]+=ox*.55;pos[2]+=oz*.55;tgt[0]+=ox;tgt[2]+=oz;
+  /* continuous drift halus global (deterministik) */
+  pos[0]+=Math.sin(t*.5)*.12;pos[1]+=Math.cos(t*.37)*.08;
+  pos[1]=Math.max(pos[1],1.6); /* tidak menembus tanah/air */
+  const rollPulse=(name.includes('Roll')?5:name.includes('Reorientation')?4:0)*arc;
+  const roll=lerp(A[2],B[2],e)+rollPulse*(curve<0?-1:1);
+  const warp=(cue+1===9||cue+1===15||cue+1===29)?Math.sin(Math.PI*p)*7:0;
+  const fov=lerp(A[3],B[3],e)+warp;
+  return{pos,tgt,roll,fov,name};}
 let simTime=0,isPlaying=true,playbackSpeed=1,lastCue=-1;
 const captionEl=document.getElementById('caption-text');
 function updateDirector(t){
@@ -960,10 +1063,13 @@ function updateDirector(t){
   foamPts.visible=c===8;
   if(c===8)fillPoints(foamPts,i=>{const z=((hash1(i)*70+t*7)%70)-24;
     return[riverCX(z)+(hash1(i+400)-.5)*12,waterY+.07,z];});
-  /* camera */
-  const cam=CAM[cue],cp=smooth(p);
-  camera.position.set(lerp(cam[0][0],cam[1][0],cp),lerp(cam[0][1],cam[1][1],cp),lerp(cam[0][2],cam[1][2],cp));
-  camera.lookAt(cam[2][0],cam[2][1],cam[2][2]);
+  /* camera: choreography Zack D. Films, fungsi waktu murni */
+  const cam=cameraAt(t,cue,p);
+  camera.position.set(cam.pos[0],cam.pos[1],cam.pos[2]);
+  camera.up.set(Math.sin(cam.roll*Math.PI/180),Math.cos(cam.roll*Math.PI/180),0);
+  camera.lookAt(cam.tgt[0],cam.tgt[1],cam.tgt[2]);
+  if(Math.abs(camera.fov-cam.fov)>.01){camera.fov=cam.fov;camera.updateProjectionMatrix();}
+  window.__camState={cue:cue+1,movement:cam.name,pos:cam.pos,tgt:cam.tgt,roll:cam.roll,fov:cam.fov};
 }
 
 function handleResize(){const r=document.getElementById('app-shell').getBoundingClientRect();

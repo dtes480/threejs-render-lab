@@ -108,3 +108,51 @@ kepala block duduk di torso. Pakaian konstruksi rich tetap.
 Caption/timing identik, override TTS kosong 35/35. QC qc-facefix/
 close-up before/after + 35 frame contact-all.jpg + studio mounted
 menu 3.1 pill VO, 0 pageerror. Tanpa render/VO/upload.
+
+## Camera choreography Zack D. Films 2026-12-22 14:25 WIB (perintah Damar)
+Damar: terapkan camera movement Zack D. Films ke #18, refactor besar;
+koreksi: hanya 18-1 Roblox, 18-2 Bobi tidak diubah sama sekali.
+Kanonik: docs/CAMERA-MOVEMENT-ZACK-D-FILMS.md repo Mechly (193b9df).
+Sistem kamera lama (posisi start/end per cue, lompat antar cue =
+hard cut, gerakan kecil) diganti total:
+- Pose menerus P0..P35: akhir cue = awal cue berikutnya, tanpa
+  teleport/hard cut. Lintasan melengkung (offset tegak lurus arah
+  gerak) + lift, nol di ujung cue.
+- Satu movement bernama per cue (tabel di bawah), easing rush
+  melesat lalu settle supaya aksi terbaca mayoritas cue, slow
+  smooth, track mengikuti benda bergerak.
+- Roll kamera -7..+6 derajat + pulse pada roll/reorientation,
+  FOV 46-56 dinamis, lens warp FOV +7 pada transisi besar
+  cue 9/15/29, continuous drift halus global deterministik.
+- Target-locked tracking: Kevin jalan/arus sungai (1/4/6), orang
+  dan mobil (18/20), truk bata (21/22/23), mobil joint (27),
+  mobil perayaan (32). Kamera tidak menembus tanah (y>=1.6).
+- Posisi kamera fungsi waktu murni: seek bolak-balik 6 timestamp
+  selisih 0 terukur browser.
+Choreography 35 cue:
+1 Initial Hold + Slow Push-In; 2 Rapid Pull-Back + Camera Roll;
+3 Rushing Push-In + Tilt Down; 4 Dive-In + Target-Locked Tracking;
+5 Fly-In; 6 Tracking Orbit; 7 Slow Orbit;
+8 Extreme Pull-Back Reveal; 9 Fly-Through + Depth Dive;
+10 Orbiting Pull-Back; 11 Slow Push-In; 12 Dynamic Reframing;
+13 Push-In + Tilt Down; 14 Slow Orbit;
+15 Rapid Camera Reorientation; 16 Fly-In; 17 Slow Orbit;
+18 Target-Locked Tracking; 19 Dive-In (Crane Down + Push-In);
+20 Object Tracking (Parallel); 21 Rushing Push-In + Object
+Intercept; 22 Roll-Assisted Tracking; 23 Tracking Orbit;
+24 Slow Push-In + Scale Transition; 25 Rapid Pull-Back Reveal;
+26 Macro Fly-In; 27 Object Tracking; 28 Dive-In;
+29 Slow Orbit + Continuous Drift; 30 Fly-In;
+31 Orbiting Pull-Back; 32 Extreme Pull-Back Reveal;
+33 Fast Push-In; 34 Dynamic Reframing; 35 Final Pull-Back + Hold.
+QC qc-zackcam/: frame tengah 35 cue contact-all.jpg, triptych
+awal/tengah/akhir cue 2/8/9/21/32 membuktikan kamera bergerak,
+before-after.jpg lawan kamera lama, travel kamera terukur
+3,5-31,6 m per cue (3 titik per cue), 0 pageerror. Studio Mechly
+mounted source 1080 KB, readout 03:51, menu 3.1 pill VO,
+override TTS kosong. Caption/lirik/timing identik byte-per-byte
+35 cue 231,0s. Kelemahan jujur: transisi antar skala jauh
+(cue 9/10/15/33/35) memakan sebagian awal cue, subjek kecil di
+extreme pull-back cue 32 memang disengaja untuk skala, pohon
+tetap stylized. Tanpa render/VO/upload, nol amber menunggu VO
+manual Damar.
