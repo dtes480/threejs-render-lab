@@ -92,3 +92,19 @@ selisih 0. Caption/lirik/timing tidak berubah, override TTS
 kosong 35/35. QC qc-gapfix/ cue 1,5,6,10,11,12,18,20,22,26,27,
 31,32,35 + contact-gapfix.jpg, 0 pageerror. Tanpa render/VO/
 upload, nol amber menunggu VO manual Damar.
+
+## Wajah Roblox asli 2026-12-22 13:00 WIB (perintah Damar)
+Damar: muka char Roblox bukan seperti Roblox asli, harus asli 100%.
+Audit: wajah lama geometri 3D (bola mata putih+iris+glint, alis
+menonjol, hidung, pipi, mulut 3D, telinga) — bukan Roblox.
+Fix: semua geometri wajah 3D disembunyikan, diganti decal 2D datar
+tercetak di permukaan depan kepala persis classic smile Roblox
+(dua mata oval hitam + senyum arc kecil). Ekspresi per cue varian
+decal datar: smile, O kaget, mulut datar (brow tinggi), blink.
+Berlaku semua orang (Kevin, nenek, tetangga, sopir, crowd),
+dibedakan rambut/pakaian/aksesori. Lengan prism berakhir datar
+(glove disembunyikan, arm diperpanjang), leher disembunyikan,
+kepala block duduk di torso. Pakaian konstruksi rich tetap.
+Caption/timing identik, override TTS kosong 35/35. QC qc-facefix/
+close-up before/after + 35 frame contact-all.jpg + studio mounted
+menu 3.1 pill VO, 0 pageerror. Tanpa render/VO/upload.
