@@ -156,3 +156,62 @@ override TTS kosong. Caption/lirik/timing identik byte-per-byte
 extreme pull-back cue 32 memang disengaja untuk skala, pohon
 tetap stylized. Tanpa render/VO/upload, nol amber menunggu VO
 manual Damar.
+
+## Fix miss keyframe target + wajah Roblox ekspresif 2D (2026-12-22, koreksi Damar 14:46 + 14:50 WIB)
+Damar: "banyak miss keyframe target seperti mobil melaju dan
+lainnya" dan "character roblox itu 2d tapi ada alis, bulu mata,
+mata besar itu yg membuat expresif dan satisfying". Hanya 18-1,
+18-2 tidak disentuh. Caption/timing tidak berubah, tanpa
+render/VO/upload.
+
+Audit NDC 35 cue (start p.02 / mid .5 / peak aksi / end .98,
+proyeksi target aksi nyata ke frame, |NDC|<=0.92 = dalam frame):
+- SEBELUM (529f6aa): peak OUT cue 9,10,15,18,20,23,35; mid OUT
+  9,10,15,20,23,35; end OUT 6,8,18,20,22,23,24,27,31,35;
+  start OUT 18 cue. Akar masalah: pose kamera statis per cue,
+  trackOffset lemah (bobot sin, nol di ujung cue), kendaraan
+  melaju penuh satu cue tanpa diikuti. Temuan tambahan saat QC
+  visual: drive() memberi easeOut kedua di atas easing pemanggil,
+  jadi truk cue 23 dan mobil cue 27 tiba jauh lebih awal dari
+  keyframe-nya (bump joint terjadi p.21, bukan p.5).
+- SESUDAH: mid/peak/end 35/35 IN, mayoritas NDC (0,0). Start OUT
+  tersisa 10 cue (15,16,18,19,20,21,24,27,28,35) hanya pada
+  sampel p.02 saat transisi rush masuk <=0,6 detik dari pose cue
+  sebelumnya karena subjek teleport/mobil masuk dari jauh; semua
+  terkunci sebelum p.2, jauh sebelum aksi puncak.
+
+Perbaikan choreography: kamera sekarang target-locked sungguhan.
+camTarget(c,p) = posisi nyata target aksi per cue (Kevin, mobil,
+truk bata, jembatan terseret, nenek, stamp, joint, scour, uang,
+barrier). Kamera = target + offset orbit/push/pull per cue
+(azimuth/elevasi/jarak/roll/FOV), lead kecil di depan benda
+bergerak, drift halus deterministik. Gaya Zack tetap: rushing
+push-in, pull-back reveal, fly-in, orbit, roll maks 5 derajat,
+FOV 48-54, tanpa hard cut. Timing kendaraan dalam cue disesuaikan
+narasi: mobil cue 18 menyeberang sesudah orang (p~.61), mobil
+cue 20 menyeberang bergantian (p~.42 dan p~.65, kamera whip-pan
+di antaranya), drive() tidak lagi double-ease sehingga bump
+joint cue 27 tepat p.5 dan truk cue 22/23 sesuai keyframe.
+Elevasi kamera kendaraan dinaikkan supaya mobil/truk terbaca di
+atas truss, azimuth cue 9/15/30/33/34/35 digeser menghindari
+okklusi rumah/pohon/toll booth/rambu.
+
+Wajah: decal 2D datar tetap, bukan classic smile polos. Mata
+BESAR (sclera putih, iris, pupil, glint tercetak datar), alis 2D,
+bulu mata 2D, kelopak atas tegas. Ekspresi per cue berubah:
+smile / wide (mata+alis membesar) / o kaget / flat khawatir
+(alis miring, mata menyipit) / blink berbulu mata. Tanpa geometri
+3D menonjol. Semua karakter, dibedakan rambut/pakaian; nenek
+varian lembut: alis+bulu mata tipis cokelat-abu, blush datar,
+kacamata sejajar mata besar.
+
+QC qc-targetlock/: contact-all.jpg frame tengah 35 cue,
+triptych-moving.jpg awal/tengah/akhir cue target bergerak
+1/3/4/6/8/18/20/21/22/23/27/32, face-before-after.jpg close-up
+wajah full-size smile/o/flat/wide/grandma/crowd. Seek
+deterministik 6 timestamp selisih 0, 0 pageerror, metadata
+35 caption durasi 231,0s override TTS kosong 35/35, lower third
+"You've Built a Bridge". Kelemahan jujur: start 10 cue masih di
+luar frame pada 0,13 detik pertama transisi masuk; mobil cue
+18/20 sebagian tertutup truss saat menyeberang (terbaca, tidak
+penuh); Kevin cue 35 kecil di pull-back akhir; pohon stylized.

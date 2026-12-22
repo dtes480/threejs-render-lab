@@ -628,33 +628,89 @@ const people={};let peopleReady=false;
 function findNode(root,names){for(const n of names){let found=null;
   root.traverse(o=>{if(!found&&o.name===n&&o.children.length&&!o.isMesh)found=o;});
   if(found)return found;const o=root.getObjectByName(n);if(o)return o;}return null;}
-/* Wajah Roblox asli = decal 2D datar tercetak di muka kepala:
-   dua mata oval hitam + senyum arc kecil (classic smile). Tanpa bola
-   mata/iris/glint/alis/hidung/pipi/telinga/mulut geometri 3D.
-   Ekspresi = varian decal datar: smile / o kaget / flat / blink. */
-function makeFaceTexture(kind){const cv=document.createElement('canvas');
+/* Wajah Roblox 2D ekspresif (koreksi Damar 2026-12-22): decal datar
+   tercetak di kepala block, mata BESAR + alis 2D + bulu mata 2D,
+   itu yang membuat ekspresif dan satisfying. Tanpa geometri 3D
+   menonjol. Ekspresi per cue: smile / wide / o kaget / flat khawatir
+   (alis miring, mata menyipit) / blink, semua varian decal datar.
+   Nenek: alis+bulu mata lebih lembut (tipis, cokelat-abu, blush). */
+function makeFaceTexture(kind,soft=false){const cv=document.createElement('canvas');
   cv.width=512;cv.height=488;const x=cv.getContext('2d');
-  x.clearRect(0,0,512,488);x.fillStyle='#14100e';x.strokeStyle='#14100e';
-  x.lineCap='round';
-  const eyeY=196,eyeDX=56;
-  if(kind==='blink'||kind==='oblink'){x.lineWidth=13;
+  x.clearRect(0,0,512,488);x.lineCap='round';x.lineJoin='round';
+  const ink=soft?'#4a3a34':'#14100e';
+  const eyeY=212,eyeDX=74;
+  const blink=kind==='blink'||kind==='oblink';
+  const wide=kind==='o'||kind==='wide';
+  const squint=kind==='flat';
+  /* alis 2D: naik saat kaget, miring khawatir, arc santai saat senyum */
+  x.strokeStyle=ink;x.lineWidth=soft?11:16;
+  for(const sgn of[-1,1]){const cx=256+sgn*eyeDX;
+    x.beginPath();
+    if(kind==='o'||kind==='wide'){ /* alis tinggi melengkung */
+      x.moveTo(cx-52,118);x.quadraticCurveTo(cx,84,cx+52,112);}
+    else if(squint){ /* alis miring turun ke tengah: khawatir */
+      x.moveTo(cx-sgn*54,104);x.lineTo(cx+sgn*46,140);}
+    else if(blink){x.moveTo(cx-50,126);x.quadraticCurveTo(cx,104,cx+50,122);}
+    else{x.moveTo(cx-52,128);x.quadraticCurveTo(cx,100,cx+52,124);}
+    x.stroke();}
+  if(blink){ /* mata tertutup melengkung + bulu mata */
+    x.lineWidth=soft?10:14;x.strokeStyle=ink;
+    for(const sgn of[-1,1]){const cx=256+sgn*eyeDX;
+      x.beginPath();x.moveTo(cx-46,eyeY-6);
+      x.quadraticCurveTo(cx,eyeY+30,cx+46,eyeY-6);x.stroke();
+      x.lineWidth=soft?7:10;
+      for(const lx of[-30,0,30]){x.beginPath();
+        x.moveTo(cx+lx,eyeY+14-Math.abs(lx)*.18);
+        x.lineTo(cx+lx*1.25,eyeY+34);x.stroke();}
+      x.lineWidth=soft?10:14;}}
+  else{
+    const rx=wide?40:36,ry=squint?30:(wide?58:52);
+    for(const sgn of[-1,1]){const cx=256+sgn*eyeDX;
+      /* sclera putih mata besar */
+      x.fillStyle='#ffffff';x.beginPath();
+      x.ellipse(cx,eyeY,rx,ry,0,0,Math.PI*2);x.fill();
+      x.strokeStyle=ink;x.lineWidth=soft?7:9;x.stroke();
+      /* iris + pupil + glint, semua datar tercetak */
+      x.fillStyle=soft?'#5a4632':'#2b1c12';x.beginPath();
+      x.ellipse(cx,eyeY+4,rx*.52,ry*.58,0,0,Math.PI*2);x.fill();
+      x.fillStyle='#0d0a08';x.beginPath();
+      x.ellipse(cx,eyeY+4,rx*.27,ry*.32,0,0,Math.PI*2);x.fill();
+      x.fillStyle='#ffffff';x.beginPath();
+      x.ellipse(cx-rx*.18,eyeY-ry*.22,rx*.16,ry*.15,0,0,Math.PI*2);x.fill();
+      x.beginPath();x.ellipse(cx+rx*.2,eyeY+ry*.24,rx*.09,ry*.09,0,0,Math.PI*2);x.fill();
+      /* bulu mata 2D di tepi atas luar */
+      x.strokeStyle=ink;x.lineWidth=soft?8:12;
+      for(let i=0;i<3;i++){const a=-.5-i*.42;
+        const bx=cx+sgn*Math.sin(-a)*rx*.92,by=eyeY-ry*.88+i*7;
+        x.beginPath();x.moveTo(bx,by);
+        x.lineTo(bx+sgn*(20-i*3),by-(17-i*4));x.stroke();}
+      /* kelopak atas tegas */
+      x.lineWidth=soft?9:13;x.beginPath();
+      x.ellipse(cx,eyeY,rx+2,ry+2,0,Math.PI*1.08,Math.PI*1.92);x.stroke();}}
+  if(soft){ /* blush lembut nenek, datar */
+    x.fillStyle='rgba(232,150,140,.5)';
     for(const sgn of[-1,1]){x.beginPath();
-      x.moveTo(256+sgn*eyeDX-24,eyeY);x.lineTo(256+sgn*eyeDX+24,eyeY);x.stroke();}}
-  else for(const sgn of[-1,1]){x.beginPath();
-    x.ellipse(256+sgn*eyeDX,eyeY,17,27,0,0,Math.PI*2);x.fill();}
+      x.ellipse(256+sgn*128,300,34,17,0,0,Math.PI*2);x.fill();}}
+  /* mulut */
+  x.strokeStyle=ink;x.fillStyle=ink;
   if(kind==='o'||kind==='oblink'){x.beginPath();
-    x.ellipse(256,300,21,27,0,0,Math.PI*2);x.fill();}
-  else if(kind==='flat'){x.lineWidth=12;x.beginPath();
-    x.moveTo(216,296);x.lineTo(296,296);x.stroke();}
-  else{x.lineWidth=13;x.beginPath();
-    x.arc(256,262,58,Math.PI*.18,Math.PI*.82);x.stroke();}
+    x.ellipse(256,332,25,32,0,0,Math.PI*2);x.fill();
+    x.fillStyle='#7c3b34';x.beginPath();
+    x.ellipse(256,348,15,13,0,0,Math.PI);x.fill();}
+  else if(squint){x.lineWidth=13;x.beginPath();
+    x.moveTo(212,336);x.quadraticCurveTo(256,324,300,336);x.stroke();}
+  else if(kind==='wide'){x.lineWidth=15;x.beginPath();
+    x.arc(256,292,62,Math.PI*.14,Math.PI*.86);x.stroke();}
+  else{x.lineWidth=15;x.beginPath();
+    x.arc(256,296,58,Math.PI*.16,Math.PI*.84);x.stroke();}
   const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
   tex.colorSpace=THREE.SRGBColorSpace;return tex;}
-const FACE_TEX={smile:makeFaceTexture('smile'),o:makeFaceTexture('o'),
-  flat:makeFaceTexture('flat'),blink:makeFaceTexture('blink'),
-  oblink:makeFaceTexture('oblink')};
+const FACE_KINDS=['smile','wide','o','flat','blink','oblink'];
+const FACE_TEX={},FACE_TEX_SOFT={};
+for(const k of FACE_KINDS){FACE_TEX[k]=makeFaceTexture(k);
+  FACE_TEX_SOFT[k]=makeFaceTexture(k,true);}
 const FACE_3D=/^(eye|iris|glint|brow|cheek|mouth|ear)_|^nose$/;
-function prepPerson(model,tint){const g=new THREE.Group();scene.add(g);
+function prepPerson(model,tint,soft=false){const g=new THREE.Group();scene.add(g);
   const inner=model;g.add(inner);
   inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
     if(FACE_3D.test(o.name))o.visible=false; // buang wajah geometri 3D
@@ -669,15 +725,15 @@ function prepPerson(model,tint){const g=new THREE.Group();scene.add(g);
     legL:findNode(inner,['leg_l','body/leg_l']),legR:findNode(inner,['leg_r','body/leg_r'])};
   // decal datar persis di permukaan depan kepala (head .42x.40, z depan .19)
   const face=new THREE.Mesh(new THREE.PlaneGeometry(.42,.40),
-    new THREE.MeshBasicMaterial({map:FACE_TEX.smile,transparent:true,
+    new THREE.MeshBasicMaterial({map:(soft?FACE_TEX_SOFT:FACE_TEX).smile,transparent:true,
       toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));
   face.position.set(0,.21,.1915);face.name='face_decal';
-  (P.head||inner).add(face);P.face=face;P.faceKind='smile';
+  (P.head||inner).add(face);P.face=face;P.faceKind='smile';P.faceSoft=soft;
   g.visible=false;return P;}
 new GLTFLoader().load('data:model/gltf-binary;base64,'+KEVIN_B64,gltf=>{
   const base=gltf.scene;
   people.kevin=prepPerson(base,null);
-  people.grandma=prepPerson(base.clone(true),0x9b59b6);
+  people.grandma=prepPerson(base.clone(true),0x9b59b6,true);
   people.neighbor=prepPerson(base.clone(true),0x2e9e6b);
   people.driver=prepPerson(base.clone(true),0x34495e);
   people.crowd1=prepPerson(base.clone(true),0xe67e22);
@@ -685,8 +741,8 @@ new GLTFLoader().load('data:model/gltf-binary;base64,'+KEVIN_B64,gltf=>{
   people.crowd3=prepPerson(base.clone(true),0xc0397b);
   // grandma bun + glasses, neighbor cap: scene accessories on head pivot
   const bun=sph(.17,std(0xd8d8dc,.9),0,.5,-.1,people.grandma.head||people.grandma.inner);
-  for(const gx of[-.1,.1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.075,.014,8,20),M.black);
-    ring.position.set(gx,.235,.22);(people.grandma.head||people.grandma.inner).add(ring);}
+  for(const gx of[-.061,.061]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.052,.011,8,20),M.black);
+    ring.position.set(gx,.238,.22);(people.grandma.head||people.grandma.inner).add(ring);}
   peopleReady=true;window.__peopleReady=true;
 },undefined,e=>{console.error('kevin glb',e);});
 function pose(P,o={}){if(!P)return;
@@ -698,9 +754,11 @@ function pose(P,o={}){if(!P)return;
   // ekspresi decal datar: o kaget, brow tinggi -> mulut datar, blink
   const blink=(o.eyeScale||1)<.6;
   const kind=o.mouth==='o'?(blink?'oblink':'o')
-    :blink?'blink':((o.brow||0)>=.4?'flat':'smile');
+    :blink?'blink':((o.brow||0)>=.4?'flat'
+    :(o.eyeScale||1)>1.1?'wide':'smile');
   if(P.face&&P.faceKind!==kind){P.faceKind=kind;
-    P.face.material.map=FACE_TEX[kind];P.face.material.needsUpdate=true;}}
+    P.face.material.map=(P.faceSoft?FACE_TEX_SOFT:FACE_TEX)[kind];
+    P.face.material.needsUpdate=true;}}
 function placeP(P,x,y,z,ry=0,tiltX=0,tiltZ=0){if(!P)return;
   P.g.position.set(x,y,z);P.g.rotation.set(tiltX,ry,tiltZ);P.g.visible=true;}
 function hideP(P){if(P)P.g.visible=false;}
@@ -709,128 +767,125 @@ function walkPose(P,ph,amp=1){const s=Math.sin(ph);
           legL:[-s*.8*amp,0,0],legR:[s*.8*amp,0,0],head:[0,Math.sin(ph*.5)*.08,0]});}
 
 /* ---------- director: deterministic in t, seek-safe ---------- */
-/* CAMERA CHOREOGRAPHY ZACK D. FILMS (refactor 2026-12-22, perintah Damar)
+/* CAMERA CHOREOGRAPHY ZACK D. FILMS + TARGET LOCK (fix miss keyframe 2026-12-22)
    Kanonik: docs/CAMERA-MOVEMENT-ZACK-D-FILMS.md repo Mechly.
    Satu movement bernama per cue, pose menerus P0..P35 (akhir cue =
    awal cue berikutnya, tanpa hard cut/teleport), lintasan bezier
    melengkung + lift, roll + FOV dinamis, drift halus global,
    target-locked tracking benda bergerak. Posisi kamera fungsi
    waktu murni: seek bolak-balik hasil identik. */
+/* TARGET AKSI per cue: posisi nyata subjek yang harus terkunci di
+   frame (audit NDC 2026-12-22: kamera lama miss peak cue
+   9/10/15/18/20/23/35). Kamera = target + offset orbit/push/pull,
+   jadi target tidak bisa keluar frame sesudah transisi masuk. */
+function camTarget(c,p){
+  switch(c){
+  case 1:return[lerp(-10.5,3.5,smooth(p)),3.3,0];
+  case 2:return[0,3.0,0];
+  case 3:return p<.55?[lerp(-6.5,-.4,smooth(p/.55)),3.2,0]
+    :[-.1,lerp(2.9,.6,Math.pow((p-.55)/.45,2)),.3];
+  case 4:return[riverCX(p*5)*.4,.9,p*5];
+  case 5:return[-5.5,4.3,1.9];
+  case 6:return[lerp(-9,7.5,smooth(p)),4.2,0];
+  case 7:return[5.2,4.2,.6];
+  case 8:{const fp=smooth(clamp01((p-.25)/.75)),bz=fp*17;
+    return[riverCX(bz)*fp*.8,2.6,bz];}
+  case 9:return[riverCX(34)+9.8,3.2,29.8];
+  case 10:return[-4,5.2,0];
+  case 11:return[-7,3.8,.7];
+  case 12:return[2,5.0,.8];
+  case 13:return[0,4.2,0];
+  case 14:return[3.2,4.6,.7];
+  case 15:return[-14.8,5.6,roadZ(-14)+2.3];
+  case 16:return[-3.5,5.6,2.4];
+  case 17:return[0,5.6,1.2];
+  case 18:{const u=smooth(clamp01((p-.42)/.16));
+    return[lerp(lerp(-10,9,smooth(clamp01(p*1.25))),
+      lerp(-34,16,smooth(p)),u),5.5,lerp(1,0,u)];}
+  case 19:return[-4,5.4,1.2];
+  case 20:{const u=smooth(clamp01((p-.46)/.18));
+    return[lerp(lerp(-24,26,smooth(clamp01(p/.85))),
+      lerp(-24,26,smooth(clamp01((p-.35)/.65))),u),5.5,0];}
+  case 21:{const x=lerp(-27,-14.8,easeOut(p));return[x,5.8,roadZ(x)*.6];}
+  case 22:return[lerp(-17,2,smooth(p)),5.8,0];
+  case 23:return[lerp(2,30,smooth(p)),5.8,0];
+  case 24:return[0,5.4,1.2];
+  case 25:return[0,5.8,1.2];
+  case 26:return[10.6,5.0,1.2];
+  case 27:return[lerp(-8,30,p),5.5,0];
+  case 28:return[8.4,1.2,0];
+  case 29:return[4,4.2,0];
+  case 30:return[10.5,3.2,1.5];
+  case 31:return[8,5.6,2];
+  case 32:return[1.5,5.6,0];
+  case 33:return[13,6.0,roadZ(13)+3.8];
+  case 34:return[13.8,6.0,roadZ(14)+3.2];
+  default:return[-12.8,5.6,roadZ(-12.8)+3.3];}}
+/* spec: [nama, az0,az1, el0,el1, dist0,dist1, roll0,roll1, fov, ease]
+   az = arah kamera dari target (0 = selatan/+Z), el = sin elevasi */
 const CHOREO=[
- ['Initial Hold + Slow Push-In','slow',0,1.2],
- ['Rapid Pull-Back + Camera Roll','rush',-1,2.2],
- ['Rushing Push-In + Tilt Down','rush',1,-.6],
- ['Dive-In + Target-Locked Tracking','track',-1,-.8],
- ['Fly-In','rush',1,1.6],
- ['Tracking Orbit','track',1,.8],
- ['Slow Orbit','slow',1,.4],
- ['Extreme Pull-Back Reveal','rush',-1,2.6],
- ['Fly-Through + Depth Dive','rush',1,3.2],
- ['Orbiting Pull-Back','slow',-1,2.4],
- ['Slow Push-In','slow',-1,.5],
- ['Dynamic Reframing','rush',1,1.4],
- ['Push-In + Tilt Down','rush',-1,-.4],
- ['Slow Orbit','slow',1,.6],
- ['Rapid Camera Reorientation','rush',-1,1.8],
- ['Fly-In','rush',1,1.2],
- ['Slow Orbit','slow',-1,1.6],
- ['Target-Locked Tracking','track',1,.7],
- ['Dive-In (Crane Down + Push-In)','rush',-1,2.0],
- ['Object Tracking (Parallel)','track',1,.8],
- ['Rushing Push-In + Object Intercept','rush',-1,1.4],
- ['Roll-Assisted Tracking','track',1,.7],
- ['Tracking Orbit','track',1,1.0],
- ['Slow Push-In + Scale Transition','slow',-1,.8],
- ['Rapid Pull-Back Reveal','rush',-1,2.2],
- ['Macro Fly-In','rush',1,.6],
- ['Object Tracking','track',1,.6],
- ['Dive-In','rush',-1,-.5],
- ['Slow Orbit + Continuous Drift','slow',-1,2.4],
- ['Fly-In','rush',1,1.6],
- ['Orbiting Pull-Back','slow',-1,2.2],
- ['Extreme Pull-Back Reveal','rush',1,2.6],
- ['Fast Push-In','rush',1,1.2],
- ['Dynamic Reframing','slow',1,.6],
- ['Final Pull-Back + Hold','rush',-1,2.4]];
-/* pose: [pos, target, rollDeg, fov] */
-const POSE=[
- [[-7,3.6,10],[-4,2.4,0],0,50],
- [[-4.5,3.4,8.5],[0,2.3,0],1,50],
- [[-13,7.5,20],[0,2.4,0],-7,54],
- [[-4.2,3.2,7.5],[-.2,2,0],3,48],
- [[-3.5,2.6,11],[.5,.8,3],-3,50],
- [[-10.5,6.4,10.5],[-5,3.6,1.2],0,50],
- [[3,4.6,11.5],[2,3.4,0],2,50],
- [[9.5,4.8,7],[5.2,4.2,.6],0,48],
- [[-14,9,26],[0,2.5,8],6,56],
- [[5.5,4.2,37],[11.5,2.8,30.5],-4,49],
- [[-13,7.5,17],[-4,4.3,0],-4,52],
- [[-10,5.6,12],[-7.5,3.6,0],0,49],
- [[-6,6.5,17],[2,4.5,0],3,52],
- [[-5,4.2,9],[0,3.6,0],-2,48],
- [[7.5,5,9.5],[3.2,4.6,.7],2,48],
- [[-17.5,5.8,9],[-13.8,4.8,2],-5,48],
- [[-7,6,7.5],[-3.5,5,2.8],0,47],
- [[-9.5,7.2,13],[0,5.3,0],-3,50],
- [[2,5.2,12],[0,4.9,.8],2,50],
- [[-9,6.2,12.5],[-3,4.9,0],-2,50],
- [[10,5.8,12.5],[4,4.9,0],2,50],
- [[-19,6.2,14.5],[-15,5,0],-5,50],
- [[-4,5.4,12],[-2,5,0],6,49],
- [[10,6.4,15],[5,5,0],-3,51],
- [[-6.5,6.2,11],[-3,5.2,1],2,49],
- [[-14,8.5,19],[0,5.4,0],-6,54],
- [[13.5,5.6,8.5],[10.8,4.7,0],2,46],
- [[16,6,13],[11.5,4.8,0],0,50],
- [[13,4.2,12],[8.6,2,0],-3,48],
- [[-10,6.4,16],[0,4.4,0],3,52],
- [[15,5.8,11.5],[10,3.6,0],-2,50],
- [[-12,8.5,20],[0,5.2,0],3,53],
- [[-17,10,27],[0,5.2,0],5,56],
- [[15.5,6.2,11],[12.2,5,1.5],-2,48],
- [[17.5,6.4,12],[12.8,5,.5],2,49],
- [[-14,7.5,21],[-4,4.6,0],0,52]];
-const camEase=(kind,p)=>kind==='rush'
-  ?1-Math.pow(1-p,3) /* melesat lalu settle: aksi terbaca mayoritas cue */
-  :kind==='track'?p*p*(3-2*p)*.35+p*.65
-  :smooth(p);
-/* subject-locked offset (0 di kedua ujung cue, kontinu) */
-function trackOffset(c,p){
-  const w=Math.pow(Math.sin(Math.PI*clamp01(p)),.6);
-  const mid=(fn)=> (fn(p)-fn(.5))*w;
-  if(c===1)return[mid(q=>lerp(-10.5,3.5,smooth(q)))*.45,0];
-  if(c===4)return[0,mid(q=>q*5)*.55];
-  if(c===6)return[mid(q=>lerp(-9,7.5,smooth(q)))*.4,0];
-  if(c===18)return[mid(q=>lerp(-10,9,smooth(clamp01(q*1.25))))*.35,0];
-  if(c===20)return[mid(q=>lerp(-24,26,easeOut(clamp01(q*1.5))))*.3,0];
-  if(c===21)return[mid(q=>lerp(-27,-14.8,easeOut(q)))*.45,0];
-  if(c===22)return[mid(q=>lerp(-17,2,smooth(q)))*.4,0];
-  if(c===23)return[mid(q=>lerp(2,30,smooth(q)))*.3,0];
-  if(c===27)return[mid(q=>lerp(-8,30,q))*.3,0];
-  if(c===32)return[mid(q=>lerp(-30,36,easeOut(clamp01(q*1.3))))*.22,0];
-  return[0,0];}
+ ['Tracking Orbit + Slow Push-In',-38,-12,.30,.26,10,8,0,1,50,'slow'],
+ ['Rapid Pull-Back + Camera Roll',-12,-30,.26,.42,8,17,1,-5,52,'rush'],
+ ['Rushing Push-In + Tilt Down',-30,-8,.42,.24,17,8.5,-5,2,50,'rush'],
+ ['Dive-In + Target-Locked Tracking',-8,18,.24,.30,8.5,8,2,-2,50,'track'],
+ ['Fly-In',18,-32,.30,.34,13,9.5,-2,0,50,'rush'],
+ ['Tracking Orbit',-32,14,.34,.28,10.5,9.5,0,2,50,'track'],
+ ['Slow Orbit + Push-In',14,-6,.28,.24,9.5,7.5,2,0,48,'slow'],
+ ['Extreme Pull-Back Reveal',-6,-34,.24,.46,12,26,0,5,54,'rush'],
+ ['Fly-Through + Depth Dive',-58,-42,.46,.30,20,9.5,5,-3,52,'rush'],
+ ['Orbiting Pull-Back',10,-28,.30,.44,15,23,-3,-4,52,'slow'],
+ ['Slow Push-In',-28,-14,.44,.32,16,11.5,-4,0,50,'slow'],
+ ['Dynamic Reframing',-14,16,.32,.36,19,17,0,3,51,'rush'],
+ ['Push-In + Tilt Down',16,-6,.36,.26,15,10.5,3,-2,49,'rush'],
+ ['Slow Orbit',-6,20,.26,.24,10.5,9,-2,2,48,'slow'],
+ ['Rapid Camera Reorientation',20,32,.24,.32,14,9.5,2,-5,50,'rush'],
+ ['Fly-In',32,8,.32,.30,13,8.5,-5,0,48,'rush'],
+ ['Slow Orbit Pull-Back',8,-20,.30,.38,11,15,0,-3,50,'slow'],
+ ['Target-Locked Tracking',-20,6,.42,.44,14,12.5,-3,2,50,'track'],
+ ['Dive-In (Crane Down + Push-In)',6,-26,.30,.36,16,12.5,2,-2,50,'rush'],
+ ['Object Tracking (Parallel)',-26,10,.44,.44,14,13,-2,2,50,'track'],
+ ['Rushing Push-In + Object Intercept',10,-30,.30,.34,20,14.5,2,-5,51,'rush'],
+ ['Roll-Assisted Tracking',-30,-4,.42,.42,14.5,14,-5,4,50,'track'],
+ ['Tracking Orbit',-4,26,.42,.40,14,15,4,-3,50,'track'],
+ ['Slow Push-In + Scale Transition',26,-10,.34,.38,19,15.5,-3,2,50,'slow'],
+ ['Rapid Pull-Back Reveal',-10,-32,.38,.46,15.5,22,2,-5,53,'rush'],
+ ['Macro Fly-In',-32,12,.46,.30,22,9,-5,2,48,'rush'],
+ ['Object Tracking',12,-18,.30,.28,12.5,12,2,0,50,'track'],
+ ['Dive-In',-18,14,.28,.34,15,12,0,-3,49,'rush'],
+ ['Slow Orbit + Continuous Drift',14,-24,.34,.42,16,20,-3,3,52,'slow'],
+ ['Fly-In',-24,-38,.42,.34,18,12.5,3,-2,50,'rush'],
+ ['Orbiting Pull-Back',10,-22,.32,.42,15,21,-2,3,52,'slow'],
+ ['Extreme Pull-Back Reveal',-22,-40,.42,.48,17,27,3,5,54,'rush'],
+ ['Fast Push-In',-40,-52,.48,.32,24,9.5,5,-2,49,'rush'],
+ ['Dynamic Reframing',-52,-58,.32,.30,10,9,-2,2,48,'slow'],
+ ['Final Pull-Back + Hold',55,35,.28,.40,9.5,15,2,0,52,'rush']];
+const camEase=(kind,p)=>kind==='rush'?easeOut(p)
+  :kind==='track'?p*.65+smooth(p)*.35:smooth(p);
+function lockedPose(c,p){
+  const[name,az0,az1,el0,el1,d0,d1,r0,r1,fov,kind]=CHOREO[c-1];
+  const e=camEase(kind,p),tgt=camTarget(c,p);
+  /* lead: ruang di depan benda bergerak, subjek tetap dalam frame */
+  const eps=.01,ta=camTarget(c,Math.max(0,p-eps)),tb=camTarget(c,Math.min(1,p+eps));
+  const lead=kind==='track'?.22:.08;
+  const look=[0,1,2].map(i=>tgt[i]+(tb[i]-ta[i])/(2*eps*WINDOW)*lead);
+  const t=(c-1)*WINDOW+p*WINDOW;
+  const az=(lerp(az0,az1,e)+1.4*Math.sin(t*.5))*Math.PI/180;
+  const el=lerp(el0,el1,e),d=lerp(d0,d1,e)*(1+.02*Math.sin(t*.37));
+  const pos=[look[0]+d*Math.cos(el)*Math.sin(az),
+    Math.max(1.7,look[1]+d*Math.sin(el)),
+    look[2]+d*Math.cos(el)*Math.cos(az)];
+  return{pos,tgt:look,roll:lerp(r0,r1,e),fov,name};}
 function cameraAt(t,cue,p){
-  const[name,kind,curve,lift]=CHOREO[cue];
-  const A=POSE[cue],B=POSE[cue+1],e=camEase(kind,p);
-  const pos=[0,1,2].map(i=>lerp(A[0][i],B[0][i],e));
-  const tgt=[0,1,2].map(i=>lerp(A[1][i],B[1][i],e));
-  /* lintasan melengkung: offset tegak lurus arah gerak + lift,
-     nol di ujung cue sehingga sambungan antar cue mulus */
-  const dx=B[0][0]-A[0][0],dz=B[0][2]-A[0][2],dl=Math.hypot(dx,dz)||1;
-  const arc=Math.sin(Math.PI*e);
-  pos[0]+=(-dz/dl)*curve*arc*Math.min(3.2,dl*.16);
-  pos[2]+=(dx/dl)*curve*arc*Math.min(3.2,dl*.16);
-  pos[1]+=lift*arc;
-  const[ox,oz]=trackOffset(cue+1,p);
-  pos[0]+=ox*.55;pos[2]+=oz*.55;tgt[0]+=ox;tgt[2]+=oz;
-  /* continuous drift halus global (deterministik) */
-  pos[0]+=Math.sin(t*.5)*.12;pos[1]+=Math.cos(t*.37)*.08;
-  pos[1]=Math.max(pos[1],1.6); /* tidak menembus tanah/air */
-  const rollPulse=(name.includes('Roll')?5:name.includes('Reorientation')?4:0)*arc;
-  const roll=lerp(A[2],B[2],e)+rollPulse*(curve<0?-1:1);
-  const warp=(cue+1===9||cue+1===15||cue+1===29)?Math.sin(Math.PI*p)*7:0;
-  const fov=lerp(A[3],B[3],e)+warp;
-  return{pos,tgt,roll,fov,name};}
+  const c=cue+1,cur=lockedPose(c,p);
+  /* transisi masuk rush <=0.6s dari pose akhir cue sebelumnya:
+     kamera tiba dan mengunci target jauh sebelum aksi puncak */
+  if(c>1&&p<.09){
+    const prev=lockedPose(c-1,1),u=1-Math.pow(1-clamp01(p/.09),4);
+    return{pos:[0,1,2].map(i=>lerp(prev.pos[i],cur.pos[i],u)),
+      tgt:[0,1,2].map(i=>lerp(prev.tgt[i],cur.tgt[i],u)),
+      roll:lerp(prev.roll,cur.roll,u),fov:lerp(prev.fov,cur.fov,u),
+      name:cur.name};}
+  return cur;}
 let simTime=0,isPlaying=true,playbackSpeed=1,lastCue=-1;
 const captionEl=document.getElementById('caption-text');
 function updateDirector(t){
@@ -897,12 +952,14 @@ function updateDirector(t){
   /* vehicles first (load affects deck) */
   [car1,car2,car3,truck].forEach(v=>v.visible=false);
   let truckX=null;
-  const drive=(veh,x0,x1,pp,r)=>{const x=lerp(x0,x1,easeOut(pp));placeVehicle(veh,x,P);
+  const drive=(veh,x0,x1,pp,r)=>{const x=lerp(x0,x1,pp);placeVehicle(veh,x,P);
     spinWheels(veh,x-x0,r);return x;};
-  if(c===18){const x=drive(car1,-34,16,p,.34);}
-  if(c===20){drive(car1,-24,26,clamp01(p*1.5),.34);
-    if(p>.32)drive(car2,-24,26,clamp01((p-.32)*1.5),.34);}
-  if(c===21)truckX=drive(truck,-27,-14.8,p,.48);
+  if(c===18){const x=lerp(-34,16,smooth(p));placeVehicle(car1,x,P);spinWheels(car1,x+34,.34);}
+  if(c===20){const x1=lerp(-24,26,smooth(clamp01(p/.85)));
+    placeVehicle(car1,x1,P);spinWheels(car1,x1+24,.34);
+    if(p>.35){const x2=lerp(-24,26,smooth(clamp01((p-.35)/.65)));
+      placeVehicle(car2,x2,P);spinWheels(car2,x2+24,.34);}}
+  if(c===21)truckX=drive(truck,-27,-14.8,easeOut(p),.48);
   if(c===22)truckX=drive(truck,-17,2,smooth(p),.48);
   if(c===23)truckX=drive(truck,2,30,smooth(p),.48);
   if(c===27)drive(car3,-8,30,p,.34);
@@ -911,7 +968,7 @@ function updateDirector(t){
   if(truckX!==null&&Math.abs(truckX)<13){P.loadX=truckX;P.loadAmt=.34;
     truck.position.y-=Math.abs(Math.sin(t*7))*.035; // suspension bounce
     truck.rotation.x=Math.sin(t*5.3)*.008;}
-  if(c===20){P.loadX=lerp(-24,26,easeOut(clamp01(p*1.5)));P.loadAmt=Math.abs(P.loadX)<11?.07:0;}
+  if(c===20){P.loadX=lerp(-24,26,smooth(clamp01(p/.85)));P.loadAmt=Math.abs(P.loadX)<11?.07:0;}
   if(c===27){const x=lerp(-8,30,p);P.loadX=x;P.loadAmt=Math.abs(x)<11?.06:0;
     if(Math.abs(x-11)<1.4)car3.position.y+=Math.sin((x-9.6)/1.4*Math.PI)*.14;} // joint bump
   layoutDeck(P);if(trussGroup.visible)layoutTruss(P);
