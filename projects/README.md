@@ -27,3 +27,4 @@ to start a new one.
 | 17-2 | [17-2-2026-12-21-electric-motor-anime-v2](17-2-2026-12-21-electric-motor-anime-v2/) | You Built an Electric Motor Piece by Piece (Anime v2) | 211.2s | 32 |
 | 18 | [18-1-2026-12-22-bridge](18-1-2026-12-22-bridge/) | Congratulations, You've Built a Bridge | 231.0s | 35 |
 | 18-2 | [18-2-2026-12-22-bridge-bobi](18-2-2026-12-22-bridge-bobi/) | Congratulations, You've Built a Bridge (Bobi) | 231.0s | 35 |
+| 18-3 | [18-3-2026-12-22-bridge-blockrig](18-3-2026-12-22-bridge-blockrig/) | Congratulations, You've Built a Bridge (BlockRig) | 231.0s | 35 |

@@ -1,0 +1,12 @@
+{
+  "cueCount": 35,
+  "durationSec": 231.0,
+  "lyricSafeLimit": "window 6.6s = kata/1.6 + 0.3s bulat ke atas 0.2s, durasi 231.0s",
+  "scale": "1:1 metres: person 1.75, car 4.4 long, truck 7.5 long, river 7m then 15m, deck 4.5m wide, truss 2.6m tall, abutment 3.2m tall",
+  "sceneSource": "varian 18-3 BlockRig 2026-12-22: cast R15 Roblox terbaru aset buatan sendiri (Kevin helm+rompi layered, nenek bun+kacamata, tetangga cap hijau, sopir cap gelap, crowd 3 tint), muka decal 2D mata besar beralis berbulu mata ekspresi smile/wide/O/flat/blink, subset BlockRig inline single HTML; dunia/kamera Zack target-lock/fisika sama 18-1 e852c1e",
+  "source": "Instagram https://www.instagram.com/reel/Deiz8tguWYI/ 98.3s, ATM flow 100% own English wording not verbatim",
+  "status": "scene BlockRig ready - render manual oleh Damar, jangan dispatch GitHub Actions",
+  "title": "Congratulations, You've Built a Bridge",
+  "vo": "manual oleh Damar, 35 cue x 10 kata, caption + tag SFX bracket pendek 35/35, elevenLabsText/ttsText/ttsOverrideText kosong 35/35; menu 3.1 nol amber setelah VO masuk",
+  "attribution": "BlockRig by dimasma0305, MIT License, https://github.com/dimasma0305/blockrig commit fc34e95 (subset inline); semua aset karakter buatan sendiri, tanpa aset katalog Roblox"
+}
