@@ -64,3 +64,31 @@ total, bukan tambal. Caption/lirik/timing identik byte-per-byte
   fotoreal), scour di bawah air terbaca dari partikel tanah saja,
   tangan mitten tanpa jari, scene 1,07 MB karena GLB embed.
   Nol amber final menunggu VO manual Damar. Tanpa render/VO/upload.
+
+## Fix gap ujung jembatan + kecepatan awan 2026-12-22 12:32 WIB
+Damar: "Ujung jembatan nya ketika sudah beton tidak nyambung ke
+daratan ada gap disitu dan awan saya rasa terlalu cepat".
+Diagnosis gap: deck berakhir x=+-11, ribbon jalan mulai +-11,2
+dengan centerline geser ~1,1m dari deck, terrain di bawah ujung
+jalan masih lereng sungai rendah, jadi ujung deck/jalan melayang.
+Fix kedua ujung era beton (cue>=10): timbunan embankment prisma
+trapezoid x 9,4-30 di bawah jalan, approach slab aspal bermarka
+x 10,55-24 rata flush permukaan deck (centerline transisi 0 ke
+roadZ), backwall abutment rata deck, bearing shelf di bawah
+girder (cap lama menonjol di atas deck dibuang), wing wall beton
+miring mengikat abutment ke timbunan, guardrail transisi menerus
+deck-jalan cue>=31. Era tanah/kayu: ramp tanah x 7,8-21, jalur
+tanah naik lereng bank, ujung plank/beam mendarat di ramp.
+Diagnosis awan: BUG, posisi lama menambahkan t*kecepatan ke posisi
+tiap frame, jadi kecepatan efektif naik terus (di t=100s, +35m
+per frame sebelum modulo), memang salah dan terlalu cepat.
+Fix: posisi deterministik dari baseX + integral travel; drift
+tenang 0,9 m/s x faktor per awan 0,7-1,25 di ketinggian awan
+34-58m (setara sudut pandang angin ~10 m/s di ~500m), badai
+cue 8 naik sampai ~3,1 m/s, hujan miring searah angin +X.
+Terukur di browser: tenang rata-rata 5,86m/6,6s = 0,89 m/s,
+badai rata-rata 15,71m/6,6s = 2,38 m/s, seek deterministik
+selisih 0. Caption/lirik/timing tidak berubah, override TTS
+kosong 35/35. QC qc-gapfix/ cue 1,5,6,10,11,12,18,20,22,26,27,
+31,32,35 + contact-gapfix.jpg, 0 pageerror. Tanpa render/VO/
+upload, nol amber menunggu VO manual Damar.
