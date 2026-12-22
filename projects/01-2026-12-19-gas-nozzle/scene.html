@@ -557,6 +557,7 @@
         const white = mesh(sph(0.042, 18, 14), M.white, 0, 0, 0, eg); white.scale.set(0.92, 1.12, 0.55); white.castShadow = false;
         const pupil = mesh(sph(0.021, 14, 10), M.black, 0, 0.004, 0.02, eg); pupil.scale.z = 0.6; pupil.castShadow = false;
         const glint = mesh(sph(0.007, 8, 6), M.white, 0.009, 0.014, 0.032, eg); glint.castShadow = false;
+        for (let i = 0; i < 3; i++) { const lash = mesh(rbox(0.008, 0.03, 0.008, 0.003), M.black, s * (0.026 + i * 0.009), 0.042 - i * 0.007, 0.02, eg); lash.rotation.z = s * (0.65 + i * 0.25); lash.castShadow = false; }
         const lid = mesh(rbox(0.085, 0.05, 0.03, 0.015), skinMat, 0, 0.045, 0.012, eg); lid.castShadow = false;
         eyes.push({ eg, pupil, lid }); });
       const brows = [-1, 1].map(s => { const b = mesh(rbox(0.095, 0.022, 0.025, 0.01), hairMat, s * 0.082, 0.155, 0.16, head);

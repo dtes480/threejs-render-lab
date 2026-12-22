@@ -38,3 +38,7 @@ HTML content style mechly, tanpa pageerror). Cue13 inventor di luar frame,
 cue16 hanya lengan di tepi frame (framing lama).
 Caption/lirik/timing/SFX tidak berubah (30 caption, 90 SFX, 198.6 dtk,
 override TTS kosong). Tanpa render/VO/upload/commit.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata diperbesar .021->.026 + pupil .014 + bulu mata. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

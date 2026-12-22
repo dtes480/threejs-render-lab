@@ -144,3 +144,7 @@ kecil saat ruang setengah tergali; LT brand studio tidak tampil di mount
 QC (metadata LT ada, LT HTML scene tampil di preview mandiri; tampil di
 studio tergantung setting brand LT). VO+render manual Damar, tanpa
 dispatch/upload/generate VO, tanpa commit (koordinator serial).
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata diperbesar .024->.029 + pupil .014 + bulu mata. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

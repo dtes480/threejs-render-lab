@@ -53,3 +53,7 @@ Kelemahan jujur: pekerja kecil di wide shot lama sehingga wajah hanya terbaca
 di close-up; gerakan tubuh (lean/heave/hop) yang terbaca di frame penuh.
 Caption/lirik/timing/SFX tidak berubah (16 caption, 48 SFX, 112.8 dtk,
 override TTS kosong). Tanpa render/VO/upload/commit.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata diperbesar .020->.026 + pupil .014 + bulu mata. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

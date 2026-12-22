@@ -96,3 +96,7 @@ kerendam -> lolos bukan tarikan kuat tapi gerakan pelan).
 - lowerThird metadata STUDIO_SANDBOX.lowerThird + meta.lowerThird {title judul, sub 'Mechly · How It Works', style 'mechly'}, watermark @mechly.
 - QC headless full-size 360x640 qc-hands-2026-12-21/ (11 frame + contact-sheet-08-hands.png): detik 9,6/12/15,5 tangan jelas, cue1/5/8/12/16 dicek full-size. Caption/timing/SFX tidak berubah (md5 baris caption eb6b27c0e43bc413644492a036ce3dc5 identik, override kosong 16/16), node --check lolos. Tanpa render/VO/upload, tidak commit.
 - Lemah jujur: cue9-14 rebahan muka James tetap sulit terbaca dari kamera atas/sisi (kepala menoleh, tapi wajah sebagian tertutup; tangan+badan yang beraksi), cue8 profil mulut teriak kecil.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata diperbesar .020->.026 + pupil .013 + bulu mata. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

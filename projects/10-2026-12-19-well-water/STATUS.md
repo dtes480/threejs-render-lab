@@ -102,3 +102,7 @@ seberapa tinggi kadar zat besinya -> selanjutnya bahas apa, tulis komentar).
 - lowerThird metadata: { title: 'Why Clear Well Water Turns Yellow', sub: 'Dissolved iron meets the air and turns to rust', style: 'mechly' } di STUDIO_SANDBOX + getMetadata + meta.
 - Tangan: pose pompa cue 1 diperbaiki ke arah grip handle sinkron bob; gelas cue 18 digeser agar mitten menggenggam badan gelas (close-up terverifikasi); wave cue 22 jelas.
 - Caption/lirik/timing tidak berubah (hash identik), override TTS kosong 22/22. QC headless full-size + close-up wajah/tangan; menu 3.1 menunggu VO manual Damar. Kelemahan jujur: alis kadang tertutup poni saat browY naik (dramatic), mata+mulut tetap terbaca.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Sclera diperbesar .018->.024, pupil .013, bulu mata ditambah, alis naik. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

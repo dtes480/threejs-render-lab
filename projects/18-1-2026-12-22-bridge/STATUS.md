@@ -215,3 +215,7 @@ deterministik 6 timestamp selisih 0, 0 pageerror, metadata
 luar frame pada 0,13 detik pertama transisi masuk; mobil cue
 18/20 sebagian tertutup truss saat menyeberang (terbaca, tidak
 penuh); Kevin cue 35 kecil di pull-back akhir; pohon stylized.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata decal diperbesar ke proporsi default muka Roblox (Woman/Classic Female): tiap mata 104x144 px dari kanvas 512x488 (~20% lebar, ~30% tinggi muka, sebelumnya 72x104), alis lebih lebar/tebal, bulu mata lebih panjang/tegas, mulut turun, ring kacamata nenek disesuaikan (gx .069, r .064). Ekspresi per cue tetap smile/wide/o/flat/blink. QC qc-bigeyes/before-after.jpg + close-after.png, 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

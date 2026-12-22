@@ -1668,15 +1668,27 @@
     });
     // Eyes & eyebrows
     const eyeMat = new THREE.MeshStandardMaterial({ color: '#1b1d22', roughness: 0.12 });
+    const scleraMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 });
+    const irisMat = new THREE.MeshStandardMaterial({ color: '#4a2c17', roughness: 0.2 });
     const glintMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-    [-0.042, 0.042].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), eyeMat);
-      eye.position.set(ex, 0.018, 0.118); mikeHeadGroup.add(eye);
+    [-0.046, 0.046].forEach(ex => {
+      const sgn = Math.sign(ex);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), scleraMat);
+      eye.scale.set(0.9, 1.22, 0.5); eye.position.set(ex, 0.016, 0.112); mikeHeadGroup.add(eye);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 12, 10), irisMat);
+      iris.scale.set(1, 1.2, 0.5); iris.position.set(ex, 0.016, 0.124); mikeHeadGroup.add(iris);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 10, 8), eyeMat);
+      pupil.scale.set(1, 1.2, 0.5); pupil.position.set(ex, 0.016, 0.130); mikeHeadGroup.add(pupil);
       const gl = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 6), glintMat);
-      gl.position.set(ex + 0.004, 0.023, 0.130); mikeHeadGroup.add(gl);
+      gl.position.set(ex + 0.005, 0.026, 0.134); mikeHeadGroup.add(gl);
+      for (let i = 0; i < 3; i++) {
+        const lash = new THREE.Mesh(new THREE.CapsuleGeometry(0.0032, 0.016, 3, 6), eyeMat);
+        lash.position.set(ex + sgn * (0.014 + i * 0.007), 0.046 - i * 0.004, 0.122);
+        lash.rotation.z = sgn * (0.7 + i * 0.25); mikeHeadGroup.add(lash);
+      }
     });
-    const browL = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.009, 0.01), mikeHairMat); browL.position.set(-0.042, 0.052, 0.122); mikeHeadGroup.add(browL);
-    const browR = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.009, 0.01), mikeHairMat); browR.position.set(0.042, 0.052, 0.122); mikeHeadGroup.add(browR);
+    const browL = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.009, 0.01), mikeHairMat); browL.position.set(-0.046, 0.062, 0.122); mikeHeadGroup.add(browL);
+    const browR = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.009, 0.01), mikeHairMat); browR.position.set(0.046, 0.062, 0.122); mikeHeadGroup.add(browR);
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), mikeSkinMat); nose.position.set(0, -0.008, 0.132); mikeHeadGroup.add(nose);
     // Mouth + chattering white teeth
     const mouthCavity = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.011, 0.012), new THREE.MeshBasicMaterial({ color: '#5c1f1f' }));

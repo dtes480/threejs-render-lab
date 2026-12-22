@@ -42,3 +42,7 @@ Perbaikan: naskah baru 26 cue 281 kata mengikuti beat referensi satu per satu ur
 - QC headless full-frame qc-flicker/: sequence t3,0/3,1/3,2 crop jendela mullion solid di 3 frame (big-diff crop 143/82 px dari 39.900, baseline 250/248; sisa diff gerakan kamera), close-up wajah payoff t175 (excited) dan slip t154,5 (dramatic, mulut O + alis miring; mata pas blink tertutup di frame itu). node --check lolos.
 - Caption/timing tidak berubah: hash JSON captions sha256 50c247ce... dan sfxCues dde04100... identik sebelum/sesudah (dibaca via getContent headless), elevenLabsText/ttsText kosong 26/26, tag SFX bracket tetap. Tanpa render/VO/upload, tidak commit.
 - Lemah jujur: wajah gaya Roblox mata besar, terbaca kartun saat close-up ekstrem (di frame normal owner kecil); verifikasi lower third tampil di studio Mechly belum dilakukan, baru metadata terbaca headless di 3 jalur (STUDIO_SANDBOX/getMetadata/meta).
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata diperbesar r*.17->r*.205, pupil r*.082->r*.098, ditambah 3 bulu mata per mata. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

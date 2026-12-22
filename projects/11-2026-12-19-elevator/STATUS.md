@@ -131,3 +131,7 @@ terjebak tulis komentar).
 - lowerThird metadata: { title: 'Why Elevators Almost Never Fall', sub: 'Safety layers that mostly need no power', style: 'mechly' } di STUDIO_SANDBOX + getMetadata + meta.
 - Tangan: mitten jelas di semua cue manusia; axeRig digeser agar gagang kapak masuk genggaman mitten Otis; jenggot Otis diturunkan agar mulut terbaca.
 - Caption/lirik/timing tidak berubah (hash identik), override TTS kosong 30/30. QC headless full-size + close-up wajah; menu 3.1 menunggu VO manual Damar.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Sclera diperbesar .018->.024, pupil .013, bulu mata ditambah, alis naik. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

@@ -1936,12 +1936,15 @@
       const eyeGroups = [];
       [-0.042, 0.042].forEach(ex => {
         const eg = new THREE.Group(); eg.position.set(ex, 0.058, 0.104); headG.add(eg);
-        const white = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 10), matEyeW);
+        const white = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), matEyeW);
         white.scale.set(0.92, 1.18, 0.55); eg.add(white);
-        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), matPupil);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 10), matPupil);
         pupil.scale.set(1, 1.25, 0.6); pupil.position.set(0, 0.001, 0.010); eg.add(pupil);
         const spec = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 6), matEyeW);
         spec.position.set(0.004, 0.007, 0.018); eg.add(spec);
+        const sd = Math.sign(ex);
+        for (let i = 0; i < 3; i++) { const lash = new THREE.Mesh(new THREE.CapsuleGeometry(0.003, 0.015, 3, 6), matPupil);
+          lash.position.set(sd * (0.015 + i * 0.006), 0.028 - i * 0.005, 0.010); lash.rotation.z = sd * (0.65 + i * 0.25); eg.add(lash); }
         eyeGroups.push({ eg, pupil });
       });
       const cheekMat = new THREE.MeshBasicMaterial({ color: '#e88a6a', transparent: true, opacity: 0.4 });

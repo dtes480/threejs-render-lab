@@ -146,3 +146,7 @@ tangki motor masih cenderung bulat; sensing hole kecil sulit terbaca di frame
 midpoint (glow biru membantu); wajah James terpotong atas di close-up mekanisme
 (kamera sisi berlawanan tangan agar nozzle tidak tertutup mitten); stream botol
 cue1 tipis. VO+render manual Damar, agen tidak render/VO/upload/commit.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Audit mata: sudah besar (sclera r.042 + pupil + alis), ditambah 3 bulu mata per mata. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

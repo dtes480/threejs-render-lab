@@ -89,3 +89,7 @@ duluan dari lava beku di ember).
 - lowerThird metadata: { title: 'Why Scientists Scoop Lava Into a Bucket', sub: 'One frozen chunk, read like a message', style: 'mechly' } di STUDIO_SANDBOX + getMetadata + meta.
 - Tangan tershot dicek: bail ember tergenggam (cue 21), handle jug saat pour (cue 9), scoop pole tertopang mitten (cue 4; ujung grip bebas, kelemahan kecil dicatat).
 - Caption/lirik/timing tidak berubah (hash identik), override TTS kosong 21/21. QC headless full-size + close-up wajah; menu 3.1 menunggu VO manual Damar.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Sclera diperbesar .018->.024, pupil .013, bulu mata ditambah, alis naik. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

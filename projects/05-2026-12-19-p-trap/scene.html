@@ -1653,7 +1653,8 @@
       const wR = new THREE.Mesh(wingGeo, matBirdBody);
       wR.position.set(0.052, 0.014, -0.008); wR.rotation.y = -0.35; b.add(wR);
       [-0.018, 0.018].forEach((lx) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.045, 6), matBeak); leg.position.set(lx, -0.055, 0.01); b.add(leg); });
-      [-0.020, 0.020].forEach((ex) => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 8), new THREE.MeshBasicMaterial({ color: '#171310' })); eye.position.set(ex, 0.048, 0.082); b.add(eye); });
+      [-0.021, 0.021].forEach((ex) => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); eye.scale.set(0.85, 1.15, 0.6); eye.position.set(ex, 0.048, 0.080); b.add(eye);
+        const pup = new THREE.Mesh(new THREE.SphereGeometry(0.005, 8, 8), new THREE.MeshBasicMaterial({ color: '#171310' })); pup.position.set(ex, 0.048, 0.087); b.add(pup); });
       b.rotation.y = (i - 1) * 0.45 + 0.5;
       birdGroup.add(b); birds.push({ g: b, wL, wR, bx, i });
     });
@@ -1702,12 +1703,14 @@
       // Expressive Roblox-style face: real 3D eyes/brows/mouth, animated per cue
       const face = {};
       [-1, 1].forEach((sd) => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.021, 14, 12), matEyeWhite);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), matEyeWhite);
         eye.scale.set(0.82, 1.15, 0.55); eye.position.set(sd * 0.038, 0.205, 0.098); headPivot.add(eye);
-        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 12, 10), matPupil);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 10), matPupil);
         pupil.scale.set(0.9, 1.1, 0.6); pupil.position.set(sd * 0.038, 0.205, 0.112); headPivot.add(pupil);
+        for (let i = 0; i < 3; i++) { const lash = new THREE.Mesh(new THREE.CapsuleGeometry(0.003, 0.015, 3, 6), matPupil);
+          lash.position.set(sd * (0.052 + i * 0.006), 0.232 - i * 0.005, 0.108); lash.rotation.z = sd * (0.65 + i * 0.25); headPivot.add(lash); }
         const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.034, 4, 8), matBrow);
-        brow.rotation.z = Math.PI / 2; brow.position.set(sd * 0.040, 0.245, 0.100); headPivot.add(brow);
+        brow.rotation.z = Math.PI / 2; brow.position.set(sd * 0.040, 0.252, 0.100); headPivot.add(brow);
         const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 10), matCheek);
         cheek.scale.set(1.0, 0.62, 0.35); cheek.position.set(sd * 0.062, 0.155, 0.082); headPivot.add(cheek);
         if (sd < 0) { face.eyeL = eye; face.pupilL = pupil; face.browL = brow; }

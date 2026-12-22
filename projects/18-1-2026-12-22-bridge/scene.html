@@ -638,38 +638,38 @@ function makeFaceTexture(kind,soft=false){const cv=document.createElement('canva
   cv.width=512;cv.height=488;const x=cv.getContext('2d');
   x.clearRect(0,0,512,488);x.lineCap='round';x.lineJoin='round';
   const ink=soft?'#4a3a34':'#14100e';
-  const eyeY=212,eyeDX=74;
+  const eyeY=218,eyeDX=84;
   const blink=kind==='blink'||kind==='oblink';
   const wide=kind==='o'||kind==='wide';
   const squint=kind==='flat';
   /* alis 2D: naik saat kaget, miring khawatir, arc santai saat senyum */
-  x.strokeStyle=ink;x.lineWidth=soft?11:16;
+  x.strokeStyle=ink;x.lineWidth=soft?12:19;
   for(const sgn of[-1,1]){const cx=256+sgn*eyeDX;
     x.beginPath();
     if(kind==='o'||kind==='wide'){ /* alis tinggi melengkung */
-      x.moveTo(cx-52,118);x.quadraticCurveTo(cx,84,cx+52,112);}
+      x.moveTo(cx-62,112);x.quadraticCurveTo(cx,72,cx+62,106);}
     else if(squint){ /* alis miring turun ke tengah: khawatir */
-      x.moveTo(cx-sgn*54,104);x.lineTo(cx+sgn*46,140);}
-    else if(blink){x.moveTo(cx-50,126);x.quadraticCurveTo(cx,104,cx+50,122);}
-    else{x.moveTo(cx-52,128);x.quadraticCurveTo(cx,100,cx+52,124);}
+      x.moveTo(cx-sgn*64,96);x.lineTo(cx+sgn*54,134);}
+    else if(blink){x.moveTo(cx-60,118);x.quadraticCurveTo(cx,92,cx+60,114);}
+    else{x.moveTo(cx-62,120);x.quadraticCurveTo(cx,88,cx+62,116);}
     x.stroke();}
   if(blink){ /* mata tertutup melengkung + bulu mata */
     x.lineWidth=soft?10:14;x.strokeStyle=ink;
     for(const sgn of[-1,1]){const cx=256+sgn*eyeDX;
-      x.beginPath();x.moveTo(cx-46,eyeY-6);
-      x.quadraticCurveTo(cx,eyeY+30,cx+46,eyeY-6);x.stroke();
+      x.beginPath();x.moveTo(cx-56,eyeY-8);
+      x.quadraticCurveTo(cx,eyeY+38,cx+56,eyeY-8);x.stroke();
       x.lineWidth=soft?7:10;
-      for(const lx of[-30,0,30]){x.beginPath();
+      for(const lx of[-38,0,38]){x.beginPath();
         x.moveTo(cx+lx,eyeY+14-Math.abs(lx)*.18);
-        x.lineTo(cx+lx*1.25,eyeY+34);x.stroke();}
+        x.lineTo(cx+lx*1.3,eyeY+44);x.stroke();}
       x.lineWidth=soft?10:14;}}
   else{
-    const rx=wide?40:36,ry=squint?30:(wide?58:52);
+    const rx=wide?56:52,ry=squint?38:(wide?78:72);
     for(const sgn of[-1,1]){const cx=256+sgn*eyeDX;
       /* sclera putih mata besar */
       x.fillStyle='#ffffff';x.beginPath();
       x.ellipse(cx,eyeY,rx,ry,0,0,Math.PI*2);x.fill();
-      x.strokeStyle=ink;x.lineWidth=soft?7:9;x.stroke();
+      x.strokeStyle=ink;x.lineWidth=soft?8:11;x.stroke();
       /* iris + pupil + glint, semua datar tercetak */
       x.fillStyle=soft?'#5a4632':'#2b1c12';x.beginPath();
       x.ellipse(cx,eyeY+4,rx*.52,ry*.58,0,0,Math.PI*2);x.fill();
@@ -679,30 +679,30 @@ function makeFaceTexture(kind,soft=false){const cv=document.createElement('canva
       x.ellipse(cx-rx*.18,eyeY-ry*.22,rx*.16,ry*.15,0,0,Math.PI*2);x.fill();
       x.beginPath();x.ellipse(cx+rx*.2,eyeY+ry*.24,rx*.09,ry*.09,0,0,Math.PI*2);x.fill();
       /* bulu mata 2D di tepi atas luar */
-      x.strokeStyle=ink;x.lineWidth=soft?8:12;
+      x.strokeStyle=ink;x.lineWidth=soft?9:15;
       for(let i=0;i<3;i++){const a=-.5-i*.42;
         const bx=cx+sgn*Math.sin(-a)*rx*.92,by=eyeY-ry*.88+i*7;
         x.beginPath();x.moveTo(bx,by);
-        x.lineTo(bx+sgn*(20-i*3),by-(17-i*4));x.stroke();}
+        x.lineTo(bx+sgn*(30-i*4),by-(26-i*5));x.stroke();}
       /* kelopak atas tegas */
-      x.lineWidth=soft?9:13;x.beginPath();
+      x.lineWidth=soft?10:16;x.beginPath();
       x.ellipse(cx,eyeY,rx+2,ry+2,0,Math.PI*1.08,Math.PI*1.92);x.stroke();}}
   if(soft){ /* blush lembut nenek, datar */
     x.fillStyle='rgba(232,150,140,.5)';
     for(const sgn of[-1,1]){x.beginPath();
-      x.ellipse(256+sgn*128,300,34,17,0,0,Math.PI*2);x.fill();}}
+      x.ellipse(256+sgn*140,318,36,18,0,0,Math.PI*2);x.fill();}}
   /* mulut */
   x.strokeStyle=ink;x.fillStyle=ink;
   if(kind==='o'||kind==='oblink'){x.beginPath();
-    x.ellipse(256,332,25,32,0,0,Math.PI*2);x.fill();
+    x.ellipse(256,362,27,34,0,0,Math.PI*2);x.fill();
     x.fillStyle='#7c3b34';x.beginPath();
-    x.ellipse(256,348,15,13,0,0,Math.PI);x.fill();}
+    x.ellipse(256,379,16,14,0,0,Math.PI);x.fill();}
   else if(squint){x.lineWidth=13;x.beginPath();
-    x.moveTo(212,336);x.quadraticCurveTo(256,324,300,336);x.stroke();}
+    x.moveTo(206,366);x.quadraticCurveTo(256,352,306,366);x.stroke();}
   else if(kind==='wide'){x.lineWidth=15;x.beginPath();
-    x.arc(256,292,62,Math.PI*.14,Math.PI*.86);x.stroke();}
+    x.arc(256,318,66,Math.PI*.14,Math.PI*.86);x.stroke();}
   else{x.lineWidth=15;x.beginPath();
-    x.arc(256,296,58,Math.PI*.16,Math.PI*.84);x.stroke();}
+    x.arc(256,322,62,Math.PI*.16,Math.PI*.84);x.stroke();}
   const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
   tex.colorSpace=THREE.SRGBColorSpace;return tex;}
 const FACE_KINDS=['smile','wide','o','flat','blink','oblink'];
@@ -741,7 +741,7 @@ new GLTFLoader().load('data:model/gltf-binary;base64,'+KEVIN_B64,gltf=>{
   people.crowd3=prepPerson(base.clone(true),0xc0397b);
   // grandma bun + glasses, neighbor cap: scene accessories on head pivot
   const bun=sph(.17,std(0xd8d8dc,.9),0,.5,-.1,people.grandma.head||people.grandma.inner);
-  for(const gx of[-.061,.061]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.052,.011,8,20),M.black);
+  for(const gx of[-.069,.069]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.064,.011,8,20),M.black);
     ring.position.set(gx,.238,.22);(people.grandma.head||people.grandma.inner).add(ring);}
   peopleReady=true;window.__peopleReady=true;
 },undefined,e=>{console.error('kevin glb',e);});

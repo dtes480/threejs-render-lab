@@ -126,3 +126,7 @@ subset final `studio-shots-mike-nol2/` (10 shot + menu 3.1); menu 3.1 pill
 sama di lab/pkg/gemini-result. Pernyataan QC sendiri: nol kelemahan tersisa
 pada frame yang diaudit; VO manual Damar dan verifikasi nol amber final
 setelah VO masuk tetap kewajiban Damar. Tidak ada render/VO/upload oleh agen.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata Mike yang tadinya bola hitam kecil r.014 (titik hitam) diganti mata besar sclera putih r.026 + iris cokelat + pupil + glint + 3 bulu mata per mata, alis naik. Gaya Mike #3 tidak diubah. QC headless 0 pageerror, 17 caption.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

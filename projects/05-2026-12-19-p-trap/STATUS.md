@@ -36,3 +36,7 @@ Perbaikan: naskah baru 24 cue 248 kata mengikuti beat referensi satu per satu ur
 - lowerThird metadata STUDIO_SANDBOX.lowerThird + meta.lowerThird {title judul, sub 'Mechly · How It Works', style 'mechly'}, watermark @mechly.
 - QC headless full-size 360x640 qc-hands-2026-12-21/ (12 frame + contact-sheet-05-hands.png): scrub 4 frame berurutan tangan-sikat menyambung ke badan dan menyentuh lantai, spray/jug/plumber terpegang. Caption/timing/SFX tidak berubah (md5 baris caption da554551397b15ab5ad55526bad93792 identik sebelum/sesudah, override kosong 24/24), node --check lolos. Tanpa render/VO/upload, tidak commit.
 - Lemah jujur: cue23 tukang profil membelakangi kamera (wrench kecil di tepi kanan, sudah digeser kamera), mata agak besar gaya Roblox, sparkle lantai masih titik putih lembut statis.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata manusia diperbesar .021->.026 + pupil .013 + bulu mata, alis naik; mata burung titik hitam diganti sclera putih + pupil. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

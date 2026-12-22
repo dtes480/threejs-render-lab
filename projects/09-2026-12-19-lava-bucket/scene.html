@@ -1336,15 +1336,18 @@
       for (const sd of [-1, 1]) {
         const eyeG = new THREE.Group();
         eyeG.position.set(sd * 0.042 * s, cy + 0.018 * s, z);
-        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.018 * s, 14, 12), matSclera);
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.024 * s, 16, 12), matSclera);
         sclera.scale.set(1, 1.28, 0.55); eyeG.add(sclera);
-        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.010 * s, 12, 10), matPupil);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.013 * s, 12, 10), matPupil);
         pupil.position.z = 0.009 * s; pupil.scale.set(1, 1.15, 0.6); eyeG.add(pupil);
         const spec = new THREE.Mesh(new THREE.SphereGeometry(0.004 * s, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
         spec.position.set(0.004 * s, 0.007 * s, 0.016 * s); eyeG.add(spec);
+        for (let i = 0; i < 3; i++) { const lash = new THREE.Mesh(new THREE.CapsuleGeometry(0.0032 * s, 0.016 * s, 3, 6), matPupil);
+          lash.position.set(sd * (0.016 + i * 0.006) * s, 0.028 * s - i * 0.005 * s, 0.010 * s);
+          lash.rotation.z = sd * (0.65 + i * 0.25); eyeG.add(lash); }
         parent.add(eyeG); eyes.push({ eyeG, pupil });
         const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0062 * s, 0.034 * s, 4, 8), matBrow);
-        brow.position.set(sd * 0.044 * s, cy + 0.058 * s, z + 0.004 * s);
+        brow.position.set(sd * 0.044 * s, cy + 0.066 * s, z + 0.004 * s);
         brow.rotation.z = Math.PI / 2; parent.add(brow); brows.push(brow);
         const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.016 * s, 10, 8), matCheek);
         cheek.position.set(sd * 0.068 * s, cy - 0.030 * s, z - 0.012 * s);

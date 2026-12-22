@@ -1372,15 +1372,18 @@
       const matCheek = new THREE.MeshStandardMaterial({ color: '#e8907c', roughness: 0.8, transparent: true, opacity: 0.55, depthWrite: false });
       const parts = { eyes: [], pupils: [], brows: [] };
       [-1, 1].forEach(side => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(r * 0.17, 12, 10), matEyeW);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(r * 0.205, 14, 12), matEyeW);
         eye.scale.set(1, 1.3, 0.5); eye.position.set(side * r * 0.37, r * 0.10, r * 0.88);
-        const pupil = new THREE.Mesh(new THREE.SphereGeometry(r * 0.082, 10, 8), matPupil);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(r * 0.098, 12, 10), matPupil);
         pupil.scale.set(1, 1.25, 0.55); pupil.position.set(side * r * 0.37, r * 0.10, r * 0.98);
         const brow = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.045, r * 0.24, 4, 8), matBrow);
         brow.rotation.z = Math.PI / 2; brow.position.set(side * r * 0.37, r * 0.44, r * 0.90);
         const cheek = new THREE.Mesh(new THREE.SphereGeometry(r * 0.15, 10, 8), matCheek);
         cheek.scale.set(1, 0.72, 0.4); cheek.position.set(side * r * 0.60, -r * 0.26, r * 0.78);
         face.add(eye, pupil, brow, cheek);
+        for (let i = 0; i < 3; i++) { const lash = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.02, r * 0.09, 3, 6), matPupil);
+          lash.position.set(side * r * (0.50 + i * 0.045), r * (0.34 - i * 0.035), r * 0.94);
+          lash.rotation.z = side * (0.65 + i * 0.25); face.add(lash); }
         parts.eyes.push(eye); parts.pupils.push(pupil); parts.brows.push(brow);
       });
       const nose = new THREE.Mesh(new THREE.SphereGeometry(r * 0.09, 8, 8), new THREE.MeshStandardMaterial({ color: '#d69c78', roughness: 0.7 }));

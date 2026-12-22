@@ -1186,11 +1186,13 @@
     const eyeGroups = [];
     [-0.044, 0.044].forEach(ex => {
       const eg = new THREE.Group(); eg.position.set(ex, 0.024, 0.108); headG.add(eg);
-      const white = mesh(new THREE.SphereGeometry(0.021, 14, 12), specMat, eg, 0, 0, 0, false);
+      const white = mesh(new THREE.SphereGeometry(0.026, 16, 12), specMat, eg, 0, 0, 0, false);
       white.scale.set(0.92, 1.18, 0.55);
-      const pupil = mesh(new THREE.SphereGeometry(0.0115, 12, 10), eyeMat, eg, 0, 0.001, 0.010, false);
+      const pupil = mesh(new THREE.SphereGeometry(0.014, 12, 10), eyeMat, eg, 0, 0.001, 0.010, false);
       pupil.scale.set(1, 1.25, 0.6);
       mesh(new THREE.SphereGeometry(0.0045, 8, 6), specMat, eg, 0.004, 0.007, 0.018, false);
+      const sd = Math.sign(ex);
+      for (let i = 0; i < 3; i++) { const lash = mesh(new THREE.CapsuleGeometry(0.003, 0.015, 3, 6), eyeMat, eg, sd * (0.015 + i * 0.006), 0.028 - i * 0.005, 0.010, false); lash.rotation.z = sd * (0.65 + i * 0.25); }
       eyeGroups.push({ eg, pupil });
     });
     const cheekMat = new THREE.MeshBasicMaterial({ color: '#e88a6a', transparent: true, opacity: 0.55 });

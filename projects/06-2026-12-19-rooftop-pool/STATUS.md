@@ -41,3 +41,7 @@ Iterasi patch + QC studio sandbox full-size 1080x1920 semua 27 cue midpoint, fol
 - QC headless qc-flicker/: sequence t3,0/3,1 area railing 0 px big-diff, full-frame 47 px (0,04%; baseline 221 px 0,10% di resolusi lebih besar), frame infinity t190, close-up wajah guest jump t91 (excited) dan smell t156 (curious). node --check lolos.
 - Caption/timing tidak berubah: hash JSON captions sha256 4352e1d0... dan sfxCues cdfbd78c... identik sebelum/sesudah, elevenLabsText/ttsText kosong 27/27, tag SFX bracket tetap. Tanpa render/VO/upload, tidak commit.
 - Lemah jujur: skirt fasad hampir tidak pernah masuk frame cue (di bawah deck), jadi bukti visual utama dari railing/strip; wajah Roblox mata besar terbaca kartun saat close-up ekstrem; lower third baru terbukti metadata terbaca headless 3 jalur, belum screenshot studio Mechly.
+
+## Mata besar 2D beralis berbulu mata (Damar 2026-12-22 15:33 WIB, aturan 69ed05d)
+Tidak ada mata titik hitam / classic smile polos. Mata diperbesar r*.17->r*.205, pupil r*.082->r*.098, ditambah 3 bulu mata per mata. QC headless 0 pageerror.
+Caption/timing tidak berubah, tanpa render/VO/upload agen.

@@ -1647,10 +1647,13 @@
     headPivot.add(browL, browR);
     const eyeMeshes = [], pupilMeshes = [];
     [-0.037, 0.037].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.020, 14, 12), eyeWhiteMat);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), eyeWhiteMat);
       eye.scale.set(0.82, 1.15, 0.55); eye.position.set(ex, 0.142, 0.096); headPivot.add(eye); eyeMeshes.push(eye);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.010, 12, 10), eyeMat);
-      pupil.scale.set(0.9, 1.1, 0.6); pupil.position.set(ex, 0.142, 0.110); headPivot.add(pupil); pupilMeshes.push(pupil);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 10), eyeMat);
+      pupil.scale.set(0.9, 1.1, 0.6); pupil.position.set(ex, 0.142, 0.112); headPivot.add(pupil); pupilMeshes.push(pupil);
+      const sd = Math.sign(ex);
+      for (let i = 0; i < 3; i++) { const lash = new THREE.Mesh(new THREE.CapsuleGeometry(0.003, 0.015, 3, 6), eyeMat);
+        lash.position.set(ex + sd * (0.015 + i * 0.006), 0.170 - i * 0.005, 0.106); lash.rotation.z = sd * (0.65 + i * 0.25); headPivot.add(lash); }
     });
     const mouthMesh = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 8), new THREE.MeshStandardMaterial({ color: '#6b3228', roughness: 0.6 }));
     mouthMesh.scale.set(1.2, 0.28, 0.45); mouthMesh.position.set(0, 0.072, 0.092);

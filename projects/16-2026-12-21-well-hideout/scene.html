@@ -582,9 +582,10 @@ const head=mesh(sph(.138,22),skin,headG,0,0.16,0);head.scale.set(0.92,1.1,0.96);
 [-1,1].forEach(s=>{const ear=mesh(sph(.034,10),skin,headG,s*0.125,0.15,0);ear.scale.set(0.45,0.8,0.6);});
 const nose=mesh(sph(.03,10),skin,headG,0,0.13,0.132);nose.scale.set(0.75,1.05,0.8);
 const eyes=[],brows=[],pupils=[];
-[-1,1].forEach(s=>{const eye=mesh(sph(.024,12),M.white,headG,s*0.052,0.2,0.115);eye.scale.set(1,1.18,0.35);eye.castShadow=false;
-const pupil=mesh(sph(.0115,10),M.dark,headG,s*0.052,0.2,0.136);pupil.castShadow=false;
+[-1,1].forEach(s=>{const eye=mesh(sph(.029,14),M.white,headG,s*0.052,0.2,0.115);eye.scale.set(1,1.18,0.35);eye.castShadow=false;
+const pupil=mesh(sph(.014,12),M.dark,headG,s*0.052,0.2,0.136);pupil.castShadow=false;
 const brow=mesh(box(.062,.014,.016),M.hair,headG,s*0.054,0.262,0.122);brow.castShadow=false;
+for(let i=0;i<3;i++){const lash=mesh(new THREE.CapsuleGeometry(.0032,.017,3,6),M.dark,headG,s*(0.070+i*0.007),0.232-i*0.006,0.128);lash.rotation.z=s*(0.65+i*0.25);lash.castShadow=false;}
 eyes.push(eye);pupils.push(pupil);brows.push(brow);});
 const mouthSmile=mesh(new THREE.TorusGeometry(.038,.009,7,16,Math.PI*0.85),M.dark,headG,0,0.062,0.122);
 mouthSmile.rotation.z=Math.PI*1.075;mouthSmile.castShadow=false;
